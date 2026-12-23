@@ -56,9 +56,10 @@ sources:
     note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
 status:
   scope: >-
-    Theorems 2.1 to 8.3 and Lemma 5.2 of the paper, and the statements on
-    unions (Section 1) and on the variance (Section 8). The 38 theorems are
-    listed in comparator.json and stated in Challenge.lean.
+    Theorems 2.1 to 8.3 of the paper, Lemma 5.2 in part (see the
+    divergences), and the statements on unions (Section 1) and on the variance
+    (Section 8). The 38 theorems are listed in comparator.json and stated in
+    Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -75,7 +76,9 @@ fidelity:
   divergences: >-
     All rows take their labels from one common finite set, so a label may occur
     in several rows. Labels of weight 0 are allowed, and the conditions ignore
-    them. The systems of the paper are a special case.
+    them. The systems of the paper are a special case. Lemma 5.2 is an
+    inequality for numbers, for every N. field_le is only its case N >= 3,
+    for simple rows in which some labels are blocked.
 review:
   status: agent-reviewed
   reviewers: ["Anthropic Claude agents"]

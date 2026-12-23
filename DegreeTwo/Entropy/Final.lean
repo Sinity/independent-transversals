@@ -12,22 +12,23 @@ public import DegreeTwo.Entropy.FeesCyc
 # The entropy argument up to the finite inequalities
 
 Every part of `Layout.Checks` is proved except the fields `hub` and `one`, the finite inequalities
-of lemmas 16 and 17. They are the hypothesis `FiniteChecks` below. Nothing here proves
-it. -/
+of lemmas 16 and 17. They are the hypothesis `FiniteChecks` below, which
+`DegreeTwo.Entropy.CoverFinal` proves. -/
 
 noncomputable section
 open Classical Finset
 namespace DegreeTwo.Entropy
 variable {R : Type} [Fintype R] {G : Graph R}
 
-/-- **Open.** The finite inequalities for the groups of a layout: the fields `hub` and `one` of
+/-- The finite inequalities for the groups of a layout: the fields `hub` and `one` of
 `Layout.Checks`. -/
 structure Layout.Finite (L : Layout G) : Prop where
   hub : ∀ A ∈ hubs L, GROUP * RR * ((L.roots A).card * (legal G).card : ℕ) ≤ 4 * ∑ x ∈ legal G,
     L.hubScore x A
   one : ∀ v ∈ L.single, GROUP * RR * ((legal G).card : ℕ) ≤ 4 * ∑ x ∈ legal G, L.score x v
 
-/-- **Open.** The finite inequalities hold for every good layout. -/
+/-- The finite inequalities hold for every good layout. This is `finiteChecks` in
+`DegreeTwo.Entropy.CoverFinal`. -/
 def FiniteChecks : Prop :=
   ∀ (R : Type) [Fintype R] (G : Graph R), 13 ≤ Fintype.card R → ∀ L : Layout G, L.Good → L.Finite
 

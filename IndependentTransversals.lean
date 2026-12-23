@@ -17,6 +17,7 @@ public import AverageDegree
 public import NoOverlap
 public import NestedHalves
 public import CoreRows
+public import MergeDense
 public import TwinHalves
 public import WeakLinks
 public import ShortRows
@@ -49,6 +50,8 @@ their definitions, in `Challenge.lean`.
   neighbourhoods.
 * `CoreRows`: rows in which at most `d` labels are blocked can be removed one at a time; the count
   `2 * d ^ n` for the components of the rest gives it for the whole graph.
+* `MergeDense`: the count `2 * d ^ n` if one row is arbitrary and the others, after merging along
+  complete or dense links with some costs, form trees or groups of at most three rows.
 * `TwinHalves`: the count `2 * d ^ n` if the rows without a twin half form at most two groups joined
   by dense links.
 * `WeakLinks`: a bound for blocks of rows with weak links between them, and the count `2 * d ^ n`
@@ -57,8 +60,8 @@ their definitions, in `Challenge.lean`.
   transversals through any one label.
 * `TwoChoices`: a weighted count for rows of two labels, and two solutions of a 2-CNF formula, if
   every set of rows or variables contains at most as many conflicts or clauses.
-* `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
-  ways.
+* `PinExample`: three rows and `d = 2`, with one label that lies in only three independent
+  transversals, fewer than `d ^ (n - 1)`.
 -/
 
 -- Uniform and sharp counts in the catalogue's terms
@@ -149,6 +152,14 @@ their definitions, in `Challenge.lean`.
 -- Removing rows
 #print axioms CoreRows.bound_of_core
 #print axioms CoreRows.blocked_le
+-- Merging rows
+#print axioms MergeDense.bound_of_merges
+#print axioms MergeDense.merge_of_complete
+#print axioms MergeDense.merge_of_regular
+#print axioms MergeDense.merge_of_le
+#print axioms MergeDense.merge_of_cut
+#print axioms MergeDense.merge_of_le_three
+#print axioms MergeDense.merge_of_dense
 #print axioms ShortRows.short_rows
 #print axioms ShortRows.through_every_label
 -- Two labels in every row

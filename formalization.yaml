@@ -53,6 +53,13 @@ project:
     between different groups are weak, by a bound that depends on k; and
     inside the groups the links that are not weak form a forest after the
     parts joined by dense links are merged.
+    (11) One part is arbitrary, and the others can be merged, two at a time,
+    along complete or dense links until their components are trees or have at
+    most three parts. Each merge has a cost, and every vertex of the arbitrary
+    part has few enough neighbours in each component for the costs there.
+    (12) Parts are removed one at a time, each of them such that every choice
+    of vertices from the remaining parts blocks at most d of its vertices, and
+    the bound holds for every component of the parts left over.
 
     Further results. For parts of about c d vertices, c > 1, with average
     degree at most d and few neighbours in each single part, the asymptotic
@@ -84,7 +91,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.05701"
-    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 8."
+    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 10."
   - title: "Independent transversals at maximum degree two"
     authors: ["Sinity"]
     type: paper
@@ -134,12 +141,13 @@ status:
   scope: >-
     The 36 theorems listed in comparator.json and stated in Challenge.lean.
     The conjecture for all d and n is open; nothing here proves it.
-    Not formalized: Theorem 6.6 of the paper, with Lemmas 6.5 and 6.7 (merging
-    parts along dense links if one part is arbitrary), which has a written
-    proof only, and the second proof for n <= 8 at d = 2. Theorem 9.1 of the
-    paper, for four to seven parts and every d, is proved in the package
-    lean-few-rows, which this project requires, and is not among the 36
-    theorems.
+    Also proved in this project, but not among the 36 theorems: Theorems 6.6
+    and 8.8 of the paper and Theorem 1.2 of the degree-two paper. Theorem 9.1
+    of the paper, for four to seven parts and every d, is proved in the
+    package lean-few-rows, which this project requires.
+    Not formalized: Theorem 6.2 of the degree-two paper (every graph other
+    than the rings has clearly more independent transversals), which is
+    computer-assisted, and the second proof for n <= 8 at d = 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -317,5 +325,49 @@ alignment:
     - source: "paper, Theorem E.1"
       lean: "TwoChoices.two_solutions"
       module: "TwoChoices"
+      status: proved
+    - source: "paper, Theorem 6.6"
+      lean: "MergeDense.bound_of_merges"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_complete"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_regular"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_le"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_cut"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_le_three"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Table 6.1"
+      lean: "MergeDense.merge_of_dense"
+      module: "MergeDense"
+      status: proved
+    - source: "paper, Theorem 8.8"
+      lean: "CoreRows.bound_of_core"
+      module: "CoreRows"
+      status: proved
+    - source: "paper, Theorem 8.8"
+      lean: "CoreRows.blocked_le"
+      module: "CoreRows"
+      status: proved
+    - source: "degree-two paper, Theorem 1.2"
+      lean: "DegreeTwo.larger_rows"
+      module: "DegreeTwo.Consequences"
+      status: proved
+    - source: "degree-two paper, Theorem 1.2"
+      lean: "DegreeTwo.four_classes"
+      module: "DegreeTwo.Consequences"
       status: proved
 acknowledgements: "Pjotr Buys, Ross J. Kang and Kenta Ozeki for the conjecture; Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for its counting form and the cases n <= 3; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."

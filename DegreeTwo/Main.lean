@@ -6,12 +6,12 @@ public import DegreeTwo.Catalogue
 @[expose] public section
 
 /-!
-# The target, and what the formal part reduces it to
+# The bound for all numbers of rows, and a reduction
 
 `MainBound` is the degree-two count for every positive number of rows. It is
-**not** proved in this development. `mainBound_of_restricted` records the part
-of the reduction that is formal; `catalogue_of_mainBound` links `MainBound` to
-the Left to Solve statement.
+proved in `DegreeTwo.Theorems`, as `mainBound`. `mainBound_of_restricted` is a
+reduction to graphs with restricted donors; `catalogue_of_mainBound` links
+`MainBound` to the Left to Solve statement.
 -/
 
 namespace DegreeTwo

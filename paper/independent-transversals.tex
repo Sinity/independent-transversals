@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 9}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 10}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -176,7 +176,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. An independent transversal chooses one label from every row with no two chosen labels adjacent. Buys, Kang and Ozeki
-conjectured that there are always at least $2d^n$. We prove at least $(d/20)^n$ in general, and the sharp bound $2d^n$ for several large classes of graphs: if the conflicts lie in $n$ pieces of $2d$ labels, placed anywhere; if
+conjectured that there are always at least $2d^n$. We prove at least $(d/20)^n$ in general, and the sharp bound $2d^n$ for several large classes of graphs: if the conflicts lie in $n$ pieces of $2d$ labels, placed anywhere, each contained in a $d$-regular graph on its labels; if
 the strongly linked groups of rows form a forest; if one row is arbitrary and the others form a forest or separate groups of three; if every label has few neighbours in each single row; and for at most seven rows. The general bound and all these cases are verified in Lean. A table in Section~1 gives the status of each theorem. The case $d=2$ is treated in a separate paper.\par}
 
 \stitle{1}{Introduction}
@@ -229,11 +229,11 @@ Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW}
 gave the ring as an example with equality \cite[Example 17]{CHKW}. They conjectured that it is the only one for $n\ge3$, and proved both conjectures for $n=3$. They also proved the general lower bound
 $(2d)^{n(1/2-1/(4d-2))}$. The conjecture is open.
 
-This paper proves a weaker bound for all graphs, and the conjectured bound under conditions on the pattern of conflicts. The conflicts may be confined to small pieces (Section~4). The strong links between rows may form a forest (Section~5), also with one arbitrary row added (Section~6). All links may be weak (Section~7). Section~8 treats four special shapes and the removal of rows, and Section~9 at most seven rows.
+This paper proves a weaker bound for all graphs, and the conjectured bound under conditions on the pattern of conflicts. The conflicts may be confined to pieces of $2d$ labels, each contained in a $d$-regular graph or with one of two other properties (Section~4). The strong links between rows may form a forest (Section~5), also with one arbitrary row added (Section~6). All links may be weak (Section~7). Section~8 treats four special shapes and the removal of rows, and Section~9 at most seven rows.
 
 \subsection*{1.1\quad Results and their status}
 
-Every result in Table~1.1 marked \SL, and also Theorem~E.1, is proved in Lean: the Lean kernel has verified them, with an axiom report (Appendix~D). Theorem~6.6, marked \SH, has only the written proof given here.
+Every result in Table~1.1, and also Theorem~E.1, is proved in Lean: the Lean kernel has verified them, with an axiom report (Appendix~D).
 
 \begin{center}
 \small
@@ -252,7 +252,7 @@ the conflicts lie in $n$ pieces of $2d$ labels, each contained in a $d$-regular 
 the groups of rows joined by dense links form a forest & Thm.~5.1 & \SL\\
 all rows but two have $d$ labels with the same neighbours, and no two of these halves are completely joined & Thm.~5.4 & \SL\\
 one row is arbitrary, and the others contract to trees and groups of at most three rows & Thm.~6.2 & \SL\\
-the same, if rows may also be merged along dense links, under conditions on the link or on the arbitrary row (Table~6.1) & Thm.~6.6 & \SH\\
+the same, if rows may also be merged along dense links, under conditions on the link or on the arbitrary row (Table~6.1) & Thm.~6.6 & \SL\\
 every label has at most $\delta d$ neighbours in each other row & Thm.~7.1 & \SL\\
 the same between groups of at most $k<n$ rows, each with the forest structure of Theorem~5.1; $\delta$ depends on $k$ & Thm.~7.3 & \SL\\
 every row has $d$ labels such that these are independent & Thm.~8.1 & \SL\\
@@ -268,7 +268,7 @@ a label that extends in fewer than $d^{n-1}$ ways & Thm.~10.1 & \SL\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1.1}{The results. The Lean proofs for $d=2$ and of Theorems~4.1, 6.2, 6.4, 8.4 and~9.1 contain numbers or certificates that were found by computer; the kernel of Lean checks them. The written proof of Theorem~6.6 also uses the computer identity of Lemma~6.3.}
+\tabcap{1.1}{The results. The Lean proofs for $d=2$ and of Theorems~4.1, 6.2, 6.4, 6.6, 8.4 and~9.1 contain numbers or certificates that were found by computer; the kernel of Lean checks them.}
 
 The general bound has the right exponent $n$ with an absolute constant; for rows of $2d$ labels, earlier bounds that hold for all $n$ and $d$ have an exponent of about $n/2$. For rows of $4d$ labels a bound with exponent $n$ was known (Section~3). If no label has more than $\lambda d$ neighbours in any single row, for a small absolute constant $\lambda>0$, a bound $(c'd)^n$ with an unspecified $c'>0$ follows from known tools: random halving of the rows, the Lov\'asz local lemma and a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}. Theorem~3.1 needs no such condition, and its constant is explicit. The base $d/20$ is far from $d$.
 
@@ -361,8 +361,7 @@ $|\mathcal F|\ge(d/20)^n$.
 
 \notebox{sea}{\textbf{Lean.} Theorems 3.1 and 3.2 are stated with the catalogue's
 \lean{degree} and \lean{transversalCount}; only the upper degree bound is
-assumed. A written refinement with two helper rows improves $20$ to $10$; it is
-not formalized.}
+assumed. With two helper rows in step~2 and a finer count in step~3 the constant $20$ can be improved to $10$, in both theorems. This has a written proof, in the file \lean{notes/two-helper-rows.md} of the repository; it is not formalized.}
 
 
 \providecommand{\RP}{9}
@@ -424,7 +423,7 @@ Different pieces may satisfy different conditions, and edges inside a row play n
 in~(a) may have edges inside rows. The theorem does not say when equality holds; we have not treated that question.
 It is a case of the conjecture of Buys, Kang and Ozeki \cite{BKO} that $\IT(G)\ge2d^n$ whenever the maximum
 degree is at most $d$ \cite[Conjecture 4]{CHKW}. Lean verifies the theorem and all
-lemmas below; the names in brackets belong to the namespace \lean{RegularPieces}. The two of the theorem are restated in \lean{Challenge.lean}.
+lemmas below, Lemma~4.3 as a step in the proof of \lean{count}; the names in brackets belong to the namespace \lean{RegularPieces}. The two of the theorem are restated in \lean{Challenge.lean}.
 
 \subsection*{\RP.1\quad The idea}
 
@@ -1063,7 +1062,7 @@ is a new proof of a known case (\cite{CHKW} for $n\le3$, BeiningWu \cite{BW} for
 
 Complete links are not the only ones that can be removed in this way. We use the units and the notation of this section. For two rows $M,Q$ let $N'(v)$ be the set of neighbours of $v$ outside $M\cup Q$. A pair $(m,q)\in M\times Q$ is \emph{admissible} if $m$ and $q$ are not in conflict and $N'(m)\cup N'(q)$ has mass at most~$1$.
 
-\stmt[clay]{LEMMA \FR.5}Let $\tau\ge0$ be a function on the admissible pairs with
+\stmt{LEMMA \FR.5}Let $\tau\ge0$ be a function on the admissible pairs with
 \[
 \sum_q\tau(m,q)=\mu(m),\qquad\sum_m\tau(m,q)=\mu(q),\qquad \tau(m,q)\le\mu(m)\mu(q) .
 \]
@@ -1081,7 +1080,9 @@ For a dense link between $M$ and $Q$ let $E$ be the mass of its conflicts, and f
 \]
 For $S=M$ and $T=\emptyset$ the first bracket is $0$, so $\varphi\ge0$. We call $\varphi$ the \emph{loss} of the link. If $\varphi=0$, then $\tau$ exists. Otherwise we can delete labels of mass $\varphi$, or let $\tau$ have density up to~$\gamma$.
 
-\stmt[clay]{THEOREM \FR.6}Suppose some row $R$ of $G$ can be removed such that the remaining graph, after merging pairs of rows any number of times, each time along a link that is dense or complete at that moment, falls into components each of which has at most three rows or is a tree of rows. Give each merge a cost by Table~6.1, and let $\Phi_c$ be the sum of the costs in the component~$c$. If every label of $R$ has neighbours of mass at most $1-\Phi_c$ in~$c$, for every~$c$, then $\IT(G)\ge2d^n$.\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+\stmt{THEOREM \FR.6}Suppose some row $R$ of $G$ can be removed such that the remaining graph, after merging pairs of rows any number of times, each time along a link that is dense or complete at that moment, falls into components each of which has at most three rows or is a tree of rows. Give each merge a cost by Table~6.1, and let $\Phi_c$ be the sum of the costs in the component~$c$. If after the merges every label of $R$ has neighbours of mass at most $1-\Phi_c$ in~$c$, for every~$c$, then $\IT(G)\ge2d^n$.\leanend{MergeDense.bound_of_merges, merge_of_...}
+
+It is enough that the condition on $R$ holds before the merges: as in Lemma~\FR.5, a merge does not increase the mass of the neighbours of a label in another row.
 
 \begin{center}
 \small
@@ -1104,7 +1105,7 @@ If all costs are $0$, there is no condition on~$R$. For rows of $2d$ labels it i
 
 For $d\le2$ the conjecture is known for all graphs. So in the second half of the fourth line only $d=3$ is new, and there the third line already covers the dense links in which no label has three neighbours in the other row.
 
-\stmt[clay]{LEMMA \FR.7}For every dense link the following holds.\\
+\stmt{LEMMA \FR.7}For every dense link the following holds.\\
 \textup{(a)} $f(S,T)\ge s+t-2$ if $s\le1$ or $t\le1$.\\
 \textup{(b)} $\varphi\le\frac14$ and $\varphi\le E-1$, and $\gamma$ is finite.\\
 \textup{(c)} If the link is regular, or all its degrees are at most~$\kappa$, then $\varphi=0$ and $\gamma=1$.\\
@@ -1147,11 +1148,11 @@ Now let the cost be $\varphi>0$. There is a function $\tau_0$ on the pairs witho
 
 In all cases the mass of the conflicts falls by at least~$E$: those between $M$ and $Q$ disappear, and those with other rows do not grow, by the sums. Here $E\ge1$, also for a complete link. The neighbours of a label in the merged rows do not gain mass. Every label of $M$ and $Q$ occurs in a pair, so linked rows stay linked, and a component stays one component.
 
-\emph{All merges.} The merges do not involve $R$ and are chosen before a label of~$R$. Let $c$ be a component of $G-R$ with $n_c$ rows and conflicts of mass $e_c$ before the merges, and let $m_c$ and $t_c(x)$ be as in the proof of Theorem~\FR.2, also before the merges. Let a label $x$ of $R$ be chosen. We apply (\FR.2) to all merges in~$c$, beginning with the set $D$ of the neighbours of $x$ in~$c$. At the end the deleted labels have mass at most $t_c(x)+\Phi_c\le1$, and Lemma~\FR.3 applies. We show that $c$ still has transversals of mass at least $2^{g_c-t_c(x)}$ with $g_c\ge\frac12m_c$. The rest is the proof of Theorem~\FR.2.
+\emph{All merges.} The merges do not involve $R$ and are chosen before a label of~$R$. Let $c$ be a component of $G-R$ with $n_c$ rows and conflicts of mass $e_c$ before the merges. For a label $x$ of $R$ let $t_c(x)$ be the mass of its neighbours in $c$ after the merges, and $m_c=\sum_x\mu(x)t_c(x)$. This is at most the same sum before the merges. Let a label $x$ of $R$ be chosen. We apply (\FR.2) to all merges in~$c$, beginning with the set $D$ of the neighbours of $x$ in~$c$. At the end the deleted labels are the neighbours of $x$ and labels of mass at most $\Phi_c$, together at most $t_c(x)+\Phi_c\le1$, and Lemma~\FR.3 applies. We show that $c$ still has transversals of mass at least $2^{g_c-t_c(x)}$ with $g_c\ge\frac12m_c$. The rest is the proof of Theorem~\FR.2.
 
-If $c$ ends with at most three rows, we use Lemma~\FR.3(a). In each merge the number of rows minus the mass of the conflicts grows by at least $E-1$. This pays for the factor $2^{1-E}$ in the fourth line, and for the loss in the last line, because $\varphi\le E-1$. So we may take $g_c=n_c-e_c$, and $2e_c+m_c\le2n_c$.
+If $c$ ends with at most three rows, we use Lemma~\FR.3(a). In each merge the number of rows minus the mass of the conflicts grows by at least $E-1$. This pays for the factor $2^{1-E}$ in the fourth line, and for the loss in the last line, because $\varphi\le E-1$. So we may take $g_c=n_c-e_c$, and $2e_c+m_c\le2n_c$, because this holds before the merges.
 
-If $c$ ends as a tree with more rows, no factor occurs, and Lemma~\FR.3(b) gives $g_c=1-\Phi_c$. By the condition on~$R$, $m_c=\sum_x\mu(x)t_c(x)\le2(1-\Phi_c)$.\pmark
+If $c$ ends as a tree with more rows, no factor occurs, and Lemma~\FR.3(b) gives $g_c=1-\Phi_c$. By the condition on~$R$, $m_c\le2(1-\Phi_c)$.\pmark
 
 One can also first merge pairs of rows by Lemma~\FR.5, along any links that have a function $\tau$, and then apply the theorem to the graph~$G'$: we have $Z(G)\ge Z(G')$, and the proof holds for all positive masses. Only the statement for $d\le3$ in Table~6.1 needs labels of equal mass.
 
@@ -1680,9 +1681,9 @@ Two companion papers choose the labels at random and count the rows whose label 
 The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 9}
+\subsection*{Changes in version 10}
 
-Section~8.5 is new: rows that are blocked in at most $d$ labels can be removed one at a time (Theorem~8.8, proved in Lean). The changes in earlier versions are listed there.
+Theorem~6.6 is now proved in Lean, so all results in Table~1.1 are. The condition on the arbitrary row is stated after the merges, which is slightly weaker than before. In the abstract of versions~4 to~9 a condition was missing: if the conflicts lie in $n$ pieces of $2d$ labels, each piece must be contained in a $d$-regular graph or satisfy one of two other conditions. Theorem~4.1 and its Lean proof have always had these conditions. The written proof for $d/10$ (Section~3) is now in the repository. The repository lists the changes in earlier versions.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -2080,7 +2081,7 @@ New in version~5 are the following theorems, again with the same three axioms. T
 \lean{four_weighted_rows}, \lean{four_weighted_rows_eq_iff}; also \lean{five}, \lean{six} & the same, weights\\
 \end{leantable}
 
-The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The README of the repository says which outside checkers have been run. Theorem~6.6 and Lemmas~6.5 and~6.7 are not in Lean. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
+The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The README of the repository says which outside checkers have been run. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
 
 \textbf{Added in versions~6 and~7.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
 
@@ -2100,15 +2101,20 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 
 \textbf{Added in version~9.} Theorem~8.8 is \lean{CoreRows.bound_of_core}, and its last claim is \lean{CoreRows.blocked_le}. The remark after it, which combines it with Theorems~6.2 and~9.1, is not in Lean as a statement of its own.
 
+The ring has exactly $2d^n$ independent transversals, every label lies in $d^{n-1}$ of them, and there are two components: \lean{RingExamples.ring_count}, \lean{ring_count_through} and \lean{ring_reachable}.
+
+\textbf{Added in version~10.} Theorem~6.6 is \lean{MergeDense.bound_of_merges}. It allows every merge by a function $\tau$ that satisfies the conditions in the proof, along any link. That the links in Table~6.1 have such functions is \lean{merge_of_complete}, \lean{merge_of_regular}, \lean{merge_of_le} (third line), \lean{merge_of_cut} and \lean{merge_of_le_three} (fourth line) and \lean{merge_of_dense} (last line). Lemma~6.5 is contained in \lean{count_merge}, and the inequalities of Lemma~6.7 are \lean{cut_min}, \lean{cut_of_eq}, \lean{cut_of_le} and \lean{cut_two_rpow}. In Lean the fourth line may also be used in trees, at cost $E-1$; by Lemma~6.7(b) this is never less than $\varphi$. Not in Lean as statements of their own are the remark that the condition on $R$ may be checked before the merges, for which Lean has the step for one merge (\lean{nbr_update_le}), and the examples in Section~6.4.
+
 The Lean proof of Theorem~7.4 follows Appendix~B. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
 
-All results in Table~1.1 except Theorem~6.6, and Theorem~E.1, are in Lean.
+All results in Table~1.1, and Theorem~E.1, are in Lean.
 
 \noindent\begin{minipage}{\linewidth}\small
 \begin{verbatim}
 git clone https://github.com/Sinity/independent-transversals
 cd independent-transversals
 lake exe cache get && lake build      # prints the axiom report
+(cd lean-few-rows && lake build)      # Theorem 9.1
 lake comparator --config comparator.json
 \end{verbatim}
 \end{minipage}
