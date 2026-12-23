@@ -16,6 +16,7 @@ public import OneFreeRow
 public import AverageDegree
 public import NoOverlap
 public import NestedHalves
+public import CoreRows
 public import TwinHalves
 public import WeakLinks
 public import ShortRows
@@ -46,6 +47,8 @@ their definitions, in `Challenge.lean`.
 * `NoOverlap`: the count `2 * d ^ n` if neighbours of a label in different rows are adjacent.
 * `NestedHalves`: the count `2 * d ^ n` if all but at most seven rows split into halves with nested
   neighbourhoods.
+* `CoreRows`: rows in which at most `d` labels are blocked can be removed one at a time; the count
+  `2 * d ^ n` for the components of the rest gives it for the whole graph.
 * `TwinHalves`: the count `2 * d ^ n` if the rows without a twin half form at most two groups joined
   by dense links.
 * `WeakLinks`: a bound for blocks of rows with weak links between them, and the count `2 * d ^ n`
@@ -143,6 +146,9 @@ their definitions, in `Challenge.lean`.
 #print axioms WeakLinks.small_groups
 -- Nested halves, short rows
 #print axioms NestedHalves.nested_halves
+-- Removing rows
+#print axioms CoreRows.bound_of_core
+#print axioms CoreRows.blocked_le
 #print axioms ShortRows.short_rows
 #print axioms ShortRows.through_every_label
 -- Two labels in every row

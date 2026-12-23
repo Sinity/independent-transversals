@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 8}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 9}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -229,7 +229,7 @@ Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW}
 gave the ring as an example with equality \cite[Example 17]{CHKW}. They conjectured that it is the only one for $n\ge3$, and proved both conjectures for $n=3$. They also proved the general lower bound
 $(2d)^{n(1/2-1/(4d-2))}$. The conjecture is open.
 
-This paper proves a weaker bound for all graphs, and the conjectured bound under conditions on the pattern of conflicts. The conflicts may be confined to small pieces (Section~4). The strong links between rows may form a forest (Section~5), also with one arbitrary row added (Section~6). All links may be weak (Section~7). Section~8 treats four special shapes, and Section~9 at most seven rows.
+This paper proves a weaker bound for all graphs, and the conjectured bound under conditions on the pattern of conflicts. The conflicts may be confined to small pieces (Section~4). The strong links between rows may form a forest (Section~5), also with one arbitrary row added (Section~6). All links may be weak (Section~7). Section~8 treats four special shapes and the removal of rows, and Section~9 at most seven rows.
 
 \subsection*{1.1\quad Results and their status}
 
@@ -259,6 +259,7 @@ every row has $d$ labels such that these are independent & Thm.~8.1 & \SL\\
 in all but seven rows the neighbourhoods are nested within two halves & Thm.~8.4 & \SL\\
 neighbours of a label in different rows are adjacent & Thm.~8.5 & \SL\\
 every row is linked to at most two others; average degree at most $d$ in each row & Thm.~8.7 & \SL\\
+rows can be removed one at a time, each blocked in at most $d$ labels, such that the bound holds for the components of the rest & Thm.~8.8 & \SL\\
 \midrule
 $\IT(G)\ge2d^n$ for $n=4,5,6,7$; equality only for the ring & Thm.~9.1 & \SL\\
 $N_xN_y\ge d^{2n-2}$ for labels in different rows, $n\le4$ & Thm.~6.4 & \SL\\
@@ -1538,6 +1539,24 @@ a negative $t_k$ is followed by some $t_{k+1}\ge-t_k$, and the two matrices are 
 We found no earlier version of the average form for $n\ge4$.
 
 
+\subsection*{8.5\quad Removing rows one at a time}
+
+Some rows can be left out of the graph, and then the conjecture need only be proved for what remains.
+
+\thm{8.8}{CoreRows.bound_of_core, blocked_le}
+Let $G$ have $n$ rows of at least $2d$ labels. Remove rows one at a time. A row may be removed if every choice of one label from each remaining row blocks at most $d$ of its labels. Suppose that at least one row is left over, and that $\IT(C)\ge2d^{|C|}$ for every component $C$ of the graph on the rows left over, where two rows are joined if there is a conflict between them. Then $\IT(G)\ge2d^n$.
+
+A choice blocks at most $d$ labels of a row if the numbers $D_j$ add up to at most $d$, where $D_j$ is the largest number of neighbours that a label of the remaining row $j$ has in this row.\upr
+
+No bound on the degrees is assumed.
+
+\pf Different components have no conflicts, so their numbers multiply, and the rows left over have at least $\prod_C2d^{|C|}\ge2d^m$ independent transversals, where $m\ge1$ is their number. Put the other rows back in the reverse order. Each time, every independent transversal of the rows present blocks at most $d$ labels of the new row, so it extends in at least $2d-d=d$ ways. The last claim is clear.\pmark
+
+Let now all rows have $2d$ labels and all degrees be at most $d$. Then a row may be removed if it is linked to at most one remaining row. Remove such rows as long as there are any, but keep the last row of each component. By Theorems~6.2 and~9.1 the conjecture holds for $G$ if every component that is left has at most seven rows or contains a row whose removal leaves a forest of rows, as in a cycle of rows. This combination has only the written proof given here; the theorems used are in Lean. Rows with several links can be removed too, if the numbers $D_j$ are small enough.
+
+\lead{Earlier work.} The step for a row with one link is due to science-prince, and so is the bound if every component of the graph of rows has at most one cycle, with the cases of equality (\cite{SPa}, \lean{PROGRESS.md}, written proof). Their theorem on cactus graphs contains this case.
+
+
 \stitle{9}{At most seven rows}
 
 For at most five rows the conjecture was known: \cite{CHKW} for $n\le3$ and BeiningWu \cite{BW} for $n=4$ and $n=5$. science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and showed for $n=4$ and $n=5$ that only the ring attains the bound. The cases $n=6$ and $n=7$ are ours; we know of no earlier proof (search of 23~December 2026). We have published them with a separate note \cite{SR}, which prints BeiningWu's proofs for $n=4$ and $n=5$; the first needs no computer. We prove the cases $n=4,5,6,7$ here by one method, without using the earlier proofs.
@@ -1661,9 +1680,9 @@ Two companion papers choose the labels at random and count the rows whose label 
 The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 8}
+\subsection*{Changes in version 9}
 
-Section~6.4 is new: two rows can be merged along dense links, under conditions, also if one row is arbitrary (Theorem~6.6, Lemmas~6.5 and~6.7, with written proofs). The earlier work of Section~6 is now in Section~6.5. What was called a free row is now called an arbitrary row. Two companion papers are cited \cite{CR,R}. The changes in earlier versions are listed there.
+Section~8.5 is new: rows that are blocked in at most $d$ labels can be removed one at a time (Theorem~8.8, proved in Lean). The changes in earlier versions are listed there.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -2065,6 +2084,7 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 
 \textbf{Added in versions~6 and~7.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
 
+
 \begin{leantable}
 \lean{seven_rows}, \lean{seven_rows_eq_iff} & Theorem 9.1, $n=7$\\
 \lean{seven_weighted_rows}, \lean{..._eq_iff} & the same, weights\\
@@ -2077,6 +2097,8 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 \lean{NestedHalves.nested_halves}$^{*}$ & Theorem 8.4\\
 \lean{TwoChoices.two_choices}$^{*}$, \lean{two_solutions}$^{*}$ & Theorem E.1\\
 \end{leantable}
+
+\textbf{Added in version~9.} Theorem~8.8 is \lean{CoreRows.bound_of_core}, and its last claim is \lean{CoreRows.blocked_le}. The remark after it, which combines it with Theorems~6.2 and~9.1, is not in Lean as a statement of its own.
 
 The Lean proof of Theorem~7.4 follows Appendix~B. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
 
