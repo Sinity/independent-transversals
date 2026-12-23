@@ -29,24 +29,7 @@
     "RowsWithoutConflicts.not_ineqD",
     "RowsWithoutConflicts.no_polynomial"
   ],
-  "definition_names": [
-    "RowsWithoutConflicts.clearRows",
-    "RowsWithoutConflicts.prob",
-    "RowsWithoutConflicts.IsRows",
-    "RowsWithoutConflicts.mean",
-    "RowsWithoutConflicts.noConflict",
-    "RowsWithoutConflicts.rowLoad",
-    "RowsWithoutConflicts.load",
-    "RowsWithoutConflicts.LoadLeHalf",
-    "RowsWithoutConflicts.IsSimple",
-    "RowsWithoutConflicts.link",
-    "RowsWithoutConflicts.PairCondition",
-    "RowsWithoutConflicts.rowGraph",
-    "RowsWithoutConflicts.conflicts",
-    "RowsWithoutConflicts.conflictProb",
-    "RowsWithoutConflicts.genPoly",
-    "RowsWithoutConflicts.IneqD"
-  ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

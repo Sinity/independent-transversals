@@ -52,4 +52,4 @@ Theorems 7.1, 7.2 and 7.3 and Lemma 7.4 are not in Lean.
 
 With Mathlib already compiled, the build took two and a half minutes on our computer, with up to 12 GB of memory in use when several certificates were checked at once. It ends with the axiom report of `RowsWithoutConflicts.lean`. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. [`Challenge.lean`](Challenge.lean) has the same definitions and statements with `sorry`, as the input for Comparator.
 
-The proofs are checked by Lean's own kernel. Independent checkers have not been run yet. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 26 theorems, with everything they depend on, and so did Comparator with Lean's own kernel. The proofs were written by AI agents, and no person has reviewed them.
