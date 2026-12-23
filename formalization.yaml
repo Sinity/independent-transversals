@@ -55,7 +55,7 @@ sources:
     type: paper
     relationship: background
     id: "https://arxiv.org/abs/2008.00775"
-    note: "The bound 2^(-n) when the loads are at most 1/4 on average."
+    note: "The bound 2^(-n) when the loads are at most 1/4 on average. The same induction gives 2^(1-n) (Proposition 2 of the paper)."
 status:
   scope: >-
     The four theorems in comparator.json, stated in LocalLemmaChallenge.lean.

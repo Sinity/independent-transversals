@@ -16,7 +16,7 @@ All statements are in `Check.lean`, in the terms of Mathlib, without unproved hy
 - `rainbowMatchings_uniform`, `rainbowMatchings_two`: in a multigraph of maximum degree at most *D* ≥ 2 with *n* colours, each on at least 4(*D* − 1) edges, there are at least ((*D* − 1)/10)ⁿ matchings with one edge of each colour, and at least 2ⁿ⁺¹ for *D* = 2. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex. Without loops this is the usual notion of a matching. For the existence of one matching 2*D* edges of each colour are enough (Aharoni, Berger and Meshulam).
 - `prob_ge_of_atoms`, `exists_local_lemma_two_pow`, `exists_listColourings_two_mul_pow`: a version for fixed *d*, and two bounds under stronger assumptions. They are not used in the paper and not best possible in general.
 
-Propositions 2, 3 and 6 of the paper (the limits 1/4 and 1/2) have written proofs and are not in Lean.
+Propositions 2, 3 and 6 of the paper (the limits 1/4 and 1/2) have written proofs and are not in Lean here. For variables with finitely many values, Proposition 2 is proved in Lean in [`lean-free-rows`](https://github.com/Sinity/independent-transversals/tree/master/lean-free-rows) of the project Independent transversals, as the case *m* = *n* of `choose_le_of_average_load`.
 
 ## Proof
 

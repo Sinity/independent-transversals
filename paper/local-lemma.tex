@@ -211,11 +211,11 @@ The bound does not depend on the distributions, on the number of values or on th
 
 \fig{2}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
 \filldraw[draw=white,fill=jade!55,line width=.8pt] (0.00,13) rectangle (47.58,21);
-\node[text=ink] at (23.79,17) {at least $2^{-n}$};
+\node[text=ink] at (23.79,17) {at least $2^{1-n}$};
 \filldraw[draw=white,fill=warm,line width=.8pt] (47.58,13) rectangle (118.00,21);
 \node[text=clay] at (82.79,17) {can be $0$};
 \filldraw[draw=white,fill=jade!55,line width=.8pt] (0.00,0) rectangle (47.58,8);
-\node[text=ink] at (23.79,4) {at least $2^{-n}$};
+\node[text=ink] at (23.79,4) {at least $2^{1-n}$};
 \filldraw[draw=white,fill=jade,line width=.8pt] (47.58,0) rectangle (95.16,8);
 \node[text=white] at (71.37,4) {at least $40^{-n}$};
 \filldraw[draw=white,fill=warm,line width=.8pt] (95.16,0) rectangle (118.00,8);
@@ -229,14 +229,14 @@ The bound does not depend on the distributions, on the number of values or on th
 \end{tikzpicture}}{What a bound $s$ on the loads guarantees. Top: the \emph{average} load $\mathbb E\,\ell_i(X_i)$ of every variable is at most $s$. Bottom: \emph{every} load is at most~$s$. For arbitrary distributions the dark part is new.}
 
 \parttitle{2}{Averages stop at one quarter}
-The following argument is due to Wanless and Wood~\cite[Corollary~10]{3}, who state it for graphs. It adds one variable at a time.
+The following argument is due to Wanless and Wood~\cite[Corollary~10]{3}, who state it for graphs and with the bound $2^{-n}$. It adds one variable at a time.
 
-\stmt[clay]{PROPOSITION 2} If $\,\mathbb E\,\ell_i(X_i)\le\frac14$ for every $i$, then $\free\ge2^{-n}$.\upr
+\stmt[clay]{PROPOSITION 2} If $\,\mathbb E\,\ell_i(X_i)\le\frac14$ for every $i$, then $\free\ge2^{1-n}$.\upr
 \pf For a set $S$ of indices let $Q(S)$ be the probability that the variables $X_j$ with $j\in S$ have no conflict among themselves. We show $Q(S\cup\{i\})\ge\frac12Q(S)$ for $i\notin S$, by induction on~$|S|$. Let $p_{ij}$ be the probability that $X_i$ and $X_j$ are in conflict. If $S$ is free of conflicts and $S\cup\{i\}$ is not, then $X_i$ is in conflict with some $X_j$, $j\in S$, and $S\setminus\{j\}$ is free of conflicts. These two events are independent. Hence
 \[
 Q(S\cup\{i\})\ \ge\ Q(S)-\sum_{j\in S}p_{ij}\,Q(S\setminus\{j\})\ \ge\ Q(S)\Bigl(1-2\sum_{j\in S}p_{ij}\Bigr)\ \ge\ \tfrac12\,Q(S).
 \]
-The second step is the induction hypothesis $Q(S\setminus\{j\})\le2Q(S)$, and the third is $\sum_jp_{ij}=\mathbb E\,\ell_i(X_i)\le\frac14$.\pmark
+The second step is the induction hypothesis $Q(S\setminus\{j\})\le2Q(S)$, and the third is $\sum_jp_{ij}=\mathbb E\,\ell_i(X_i)\le\frac14$. One variable has $Q=1$, so $n-1$ steps are enough.\pmark
 
 Could a better factor than $\frac12$ help? With a factor $\beta$ and average loads at most $s$, the induction needs $1-s/\beta\ge\beta$, that is, $s\le\beta(1-\beta)$. The right side is never larger than $\frac14$. This is not a weakness of the proof. Groenland, Kaiser, Treffers and Wales~\cite{4} found examples in which the same recursion runs down to zero. In our language they look like this.
 
@@ -481,9 +481,9 @@ Lean~4 with Mathlib has checked the following statements completely. Theorem~4 a
 \lean{listColourings_uniform}, \lean{listColourings_four}&Theorem 7\\
 \lean{rainbowMatchings_uniform}, \lean{rainbowMatchings_two}&Theorem 8\\
 \end{leantable}
-The others are stated in \lean{Check.lean} in the terms of Mathlib and depend only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}. The file contains three more statements that are not used here, among them a version of Theorem~1 for a fixed~$d$.
+The others are stated in \lean{Check.lean} in the terms of Mathlib and use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}. The file contains three more statements that are not used here, among them a version of Theorem~1 for a fixed~$d$.
 
-\textbf{Not in Lean.} Propositions 2, 3 and~6 have written proofs. So has the form of Theorem~7 with $\sum1/|L(w)|$. All results of others are quoted.
+\textbf{Not in Lean.} Propositions 2, 3 and~6 have written proofs. So has the form of Theorem~7 with $\sum1/|L(w)|$. For finitely many values Proposition~2 is in Lean in the repository of~\cite{1} (\lean{lean-free-rows}, \lean{choose_le_of_average_load} with $m=n$). All results of others are quoted.
 
 \textbf{Where the formal proof differs.} It follows Section~3, with a cruder bound for the variance.
 
