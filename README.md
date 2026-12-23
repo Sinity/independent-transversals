@@ -14,7 +14,7 @@ The ring attains 2*d*<sup>*n*</sup>: each chosen vertex "points" to the neighbou
 
 All starred statements are restated with their definitions in [`Challenge.lean`](Challenge.lean), the input for Comparator. The others are proved in the same build and covered by the axiom report printed by [`IndependentTransversals.lean`](IndependentTransversals.lean).
 
-The complete project, including the finite checks, compiles with Lean and Mathlib 4.37.1, and all theorems in the axiom report use only the three standard axioms. The independent checker NanoDa has accepted the proofs of all 21 starred statements, with everything they depend on and these three axioms only. The runs of con-ron and Comparator on this version have not finished yet; their results will be added here.
+The complete project, including the finite checks, compiles with Lean and Mathlib 4.37.1, and all theorems in the axiom report use only the three standard axioms. The independent checkers NanoDa and con-ron have both accepted the proofs of all 21 starred statements, with everything they depend on and these three axioms only. The run of Comparator on this version has not finished yet; its result will be added here.
 
 | Lean name | Statement |
 |---|---|
