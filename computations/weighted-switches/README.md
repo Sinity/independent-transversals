@@ -12,4 +12,6 @@ Cameron-Lyons reduced the counting conjecture to an inequality between weighted 
 
     python3 check.py
 
-It needs a few seconds and only the standard library. `python3 check.py 5 39 39 200` gives a graph with 991 parts and the quotient 1.038. The result is not in Lean.
+It needs a few seconds and only the standard library. `python3 check.py 5 39 39 200` gives a graph with 991 parts and the quotient 1.038. The computation is not in Lean. That H2 is false is also proved in Lean, with a larger graph, in [`lean-not-h2`](../../lean-not-h2/).
+
+**The weaker inequality.** The reduction uses H2 only through ∑<sub>*f*</sub> (*t*<sup>2</sup>(*n* − *K*)(*n* − *K* − 1) − *K*(*K* − 1)) *t*<sup>*K*</sup> ≥ 0. For small *t* this needs 2*N*<sub>1</sub> ≤ *n*(*n* − 1)*N*<sub>0</sub>, where *N*<sub>0</sub> counts the choices without an edge. The program also prints the quotient of the two sides: 0.9766 for the graph with 975 parts, where the condition holds, and 1.0119 for the one with 991 parts, where it fails. The Lean proof refutes this inequality too.

@@ -9,7 +9,7 @@ the part of d - 1 a chain of b rows. So there are n = c + 1 + 2d(1 + a + b) rows
 
 A choice takes one label from every row. N0 and N1 count the choices with no conflict and with
 exactly one, and S counts the triples (choice without conflict, row, label of this row with exactly
-one neighbour in the choice). README.md explains why 2 d N1 > (n - 1) S refutes H2.
+one neighbour in the choice). README.md explains why 2 d N1 > (n - 1) S refutes H2, and 2 N1 > n (n - 1) N0 a weaker inequality.
 All numbers are integers, and only the standard library is used.
 """
 import sys
@@ -116,6 +116,9 @@ def main():
     left, right = 2 * d * n1, (n - 1) * s
     print(f"n = {n}, d = {d}: 2 d N1 / ((n - 1) S) = {left * 10**6 // right / 10**6}")
     print("H2 is false for all small t" if left > right else "no violation at the lowest power of t")
+    left, right = 2 * n1, n * (n - 1) * n0
+    print(f"2 N1 / (n (n - 1) N0) = {left * 10**6 // right / 10**6:.6f}")
+    print(f"the weaker inequality {'is false' if left > right else 'holds'} at the lowest power of t")
     print("N0 >= 2 d^n, as conjectured" if n0 >= 2 * d**n else "N0 < 2 d^n")
 
 
