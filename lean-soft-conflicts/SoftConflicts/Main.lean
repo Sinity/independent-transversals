@@ -121,7 +121,8 @@ theorem eq_of_distance_nonpos {c c' : R → R → V → V → ℝ} (h : distance
     le_antisymm (by unfold distance at h; linarith)
       (sum_nonneg fun i _ => sum_nonneg fun j _ => h0 i j)
   ext i j a b
-  have h2 := (sum_eq_zero_iff_of_nonneg fun i _ => sum_nonneg fun j _ => h0 i j).mp h1 i (mem_univ i)
+  have h2 := (sum_eq_zero_iff_of_nonneg fun i _ => sum_nonneg fun j _ => h0 i j).mp h1 i
+    (mem_univ i)
   have h3 := (sum_eq_zero_iff_of_nonneg fun j _ => h0 i j).mp h2 j (mem_univ j)
   have h4 := (expect_eq_zero_iff_of_nonneg fun a _ =>
     expect_nonneg fun b _ => abs_nonneg _).mp h3 a (mem_univ a)

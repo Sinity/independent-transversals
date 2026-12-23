@@ -44,8 +44,8 @@ def IsRing (G : SimpleGraph (Fin n × Fin (2 * d))) : Prop :=
 
 /-- **The ring bound for soft conflicts.** Let `n ≥ 3`, let every label have at most `d` neighbours
 in other rows, and let `0 ≤ u ≤ 1 / 220` and `s = √(1 - u)`. Then the sum of
-`(1 - u) ^ (number of conflicts)` over all choices is at least `d ^ n * ((1 + s) ^ n + (1 - s) ^ n)`.
-For `u > 0` equality holds exactly for the rings. -/
+`(1 - u) ^ (number of conflicts)` over all choices is at least
+`d ^ n * ((1 + s) ^ n + (1 - s) ^ n)`. For `u > 0` equality holds exactly for the rings. -/
 theorem ring_bound (G : SimpleGraph (Fin n × Fin (2 * d))) (hn : 3 ≤ n) (hd : 1 ≤ d)
     (degree : ∀ v, {w | w.1 ≠ v.1 ∧ G.Adj v w}.ncard ≤ d) (u : ℝ) (h0 : 0 ≤ u) (h1 : u ≤ 1 / 220) :
     d ^ n * ((1 + √(1 - u)) ^ n + (1 - √(1 - u)) ^ n) ≤ total G u ∧

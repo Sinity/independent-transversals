@@ -1,0 +1,15 @@
+{
+  "challenge_module": "SoftConflictsChallenge",
+  "solution_module": "Check",
+  "theorem_names": [
+    "SoftConflictsCheck.ring_bound",
+    "SoftConflictsCheck.log_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

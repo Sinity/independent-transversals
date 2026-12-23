@@ -76,7 +76,8 @@ theorem inv_sqrt_bounds (h0 : 0 ≤ u) (h1 : u ≤ 1 / 100) :
   · rw [div_le_iff₀ hs0]
     refine le_of_sq_le_sq ?_ (by positivity)
     rw [mul_pow, hq]
-    have : 0 ≤ u ^ 3 * (1 / 24 - 109 * u / 192 - 43 * u ^ 2 / 192 - 5 * u ^ 3 / 36 - u ^ 4 / 9) := by
+    have : 0 ≤ u ^ 3 *
+        (1 / 24 - 109 * u / 192 - 43 * u ^ 2 / 192 - 5 * u ^ 3 / 36 - u ^ 4 / 9) := by
       refine mul_nonneg h3 ?_
       have h2 : u ^ 2 ≤ u := by nlinarith
       have h3' : u ^ 3 ≤ u := by nlinarith
@@ -146,7 +147,8 @@ theorem le_log_ends (h0 : 0 ≤ u) (h1 : u ≤ 1 / 100) :
     (f := fun x => third x - x / 4 - 3 * x ^ 2 / 32 - log (1 - x) / 2 -
       (x / 4 + 5 * x ^ 2 / 32 + x ^ 3 / 9))
     (f' := fun x => ((-1 / (2 * √(1 - x))) / 2 / big x + 1 / 4 + 3 * (2 * x) / 32) - 1 / 4 -
-      3 * (2 * x) / 32 - -1 / (1 - x) / 2 - (1 / 4 + 5 * (2 * x) / 32 + 3 * x ^ 2 / 9)) ?_ ?_ ?_ h0 h1
+      3 * (2 * x) / 32 - -1 / (1 - x) / 2 - (1 / 4 + 5 * (2 * x) / 32 + 3 * x ^ 2 / 9))
+    ?_ ?_ ?_ h0 h1
   · have hs : 0 < √(1 - u) := by linarith [le_sqrt_one_sub h1]
     rw [log_div (big_pos u).ne' hs.ne', log_sqrt (by linarith)]
     unfold third at key

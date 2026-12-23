@@ -11,7 +11,7 @@ There are *n* ≥ 3 rows of 2*d* labels, *d* ≥ 1, and one label is chosen from
 | Theorem 1.1 | `SoftConflictsCheck.ring_bound` | Two labels are in conflict if they are adjacent in a graph, and every label has at most *d* neighbours in other rows. For 0 ≤ *u* ≤ 1/220 the sum of (1 − *u*)<sup>number of conflicts</sup> over all choices is at least *d*<sup>*n*</sup>((1 + *s*)<sup>*n*</sup> + (1 − *s*)<sup>*n*</sup>). For *u* > 0 equality holds if and only if the graph is a ring. |
 | Theorem 1.2 | `SoftConflictsCheck.log_bound` | A stronger inequality for conflicts with values in [0, 1] and 0 ≤ *u* ≤ 1/100, with explicit gains for missing conflicts and for the distance from conflicts between halves of rows. |
 
-[`Check.lean`](Check.lean) contains both statements, written with Mathlib definitions only, and prints the axioms they use. Edges inside a row are allowed in `ring_bound` and play no role.
+[`Check.lean`](Check.lean) contains both statements, written with Mathlib definitions only, and prints the axioms they use. [`SoftConflictsChallenge.lean`](SoftConflictsChallenge.lean) has the same definitions and the statements with `sorry`, as the input for Comparator. Edges inside a row are allowed in `ring_bound` and play no role.
 
 ## Files
 
@@ -21,7 +21,8 @@ In `SoftConflicts`: `Statement` has the statement for graphs with the constant a
 
     lake exe cache get
     lake build
+    lake comparator --config comparator.json
 
-The build ends with the axiom report. Both theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no `native_decide`.
+The build ends with the axiom report. Both theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `native_decide`, and no `sorry` outside `SoftConflictsChallenge.lean`.
 
 The proofs are checked by Lean's own kernel. No independent checker has been run on this project. The proofs were written by AI agents, and no person has reviewed them.

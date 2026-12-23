@@ -46,8 +46,8 @@ def IsRing (G : SimpleGraph (Fin n × Fin (2 * d))) : Prop :=
       (σ j = i ∧ (p j b).1 = true ∧ (p i a).1 = false)
 
 /-- The ring bound up to `u₀`: if `n ≥ 3` and every label has at most `d` neighbours in other rows,
-then `total G u` is at least the value of the ring for `0 ≤ u ≤ u₀`, and for `0 < u ≤ u₀` it is equal
-to it exactly for the rings. -/
+then `total G u` is at least the value of the ring for `0 ≤ u ≤ u₀`, and for `0 < u ≤ u₀` it is
+equal to it exactly for the rings. -/
 def RingBound (u₀ : ℝ) : Prop :=
   ∀ (n d : ℕ) (G : SimpleGraph (Fin n × Fin (2 * d))), 3 ≤ n → 1 ≤ d →
     (∀ v, {w | w.1 ≠ v.1 ∧ G.Adj v w}.ncard ≤ d) → ∀ u : ℝ, 0 ≤ u → u ≤ u₀ →

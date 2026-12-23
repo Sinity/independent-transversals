@@ -26,7 +26,8 @@ variable {R : Type*} [Fintype R] {link : R → R → Prop}
 theorem exists_closed (hs : ∀ r s, link r s → link s r) (hi : ∀ r, ¬link r r)
     (hd : ∀ r, (univ.filter (link r)).card ≤ 2) {A : Finset R} (hA : A.Nonempty) :
     ∃ (m : ℕ) (f : ℕ → R), 0 < m ∧ (∀ i < m, ∀ j < m, f i = f j → i = j) ∧ (∀ i < m, f i ∈ A) ∧
-      (∀ i, i + 1 < m → link (f i) (f (i + 1))) ∧ ∀ i < m, ∀ s ∈ A, link (f i) s → ∃ j < m, s = f j ∧
+      (∀ i, i + 1 < m → link (f i) (f (i + 1))) ∧
+      ∀ i < m, ∀ s ∈ A, link (f i) s → ∃ j < m, s = f j ∧
         (j = i + 1 ∨ i = j + 1 ∨ (i = 0 ∧ j + 1 = m) ∨ (j = 0 ∧ i + 1 = m)) := by
   let P : ℕ → Prop := fun m => ∃ f : ℕ → R, 0 < m ∧ (∀ i < m, ∀ j < m, f i = f j → i = j) ∧
     (∀ i < m, f i ∈ A) ∧ ∀ i, i + 1 < m → link (f i) (f (i + 1))

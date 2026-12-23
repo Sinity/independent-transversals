@@ -313,7 +313,8 @@ theorem two_labels_le (h0 : 0 ≤ u) (h1 : u ≤ 2 / 5) {S : Finset R} {k l : R}
         exact mul_le_mul_of_nonneg_left this (mul_nonneg (hf _) (hg _))
     _ = (𝔼 a, f a) * 𝔼 x : R → V, g (x l) * weight Q.c u (S.erase k) x := by
         rw [expect_split k (fun a x => f a * (g (x l) * weight Q.c u (S.erase k) x))
-          fun a b x => by simp only [weight_update (notMem_erase k S), Function.update_of_ne hkl.symm]]
+          fun a b x => by simp only
+            [weight_update (notMem_erase k S), Function.update_of_ne hkl.symm]]
         simp only [← mul_expect, ← expect_mul]
     _ ≤ (𝔼 a, f a) * ((1 + u) * (𝔼 a, g a) * ((1 + u) * mean Q.c u S)) := by
         refine mul_le_mul_of_nonneg_left ((Q.label_le h0 h1 hl' hg).trans ?_) hf'

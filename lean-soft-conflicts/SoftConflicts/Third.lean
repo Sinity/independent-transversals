@@ -208,7 +208,8 @@ theorem pairWeight_bounds (h0 : 0 ≤ u) (h1 : u ≤ 1 / 100) (i j : R) (a b : V
             weight Q.c u S x := expect_le_expect fun x _ => by
             refine mul_le_mul_of_nonneg_right ?_ (hw x)
             refine (prod_le_second S (fun k => u * Q.c i k a (x k)) (fun k => u * Q.c j k b (x k))
-              (fun k => mul_nonneg h0 (Q.nonneg _ _ _ _)) (fun k => mul_nonneg h0 (Q.nonneg _ _ _ _))
+              (fun k => mul_nonneg h0 (Q.nonneg _ _ _ _))
+              (fun k => mul_nonneg h0 (Q.nonneg _ _ _ _))
               (fun k => sub_nonneg.mp (Q.factor_nonneg hu1 _ _ _ _))
               (fun k => sub_nonneg.mp (Q.factor_nonneg hu1 _ _ _ _))).trans (le_of_eq ?_)
             simp only [mul_sum, sum_div, mul_add, t, p]
