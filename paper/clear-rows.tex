@@ -1,0 +1,1453 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\cthm}[1]{\stmt[lacquer]{THEOREM #1}\gdef\@endtag{\textcolor{lacquer}{\sffamily computer certificate, not in Lean}}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Clear rows: a counting conjecture for independent transversals},pdfsubject={Lower bounds for the expected number of sets of clear rows},pdfkeywords={independent transversals, counting, stability, matching polynomial, Chebyshev polynomial, list colouring, Lean}}
+\field{GRAPH THEORY}\version{Version 4}\paperdate{23 December 2026}
+\shorttitle{Clear rows}
+\footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:5]{Small $m$}\slashsep\hyperref[sec:6]{The structure}\slashsep\hyperref[sec:13]{What is open}}
+\setlength{\bibwidth}{3.6em}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\SL}{\textcolor{jade}{\sffamily\bfseries Lean}}
+\newcommand{\SH}{\textcolor{clay}{\sffamily\bfseries Hand}}
+\newcommand{\SC}{\textcolor{lacquer}{\sffamily\bfseries Computer}}
+\newcommand{\hand}{\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}}
+\newcommand{\Cm}[1]{(\mathrm C_{#1})}
+\newcommand{\rowbar}[8]{% x, y, three widths, three labels: weight, field, weight
+  \fill[jade!35] (#1,#2-.24) rectangle ++(#3,.48);
+  \fill[clay!35] (#1+#3+.03,#2-.24) rectangle ++(#4-.06,.48);
+  \fill[jade!35] (#1+#3+#4,#2-.24) rectangle ++(#5,.48);
+  \node[font=\footnotesize] at (#1+#3/2,#2) {$#6$};
+  \node[font=\footnotesize] at (#1+#3+#4/2,#2) {$#7$};
+  \node[font=\footnotesize] at (#1+#3+#4+#5/2,#2) {$#8$};}
+\begin{document}
+\papertitle[25]{Clear rows: a counting conjecture\\for independent transversals}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+{\small
+\lead{Abstract.}
+Choose one label at random from each of $n$ rows. Labels of different rows may be in conflict, and every label is in conflict with labels of total probability at most $\frac12$. A row is clear if its label is in conflict with no other chosen label. We conjecture that for $1\le m\le n-1$ the expected number of sets of $m$ clear rows is at least $\binom nm/2^m$. The case $m=n-1$ is a weighted form of a conjecture of Buys, Kang and Ozeki on the number of independent transversals. We prove the conjecture for $n\ge3000m$, where for $m\ge2$ equality holds only for unions of certain cyclic systems, the rings. We also prove the conjecture for $m\le4$ and all~$n$, and for all $m$ if every label has conflicts in one other row only, if the connected components have at most five rows, or close to the ring. The proof for $n\ge3000m$ rests on a stability theorem for systems with few clear rows. For $m$ near $n-1$ we have, for all systems, nothing better than the known exponential bound; for $m=n-1$ we prove the conjecture for some classes of systems. These theorems are verified in Lean. A natural stronger inequality fails for $1002$ rows, by an exact computation.\par}
+
+\stitle{1}{The conjecture and the results}
+
+There are $n\ge1$ \emph{rows}. Each is a finite set of \emph{labels} with positive weights of sum~$1$. Some pairs of labels in different rows are in \emph{conflict}, written $x\sim y$. The \emph{load} of a label is the total weight of the labels in conflict with it, over all rows. We assume throughout, unless we say otherwise, that \emph{every load is at most~$\frac12$}.
+
+Choose one label $x_i$ from each row $i$ at random with these weights, independently. A row is \emph{clear} if its chosen label is in conflict with no other chosen label. Let $u$ be the number of clear rows. So $\EE\binom um$ is the expected number of sets of $m$ clear rows.
+
+\thmbox{CONJECTURE 1.1}{For $1\le m\le n-1$,
+\[
+\EE\binom um\ \ge\ \binom nm\frac1{2^m}.\tag*{\textcolor{jade}{\sffamily\small$\Cm m$}}
+\]}
+
+In words: a random set of $m$ rows is clear with probability at least $2^{-m}$. This is our main result.
+
+\thmbox{THEOREM 1.2}{Let $m\ge1$ and $n\ge3000\,m$. Then $\Cm m$ holds for every system of $n$ rows with all loads at most~$\frac12$. For $m\ge2$ equality holds exactly for the unions of rings (Figure~1) that all have more than $m$ rows.}
+
+Lean has checked the theorem, with the case of equality. \emph{It does not come near $m=n-1$:} there we have, for all systems, nothing better than the general bound of \cite{AD} (Section~2), and this is the case that matters for the conjecture of Buys, Kang and Ozeki below.
+
+\lead{Independent transversals.} Let $\PP$ be the probability that no two chosen labels are in conflict. If every row has $2d$ labels of equal weight, the condition on the loads says that a label has at most $d$ conflicts, and $(2d)^n\PP$ is the number of independent transversals. It is positive by Haxell's theorem \cite{H01}. Buys, Kang and Ozeki conjectured that it is at least $2d^n$ (\cite{BKO}; in this form \cite[Conjecture~4]{CHKW}). For weights this reads
+\begin{equation}\tag{1.1}
+\PP\ \ge\ 2/2^n .
+\end{equation}
+A conflict makes two rows not clear, so $u=n-1$ is impossible, and $\Cm{n-1}$ says $n\,\PP\ge n/2^{n-1}$. This is (1.1).
+
+\lead{Rings.} A \emph{ring} has $k\ge3$ rows in cyclic order. Row $i$ consists of two halves $A_i,B_i$ of weight $\frac12$, and $B_i$ is in conflict with all of $A_{i+1}$; there are no other conflicts. A half may consist of several labels. A \emph{full pair} is a system of two rows in which all loads are~$\frac12$. For the ring with $n$ rows
+\begin{equation}\tag{1.2}
+\EE(1+z)^u=\Bigl(1+\frac z2\Bigr)^n+\Bigl(\frac z2\Bigr)^n
+\end{equation}
+(see Section~3), so there every $\Cm m$ is an equality. One system is extreme for all $m$ at the same time.
+
+\fig{1}{\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i in {0,...,4} {
+  \fill[jade!35] (1.7*\i,0) rectangle ++(.9,.42);
+  \fill[clay!35] (1.7*\i,-.46) rectangle ++(.9,.42);
+  \node[font=\small] at (1.7*\i+.45,.21) {$A_{\the\numexpr\i+1\relax}$};
+  \node[font=\small] at (1.7*\i+.45,-.25) {$B_{\the\numexpr\i+1\relax}$};}
+\foreach \i in {0,...,3} \draw[ink,line width=1pt] (1.7*\i+.9,-.25)--(1.7*\i+1.7,.21);
+\draw[ink,line width=1pt,rounded corners=5pt] (7.7,-.25)--(8.15,-.25)--(8.15,-.8)--(-.5,-.8)--(-.5,.21)--(0,.21);
+\foreach \i in {0,1} {
+  \fill[jade!35] (10+1.7*\i,0) rectangle ++(.9,.42);
+  \fill[clay!35] (10+1.7*\i,-.46) rectangle ++(.9,.42);}
+\draw[ink,line width=1pt] (10.9,.21)--(11.7,.21) (10.9,-.25)--(11.7,-.25);
+\end{tikzpicture}}{Left: the ring with five rows. A line joins two halves that are completely in conflict. Right: a full pair.}
+
+\lead{Unions.} \emph{If two systems have no conflicts between them, and both satisfy $\Cm m$ for all $m$, then so does their union.} Let $q_m=\EE\binom um/\binom nm$. For each part, $q_m\ge2^{-m}$ also holds for $m$ equal to its number of rows, since there $q_n=\PP=q_{n-1}$ (for one row, $q_1=1$). In the union of parts with $n_1$ and $n_2$ rows,
+\[
+q_m=\sum_a\frac{\binom{n_1}a\binom{n_2}{m-a}}{\binom{n_1+n_2}m}\,q'_a\,q''_{m-a}\ \ge\ 2^{-m}
+\]
+by Vandermonde's identity. This is in Lean (\lean{choose_le_union}).
+
+\lead{Stability.} The \emph{weight} of a conflict is the product of the weights of its two labels. To \emph{split} a label means to replace it by several labels with the same conflicts and the same total weight. This does not change the law of~$u$. For $m=1$ the inequality says $\EE u\ge\frac n2$, and this is easy: a row with label $x$ is clear with probability at least $1-(\text{load of }x)\ge\frac12$. Our second main result describes the systems in which $\EE u$ is close to~$\frac n2$. It has no condition on~$n$.
+
+\thmbox{THEOREM 1.3}{Let all loads be at most $\frac12$, and let $\EE u=\frac n2+X$. After splitting labels one can remove conflicts of total weight at most $160X$ such that the rest $R$ has the following form. Some rows are matched in pairs, and their conflicts are only inside the pairs. Every other row is cut into two halves of weight~$\frac12$. These rows are the vertices of a graph with all degrees at most~$2$. The conflicts along an edge $ij$ go from one half of $i$ to one half of~$j$, and different edges at a row use different halves.}
+
+So $R$ is made of separate parts: pairs, cycles, paths and single rows (Figure~2). For $X=0$ nothing is removed, and it follows that $\EE u=\frac n2$ holds only for unions of rings and full pairs (Corollary~6.1).
+
+\fig{2}{\begin{tikzpicture}[x=1cm,y=1cm]
+\def\w{.8}
+\newcommand{\halves}[2]{\fill[jade!35] (#1,#2-.17) rectangle ++(\w/2-.015,.34);\fill[clay!35] (#1+\w/2+.015,#2-.17) rectangle ++(\w/2-.015,.34);}
+\newcommand{\link}[2]{\draw[ink,line width=1pt] (#1+\w,#2)--(#1+1.2,#2);}
+\foreach \x in {0,1.2,2.4,3.6,7.9,9.1,10.3,12.0} {\halves{\x}{0}}
+\foreach \x in {5.3,6.5} {\fill[muted!35] (\x,-.17) rectangle ++(\w,.34);}
+\foreach \x in {0,1.2,2.4,5.3,7.9,9.1} {\link{\x}{0}}
+\draw[ink,line width=1pt,rounded corners=3pt] (4.4,0)--(4.57,0)--(4.57,-.42)--(-.17,-.42)--(-.17,0)--(0,0);
+\draw[clay,densely dashed,line width=.8pt] (1.4,.2) to[bend left=38] (3.8,.2) (4.2,.2) to[bend left=38] (5.6,.2) (7.1,.2) to[bend left=38] (9.3,.2) (10.9,.2) to[bend left=38] (12.2,.2);
+\foreach \x/\t in {2.2/cycle,6.3/pair,9.5/path,12.4/single row} {\node[font=\footnotesize] at (\x,-.78) {\t};}
+\end{tikzpicture}}{Theorem~1.3. The dashed conflicts, of total weight at most $160X$, are removed. What stays is~$R$. A line joins two halves that may be only partly in conflict. The two rows of a pair (grey) need not have halves.}
+
+\lead{The idea of the proof of Theorem 1.2.} In $R$ every label has conflicts in at most one other row, and clear rows are easy to count. Let row $i$ be clear in $R$ with probability~$c_i$. Then $c_i\ge\frac12$, and the expected number of sets of $m$ clear rows is at least $\sum_{|B|=m}\prod_{i\in B}c_i$, as if the rows were clear independently (Lemma~7.1). If all $c_i$ are $\frac12$, this sum is $\binom nm/2^m$. If $R$ has more clear rows than $\frac n2$ in the mean, the sum is larger, and we use this gain to pay for the way back from $R$ to the given system. For $m$ small compared with $n$ the logarithms of both, gain and cost, are $m$ times the change of $\log\EE u$, up to a relative error of order~$\frac mn$. So the changes between $R$ and the given system cancel up to an error of order $\frac mn\cdot\frac{mX}n$. The gain from $X$ itself is of order $\frac{mX}n$, which is more if $\frac mn$ is small. No part of $R$ needs special care: a single row or the end of a path has $c_i>\frac12$ and only adds to the gain. Also $X$ need not be small.
+
+\lead{The number $3000$.} It has no meaning of its own. It is essentially the product of two constants from estimates that we kept simple: $320$ from Theorem~1.3, for the distance between $R$ and the given system, and $9.11$ for the relative errors. This method needs $m\le cn$ with a small~$c$ and does not reach $m$ close to~$n$.
+
+\lead{Results and their status.} Call a row \emph{simple} if each of its labels has conflicts in at most one other row. Different labels may have them in different rows. A row without this restriction is \emph{arbitrary}. Table~1 lists the results.
+
+
+\lead{What remains open.} For $m\ge5$ the inequality is open for $m<n<3000m$, apart from the special systems of Table~1 and from $m=n-1$ with $n\le7$. In $28{,}342$ local searches with $3\le n\le8$ and two to six labels in each row, no value fell below $\Cm m$. For six rows, linear programmes in floating point gave certificates for all~$m$, like those behind Theorem~5.2; they have not been made exact. The conjecture also holds numerically on the trees of rows of Section~12, up to $2521$ rows, where the quotient of the two sides is closest to $1$ for $m=1$. This is weak evidence for connected systems with many rows.
+
+\lead{Earlier work.} The inequality (1.1) is known for $n\le7$: in \cite{CHKW} for $n\le3$; for $n=4,5$ the bound is first due to BeiningWu \cite{BW}, and science-prince \cite{SP} gave the first Lean proof of the count for $n=4$ and the case of equality for both; $n=6,7$ is in \cite{AD}, proved in Lean. The ring is known \cite[Example~17]{CHKW}. It is conjectured there to be the only extreme example for all $n\ge3$, and this is proved for three rows \cite[Theorem~19]{CHKW}.
+
+BeiningWu \cite[note~2903175]{BW} proved (1.1) if all rows are simple. That proof has the two bounds for the conflict probability of a pair used in Section~3, the heavy pairs, and the reduction to paths and cycles, row by row. It also has the pair condition of Section~4, again for $m=n-1$. New here are the other $m$, all coefficients in (1.2) as lower bounds, and the induction for heavy pairs.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright}p{0.665\linewidth}>{\raggedright}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}@{}}
+\toprule
+\textsf{\textbf{Statement}} & \textsf{\textbf{Where}} & \textsf{\textbf{Status}}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{All systems}}\\
+$\Cm m$ for $n\ge3000m$, with the case of equality & Thm.~1.2 & \SL\\
+stability for $\EE u\ge\frac n2$, all $n$ & Thm.~1.3 & \SL\\
+$\Cm m$ up to the factor $640000^{-m^2/n}$ for all $m$, and $4^{-m^2/n}$ for $m\le\frac n2$ & Thm.~2.1 & \SL\\
+$\Cm2$, $\Cm3$ and $\Cm4$, for all $n>m$ & 5.1, 5.3, 5.5 & \SL\\
+$\Cm3$ without a certificate for $n\ge9$; equality for $n\ge10$ & Thm.~5.4 & \SH\\
+$\EE u=\frac n2$ only for unions of rings and full pairs & Cor.~6.1 & \SH\\
+$\kappa_j\ge0$, and so $\Cm m$, if every label has conflicts in at most one other row, along links of weight at most $\frac12$ & Prop.~7.3 & \SH\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{All $m\le n-1$, for special systems}}\\
+all rows are simple & Thm.~3.1 & \SL\\
+a condition on the pairs of rows & Thm.~4.1 & \SL\\
+every row has average load at most $\frac14$ & Thm.~4.2 & \SL\\
+every connected component has at most five rows & Thm.~5.2 & \SL\\
+near the ring, at a distance of order $n^{-2}$ & Thm.~11.2 & \SL\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Only $m=n-1$, that is, $\PP\ge2/2^n$}}\\
+near the ring, at a distance independent of $n$ & Thm.~11.3 & \SL\\
+one arbitrary row, the others simple & Thm.~A.1 & \SL\\
+two arbitrary rows, the others simple, no heavy pair (Section~3) & Thm.~B.1 & \SL\\
+the same with heavy pairs, if $n\ge5$ and the two arbitrary rows are in conflict with probability at least $\frac14$ & Thm.~B.2 & \SL\\
+$\PP\ge2/4^N$ for $N$ simple and any number of arbitrary rows, no conflicts inside the two groups; $N\le3$, or each arbitrary row (Thm.~B.4: all but one) in conflict with at most two simple rows & Thm.~B.3, B.4 & \SL\\
+\midrule
+an inequality (D) that implies (1.1); true if every component has at most five rows; false in general, also with any polynomial in $n$ as its constant & Thm.~12.1 to 12.3 & \SL\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~C). \SH: a written proof, not formalized.}
+\end{minipage}
+
+For one arbitrary row there are two earlier results. Science-prince \cite{SP} proved (1.1), and the bound $2^{1-n}$ given any label of the arbitrary row, if the other rows form a forest with at least two components or with a row that has three neighbours. The labels of these rows may have conflicts in several rows. In \cite[Theorem~6.2]{AD} the other rows form trees of rows, or groups of at most three rows. Theorem~A.1 allows longer cycles among the other rows, but only simple rows there. The bound given a label is not in \cite{AD}. Theorem~A.1 contains neither of the two earlier results, and neither contains it.
+
+Theorem~1.3 is similar in form to a stability theorem of Haxell and Wdowinski \cite[Theorem~11]{HW}. They assume that there is no independent transversal and that the maximum degree is only slightly more than half the size of the rows. Then the graph on some of the rows is close to a disjoint union of complete bipartite graphs. With loads at most $\frac12$ there always is an independent transversal, so their theorem does not apply here, and our hypothesis is a different one. The plan to go from a stability theorem to single coefficients of a generating function was used by Davies, Jenssen, Perkins and Roberts \cite{DJPR}. They bound the numbers of matchings and of independent sets of a given size in regular graphs from above.
+
+We searched the web, arXiv and the papers listed as citing \cite{BKO,CHKW,HW} on 23~December 2026, but not MathSciNet or zbMATH, and found neither $\Cm m$ for $2\le m\le n-2$ nor the counterexamples of Section~12. We claim no priority beyond that search. Note that a clear set of rows is more than a partial independent transversal: its labels have no conflict with \emph{any} chosen label, also outside the set.
+
+\stitle{2}{Notation, and removing one conflict}
+
+For a label $x$ let $p_j(x)$ be the weight of the labels of row $j$ in conflict with~$x$. So its load is $\sum_jp_j(x)\le\frac12$. Let $P_i$ be the probability that row $i$ is clear, and
+\[
+X=\sum_i\bigl(P_i-\tfrac12\bigr)=\EE u-\tfrac n2 .
+\]
+Given its label~$x$, a row is clear with probability $\prod_j(1-p_j(x))\ge1-\sum_jp_j(x)\ge\frac12$. So $P_i\ge\frac12$ and $X\ge0$. This is $\Cm1$. For a set $B$ of rows, ``$B$ is clear'' means that every row of $B$ is clear. We write
+\[
+Z_j=\EE\binom uj=\sum_{|B|=j}\PP(B\text{ is clear}).
+\]
+If more than one system is considered, we write $Z_j(S)$ for the system~$S$.
+
+\lead{Splitting.} We split labels whenever we want to divide a set of labels into parts of given weights. Loads and the law of $u$ do not change.
+
+\lead{Weights of conflicts.} A label that has a conflict is part of the load of another label, so its weight is at most~$\frac12$, and a conflict has weight at most~$\frac14$. The sum of the weights of all conflicts is half the sum of the mean loads of the rows, so it is at most~$\frac n4$.
+
+\lead{Removing a conflict.} Remove a conflict $x\sim y$ of weight $\nu$ between rows $i$ and~$k$. This matters only if $x_i=x$ and $x_k=y$. Before, rows $i$ and $k$ are not clear then; after, they are clear with probabilities
+\[
+b=\prod_{l\ne i,k}(1-p_l(x)),\qquad b'=\prod_{l\ne i,k}(1-p_l(y)).
+\]
+The other rows are not affected. So $X$ increases by
+\begin{equation}\tag{2.1}
+\nu\,(b+b'),\qquad\text{where }\ \nu\le\nu(b+b')\le2\nu\le\tfrac12 ,
+\end{equation}
+because $b,b'\ge\frac12$. In particular $X$ does not decrease if conflicts are removed.
+
+\lead{From $m-1$ to $m$.} As $m\binom um=(u-m+1)\binom u{m-1}$, and as $u$ and $\binom u{m-1}$ both do not decrease in~$u$, Chebyshev's inequality for the law of $u$ gives
+\begin{equation}\tag{2.2}
+m\,Z_m\ \ge\ \bigl(\EE u-m+1\bigr)Z_{m-1}\qquad(m\ge1).
+\end{equation}
+
+\thm{2.1}{ClearSetsOfRows.half_choose_le, choose_mul_le, choose_mul_le_all} \emph{Let $1\le m\le\frac n2$. For every system of $n$ rows with all loads at most~$\frac12$}
+\[
+\EE\binom um\ \ge\ \binom{n/2}m\ \ge\ 4^{-m^2/n}\,\binom nm\frac1{2^m},\qquad\text{where }\ \binom xm=\frac{x(x-1)\cdots(x-m+1)}{m!} .
+\]
+\emph{For every $m\le n$ the mean is at least} $640000^{-m^2/n}\binom nm/2^m$.\upr
+
+\pf Let $f(x)=\binom xm$ for $x\ge m-1$ and $f(x)=0$ for $x<m-1$. As $m-1$ is the largest zero of the polynomial, $f$ is convex and does not decrease. Also $f(u)=\binom um$ for all integers $u\ge0$. By Jensen's inequality $\EE\binom um\ge f(\EE u)\ge f(\frac n2)$. For the second inequality put $\psi(t)=\log(1-t)-\log(1-2t)$. Then
+\[
+\frac{2^m\binom{n/2}m}{\binom nm}=\prod_{j=0}^{m-1}\frac{n-2j}{n-j}=\exp\Bigl(-\sum_{j=0}^{m-1}\psi\bigl(\tfrac jn\bigr)\Bigr)\ \ge\ \exp\bigl(-n\,G(\tfrac mn)\bigr),\qquad G(c)=\int_0^c\psi(t)\,dt ,
+\]
+because $\psi$ increases on $[0,\frac12)$. Moreover $\psi(0)=0$ and $\psi''(t)=\frac4{(1-2t)^2}-\frac1{(1-t)^2}>0$. So $\psi(t)/t$ increases, and then $G(c)/c^2$ does too. At $c=\frac12$ it is $4\,G(\frac12)=2\log2$. Hence $n\,G(\frac mn)\le\frac{m^2}n\log4$.
+
+For the last claim we need only $m>\frac n2$. By \cite[Theorem~3.1]{AD}, extended to weights by splitting labels and by continuity, there is no conflict at all with probability at least $40^{-n}$, so $\EE\binom um\ge\binom nm40^{-n}$. With $c=\frac mn$ we have to show $c^2\log640000+c\log2\ge\log40$. This is an equality for $c=\frac12$, as $640000=40^4/4$.\pmark
+
+The first part is standard and uses only $\EE u\ge\frac n2$. For $m$ of order at most $\sqrt n$ the loss against $\Cm m$ is a bounded factor. For $m>\frac n2$ the theorem is only the known bound for $m=n$ in another form, and near $m=n-1$ this paper has nothing better.
+
+\stitle{3}{Simple rows}
+
+\thm{3.1}{coeff_le, choose_le, two_div_le} \emph{If all rows are simple, then
+\begin{equation}\tag{3.1}
+\EE(1+z)^u\ \ge\ \Bigl(1+\frac z2\Bigr)^n+\Bigl(\frac z2\Bigr)^n
+\end{equation}
+for every coefficient in $z$. So $\Cm m$ holds for $1\le m\le n-1$, and $\PP\ge2/2^n$.}\upr
+
+From now on $f\ge g$ between polynomials in $z$ means that every coefficient of $f-g$ is nonnegative. Such inequalities may be multiplied by polynomials with nonnegative coefficients. Put
+\[
+b=\tfrac z2,\quad a=1+b,\quad w=1+z=a+b,\quad T=w^2-1=4ab,\quad R_r=a^r+b^r\ (r\ge1),\quad R_0=1 .
+\]
+
+\lead{The polynomial $\mu$.} Let $w_{ij}$ be the weight of the labels of row $i$ with conflicts in row $j$, and $a_{ij}=\PP(x_i\sim x_j)$. Then $\sum_jw_{ij}\le1$. The labels in conflict with a given one have weight at most $\frac12$, and at most $w_{ij}$ or $w_{ji}$, so
+\begin{equation}\tag{3.2}
+a_{ij}\le\min\bigl(w_{ij}w_{ji},\ \tfrac12w_{ij},\ \tfrac12w_{ji}\bigr).
+\end{equation}
+Two conflicts never share a row. If there are $h$ conflicts, then $u=n-2h$, and conflicts in disjoint pairs of rows are independent. Expanding $w^{n-2h}=w^n(1+(w^{-2}-1))^h$ we get
+\begin{equation}\tag{3.3}
+\EE w^u=\mu:=\sum_M(-T)^{|M|}\,w^{\,n-2|M|}\prod_{ij\in M}a_{ij},
+\end{equation}
+summed over all matchings $M$, that is, sets of disjoint pairs of rows. We write $\mu(S)$ for the same sum over a set $S$ of rows. Removing row $i$ gives
+\[
+\mu(S)=w\,\mu(S-i)-T\sum_ja_{ij}\,\mu(S-i-j).
+\]
+
+\emph{Paths and rings.} If $r$ rows form a path with $a_{ij}=\frac14$ for neighbours, the recursion gives $\mu=a^{r+1}-b^{r+1}$, as $\frac T4=ab$ and $a-b=1$. For a ring with $r\ge3$ rows it gives $a^{r+1}-b^{r+1}-ab(a^{r-1}-b^{r-1})=R_r$. This proves (1.2). A path is not below the ring:
+\begin{equation}\tag{3.4}
+a^{r+1}-b^{r+1}-R_r=ab\,(a^{r-1}-b^{r-1})\ge0,\qquad R_rR_s-R_{r+s}\ge0 .
+\end{equation}
+
+\pf We show $\mu\ge R_n$ for all symmetric $a_{ij}\ge0$ and all $w_{ij}\ge0$ with (3.2) and $\sum_jw_{ij}\le1$. Call $\{i,j\}$ a \emph{heavy pair} if $w_{ij}>\frac12$ and $w_{ji}>\frac12$. A row is in at most one heavy pair. Fix one coefficient. We use induction on $n$, and for equal $n$ on the number of heavy pairs. The cases $n=0,1$ are trivial. For $n=2$ we have $a_{12}\le\frac12$, so $\mu\ge w^2-\frac T2=R_2$. Let $n\ge3$.
+
+By induction $\mu(S)$ has nonnegative coefficients for every smaller set $S$ of rows. So $\mu$ falls when an $a_{ij}$ grows, and we may assume equality in (3.2). If only one of $w_{ij},w_{ji}$ exceeds $\frac12$, lower it to~$\frac12$. In a heavy pair lower the larger one to the smaller. This does not change $a_{ij}$. Now $a_{ij}=w_{ij}w_{ji}$ with both at most $\frac12$, except in heavy pairs.
+
+\emph{No heavy pair.} The coefficient is affine in the weights $(w_{ij})_j$ of one row, so it is least at a corner of the region $0\le w_{ij}\le\frac12$, $\sum_jw_{ij}\le1$. At a corner at most two weights are $\frac12$ and the others are~$0$. Do this for one row after the other. Then every $a_{ij}$ is $0$ or $\frac14$, and each row has at most two neighbours. So the rows form paths and rings, and (3.4) gives $\mu\ge R_n$.
+
+\emph{A heavy pair $i,j$.} Let $w_{ij}=w_{ji}=1-p$ with $0\le p<\frac12$, so $a_{ij}=\frac{1-p}2$. The remaining weights of row $i$ have sum at most $p$. As before we may assume that row $i$ has weight $p$ on a single row $k$, and row $j$ on a single row~$l$. Let $\alpha=w_{ki}$ and $\beta=w_{lj}$, both at most $\frac12$; if there is no such row, put $\alpha=0$ or $\beta=0$. Let $D,K,L,Q$ be $\mu$ of the rows without $\{i,j\}$, $\{i,j,k\}$, $\{i,j,l\}$, $\{i,j,k,l\}$, with $Q=0$ if $k=l$. Then
+\[
+\mu=f(p)=\bigl(w^2-\tfrac{1-p}2T\bigr)D-Twp(\alpha K+\beta L)+T^2p^2\alpha\beta Q .
+\]
+Regard this as a function of $p\in[0,\frac12]$, everything else fixed. It is quadratic, so
+\[
+f(p)=(1-2p)f(0)+2p\,f(\tfrac12)-p(\tfrac12-p)\,T^2\alpha\beta Q .
+\]
+For $p=\frac12$ there is one heavy pair less, so $f(\frac12)\ge R_n$. For $p=0$ we have $f(0)=(w^2-\frac T2)D=R_2D$. In the system without $i$ and $j$, the rows $k$ and $l$ have lost the weights $\alpha,\beta$. So we may raise $w_{kl}$, $w_{lk}$, $a_{kl}$ by $\alpha,\beta,\alpha\beta$, and (3.2) stays true. By induction $D-T\alpha\beta Q\ge R_{n-2}$. Hence $f(0)\ge R_2R_{n-2}+R_2T\alpha\beta Q\ge R_n+R_2T\alpha\beta Q$, and
+\[
+f(p)\ \ge\ R_n+(1-2p)\,T\bigl(R_2-\tfrac p2T\bigr)\alpha\beta Q .
+\]
+The last bracket is at least $R_2-ab=1+b+b^2$, because $\frac p2T\le\frac T4=ab$. So $f(p)\ge R_n$. If $k=l$, the terms with $Q$ are absent and $f(0)\ge R_n$ directly.\pmark
+
+The Lean proof builds one chain of rows in place of the classification into paths and rings. The proof depends on $u=n-2h$ and on the product in (3.2). Both are lost as soon as a label has conflicts in two rows.
+
+\stitle{4}{Conditions on pairs of rows}
+
+Now labels may have conflicts in any number of rows, and let $a_{ij}=\PP(x_i\sim x_j)$ again.
+
+\thm{4.1}{coeff_le_of_pairCondition, choose_le_of_pairCondition, pairCondition_of_sqrt} \emph{Suppose there are numbers $\alpha_{ij}\ge0$ with
+\begin{equation}\tag{4.1}
+\sum_j\alpha_{ij}\le1,\qquad a_{ij}\le\alpha_{ij}\alpha_{ji},\qquad 2a_{ij}\le\min(\alpha_{ij},\alpha_{ji})\qquad\text{for all }i\ne j .
+\end{equation}
+Then (3.1) holds, and so does $\Cm m$ for $1\le m\le n-1$. The loads need not be at most $\frac12$. For example, it is enough that $\sum_j\max(\sqrt{a_{ij}},2a_{ij})\le1$ for every row~$i$.}\upr
+
+Condition (4.1) and the case $m=n-1$ are due to BeiningWu \cite{BW}. Our proof uses Section~3. It could also be finished with Shearer's theorem, in the form of \cite[Theorem~4.1]{SS}; the short argument here is self-contained.
+
+\pf For a set $U$ of pairs of rows let $N(U)$ be the probability that $x_i\not\sim x_j$ for all $\{i,j\}\in U$, and let $Q(U)=\sum_M\prod_{ij\in M}(-a_{ij})$, summed over the matchings $M\subseteq U$. This is the coefficient of $z^n$ in $\mu$, if the $a_{ij}$ of the pairs outside $U$ are replaced by~$0$. Condition (4.1) remains true then. It is (3.2) with $\alpha_{ij}$ in place of $w_{ij}$, so Section~3 gives $\mu\ge R_n$, and $Q(U)\ge2/2^n>0$.
+
+We claim $N(U)\ge Q(U)$. Let $e\notin U$ be a pair, and let $U'$ consist of the pairs in $U$ disjoint from~$e$. A conflict at $e$ is independent of the conflicts at the pairs of $U'$, so
+\[
+N(U+e)\ge N(U)-a_eN(U'),\qquad Q(U+e)=Q(U)-a_eQ(U').
+\]
+By induction on the number of pairs, $N/Q$ does not decrease when a pair is added: we have $N(U')\le N(U)\,Q(U')/Q(U)$, and so $N(U+e)\ge\frac{N(U)}{Q(U)}Q(U+e)$. For $U=\emptyset$ the quotient is~$1$.
+
+For a set $S$ of rows let $U_S$ be the set of all pairs that meet~$S$. Then $N(U_S)$ is the probability that all rows of $S$ are clear. Multiply $N(U_S)\ge Q(U_S)$ by $z^{|S|}$ and sum over~$S$. The left side becomes $\EE(1+z)^u$. On the right, the sets $S$ that meet all $k$ pairs of a matching contribute $(w^2-1)^kw^{n-2k}$. So the right side is $\mu$, and $\mu\ge R_n$.\pmark
+
+\lead{Without probability.} The core of the proof is a bound for weighted matching polynomials. Let $b_{ij}=b_{ji}\in[0,\frac12]$ with $\sum_jb_{ij}\le1$ for all~$i$. Then for $x\ge1$
+\[
+\sum_M(-1)^{|M|}x^{n-2|M|}\prod_{ij\in M}b_{ij}^2\ \ge\ 2^{1-n}\,T_n(x),
+\]
+where $T_n$ is the Chebyshev polynomial, with equality for the cycle with all $b_{ij}=\frac12$. To see this put $a_{ij}=b_{ij}^2$ and $\alpha_{ij}=b_{ij}$ in $\mu\ge R_n$, divide by $(w^2-1)^{n/2}$, and let $x=w/\sqrt{w^2-1}$; for $x=1$ take the limit.
+
+Condition (4.1) does not cover all systems. Let $n\ge4$. If all $a_{ij}$ are equal, loads at most $\frac12$ allow $a_{ij}=\frac1{2(n-1)}$, while (4.1) needs $a_{ij}\le(n-1)^{-2}$. The next condition is on the average load of each row.
+
+\thm{4.2}{coeff_le_of_average_load, choose_le_of_average_load} \emph{If $\sum_ja_{ij}\le\frac14$ for every row $i$, then
+\[
+\EE(1+z)^u\ \ge\ (1+z)\Bigl(1+\frac z2\Bigr)^{n-1}
+\]
+for every coefficient in $z$. Equivalently, $\EE\binom um\ge\bigl(1+\frac mn\bigr)\binom nm\frac1{2^m}$ for $0\le m\le n$. So $\Cm m$ holds for $1\le m\le n-1$, and $\PP\ge2/2^n$. The single loads need not be at most $\frac12$.}\upr
+
+\pf For a set $S$ of rows let $\mu(S)=\sum_M\prod_{ij\in M}(-Ta_{ij})\,w^{|S|-2|M|}$, summed over the matchings $M$ in~$S$. Then $\mu(S)=w\,\mu(S-i)-T\sum_ja_{ij}\,\mu(S-i-j)$ for $i\in S$. We show $\mu(S)\ge a\,\mu(S-i)$ by induction on $|S|$. For $|S|=1$ the difference is $w-a=b$. In general $w=a+b$ and $T=4ab$ give
+\[
+\mu(S)-a\,\mu(S-i)=b\Bigl[\bigl(1-4\sum_ja_{ij}\bigr)\mu(S-i)+\sum_j4a_{ij}\bigl(\mu(S-i)-a\,\mu(S-i-j)\bigr)\Bigr]\ \ge\ 0 .
+\]
+So $\mu\ge wa^{n-1}$, also if some $a_{ij}$ are replaced by~$0$. In particular all $Q(U)$ are positive, and $\EE(1+z)^u\ge\mu$ follows as in the proof of Theorem~4.1.\pmark
+
+Neither theorem contains the other. The ring satisfies (4.1), but its sums are~$\frac12$. If $n\ge6$ and all $a_{ij}=\frac1{4(n-1)}$, then Theorem~4.2 applies and (4.1) fails. The constant $\frac14$ is best possible: for every larger one there are systems with $\PP=0$ \cite[Theorem~3]{GKTW}.
+
+For rows of $t$ labels of equal weight, Wanless and Wood \cite[Corollary~10]{WW} proved $\PP\ge2^{-n}$ under the condition of Theorem~4.2, with an induction of the same kind; \cite[Proposition~2]{LL} has this bound for all weights. The factor $2$ comes from the same induction, since a single row has $\PP=1$ and only $n-1$ steps cost a factor~$\frac12$. New here are the other~$m$.
+
+\stitle{5}{Sets of two, three and four rows, and small components}
+
+\thm{5.1}{choose_two_le} \emph{For all systems with $n\ge3$ rows, $\EE\binom u2\ge\frac14\binom n2$.}\upr
+
+\pfs For $n\le5$ this is part of Theorem~5.2. Let $n\ge6$ and $N=n-1$. Let $h_i$ be the number of conflicts at row $i$, $h$ the number of all conflicts, $e_i=\max(h_i-1,0)$ and $e=\sum_ie_i$. Then $u=n-2h+e$ and
+\begin{equation}\tag{5.1}
+u(u-1)=(n-2h)(n-2h-1)+e\,(2u-1-e).
+\end{equation}
+For a label $x$ of row $i$ let $p_j$ be the weight of its conflicts in row~$j$, let $s=\sum_jp_j\le\frac12$, and let $e_2,e_3$ be the elementary symmetric functions of the $p_j$. Sums $\sum_i\EE$ below are over the random labels $x_i$.
+
+\emph{Step 1.} $\EE(n-2h)(n-2h-1)\ge\frac{n(n-1)}4+4\sum_i\EE e_2$. For rows $i,j$ let $c$ indicate a conflict, $r$ and $r'$ the weights of the conflicts of $x_i$ in row $j$ and of $x_j$ in row~$i$, $a=\EE c$ and $\sigma=\EE r(\frac12-r)+\EE r'(\frac12-r')$. The variables $\xi=c-r-r'+a$ of different pairs are uncorrelated with each other and with all functions of one label. So $\operatorname{Var}h\ge\sum\EE\xi^2$, and
+\[
+4\,\EE\xi^2-a=4a^2-a+4\sigma=4\,\EE\bigl[c\bigl(2(\tfrac12-r)(\tfrac12-r')+\tfrac14-rr'\bigr)+(1-c)rr'\bigr]\ \ge\ 2\sigma .
+\]
+The inequality holds because $4\bigl(2(\frac12-r)(\frac12-r')+\frac14-rr'\bigr)\ge2(\frac12-r)+2(\frac12-r')$ on $[0,\frac12]^2$. Both sides are affine in $r$ and in $r'$, so the corners suffice. Finally $\sum\sigma=\sum_i\EE\sum_jp_j(\frac12-p_j)\ge2\sum_i\EE e_2$, and $\EE h\le\frac n4$ gives the claim.
+
+\emph{Step 2.} For a fixed label $x$ of row $i$ one counts the conflicts in $2u-1-e$. The full calculation is in the Lean proof. The result is
+\[
+\EE e_i(2u-1-e)\ \ge\ (N+1)\EE e_i+\PP(h_i\ge2)-11e_2+2se_2+6e_3 .
+\]
+\emph{Step 3.} We have $\EE e_i\ge e_2-e_3$, $\PP(h_i\ge2)\ge e_2-2e_3$ and $e_3\le\frac s3e_2$. Together with $4e_2$ from Step~1, the label $x$ contributes at least $e_2\bigl(N-5+2s-\frac s3(N-3)\bigr)$. The bracket is affine in $s$. It is $N-5\ge0$ for $s=0$ and $\frac{5N-21}6>0$ for $s=\frac12$.\pmark
+
+\thm{5.2}{choose_le_of_components} \emph{If every connected component of the graph of rows has at most five rows, then $\Cm m$ holds for all $m\ge1$, also for $m=n$. Here two rows are adjacent if some of their labels are in conflict.}\upr
+
+By the remark on unions we may take $n\le5$. For each $n$ and $m$ there is a certificate: $2^m\EE\binom um-\binom nm$ is written as a sum of nonnegative terms. Each term is the probability that some of the chosen labels have exactly given conflicts, times $1-2\cdot$load for up to two of the labels. The certificates were found by linear programming, and Lean's kernel checks the identities.
+
+\thm{5.3}{choose_three_le} \emph{For all systems with $n\ge4$ rows, $\EE\binom u3\ge\frac18\binom n3$.}\upr
+
+The constant $\frac18$ is best possible for every $n\ge4$, by the ring. For $n\le5$ the theorem is part of Theorem~5.2. For $n\ge7$ one identity proves all cases.
+
+\emph{A cubic polynomial.} Let $h$ be the number of conflicts. At most $2h$ rows are not clear, so $u\ge n-2h$. We write $(v)_3=v(v-1)(v-2)$. Then $(u)_3\ge(n-2h)_3$: for $n-2h\ge0$ because $(v)_3$ does not decrease on the integers $v\ge0$, and for $n-2h<0$ because the right side is negative. So it is enough that
+\begin{equation}\tag{5.2}
+\EE\,(n-2h)_3\ \ge\ \tfrac18\,n(n-1)(n-2)\qquad\text{for }n\ge7 .
+\end{equation}
+The left side is a cubic polynomial in $h$. So it involves at most three conflicts at a time, whatever $n$ is.
+
+\emph{Terms.} Write $c(x,y)=1$ if $x\sim y$ and $c(x,y)=0$ if not, and $s(x)=\frac12-(\text{load of }x)\ge0$. A \emph{term} is given by some places for labels, a rule which places share a row, and four factors. Each factor is $c$ or $1-c$ for two places in different rows, or $s$ for one place. The value of the term is the sum, over all ways to assign different rows of the system to the rows of the term, of the mean of the product of its factors. All labels are drawn independently, also those in the same row. Every factor is at least $0$, so every term is. This is the only point at which the bound on the loads is used. For example, the first line of Table~2 is
+\[
+\sum_{i\ne j}\EE\bigl[(1-c(x,y))\,c(y,x')\,s(x)^2\bigr]
+\]
+with $x,x'$ from row $i$ and $y$ from row~$j$; here $s(x)^2$ counts as two factors.
+
+\par\vspace{6pt}\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textsf{\textbf{Labels}}&\textsf{\textbf{Factors}}&\textsf{\textbf{Coefficient}}\\
+\midrule
+$x,x'$ in one row, $y$ in another&$(1-c(x,y))\;c(y,x')\;s(x)^2$&$7840+1140\,(n-7)$\\
+$x$, $y$, $v$ in three rows&$c(x,y)\;c(y,v)\;(1-c(x,v))\;s(x)$&$2660$\\
+$x$, $v$ and $y,y'$ in three rows&$(1-c(x,y))\;c(x,y')\;c(x,v)\;c(y,v)$&$5320$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{2}{Three of the $68$ terms in (5.3), with their coefficients.}
+\end{minipage}
+
+\emph{The identity.} There are $68$ terms $T_i$ and integers $\alpha_i,\beta_i\ge0$ such that for all $n\ge7$
+\begin{equation}\tag{5.3}
+380\,\Bigl(\EE\,(n-2h)_3-\tfrac18\,n(n-1)(n-2)\Bigr)\ =\ \sum_{i=1}^{68}\bigl(\alpha_i+\beta_i(n-7)\bigr)\,T_i .
+\end{equation}
+This proves (5.2). The full list is the file \lean{lean-free-rows/certificates/triples_7.json} of the repository.
+
+\emph{How (5.3) is checked.} Both sides are combinations of the same simple sums. Such a sum has only factors $c$, so it belongs to a small pattern of conflicts. On the left, $\EE h$, $\EE h^2$ and $\EE h^3$ are sums over one, two and three pairs of rows. On the right, multiply out $1-c$, and replace the load in $s(x)$ by a sum over a new label $y$ with the factor $c(x,y)$. The row of $y$ is one of the rows already in the term or a new one. A label without a factor can be left out, since the weights of a row have sum $1$; if its row is then empty, this gives a factor $n-k$, where $k$ rows remain. Now compare the coefficients of each pattern. They are polynomials in $n$. So (5.3) is a finite list of equations between polynomials, and Lean's kernel checks them. The identity itself needs no bound on the loads.
+
+\emph{What the terms say.} For the ring both sides of (5.3) are $0$. So every term with a positive coefficient vanishes there, and describes something that does not occur in the ring. In the ring all loads are $\frac12$, so terms with a factor $s$ vanish; these are $40$ of the $68$. The other $28$ show a pattern of conflicts that is impossible in the ring. In the last line of Table~2 the label $x$ has conflicts in two rows. The coefficients come from a linear programme. They are not unique, and we have no explanation for the single numbers.
+
+\emph{Six rows.} For $n=6$ we do not use (5.2). There is a combination $\varphi$ of counts of conflict patterns with $\varphi\le(u)_3$ for each of the $2^{15}$ graphs of conflicts between six labels, and $\EE\varphi\ge15$ by an identity with $47$ terms of the same kind.\pmark
+
+\lead{Three rows without a certificate.} The identity (5.3) was found by a computer, and we cannot say more about its $68$ terms. The next proof shows why large $n$ is easy, and it gives the case of equality. We write $s(x)=\frac12-(\text{load of }x)$ as above.
+
+\stmt[clay]{THEOREM 5.4} \emph{Let $n\ge9$. Then $\EE\binom u3\ge\frac18\binom n3$. For $n\ge10$ equality holds exactly for the unions of rings of length at least~$4$.}\hand
+
+\pf As in the proof of Theorem~5.3 it is enough to bound $\EE(n-2h)_3$ from below. The goal is (5.6).
+
+For a pair of rows $i,j$ let $c$ be the indicator of a conflict, $a=\EE c$, and $p,p'$ the weights of the conflicts of $x_i$ in row~$j$ and of $x_j$ in row~$i$. Put $M_2=\EE(p^2+p'^2)$ and $\xi=c-p-p'+a$. Given one of the two labels, $\xi$ has mean~$0$. Let
+\[
+\Sigma=\sum_{i<j}(4\,\EE\xi_{ij}^2-a_{ij}),\qquad K_3=\sum_{i<j}\EE\xi_{ij}^3+6\sum_{i<j<k}\EE\xi_{ij}\xi_{jk}\xi_{ik}.
+\]
+Each summand of $\Sigma$ is $4a^2+3a-4M_2$. As $\EE cp=\EE p^2$, it is a sum of terms that are not negative:
+\begin{equation}\tag{5.4}
+4\,\EE(1-c)pp'+4\,\EE c\,(\tfrac12-p)(\tfrac12-p')+2\,\EE p(\tfrac12-p)+2\,\EE p'(\tfrac12-p').
+\end{equation}
+
+\emph{Loads below $\frac12$.} Let $\tau_i=\EE s(x_i)$, $\varphi_i=\tau_i-s(x_i)$ and $g=\frac12\sum_i\tau_i$. Then $h-\EE h=\sum\xi_{ij}+\sum\varphi_i$ and $\EE(n-2h)=\frac n2+2g$. Put $\zeta=h-\EE h$, so $n-2h=\frac n2+2g-2\zeta$. In the powers of $\zeta$ most products have mean~$0$, and $\sum a_{ij}=\EE h=\frac n4-g$. So
+\[
+4\,\EE\zeta^2=\Sigma+\tfrac n4-g+4\sum_i\EE\varphi_i^2,\qquad\EE\zeta^3=K_3+R_3
+\]
+with $R_3$ as below. We insert this into $(v)_3=v^3-3v^2+2v$ and get
+\begin{align*}
+\EE(n-2h)_3-\tfrac18n(n-1)(n-2)&=(\tfrac{3n}2-3)\Sigma-8K_3+\tfrac12(3n^2-15n+14)\,g-8R_3+Q,\\
+R_3&=3\sum_{i<j}\EE\xi_{ij}^2(\varphi_i+\varphi_j)+6\sum_{i<j}\EE c\,\varphi_i\varphi_j+\sum_i\EE\varphi_i^3 ,
+\end{align*}
+with $Q=(\frac{3n}2-3)(4g^2+4\sum\EE\varphi_i^2)+8g^3+24g\operatorname{Var}h\ge0$. We have $\varphi_i\le\tau_i$, $\EE\xi_{ij}^2\le a_{ij}$ and $\sum_ja_{ij}\le\frac12$, so the first sum in $R_3$ is at most $\frac32\sum\tau_i$. For the second sum we use $\varphi_i\varphi_j\le\tau_i\tau_j+s(x_i)s(x_j)$ and $2\tau_i\tau_j\le\tau_i^2+\tau_j^2$, and the same for $s(x_i)s(x_j)$. The load of $x_i$ is $\frac12-s(x_i)$, and $t(\frac12-t)\le\frac1{16}$. So this sum is at most $\frac38\sum\tau_i$. The third is at most $\frac1{16}\sum\tau_i$, as $\varphi_i^3\le\tau_i\varphi_i^2$. So $8R_3\le31g$. For $n\ge9$ the factor of $g$ is at least~$61$. It remains to show
+\begin{equation}\tag{5.5}
+8K_3\ \le\ \tfrac{21}2\,\Sigma .
+\end{equation}
+
+\emph{Expansion.} Let $e_2$ be the second elementary symmetric function of the weights $p_j$ of a label. Put $\rho=\EE cpp'$. Then $\EE\xi^3=2\EE(p^3+p'^3)+6\rho-6aM_2+4a^3+3a^2-3M_2+a$. In the mean of $\xi_{ij}\xi_{jk}\xi_{ik}$ we leave out the three terms like $-\EE c_{jk}\,p_i(x_j)p_i(x_k)$, where $c_{jk}$ is the indicator of the pair $j,k$, and bound the probability of three conflicts by the mean of $\EE p_ip_j$ over the three rows. So $\frac{21}2\Sigma-8K_3$ is at least
+\begin{align*}
+&\sum_{\text{rows}}\EE\Bigl[\sum_j\bigl(\tfrac{47}4p_j-18p_j^2-16p_j^3\bigr)-16e_2\Bigr]+\sum_{\text{pairs}}\bigl[18a^2+48aM_2-32a^3-48\rho\bigr]\\
+&\qquad-48\sum_{i<j<k}\bigl[a_{ij}\EE p_i(x_k)p_j(x_k)+a_{jk}\EE p_j(x_i)p_k(x_i)+a_{ik}\EE p_i(x_j)p_k(x_j)-a_{ij}a_{jk}a_{ik}\bigr].
+\end{align*}
+
+\emph{Pairs of rows.} We have $a=\EE p=\EE p'$. So $a^2=\frac a2\EE(p+p')$ and $M_2=\EE p^2+\EE p'^2$, and we can divide the bracket of a pair between its two ends. We add to each end its part $\frac{47}4p-18p^2-16p^3$ of the first sum. We claim that an end with $p=p_j(x)$ then contributes at least
+\[
+\EE\,\Delta_{ij}\,p(\tfrac12-p),\qquad \Delta=21-32a\ \text{ for }a<\tfrac14,\qquad \Delta=24\ \text{ for }a\ge\tfrac14 .
+\]
+Let $a<\frac14$. We have $\rho\le a^2$ and $\rho\ge\frac{M_2}2-\frac a4$, by the first two terms of (5.4). We use the first bound for $(58-32a)\rho$ and the second for $-(10-32a)\rho$. This gives $p(\frac12-p)(16p+21-32a)$.
+
+Let $a\ge\frac14$. Then $\rho\le\frac12\EE(p^3+p'^3)$ gives $p\,\ell(p)$ with
+\[
+\ell(p)=\tfrac{47}4+9a-16a^2-(18-48a)p-40p^2 .
+\]
+This is concave in~$p$, with $\ell(0)\ge12$ and $\ell(\frac12)=(a-\frac14)(29-16a)\ge0$. So $\ell(p)\ge24(\frac12-p)$.
+
+\emph{Three rows.} For a label of row $k$ we have $\frac12-p_j\ge\sum_{i\ne j}p_i$, so
+\[
+\sum_j\Delta_{jk}\,p_j(\tfrac12-p_j)\ \ge\ \sum_{i<j}(\Delta_{ik}+\Delta_{jk})\,p_ip_j .
+\]
+This has to pay for $(16+48a_{ij})p_ip_j$. The sum of any two of the numbers $a_{ij},a_{ik},a_{jk}$ is at most~$\frac12$. If $a_{ik}\ge\frac14$ or $a_{jk}\ge\frac14$, then $a_{ij}\le\frac14$, and $\Delta_{ik}+\Delta_{jk}\ge37$ is enough. Otherwise
+\[
+\delta=32(a_{ik}+a_{jk})+48a_{ij}-26
+\]
+is missing. If $\delta>0$, then $a_{ij}>\frac15$, and $a_{ij}\le\frac12-\max(a_{ik},a_{jk})$ gives $\delta\le16\min(a_{ik},a_{jk})-2$. So all three numbers are above $\frac18$, and as $p_ip_j\le\frac1{16}$, row $k$ lacks at most $\min(a_{ik},a_{jk})-\frac18$. Let $\mu\le\nu$ be the two smallest of the three numbers; then $\nu\le\frac14$. The three rows together lack at most $2\mu+\nu-\frac38$, and there is $48\,a_{ij}a_{ik}a_{jk}\ge48\mu\nu^2$ to pay for it. The difference
+\[
+48\mu\nu^2-2\mu-\nu+\tfrac38
+\]
+is affine in~$\mu$. It is $6\nu^2-\nu+\frac18>0$ for $\mu=\frac18$ and $48\nu^3-3\nu+\frac38>0$ for $\mu=\nu$. This proves (5.5). For $n\ge9$ we have shown
+\begin{equation}\tag{5.6}
+\EE(n-2h)_3-\tfrac18n(n-1)(n-2)\ \ge\ 30g+\tfrac32(n-9)\,\Sigma .
+\end{equation}
+
+\emph{Equality for $n\ge10$.} If $\EE\binom u3=\frac18\binom n3$, then $g=\Sigma=0$ by (5.6). So all loads are $\frac12$, and by the last two terms of (5.4) every label has all its conflicts in one row. By the first term, the labels of row $i$ with conflicts in row $j$ and those of row $j$ with conflicts in row $i$ are in conflict completely, so both sets have weight~$\frac12$. Hence every row has two neighbours, and the system is a union of rings. In particular there is no full pair; for such a pair the first term of (5.4) is $\frac12$. By (1.2) a ring of length $r$ contributes the factor $(1+\frac z2)^r+(\frac z2)^r$ to $\EE(1+z)^u$. The second power does not change the coefficient of $z^3$ if $r\ge4$, and it makes it larger if $r=3$.\pmark
+
+\thm{5.5}{ClearSetsOfRows.choose_four_le} \emph{For all systems with $n\ge4$ rows, $\EE\binom u4\ge\frac1{16}\binom n4$.}\upr
+
+For $n\le5$ this is part of Theorem~5.2.
+
+\emph{At least $28$ rows.} Let $h_i$ be the number of conflicts at row $i$, $v=n-2h$ and $(v)_4=v(v-1)(v-2)(v-3)$. Now $u\ge v$ does not give $(u)_4\ge(v)_4$, since $(v)_4>0$ for $v<0$. So we put
+\[
+\Phi=(v)_4-2n\bigl(v-\tfrac n2\bigr)^2\sum_i\tbinom{h_i}2 .
+\]
+\emph{We have $\Phi\le(u)_4$.} For $v\ge0$ this is clear. Let $v=-w<0$. Then $\sum h_i=n+w$, and by convexity $\sum\binom{h_i}2\ge\frac{w(n+w)}{2n}$. As $n\ge4$, we subtract at least $w(n+w)(w+\frac n2)^2\ge w(w+4)(w+2)^2\ge(v)_4$, and $\Phi\le0$.
+
+It remains to show $\EE\Phi\ge\frac1{16}n(n-1)(n-2)(n-3)$. As $\Phi$ is a combination of the numbers of subgraphs with at most four conflicts, with polynomials in $n$ as coefficients, this can be done as in Theorem~5.3, with one identity for all~$n$. The terms are as in the proof of Theorem~5.3, now with five factors. There are $1067$ terms $G_i$ and polynomials $\gamma_i$ of degree at most two with nonnegative rational coefficients such that for all~$n$
+\begin{equation}\tag{5.7}
+\EE\Phi-\tfrac1{16}n(n-1)(n-2)(n-3)\ =\ \sum_{i=1}^{1067}\gamma_i(n-28)\,G_i .
+\end{equation}
+For $n\ge28$ the right side is not negative. The list is the file \lean{certificates/quadruples_28.json} in the repository (Appendix~C). The program \lean{check_quadruples.py} beside it writes both sides as combinations of $778$ patterns of conflicts and compares the coefficients as polynomials in~$n$, with exact fractions. It also checks that no coefficient of a $\gamma_i$ is negative. The numerators and denominators have up to $216$ digits, so the list is only for a program. In the Lean proof the kernel itself checks such a certificate, and no other program has to be trusted.
+
+\emph{From $6$ to $27$ rows.} Put $P_0=1$ and $P_r=\sum_i\binom{h_i}r$ for $r\ge2$. In place of $\Phi$ we take a polynomial
+\[
+\phi=\sum_{r,j}a_{rj}\,P_r\,h^j,\qquad r\in\{0,2,3,4,5\},\quad r+j\le5,
+\]
+with rational numbers $a_{rj}$ that depend on~$n$; for $n\ge10$ they are polynomials in $n$ of degree at most~$5$. Two things are to be checked.
+
+1. $\EE\phi-\frac1{16}n(n-1)(n-2)(n-3)$ is a sum of terms as in (5.7), with nonnegative coefficients. For $6\le n\le9$ there is a separate list for each~$n$, with $503$ to $672$ terms. For $n\ge10$ there is one list of $798$ terms, whose coefficients are linear in $n-10$ and not negative. For each pattern of conflicts the difference of the two sides is then a polynomial in $n$ of degree at most~$5$, and it is~$0$.
+
+2. $\phi\le(u)_4$ for all integers $0\le h_i\le n-1$ with sum~$2h$. Fix $h$ and the number $k$ of rows with $h_i\ge1$, so $u=n-k$. Then $\phi=p+\sum_ig(h_i)$, where $p$ and the function $g$ depend only on~$h$, and $g(0)=0$. For every number $\lambda$
+\[
+\sum_ig(h_i)\ \le\ 2h\lambda+k\max_{1\le x\le n-1}\bigl(g(x)-\lambda x\bigr).
+\]
+For each of the $33{,}990$ pairs $(h,k)$, over all~$n$, one $\lambda$ is enough. These numbers are saved with the lists.
+
+Lean's kernel checks both parts, and two programs that share no code check them with exact fractions (Appendix~C). Then $\EE(u)_4\ge\EE\phi\ge\frac1{16}n(n-1)(n-2)(n-3)$.\pmark
+
+For $n\ge154$ there is also a proof of $\Cm4$ by hand, without a certificate. It is written in the file \lean{notes/large-n.md} in the repository and is not in Lean.
+
+\stitle{6}{Few clear rows: almost a union of rings}
+
+We prove Theorem~1.3. For $n=1$ there is nothing to remove, so let $n\ge2$. The proof looks at one label, at two rows, and at one row, and then adds up. The constant $160$ is not the best possible.
+
+\lead{One label.} Let $x$ be a label with load $s$, let $p^*$ be the largest of the $p_j(x)$, $r=s-p^*$, and $g=\prod_j(1-p_j(x))-\frac12$. Then
+\begin{equation}\tag{6.1}
+\bigl(\tfrac12-s\bigr)+2r\ \le\ 10\,g .
+\end{equation}
+We first show that
+\[
+\prod_j(1-p_j)\ \ge\ 1-s+\tfrac25\,s\,(s-P)\qquad\text{if }\ 0\le p_j\le P\ \text{ and }\ s=\sum_jp_j\le\tfrac12 .
+\]
+This holds without any $p_j$. Now add one more number $p$ to numbers with sum $s$, where $s+p\le\frac12$. Multiply the bound for $s$ by $1-p$. The result exceeds the bound for $s+p$ by
+\[
+p\,\bigl[\,s\,(\tfrac15-\tfrac25s)+\tfrac25sP+\tfrac25(P-p)\,\bigr]\ \ge\ 0 .
+\]
+For the label $x$ take $P=p^*$, and let $\sigma=\frac12-s\ge0$. Then $g\ge\sigma+\frac25sr$, and as $r\le\frac12$,
+\[
+10g-\sigma-2r\ \ge\ 9\sigma+4\bigl(\tfrac12-\sigma\bigr)r-2r\ =\ 9\sigma-4\sigma r\ \ge\ 0 .
+\]
+
+\lead{Main rows.} Give each label $x$ of row $i$ a \emph{main row} $j\ne i$, one with the largest $p_j(x)$; if there are several, take any of them. Let $W_{ij}$ be the set of labels of row $i$ with main row~$j$, and $w_{ij}$ its weight. Let $M_{ij}=M_{ji}$ be the total weight of the conflicts between $W_{ij}$ and~$W_{ji}$. As loads are at most~$\frac12$,
+\[
+d_{ij}=\tfrac12w_{ij}-M_{ij}\ \ge\ 0 .
+\]
+Put $t_{ij}=d_{ij}+d_{ji}$ and $\theta_i=\sum_jt_{ij}$. These numbers measure the distance to a union of rings and pairs. We claim
+\begin{equation}\tag{6.2}
+\sum_i\theta_i\ \le\ 20X .
+\end{equation}
+A conflict of $x$ with a label $y$ of its main row is missing in $M$ only if the row of $x$ is not the main row of~$y$. Counted from $y$, these conflicts have total weight at most $\sum\EE r$, summed over the rows. So
+\[
+\sum_{i,j}d_{ij}\ \le\ \sum_{\text{rows}}\EE\bigl[\tfrac12-p^*+r\bigr]=\sum_{\text{rows}}\EE\bigl[(\tfrac12-s)+2r\bigr]\ \le\ 10X
+\]
+by (6.1), since the mean of $g$, summed over the rows, is~$X$. And $\sum_i\theta_i=2\sum_{i,j}d_{ij}$.
+
+\lead{Two rows.} If $M=M_{ij}\le\frac14$, then
+\begin{equation}\tag{6.3}
+M(1-4M)\ \le\ t_{ij} .
+\end{equation}
+Let $\omega=M(1-4M)$ and suppose that $t=t_{ij}<\omega$. The conflicts counted in $M$ lie in $W_{ij}\times W_{ji}$, so
+\[
+M\le w_{ij}w_{ji}=4(M+d_{ij})(M+d_{ji})\le4M^2+4Mt+t^2 .
+\]
+Hence $\omega\le t(4M+t)<\omega(4M+\omega)$. But $4M+\omega=5M-4M^2\le1$ for $M\le\frac14$, a contradiction.
+
+\lead{Heavy pairs.} In this section we call $ij$ \emph{heavy} if $M_{ij}>\frac5{16}$. Then $w_{ij}>\frac58$, so a row is in at most one heavy pair. Let $ij$ be heavy and $l\ne i,j$. Then $w_{il}<\frac38$ and $M_{il}<\frac3{16}$, and (6.3) gives
+\begin{equation}\tag{6.4}
+M_{il}\le4\,t_{il} .
+\end{equation}
+Since $\sum_l(M_{il}+d_{il})=\frac12$, it follows that $\frac12-M_{ij}\le5\theta_i$. In the same way $\frac12-M_{ij}\le5\theta_j$.
+
+\lead{Good rows.} A row $i$ that is in no heavy pair is \emph{good} if $\theta_i<\frac1{16}$. Let $i$ be good. By (6.3) no $M_{ij}$ is equal to~$\frac18$, and
+\begin{equation}\tag{6.5}
+M_{ij}\le2t_{ij}\ \text{ if }M_{ij}<\tfrac18,\qquad \tfrac14-M_{ij}\le2t_{ij}\ \text{ if }\tfrac18<M_{ij}\le\tfrac14 .
+\end{equation}
+We call row $j$ \emph{big} for $i$ if $M_{ij}>\frac18$. \emph{There are exactly two big rows for~$i$.} Indeed, $\sum_jM_{ij}=\frac12-\sum_jd_{ij}>\frac7{16}$. With at most one big row the sum would be at most $\frac5{16}+2\theta_i<\frac7{16}$. With three big rows it would be at least $\frac34-2\theta_i>\frac58$, but it is at most~$\frac12$.
+
+Let $j$ and $k$ be the big rows for~$i$. The sets $W_{ij}$ and $W_{ik}$ are disjoint. So row $i$ can be cut into two halves $H_{ij}$ and $H_{ik}$ of weight~$\frac12$ such that $H_{ij}$ contains $W_{ij}$ or is contained in it, and the same for~$k$. From $M\le\frac12w$ and $w_{ij}+w_{ik}\le1$ we get
+\begin{equation}\tag{6.6}
+M_{ij}-\tfrac14\ \le\ \tfrac14-M_{ik}\ \le\ 2t_{ik};
+\end{equation}
+the last inequality is (6.5) if $M_{ik}\le\frac14$, and trivial otherwise.
+
+\lead{The system $R$.} The edges of the graph are the pairs $ij$ of good rows with $M_{ij}>\frac18$. For a heavy pair, $R$ keeps the conflicts between $W_{ij}$ and~$W_{ji}$. For an edge it keeps those between $W_{ij}\cap H_{ij}$ and $W_{ji}\cap H_{ji}$. All other conflicts are removed. So $R$ has the form described in the theorem. Let $K$ be the total weight of the conflicts in~$R$. All conflicts together have weight at most~$\frac n4$, so it is enough to show
+\begin{equation}\tag{6.7}
+\tfrac n4-K\ \le\ 8\sum_i\theta_i .
+\end{equation}
+
+\emph{One edge.} The labels of $W_{ij}$ outside $H_{ij}$ have weight $(w_{ij}-\frac12)^+=2(M_{ij}+d_{ij}-\frac14)^+$, and each has load at most $\frac12$ in row~$j$. The same holds for $W_{ji}$. So the weight kept along the edge is
+\[
+K_{ij}\ \ge\ M_{ij}-\bigl(M_{ij}+d_{ij}-\tfrac14\bigr)^+-\bigl(M_{ij}+d_{ji}-\tfrac14\bigr)^+ .
+\]
+Let $k$ be the other big row for~$i$. If $M_{ij}\le\frac14$, then $\frac14-K_{ij}\le(\frac14-M_{ij})+t_{ij}\le3t_{ij}$ by (6.5). If $M_{ij}>\frac14$, then $\frac14-K_{ij}\le(M_{ij}-\frac14)+t_{ij}\le t_{ij}+2t_{ik}$ by (6.6). In both cases
+\begin{equation}\tag{6.8}
+\tfrac14-K_{ij}\ \le\ 3t_{ij}+2t_{ik},
+\end{equation}
+and the same holds from the side of~$j$.
+
+\emph{The sum.} In $\frac n4$ each row has a share of~$\frac14$. Divide the share of a good row into $\frac18$ for each of its two big rows. Table~3 shows what is missing in $K$, and which rows pay for it.
+
+
+For the last line of the table let $c$ be the number of these good rows~$i$. As $M_{ij}>\frac18$ gives $w_{ji}>\frac14$, we have $c\le3$. If $c\le2$, at most $\frac12$ is missing, and $\theta_j\ge\frac1{16}$. If $c=3$, then $\frac58$ is missing. The three numbers $M_{ji}$ are above $\frac18$ and have sum at most~$\frac12$, so they are at most~$\frac14$. The function $M(1-4M)$ is concave, and decreases on $[\frac18,\frac14]$. So by (6.3) $\theta_j$ is at least the sum of its values at $\frac14,\frac18,\frac18$, which is~$\frac18$, and $\frac58\le5\theta_j$.
+
+\par\vspace{4pt}\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright}p{0.36\linewidth}>{\raggedright}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textsf{\textbf{Part of $\frac n4$}}&\textsf{\textbf{Missing}}&\textsf{\textbf{Paid by}}\\
+\midrule
+heavy pair $ij$, share $\frac12$&$\frac12-M_{ij}\le\frac52(\theta_i+\theta_j)$&$i$ and $j$, $\frac52\theta$ each\\
+edge $ij$, share $\frac18+\frac18$&$\frac14-K_{ij}$, see (6.8)&$i$ and $j$, half each\\
+good row $i$, big row $j$ in a heavy pair, share $\frac18$&$\frac18<M_{ij}\le4t_{ij}$, by (6.4)&$i$: $4t_{ij}$\\
+row $j$ neither good nor in a heavy pair, share~$\frac14$, and $\frac18$ for each good $i$ for which $j$ is big&at most $8\theta_j$&$j$: $8\theta_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{3}{What is missing in $K$.}
+\end{minipage}
+
+A good row $i$ with the big rows $j$ and $k$ pays for its edges at most
+\[
+\tfrac12(3t_{ij}+2t_{ik})+\tfrac12(3t_{ik}+2t_{ij})=\tfrac52(t_{ij}+t_{ik})\ \le\ \tfrac52\,\theta_i
+\]
+by (6.8), seen from its own side, and at most $4\theta_i$ for big rows in heavy pairs. So no row pays more than $8\theta_i$. This proves (6.7), and with (6.2) the theorem.\pmark
+
+\stmt[clay]{COROLLARY 6.1} \emph{$\EE u=\frac n2$ holds exactly for the systems that are unions of rings and full pairs.}\hand
+
+\pf In such a union every label has load $\frac12$, with all its conflicts in one row. So $P_i=\frac12$ for every row. Conversely, let $X=0$. Then nothing is removed in Theorem~1.3, and the system, after splitting, is $R$ itself. All $P_i$ are $\frac12$. In $R$ each label has conflicts in at most one row, so $1-P_i$ is the mean load of row~$i$. Hence all loads are~$\frac12$, and the matched pairs are full. Along an edge the conflicts have total weight at most~$\frac14$. So every other row has two edges, and along each of them the two halves are completely in conflict. The graph is then a union of cycles with at least three rows, and these rows form rings. Finally undo the splitting. The parts of one label have the same conflicts, and the two halves of a row of a ring have different ones. So the parts lie in the same half, and the original system is a union of rings and full pairs.\pmark
+
+The rows of a full pair need not consist of two halves as in Figure~1. For example, let both rows have four labels of weight $\frac14$, numbered modulo~$4$, and let label $i$ of the first row be in conflict with the labels $i$ and $i+1$ of the second.
+
+\stitle{7}{Clear rows when each label has conflicts in one row}
+
+Let $R$ be a system as in Theorem~1.3, and let $\Gamma$ be the graph whose edges are the matched pairs and the edges named there. Every row of $R$ is simple, so we can use Section~3, with the same notation $z$, $b=\frac z2$, $a=1+b$, $w=1+z$, $T=4ab$ and with $f\ge g$ for polynomials if no coefficient of $f$ is smaller than that of~$g$. The coefficient of $z^m$ in $\EE w^u$ is~$Z_m$. By (3.3)
+\begin{equation*}
+\EE w^u=\sum_M(-T)^{|M|}\,w^{\,n-2|M|}\prod_{ij\in M}a_{ij},
+\end{equation*}
+where $M$ runs over the matchings in~$\Gamma$. We have $0\le a_{ij}\le\frac12$ for a pair, as $a_{ij}$ is a mean load, and $0\le a_{ij}\le\frac14$ for the other edges. If all $a_{ij}$ have these largest values, then by Section~3 a component of $\Gamma$ has the factor $a^k+b^k$ if it is a cycle of $k\ge3$ rows or a pair, with $k=2$, and $a^{r+1}-b^{r+1}=\sum_{k=0}^ra^{r-k}b^k$ if it is a path of $r\ge1$ rows.
+
+\lead{Unions.} For a union of rings and full pairs with $n$ rows, $\EE w^u$ is the product of the factors $a^k+b^k$. So $\EE w^u\ge a^n$, that is, $Z_m\ge\binom nm/2^m$ for $1\le m\le n$. A component with $k\le m$ rows adds at least the coefficient of $z^m$ in $a^{n-k}b^k$, which is $\binom{n-k}{m-k}/2^m>0$. If all components have more than $m$ rows, the powers of $b$ do not reach $z^m$. So
+\begin{equation}\tag{7.1}
+Z_m=\tbinom nm/2^m\quad\text{exactly if every component has more than $m$ rows.}
+\end{equation}
+
+\stmt{LEMMA 7.1} \emph{Let $R$ be as in Theorem~1.3, and let row $i$ be clear in $R$ with probability~$c_i$. Then $c_i\ge\frac12$ and}
+\[
+\EE w^u\ \ge\ \prod_i(1+c_iz).
+\]
+\upr
+
+\pf Row $i$ is not clear exactly if its label is in conflict with that of a neighbour in~$\Gamma$, and this happens for at most one neighbour. So $c_i=1-\sum_ja_{ij}$. Now forget the system, and take both sides as polynomials in the numbers $a_{ij}$: the left side is given by (3.3), the right side by this formula for~$c_i$. We let each $a_{ij}$ vary between $0$ and its largest value, $\frac12$ or~$\frac14$. Then always $c_i\ge\frac12$.
+
+Fix one edge $ij$ and all values except $p=a_{ij}$. In (3.3) every matching contains $ij$ at most once, so each coefficient of the left side is affine in~$p$. On the right side only $c_i$ and $c_j$ contain $p$, both with the factor~$-1$. So $p^2$ has the factor $z^2\prod_{l\ne i,j}(1+c_lz)$, which has no negative coefficient, and each coefficient of the right side is convex in~$p$. Hence each coefficient of the difference is concave in $p$, and is smallest at an end of the interval. So we may move $p$ to one of the two ends. We do this for one edge after the other.
+
+At the end every $a_{ij}$ is $0$ or has its largest value. Edges with $a_{ij}=0$ can be left out. Both sides are products over the components of the remaining graph, and the factors have no negative coefficients. So it is enough to look at one component.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Pair or cycle with $k$ rows.} All $c_i$ are $\frac12$, and $a^k+b^k\ge a^k$.
+\item \emph{Single row.} Both sides are $w$.
+\item \emph{Path with $r\ge2$ rows.} The two ends have $c_i=\frac34$, and $1+\frac34z=a+\frac12b$. So the right side is $a^{r-2}(a^2+ab+\frac14b^2)$. The left side contains the terms $a^{r-2}(a^2+ab+b^2)$.\pmark
+\end{itemize}
+
+For numbers $c_1,\dots,c_n$ let $e_m(c)=\sum_{|B|=m}\prod_{i\in B}c_i$ be the elementary symmetric function. Lemma~7.1 says $Z_m(R)\ge e_m(c)$ for all~$m$.
+
+\stmt{LEMMA 7.2} \emph{Let $1\le m\le n$, $\varepsilon=\frac mn$, $\frac12\le c_i\le1$ and $\sum_ic_i=\frac n2+V$. Then}
+\begin{equation}\tag{7.2}
+\log\frac{2^m\,e_m(c)}{\binom nm}\ \ge\ (1-2\,\varepsilon)\,m\,\log\frac{\frac n2+V}{\frac n2}.
+\end{equation}
+\upr
+
+\pf If all $c_i$ are $\frac12$, both sides are~$0$. Raise the values from $\frac12$ to $c_i$ one after the other, each continuously. At a moment when one value $c$ grows, let $D\ge\frac n2$ be the sum of all values and $F$ the value of~$e_m$. Let $g$ and $g'$ be $e_{m-1}$ and $e_m$ of the $n-1$ other values. Then $F=g'+cg$, and the derivative of $F$ in $c$ is~$g$. The sum of the other values is $D-c$, so $m\,g'\le(D-c)\,g$. As $c\le1$,
+\[
+mF\ \le\ (D-c+mc)\,g\ \le\ (D+m-1)\,g .
+\]
+So the derivative of $\log F$ is
+\[
+\frac gF\ \ge\ \frac m{D+m}\ \ge\ \Bigl(1-\frac mD\Bigr)\frac mD\ \ge\ (1-2\,\varepsilon)\,\frac mD ,
+\]
+while $D$ grows at rate~$1$. Integrate.\pmark
+
+\lead{A stronger statement for such systems.} If every label has conflicts in at most one other row, then $\Cm m$ is known for all $m\le n-1$ (Theorem~3.1). For systems like $R$ more is true. Let $s_i=1$ if row $i$ is clear and $s_i=-1$ if not, and let $\kappa_j=\EE e_j(s_1,\dots,s_n)$. A row contributes the factor $a+s_ib$ to $ w^u$, so
+\begin{equation}\tag{7.3}
+\EE w^u=\sum_{j=0}^n\kappa_j\,a^{n-j}b^j,\qquad 2^mZ_m=\sum_{j=0}^m\tbinom{n-j}{m-j}\,\kappa_j .
+\end{equation}
+Here $\kappa_0=1$. So $\Cm m$ holds if $\kappa_1,\dots,\kappa_m\ge0$.
+
+\stmt[clay]{PROPOSITION 7.3} \emph{Suppose that every label has conflicts in at most one other row, and that for all $i\ne j$ the labels of row $i$ with conflicts in row $j$ have total weight at most~$\frac12$. Then all $\kappa_j\ge0$. The same is true if separate pairs of rows with loads at most $\frac12$ are added, and so for the system $R$ of Theorem~1.3.}\hand
+
+\pf Let $w_{ij}$ be the weight of the labels of row $i$ with conflicts in row~$j$. The conflicts between the two rows have weight $a_{ij}=\lambda_{ij}w_{ij}w_{ji}$ with $0\le \lambda_{ij}\le1$. Formula (3.3) holds here too, with all pairs of rows as edges. The right sides of (3.3) and (7.3) are homogeneous of degree $n$ in $a$ and~$b$. They agree for $a-b=1$, so they are equal as polynomials. We put $a=1$ and $b=y$ and get
+\[
+\Psi(y):=\sum_j\kappa_jy^j=\sum_M(1+y)^{n-2|M|}(-4y)^{|M|}\prod_{ij\in M}\lambda_{ij}w_{ij}w_{ji} .
+\]
+We take the right side as the definition of $\Psi$ for all $\lambda_{ij}\in[0,1]$ and all $w_{ij}\in[0,\frac12]$ with $\sum_jw_{ij}\le1$ for each~$i$. Fix one coefficient of~$\Psi$. It is affine in each $\lambda_{ij}$, and affine in the vector $(w_{ij})_j$ of each row $i$, because a matching uses a row at most once. So we can move each $\lambda_{ij}$ to $0$ or $1$, and then the vector of one row after the other to a vertex of its polytope, such that the coefficient does not grow. At a vertex at most one $w_{ij}$ lies strictly between $0$ and~$\frac12$, and then the sum is~$1$, which is impossible. So all entries are $0$ or $\frac12$, and at most two of them are~$\frac12$. In the end every $a_{ij}$ is $0$ or $\frac14$, and every row has at most two partners. By Section~3, whose formulas for paths and rings are homogeneous too, $\Psi$ is a product of factors $1+y+\dots+y^r$ for paths and single rows and $1+y^k$ for rings, and no coefficient is negative. A separate pair with conflicts of weight $p\le\frac12$ has the factor $(1+y)^2-4py=1+2(1-2p)y+y^2$.\pmark
+
+We do not know whether the condition on the weights is needed. Without the condition that each label has conflicts in at most one other row, not all $\kappa_j$ have to be nonnegative. If they were, then $\Psi''(1)\le n(n-1)\Psi(1)$. Let $h$ be the number of conflicts among the chosen labels. As $\Psi(y)=\EE(1+y)^u(1-y)^{n-u}$, and as exactly two rows are not clear only for $h=1$, this says $\PP(h=1)\le3\binom n2\PP(h=0)$. The system of Theorem~12.3 with $k=5$ has $36{,}183$ rows, and there $\PP(h=1)$ is more than $19$ times as large as this bound. This is no evidence against~$\Cm m$: in that system $\PP(h=0)$ is far above $2/2^n$ (Section~12).
+
+\stitle{8}{Conditioned systems}
+
+To count sets of clear rows we fix some labels and look at the other rows. This changes their laws. The lemmas of this section say that such changes matter little if few rows are fixed.
+
+\lead{Definition.} Take a system with laws $\mu_l$ and all loads at most~$\frac12$, a set $N$ of labels with $\sum_l\mu_l(N)\le\frac12$, and a set $Q$ of rows. The \emph{conditioned system} $S$ has the same conflicts. Its rows are independent. Row $l$ has the law $\mu_l$ if $l\notin Q$, and $\mu_l$ conditioned to have no label in $N$ if $l\in Q$. Put $q=0$ if $Q$ is empty and $q=1$ otherwise. By $P_l$ we always mean the probability that row $l$ is clear in the \emph{original} system; so $P_l\ge\frac12$. For a row $b$ let $S-b$ be the system without row~$b$. It is a conditioned system too; its original system is the given one without row~$b$.
+
+Since $\mu_l(N)\le\frac12$, conditioning at most doubles a weight.
+
+\stmt{LEMMA 8.1} \emph{Let $\pi_l$ be the probability that row $l$ is clear in the conditioned system~$S$. Then}
+\begin{equation}\tag{8.1}
+\sum_l(\pi_l-P_l)\ \ge\ -q .
+\end{equation}
+\upr
+
+\pf Let $\mu'_l$ be the law of row $l$ in $S$, and $d_l$ the weight that is removed from $\mu_l$; so $d_l=\mu_l(N)$ if $l\in Q$ and $d_l=0$ otherwise, and $\sum_ld_l\le\frac q2$. The difference $\mu'_l-\mu_l$ has a positive and a negative part, each of mass~$d_l$. Let $p'_k(x)$ be the weight under $\mu'_k$ of the labels in conflict with~$x$. Then
+\[
+P_l=\sum_x\mu_l(x)\prod_{k\ne l}(1-p_k(x)),\qquad \pi_l=\sum_x\mu'_l(x)\prod_{k\ne l}(1-p'_k(x)).
+\]
+We go from $P_l$ to $\pi_l$ in two steps and use $|\prod a_k-\prod b_k|\le\sum|a_k-b_k|$ for numbers in~$[0,1]$.
+
+1. Replace $p_k$ by $p'_k$. This costs at most $\sum_k\sum_y|\mu'_k-\mu_k|(y)\,p_l(y)$. For fixed $k$ the sum over $l$ is at most $2d_k\cdot\frac12$, since $\sum_lp_l(y)$ is a load. Together this is at most $\frac q2$.
+
+2. Replace $\mu_l$ by $\mu'_l$. This costs at most $d_l$, together at most $\frac q2$.\pmark
+
+\stmt{COROLLARY 8.2} \emph{In a conditioned system with $n'$ rows, for $j\ge1$,}
+\begin{equation}\tag{8.2}
+2j\,Z_j\ \ge\ (n'-2j)\,Z_{j-1}.
+\end{equation}
+\upr
+
+\pf All $P_l$ are at least $\frac12$, so $\EE u\ge\frac{n'}2-1$ in $S$ by (8.1). The proof of (2.2) holds for every law of the labels, so $j\,Z_j\ge(\frac{n'}2-1-j+1)\,Z_{j-1}$.\pmark
+
+For a set $M$ of labels let $H_j(S,M)$ be the sum over all sets $B$ of $j$ rows of the probability that $B$ is clear in $S$ and some row of $B$ has its label in~$M$.
+
+\stmt{LEMMA 8.3} \emph{Let $S$ be a conditioned system with $n'\ge1000j$ rows, and $M$ a set of labels with $\sum_l\mu_l(M)\le\frac12$. Then $H_j(S,M)\le2.01\,\frac j{n'}\,Z_j(S)$. If $Q$ is empty, half of this bound is enough.}\upr
+
+\pf We use induction on $j$. For $j=0$ both sides are $0$. Let $j\ge1$ and let row $b$ have the label~$z$. If a set $A$ of rows without $b$ is clear in $S$, it is clear in $S-b$. So the sum over all $B$ that contain $b$ of the probability that $B$ is clear and $x_b=z$ is at most $\mu'_b(z)Z_{j-1}(S-b)$, where $\mu'_b$ is the law of row $b$ in~$S$. Since $\sum_b\mu'_b(M)\le1$, we get $H_j(S,M)\le\max_bZ_{j-1}(S-b)$. If $Q$ is empty, this sum is at most $\frac12$, and we gain a factor~$2$.
+
+We compare this with $Z_{j-1}(S)$. Let $N(z)$ be the set of labels in conflict with~$z$. A set $A$ without $b$ that is clear in $S-b$ is also clear in $S$ if none of its labels is in~$N(z)$. The set $N(z)$ satisfies the condition on $M$, because its weight is the load of~$z$. So by induction, for every~$z$,
+\[
+Z_{j-1}(S)\ \ge\ \Bigl(1-2.01\,\frac{j-1}{n'-1}\Bigr)Z_{j-1}(S-b)\ \ge\ 0.99799\,Z_{j-1}(S-b)
+\]
+after taking the mean over~$z$. With (8.2),
+\[
+\frac{H_j(S,M)}{Z_j(S)}\ \le\ \frac{2j}{0.99799\,(n'-2j)}\ \le\ \frac{2j}{0.99799\cdot0.998\,n'}\ <\ 2.01\,\frac j{n'} .\qquad\textcolor{jade}{\blacksquare}
+\]
+
+\lead{In the rest of this section and in Sections 9 and 10} let $m\ge2$, $n\ge3000m$ and $\varepsilon=\frac mn\le\frac1{3000}$. All systems have at least $n-3$ rows, and $j\le m-1$. Then $\frac j{n'}\le\frac{m-1}{n-3}\le\varepsilon$. So Lemma~8.3 and (8.2) give
+\begin{equation}\tag{8.3}
+H_j(S,M)\le\eta\,Z_j(S),\qquad Z_{j-1}(S)\le\eta\,Z_j(S)\qquad\text{with }\ \eta=2.01\,\varepsilon ,
+\end{equation}
+and $H_j(S,M)\le\frac\eta2\,Z_j(S)$ if $Q$ is empty.
+
+\stmt{LEMMA 8.4} \emph{Let $S$ be a conditioned system with at least $n-2$ rows, let $z$ be a label of a row $l$ of $S$, and let $f(z)$ be the sum over all sets $B$ of $j$ rows of $\PP(B\text{ is clear}\mid x_l=z)$. Then
+\[
+(1-\eta)\,Z_j(S-l)\ \le\ f(z)\ \le\ (1+\eta)\,Z_j(S-l),
+\]
+and $Z_j(S)$ lies between the same bounds. If the law of row $l$ is replaced by another one, and the positive part of the difference has mass $d$, then $Z_j$ changes by at most $4.03\,\varepsilon d\,Z_j(S)$. If $Q$ is empty, then $(1-\frac\eta2)\,Z_j(S-l)\le Z_j(S)$.}\upr
+
+\pf The sets $B$ without $l$ contribute at most $Z_j(S-l)$ and at least $Z_j(S-l)-H_j(S-l,N(z))$. Those with $l$ contribute between $0$ and $Z_{j-1}(S-l)$, as in the last proof. Now use (8.3) for $S-l$. The number $Z_j(S)$ is the mean of $f(z)$ over the law of row~$l$, and $f$ does not depend on this law. So it changes by at most $2\eta d\,Z_j(S-l)\le4.02\,\varepsilon d\,Z_j(S)/(1-\eta)$.\pmark
+
+\stitle{9}{The effect of removing one conflict}
+
+Removing a conflict makes $X$ and $Z_m$ larger. We now bound the change of $\log Z_m$ from above by the change of $m\log(\frac n2+X)$.
+
+\stmt{LEMMA 9.1} \emph{Let $S$ be a system with $n$ rows and all loads at most $\frac12$. Let $x$ and $y$ be labels of rows $i$ and $k$ that are not in conflict, and $b=\prod_{l\ne i,k}(1-p_l(x))$. Let $j\le m-1$, and let $Y$ be the sum over all sets $B$ of $j$ rows without $i$ and $k$ of $\PP(i\text{ and }B\text{ are clear}\mid x_i=x,\,x_k=y)$. Then}
+\[
+Y\ \le\ (1+4.04\,\varepsilon)\,b\,Z_j(S).
+\]
+\upr
+
+\pf Let $S'$ be $S$ without the rows $i$ and~$k$, and let $S^*$ be the system $S'$ with every row conditioned to avoid~$N(x)$. Given $x_i=x$ and $x_k=y$, row $i$ is clear with probability $b$, and then the other rows have the laws of~$S^*$. If $B$ is clear, it is also clear in~$S^*$. So $Y\le b\,Z_j(S^*)$.
+
+Go from $S'$ to $S^*$ one row at a time. All systems on the way are conditioned systems. For row $l$ the difference of the laws has a positive part of mass $p_l(x)$, and these numbers have sum at most~$\frac12$. So Lemma~8.4 gives $Z_j(S^*)\le e^{2.015\,\varepsilon}Z_j(S')$. The systems $S'$, $S$ and $S$ without row~$k$ are not conditioned, so the last part of Lemma~8.4, used for the rows $i$ and $k$, gives $Z_j(S')\le(1-\frac\eta2)^{-2}Z_j(S)$. Finally $e^{2.015\,\varepsilon}(1-1.005\,\varepsilon)^{-2}\le1+4.04\,\varepsilon$ for $\varepsilon\le\frac1{3000}$, because the left side is convex in $\varepsilon$ and the inequality holds at $\varepsilon=0$ and at $\varepsilon=\frac1{3000}$.\pmark
+
+\stmt{LEMMA 9.2} \emph{Remove a conflict from a system with $n$ rows and all loads at most $\frac12$. Let $S_0$ and $S_1$ be the systems before and after, and let $D_0\le D_1$ be the values of $\EE u=\frac n2+X$. Then}
+\begin{equation}\tag{9.1}
+\log\frac{Z_m(S_1)}{Z_m(S_0)}\ \le\ (1+7.11\,\varepsilon)\,m\,\log\frac{D_1}{D_0} .
+\end{equation}
+\upr
+
+\pf Let $x\sim y$ be the conflict, $\nu$ its weight, and $b,b'$ as in Section~2. By (2.1) $\delta=D_1-D_0=\nu(b+b')\le\frac12$. The difference $Z_m(S_1)-Z_m(S_0)$ is $\nu$ times the sum, over the sets $A$ of $m$ rows that contain $i$ or~$k$, of $\PP(A\text{ is clear in }S_1\mid x_i=x,x_k=y)$. For the sets with $i$ and without $k$ we use Lemma~9.1 for $S_1$ with $j=m-1$, and in the same way for those with $k$ and without~$i$. For the sets with both we use it with $j=m-2$, for $x$ and for~$y$, and take the mean of the two bounds. By (8.3) these sets contribute at most
+\[
+\tfrac12(b+b')(1+4.04\,\varepsilon)\,Z_{m-2}(S_1)\ \le\ (b+b')\,1.01\,\varepsilon\,Z_{m-1}(S_1).
+\]
+Together $Z_m(S_1)-Z_m(S_0)\le(1+5.05\,\varepsilon)\,\delta\,Z_{m-1}(S_1)$. By (2.2), and as $D_1\ge\frac n2$,
+\[
+m\,Z_m(S_1)\ \ge\ (D_1-m+1)\,Z_{m-1}(S_1)\ \ge\ (1-2\,\varepsilon)\,D_1\,Z_{m-1}(S_1).
+\]
+So $r=1-Z_m(S_0)/Z_m(S_1)$ satisfies
+\begin{equation}\tag{9.2}
+r\ \le\ \frac{1+5.05\,\varepsilon}{1-2\,\varepsilon}\cdot\frac{m\,\delta}{D_1}\ \le\ (1+7.06\,\varepsilon)\,\frac{m\,\delta}{D_1} .
+\end{equation}
+
+Now split $x$ and $y$ into ten labels of equal weight each. The conflict $x\sim y$ becomes $100$ conflicts of weight $\nu/100$, which we remove one after the other. This does not change $b$ and $b'$, and all loads stay at most $\frac12$. So (9.2) holds for every step, with $\frac\delta{100}$ in place of $\delta$ and with the value $D$ of $\EE u$ after the step in place of~$D_1$. As $\delta\le\frac12$ and $D\ge\frac n2$, we have $r\le\rho=0.0101\,\varepsilon$ in every step. In a step $\log Z_m$ grows by $-\log(1-r)\le\frac r{1-r}\le\frac r{1-\rho}$, and $\log D$ grows by at least $\frac\delta{100D}$. Adding up, we get (9.1), since $(1+7.06\,\varepsilon)/(1-\rho)\le1+7.11\,\varepsilon$.\pmark
+
+\stitle{10}{Proof of Theorem 1.2}
+
+For $m=1$ see Section~2. Let $m\ge2$. Take $R$ from Theorem~1.3, and let $\frac n2+V$ be the expected number of clear rows in~$R$. Conflicts of total weight at most $160X$ are removed on the way to~$R$, so $0\le V-X\le320X$ by (2.1). Put $D=\frac n2+X$.
+
+Lemmas~7.1 and~7.2 bound $Z_m(R)$ from below. Adding up (9.1) over the removed conflicts bounds $Z_m(R)/Z_m$ from above. So
+\begin{align*}
+\log\frac{2^mZ_m}{\binom nm}\ &=\ \log\frac{2^mZ_m(R)}{\binom nm}-\log\frac{Z_m(R)}{Z_m}\\
+&\ge\ (1-2\,\varepsilon)\,m\log\frac{\frac n2+V}{\frac n2}-(1+7.11\,\varepsilon)\,m\log\frac{\frac n2+V}{D}\\
+&=\ (1-2\,\varepsilon)\,m\log\frac D{\frac n2}-9.11\,\varepsilon\,m\log\frac{\frac n2+V}D .
+\end{align*}
+Here $\log\frac D{n/2}=-\log\bigl(1-\frac XD\bigr)\ge\frac XD$, and $\log\frac{n/2+V}D\le\frac{V-X}D\le\frac{320X}D$. As $320\cdot9.11=2915.2$, we get
+\begin{equation}\tag{10.1}
+\log\frac{2^mZ_m}{\binom nm}\ \ge\ \frac{mX}D\,\bigl(1-2917.2\,\varepsilon\bigr)\ \ge\ 0
+\end{equation}
+for $\varepsilon\le\frac1{3000}$.
+
+\emph{Equality.} The bracket in (10.1) is positive, so equality implies $X=0$. By Corollary~6.1 the system is a union of rings and full pairs, and by (7.1) all components have more than $m\ge2$ rows. So they are rings. Conversely, (7.1) gives equality for these systems.\pmark
+
+\stitle{11}{Near the ring}
+
+We compare a system with the ring of Section~1, for $n\ge3$. Put $p=z+2$ and $q=z$, and
+\[
+C_k=\tfrac12(p^k+q^k),\qquad S_k=\tfrac12(p^k-q^k)=\sum_{i<k}p^iq^{k-1-i}.
+\]
+All coefficients are nonnegative. As in Section~3, $w=1+z$. Let two rows of the ring have fixed labels $x,y$, and sum $w^u$ over the $2^{n-2}$ choices of halves in the other rows. Let $r$ be the gain in this sum if $x\sim y$ and this one conflict is removed. If $x\not\sim y$, let $\ell$ be the loss if the conflict $x\sim y$ is added.
+
+\thm{11.1}{loss_le_gain} \emph{For all $n\ge3$ and all labels $x,y$ of different rows that are not in conflict in the ring, $\ell\le\frac34r$ in every coefficient.}\upr
+
+\pf Call the gap between the rows $i$ and $i+1$ the \emph{place} $i$. A row with a label in $A_i$ belongs to the place $i-1$, and one with a label in $B_i$ to the place~$i$, since only there it can have a conflict of the ring. A place gets a factor $w$ for each of its rows that is clear. This gives the matrix $\bigl(\begin{smallmatrix}w&1\\1&w\end{smallmatrix}\bigr)$ for the order $A,B$: one row belongs to a place $AA$ or $BB$, none to $AB$, and at $BA$ there are two rows in conflict. The entries of its $k$th power are $C_k$ for equal halves and $S_k$ for different ones. We put $t=w^2-1=zp$. If the conflict at a place $BA$ is removed, its factor is $w^2$ in place of~$1$. So $r=t\,S_{n-1}$. For the loss we count which of the two rows were clear before. If $x\in A_0$ and $y\in A_k$, or $x\in B_0$ and $y\in B_k$, then with $j=n-k$
+\[
+\ell=zp\,C_{k-1}C_{j-1}+z\,S_{n-2}.
+\]
+If $x\in A_0$, $y\in B_k$ and $j=n-k\ge2$, then
+\[
+\ell=z\,S_k\bigl(p\,S_{j-2}+2\,C_{j-2}\bigr).
+\]
+For $j=1$ this pair is a conflict of the ring. Let $N=n-2\ge1$. We use $S_{N+1}=(z+1)S_N+C_N$, $C_N=S_N+z^N$, $C_aC_b\le C_{a+b}$, $S_aC_b\le S_{a+b}$ and $S_aS_b\le\frac12C_{a+b}$. In the first case
+\[
+\tfrac1z(3r-4\ell)\ \ge\ 3p\bigl((z+1)S_N+C_N\bigr)-4pC_N-4S_N=(3z^2+8z)S_N-(z+2)z^N\ \ge\ 0,
+\]
+since $S_N$ has the coefficient $N\ge1$ at $z^{N-1}$. In the second case $\frac\ell z\le\frac12pC_N+2S_N$, and
+\[
+\tfrac1z\bigl(\tfrac34r-\ell\bigr)\ \ge\ \tfrac14pC_N+\bigl(\tfrac34z^2+\tfrac94z-\tfrac12\bigr)S_N\ \ge\ \bigl(\tfrac34z^2+\tfrac52z\bigr)S_N\ \ge\ 0.\qquad\textcolor{jade}{\blacksquare}
+\]
+
+\thm{11.2}{coeff_le_of_nearRing, choose_le_of_nearRing, two_div_le_of_nearRing, adj_iff_of_nearRing} \emph{Let $n\ge3$ and $0\le\varepsilon\le\dfrac4{7n(n-1)}$. Divide each row into halves $A_i,B_i$ of weight $\frac12$. Suppose that all loads are at most $\frac12$, and that every label of $B_i$ is in conflict with labels of $A_{i+1}$ of weight at least $\frac12(1-\varepsilon)$, and every label of $A_{i+1}$ with labels of $B_i$ of this weight. Other conflicts are arbitrary. Then
+\[
+\EE(1+z)^u\ \ge\ \Bigl(1+\frac z2\Bigr)^n+\Bigl(\frac z2\Bigr)^n .
+\]
+So $\Cm m$ holds for $1\le m\le n-1$, and $\PP\ge2/2^n$. Equality holds in any of these bounds only at the ring.}\upr
+
+\pf Let $\rho$ be the probability measure of the pairs of labels that are in conflict in the ring but not in the given system: the sum of the products of their weights. We call these conflicts \emph{removed}, and conflicts that are not in the ring \emph{added}. In the ring every load is exactly $\frac12$. So at every label the added load is at most the removed load, and the measure of the added pairs is at most~$\rho$. Let $E_0$, $E_1$ and $E$ be the mean of $w^u$ for the ring, for the ring without the removed conflicts, and for the given system. We show
+\begin{equation}\tag{11.1}
+2^{n-2}(E_1-E_0)\ge\rho\,r,\qquad2^{n-2}(E_1-E)\le\tfrac34g_n\,\rho\,r,\qquad g_k=\prod_{i<k}(1+i\varepsilon).
+\end{equation}
+As $g_n\le\exp(\frac12n(n-1)\varepsilon)\le e^{2/7}<\frac43$ and all coefficients of $r=zpS_{n-1}$ at $z,\dots,z^n$ are positive, the theorem follows. Equality needs $\rho=0$, and then the system is the ring.
+
+\emph{Gain.} If $j$ of the ring conflicts of a choice are removed, $u$ grows by $2j$, and $w^{u+2j}-w^u\ge j(w^{u+2}-w^u)$. This gives the first part.
+
+\emph{Loss from one pair.} Take the system of $E_1$ and the factors of the places as above; a place $BA$ has the factor $w^2$ if its conflict is removed. An added conflict joins rows that belong to different places, with factors $f$ and~$f'$. Afterwards both rows are not clear, so $w^u$ falls by at most $ff'-1$ times the other factors. For several added conflicts the losses add up to at least the whole loss. So it is enough to bound the loss for one pair of labels $x,y$, averaged over the other rows.
+
+\emph{Averaging first.} Fix the halves of all rows. The factor at a place $BA$ is $1+t$ or $1$, and it depends on the labels of its two rows only. No other factor depends on these labels. At least one of the two is not fixed, so the mean of the factor is at most $1+\varepsilon t$. As $ff'-1=(f-1)(f'-1)+(f-1)+(f'-1)$, we may put this mean in place of the factors. The sum over the halves is then a sum of products of entries of powers of
+\[
+\begin{pmatrix}w&1\\1+\varepsilon t&w\end{pmatrix},\qquad\text{with the powers}\quad\begin{pmatrix}c_k&o_k\\(1+\varepsilon t)\,o_k&c_k\end{pmatrix}.
+\]
+\emph{Growth.} We have $c_k\le g_kC_k$ and $o_k\le g_kS_k$. This follows by induction from $c_{k+1}=wc_k+(1+\varepsilon t)o_k$ and $o_{k+1}=c_k+wo_k$, because
+\begin{equation}\tag{11.2}
+t\,S_k=\sum_{i=1}^kp^iq^{k+1-i}\ \le\ k\,C_{k+1} .
+\end{equation}
+The last step uses $p^iq^{k+1-i}+p^{k+1-i}q^i\le p^{k+1}+q^{k+1}$.
+
+\emph{Equal halves.} The two rows cut the ring into arcs of $k+1$ and $m+1$ places, $k+m=n-2$. With $c,o$ for $c_k,o_k$ and $c',o'$ for $c_m,o_m$, the loss is $c_{k+1}c_{m+1}-(c+o)(c'+o')$, which is
+\[
+t\,cc'+z(co'+oc')+\varepsilon t\,\bigl(o(wc'+o')+o'(wc+o)\bigr)+\varepsilon^2t^2oo' .
+\]
+We insert the bounds for $c,o,c',o'$. For $\varepsilon=0$ this is a loss of Theorem~11.1, at most $\frac34r$. The other terms are bounded with $wC_m+S_m=C_{m+1}$, $S_kC_{m+1}\le S_{n-1}$ and (11.2). So the loss is at most $g_kg_m(\frac34+2\varepsilon+k\varepsilon^2)\,r$.
+
+\emph{Different halves.} Let $x\in A$ and $y\in B$. One arc, from $x$ to $y$, has $k\ge1$ places and is not changed. The other has $m+2$ places, and the first and the last of them are those of $y$ and~$x$. Here $k+m=n-2$. The loss is $o_k\bigl((1+\varepsilon t)\,o_{m+2}-2c'-(2+\varepsilon t)\,o'\bigr)$, which is
+\[
+o_k\bigl(t\,o'+2z\,c'+2\varepsilon t\,(wc'+o')+\varepsilon t^2o'+\varepsilon^2t^2o'\bigr).
+\]
+In the same way it is at most $g_kg_m(\frac34+(m+2)\varepsilon+m\varepsilon^2)\,r$.
+
+In both cases $g_kg_m\le g_{n-2}$, and the bracket is at most $\frac34(1+(n-2)\varepsilon)(1+(n-1)\varepsilon)$. So the loss is at most $\frac34g_n\,r$.\pmark
+
+The factor $n^{-2}$ in Theorem~11.2 comes from adding up the losses of all pairs separately. For $m=n-1$ a different argument avoids it.
+
+\thm{11.3}{two_div_le_of_fewAdded, add_div_le_of_fewAdded, adj_iff_of_fewAdded} \emph{Let $n\ge3$, and divide each row into halves $A_i,B_i$ of weight $\frac12$. Suppose that all loads are at most $\frac12$, and that for every label the conflicts that are not in the ring have weight at most $\frac1{1000}$. Any part of the ring conflicts may be missing. Let $\nu_i$ be $4$ times the weight of the pairs in $B_i\times A_{i+1}$ that are not in conflict, and $r=\sum_i\min(\frac1{500},\nu_i)$. Then
+\[
+\PP\ \ge\ \frac{2+r/3}{2^n}\ \ge\ \frac2{2^n},
+\]
+and $\PP=2/2^n$ only for the ring.}\upr
+
+For small $n$ this is not new. The case $n=3$ is in \cite{CHKW}. For rows of $2d$ labels of equal weight, science-prince \cite[folder \lean{cycle-stability}]{SP} has an explicit lower bound for the count near the ring, for $n\ge4$. It implies, although this is not stated there, the bound $2d^n$ if every label has at most $\varepsilon d$ added conflicts and $\varepsilon\le(n-2)/(n^2-n-4)$. This contains the value $\varepsilon=\frac1{500}$ of Theorem~11.3 for $n\le499$. New is one constant for all~$n$.
+
+\pf We multiply all weights by $2$, so that each half has measure $1$. Loads are at most $1$, the conflicts that are not in the ring are called \emph{added}, and those of one label have measure at most $\delta=\frac1{500}$. The letters $F,N,Q,R,U,Z$ and $m$ have a new meaning in this proof, and $r$ is as in the statement. In the new measure $\nu_i$ is simply the measure of the \emph{missing} pairs at the place $i$, that is, the pairs in $B_i\times A_{i+1}$ that are not in conflict. Put $r_i=\min(\delta,\nu_i)$, so $r=\sum r_i$. Let $Q=2^n\PP$, the integral of the indicator of ``no conflict'' over all choices of one label in each row. For $H\in\{A,B\}$ let $R_H$ be the measure of all added pairs with both labels in halves~$H$. A label with missing partners of measure $\tau$ has added conflicts of measure at most $\min(\delta,\tau)$. The mean over $B_i$, and over $A_{i+1}$, is at most $r_i$. The sum over all halves is at most $2r$ and counts each added pair twice, so $R_A+R_B\le r$.
+
+The idea is to count only choices with few ring conflicts to avoid: almost all labels in halves $A$, or almost all in halves~$B$, with at most one place $BA$ in each of many short blocks of rows.
+
+\emph{Blocks and states.} For $n=3$ all rows form one block. For $n\ge4$ let $m=\lfloor n/4\rfloor$ and cut the ring at $m$ places into $m-1$ blocks of four rows and one of four to seven rows. For $m=1$ there is one block, and no place is cut. For each base, $A$ or $B$, a block $J$ has a \emph{plain} state, with all rows of $J$ in the halves of the base, and some \emph{defects}. A defect belongs to a place $i$ with $i,i+1\in J$:
+\entry{$A$:}{row $i$ in $B$ and the other rows in $A$; and, if also $i-1\in J$, rows $i-1$ and $i$ in $B$ and the others in~$A$.}
+\entry{$B$:}{row $i+1$ in $A$ and the other rows in $B$. For $n=3$ the base $B$ has no defects.}
+
+The function of a plain state is the indicator of its halves. For a defect we multiply this indicator by $r_i/\nu_i\le1$ and by the indicator that $x_i,x_{i+1}$ is a missing pair; for $\nu_i=0$ the function is~$0$. So its integral is~$r_i$. Let $F_J$ be the sum of the functions of all states of $J$, $D_J$ the part of the defects, and $g_J=\int D_J$. Then $\int F_J=1+g_J$. Let $G_A$ and $G_B$ be the sums of $g_J$ over all blocks for the two bases.
+
+\emph{We can choose the cuts such that $G_A+G_B\ge2r$.} For $n=3$ each place has two defects for the base~$A$. Let $n\ge4$. A place $i$ that is not cut has two defects, one for each base, and a third if $i-1$ is not cut either. In the mean over the $n$ rotations of the blocks, a place has at least $2(1-\frac mn)+(1-\frac{2m}n)=3-\frac{4m}n\ge2$ defects. So the mean of $G_A+G_B$ is at least $2r$. We fix a rotation that reaches it and use it for both bases.
+
+\emph{The blocks bound $Q$ from below.} Let $N(x)$ be the indicator that $x$ has no added conflict, and for each base let $Z=\int N\prod_JF_J$. We show
+\begin{equation}\tag{11.3}
+Q\ \ge\ Z_A+Z_B .
+\end{equation}
+Fix~$x$. In each block at most one state is not zero at~$x$, since the rows in $B$, or for the base $B$ the row in $A$, determine it. So $\prod F_J\le1$. If $N\prod F_J\ne0$, then $x$ has no conflict: the only place $BA$ in a block is that of its defect, where the pair is missing. There is no $BA$ at a cut: for the base $A$ the last row of a block is always in $A$, and for the base $B$ the first row is always in~$B$. Finally the products for $A$ and for $B$ are not both different from $0$. For the base $A$ a block has at most two rows in $B$, for the base $B$ at most one row in $A$. For $n\ge4$ a block has at least four rows, and for $n=3$ all rows would be in~$B$.
+
+\emph{Few conflicts between blocks.} Fix the base. Let $a_{uv}$ be the indicator that $x_u$ and $x_v$ have an added conflict, with $a_{uu}=0$. For blocks $J\ne K$ let
+\[
+U_{JK}=\int F_JF_K\sum_{u\in J,\,v\in K}a_{uv},\qquad U_{JJ}=\int F_J\sum_{u,v\in J}a_{uv}.
+\]
+A block has at most seven rows, and a place at most two defects for one base, so $g_J\le14\delta<0.03$. We call a row \emph{free} in a state if it is not one of the rows $i,i+1$ of a defect at~$i$. Only the half matters in a free row, not the label. Let $\Lambda_{uv}(x_u)$ be the measure of the added conflicts of $x_u$ in row~$v$, so $\sum_v\Lambda_{uv}\le\delta$. If $v$ is free, integration over $x_v$ replaces $a_{uv}$ by at most $\Lambda_{uv}(x_u)$. If $v\in K$ is not free, we first leave out the factor $r_i/\nu_i$ and the condition that the pair is missing. So for $u\notin K$ and $v\in K$
+\[
+\int F_K\,a_{uv}\ \le\ (1+4+14\delta)\,\Lambda_{uv}(x_u)\ \le\ 6\,\Lambda_{uv}(x_u),
+\]
+where the integral is over the rows of $K$: the plain state gives $1$, each of the at most four defects at the places $v-1$ and $v$ gives $1$, and any other defect gives $r_i\le\delta$.
+
+Inside a block a defect at $i$ contributes at most $14\delta r_i$ to $U_{JJ}$. Indeed, if $v$ is free we use $\Lambda_{uv}(x_u)$, and if $u$ is free $\Lambda_{vu}(x_v)$; each case gives at most $7\delta r_i$, as there are at most seven rows for the other label. If neither is free, then $\{u,v\}=\{i,i+1\}$, and a conflict between $B_i$ and $A_{i+1}$ is never an added one. The plain state contributes at most~$7\delta$. Hence
+\begin{equation}\tag{11.4}
+\tfrac12U_{JJ}+\sum_{K\ne J}U_{JK}\ \le\ \tfrac72\delta+7\delta g_J+42\delta(1+g_J)\ \le\ \tfrac1{10} .
+\end{equation}
+We also need the sum over all blocks. With $R=R_A$ or $R_B$ and $G=G_A$ or $G_B$ for the given base,
+\begin{equation}\tag{11.5}
+\sum_{J,K}U_{JK}\ \le\ 2R+63\,\delta\,G .
+\end{equation}
+Here the plain states alone give at most $2R$, and the defects inside blocks at most $14\delta G$. For $J\ne K$ the terms with $D_JF_K$ give at most $42\delta g_J$, summed over~$K$. In those with a defect in $K$ and the plain state in $J$, every row of $J$ is free, and the sum over $J$ is at most $7\delta g_K$.
+
+\emph{Adding the blocks one by one.} For a set $\mathcal S$ of blocks let $Z(\mathcal S)=\int N_{\mathcal S}\prod_{J\in\mathcal S}F_J$, where $N_{\mathcal S}$ is the indicator that there is no added conflict between rows of~$\mathcal S$; so $Z(\emptyset)=1$. Let $J\notin\mathcal S$. The indicator falls by at most $N_{\mathcal S}$ times the number of added conflicts at rows of~$J$. For those with rows of $K$ we use $N_{\mathcal S}\le N_{\mathcal S-K}$. As different blocks are independent,
+\begin{equation}\tag{11.6}
+Z(\mathcal S+J)\ \ge\ \bigl(1+g_J-\tfrac12U_{JJ}\bigr)Z(\mathcal S)-\sum_{K\in\mathcal S}U_{JK}\,Z(\mathcal S-K).
+\end{equation}
+By induction on $|\mathcal S|$ we get $Z(\mathcal S)>0$ and $Z(\mathcal S-K)\le\frac87Z(\mathcal S)$ for $K\in\mathcal S$: by (11.6) and (11.4), $Z(\mathcal S)\ge(1-\frac87\cdot\frac1{10})Z(\mathcal S-K)$. Now put $d_J=\frac12U_{JJ}+\sum_{K\in\mathcal S}U_{JK}\le\frac1{10}$. Then
+\[
+Z(\mathcal S+J)\ \ge\ \bigl(1+g_J-\tfrac87d_J\bigr)Z(\mathcal S)\ \ge\ \exp\bigl(\tfrac{19}{20}g_J-\tfrac43d_J\bigr)Z(\mathcal S).
+\]
+The last step follows from $e^{-y}\ge1-y$, since for $0\le g\le0.03$ and $0\le d\le\frac1{10}$
+\[
+\bigl(1-\tfrac{19}{20}g+\tfrac43d\bigr)\bigl(1+g-\tfrac87d\bigr)\ \ge\ 1+g\bigl(\tfrac1{20}-\tfrac{19}{20}g\bigr)+d\bigl(\tfrac4{21}-\tfrac{32}{21}d\bigr)\ \ge\ 1 .
+\]
+As $U_{JK}=U_{KJ}$, the numbers $d_J$ of all blocks add up to $\frac12\sum_{J,K}U_{JK}$. So by (11.5), for each base,
+\[
+Z\ \ge\ \exp\bigl(\tfrac{19}{20}G-\tfrac23(2R+63\delta G)\bigr)\ \ge\ 1+0.866\,G-\tfrac43R .
+\]
+
+\emph{Conclusion.} By (11.3), $G_A+G_B\ge2r$ and $R_A+R_B\le r$,
+\[
+Q\ \ge\ 2+0.866\cdot2r-\tfrac43r\ \ge\ 2+\tfrac r3 .
+\]
+If $\PP=2/2^n$, then $r=0$. So no ring conflict is missing, all loads are used up, there are no added conflicts, and the system is the ring.\pmark
+
+\stitle{12}{Two stronger inequalities that fail}
+
+Let $h$ be the number of conflicts, $F(t)=\EE t^h$ and $K(x)=\cosh(x)^nF(\tanh^2x)$. For the ring, $K$ is a multiple of $\cosh(nx)$. This suggests the inequality
+\begin{equation}\tag{D}
+K''(x)\le n^2K(x)\qquad\text{for all }x>0 .
+\end{equation}
+
+\thm{12.1}{two_div_le_of_ineqD, ineqD_union} \emph{(D) implies $\PP\ge2/2^n$. If two systems satisfy (D) and there are no conflicts between them, then their union satisfies~(D).}\upr
+
+\pf We show the first part. $K$ is even, so $K'(0)=0$. By (D) the derivative of $K'(x)\cosh nx-nK(x)\sinh nx$ is at most $0$ for $x>0$, so $K(x)/\cosh nx$ does not increase. It is $\PP$ at $x=0$, and tends to $2/2^n$ for $x\to\infty$, as $F(1)=1$.\pmark
+
+\thm{12.2}{ineqD_of_components} \emph{If every connected component has at most five rows, then (D) holds.}\upr
+
+The proof uses certificates like those for Theorem~5.2. For all $n$, (D) is supported at the other end, $t\to1$: if all loads are exactly $\frac12$, then $\operatorname{Var}h\ge\frac n{16}$ (\lean{le_variance}), with equality for the ring. But near $x=0$ it fails. There
+\begin{equation}\tag{12.1}
+K''(0)\le n^2K(0)\iff\PP(h=1)\le\binom n2\,\PP(h=0),
+\end{equation}
+because $K(x)=\PP(h=0)+x^2\bigl(\frac n2\PP(h=0)+\PP(h=1)\bigr)+\cdots$.
+
+\thm{12.3}{exists_trees, not_ineqD, no_polynomial} \emph{For $k\ge0$ there is a system with $n=\frac13(106\cdot4^k+5)$ rows and loads at most $\frac12$ such that $\PP(h=1)\ge9\cdot2^{2^k}\,\PP(h=0)$. As $n\le37\cdot4^k$, the quotient is at least $9\cdot2^{\sqrt{n/37}}$. So (D) is false for large $n$, also with any polynomial in $n$ in place of~$n^2$.}\upr
+
+\fig{3}{\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[ink] (0,0) circle[radius=.09];\node[left,font=\small] at (-.1,0) {$x$};
+\foreach \s in {1,-1} {
+  \draw[ink,line width=1pt] (0,0)--(2,\s*1);
+  \fill[jade!35] (2,\s*1-.22) rectangle (3,\s*1+.22);
+  \fill[clay!35] (3.04,\s*1-.22) rectangle (4.04,\s*1+.22);
+  \fill[clay!35] (4.08,\s*1-.22) rectangle (6.08,\s*1+.22);
+  \node[font=\footnotesize] at (2.5,\s*1) {$\frac14$};\node[font=\footnotesize] at (3.54,\s*1) {$\frac14$};\node[font=\footnotesize] at (5.08,\s*1) {$\frac12$};
+  \draw[ink,line width=.8pt] (4.04,\s*1+.1)--(7,\s*1+.38) (6.08,\s*1)--(7,\s*1-.28);
+  \node[right,font=\footnotesize] at (7,\s*1+.38) {tree of value $y$};\node[right,font=\footnotesize] at (7,\s*1-.28) {tree of value $y$};}
+\end{tikzpicture}}{The step from $y$ to $(1+\frac y3)^2$. The label $x$ is in conflict with a quarter of each of two rows. The other parts of these rows have trees of their own.}
+
+\pf Let a label $x$ have its conflicts in a set $Y$ of rows, and let these rows have no other conflicts with the rest of the system. Call
+\[
+y=\frac{\PP(\text{no conflict in }Y)}{\PP(\text{no conflict in }Y\cup\{x\})}
+\]
+the value of $Y$ for~$x$; it is $1$ if $Y$ is empty. We build trees of rows. Suppose $x$ is in conflict with a part of weight $v_j$ of row $j$ for some rows $j$, with $\sum_jv_j\le\frac12$, and these parts have no other conflicts. Divide the rest of row $j$ into labels of weight $\frac12$ and $\frac12-v_j$, each with a tree of its own, of values $\alpha_j$ and $\beta_j$. Summing over the label of row $j$ we get
+\[
+y=\prod_j\Bigl(1+\frac{v_j}{1/(2\alpha_j)+(\frac12-v_j)/\beta_j}\Bigr).
+\]
+One row with $v=\frac12$ gives $1+\alpha$. Seventeen such steps give a chain of $17$ rows of value $18$. Two rows with $v_j=\frac14$ and four equal trees of value $y$ give the value $(1+\frac y3)^2>\frac{y^2}9$, and the number of rows changes from $\varrho$ to $2(1+2\varrho)$ (Figure~3). After $k$ such steps from the chain, the value is at least $9\cdot2^{2^k}$ and the number of rows is $\varrho_k=\frac13(53\cdot4^k-2)$. All loads are at most~$\frac12$.
+
+Finally let row $0$ have two labels of weight $\frac12$. Let each be in conflict with half of a row of its own, and let the other half of that row have a tree of value $y$ with $\varrho_k$ rows. This gives $n=3+2\varrho_k$ rows. Given a label of row~$0$, the probability that its conflict is the only one is $y$ times the probability of no conflict. So $\PP(h=1)\ge y\,\PP(h=0)$.\pmark
+
+\lead{Smaller examples.} The systems of Theorem~12.3 refute (12.1) from $k=5$ on, with $36{,}183$ rows. With unequal weights we found a tree with $n=1002$ rows and loads at most $\frac12$ in which $\PP(h=1)/\PP(h=0)=501{,}578.4\ldots$, more than $\binom n2=501{,}501$. This was computed exactly with fractions, by two programs. Similar trees refute a version for a single row. For the ring, and for $n=3,4$ with all loads $\frac12$, the probability that there is exactly one conflict and that it is at row~$0$ is at most $(n-1)\PP$. For a tree with $360$ rows the quotient is $359.58\ldots$ instead of $359$. We do not know the least $n$ in either case.
+
+\subsection*{From $m$ to $m+1$}
+
+Let $q_m=\EE\binom um/\binom nm$. The inequality
+\begin{equation}\tag{12.2}
+q_{m+1}\ \ge\ \tfrac12\,q_m\qquad\text{for all }m\le n-2
+\end{equation}
+would give every $\Cm m$ by induction. For $m=0$ it is $\Cm1$. For $m=2$ it holds if $n\ge511$; the proof by hand is in the file \lean{notes/large-n.md} (Appendix~C). By (2.2) it holds for every $m\le\frac n2$ with the additional factor $\frac{n-2m}{n-m}$ on the right.
+
+In general it is false, because $q_{n-2}=\PP+\PP(h=1)/\binom n2$ and its last step is (12.1). For the trees of Theorem~12.3 we computed the $q_m$ in floating point, with sums and products of positive numbers only: all of them for $k\le4$, and those with $n-m\le2999$ for $k=5$. For $k\le4$, up to $9047$ rows, (12.2) holds for every~$m$. For $k=5$, with $36{,}183$ rows, it fails for $n-m=2,3,4$ and for no other $n-m\le2999$. For a union of $N$ copies of this tree, $N=1,2,4,8,16$, it fails exactly for $2\le n-m\le4N$, among all $n-m<200$. So the failure is not a matter of the last few steps. For these unions it occurs in the limit $N\to\infty$, numerically, for $0<1-\frac mn<1.1\cdot10^{-4}$.
+
+We do not know whether (12.2) holds for $m\le(1-c)n$ with some fixed $c>0$, or for every fixed $m$ and all large~$n$. The conjecture itself has no such local quotient, and $\PP$ is far above $2/2^n$ on these trees. There is a parallel for permanents. Holens and \DJ okovi\'c conjectured a lower bound for the quotient of consecutive subpermanent sums of a doubly stochastic matrix, and Wanless disproved it (see \cite[Section~1]{DS}).
+
+\stitle{13}{What is open}
+
+\entry{1.}{$\Cm m$ for $m\ge5$ and $m<n<3000m$, except $m=n-1$ for $n=6,7$ \cite{AD}. The proof of Theorem~1.2 needs $m\le cn$ with a small constant~$c$. For $m=5$ the method of Theorem~5.3 needs an identity with five conflicts at a time.}
+\entry{2.}{Equality. Unions of rings with more than $m$ rows each give equality in $\Cm m$; here a full pair counts as a ring of two rows. Are there others for $2\le m\le n-2$? For $n\ge3000m$, and for $m=3$ and $n\ge10$, there are none.}
+\entry{3.}{(12.2) for $m\le(1-c)n$ with some fixed $c>0$, or for every fixed $m$ and all large~$n$.}
+\entry{4.}{The best constant in Theorem~1.3. Let $K$ be the total weight of the conflicts in~$R$. The proof bounds $\frac n4-K$ by $160X$. With $R$ built as in Section~6, no constant below $\frac{128}3$ is enough. Take the ring with three rows and four labels of weight $\frac18$ in each half. For one label each $x\in B_1$, $x'\in A_1$, $y\in A_2$, $y'\in B_3$ replace the conflicts $xy$, $x'y'$ by $xy'$, $x'y$. Then $X=\frac3{256}$ and $\theta_1=\frac1{16}$. So row~$1$ is not good, $K=\frac14$, and $\frac n4-K=\frac12=\frac{128}3X$.}
+\entry{5.}{For $m\le n-2$, a radius in Theorem~11.2 that does not shrink with~$n$. Numerical searches near rings of up to $204$ rows found no counterexample. For all $m$, closeness in the mean in place of closeness at every label.}
+\entry{6.}{$\Cm m$ for $m\le n-2$ with one arbitrary row. Given a single label of this row it is false in general, so one has to average.}
+\entry{7.}{Two arbitrary rows with heavy pairs and $\bar c<\frac14$, and three arbitrary rows with any simple rows. Theorem~B.4 without a condition on the arbitrary rows; the first open case is $N=4$, and (B.6) for $N=3$ would prove it.}
+\entry{8.}{A proof of $\Cm4$ for $6\le n\le153$ without a certificate.}
+
+\stitle{A}{One arbitrary row}
+
+\thm{A.1}{label_le, two_div_le_of_one_arbitrary} \emph{Let row $0$ be arbitrary and the other rows simple. Then $\PP\ge2/2^n$. If $n\ge4$, then for every label $x$ of row $0$, of load $|x|$,
+\begin{equation}\tag{A.1}
+\PP(\text{no conflict}\mid x_0=x)\ \ge\ \frac{2-2|x|}{2^{n-1}}\ \ge\ \frac2{2^n}.
+\end{equation}}\upr
+
+For $n=3$ the bound can fail for a single label. Let $x$ have conflicts of weight $\frac14$ in each of the rows $1,2$, and let the remaining parts of these rows, of weight $\frac34$, be in conflict with probability $\frac38$. This is allowed, with loads $\frac12$. Then the conditional probability is $\frac9{16}-\frac38=\frac3{16}<\frac14$. The example is from \cite{SP}.
+
+\lead{Normal form.} Fix $x$, let $s$ be the set of the $N=n-1$ other rows, and put $\delta_i=2\PP(x_i\sim x)$, $W_{ij}=2w_{ij}$, with $w_{ij}$ as in Section~3, and $l_{ij}=4\,\PP(x_i\sim x_j)$. A label of a simple row that is in conflict with $x$ has no other conflicts. So
+\begin{equation}\tag{A.2}
+\delta_i+\sum_jW_{ij}\le2,\qquad 0\le l_{ij}\le\min(W_{ij}W_{ji},W_{ij},W_{ji}),
+\end{equation}
+and $2^N\,\PP(\text{no conflict}\mid x)$ is
+\[
+F(s)=\sum_M\prod_{ij\in M}(-l_{ij})\prod_{i\notin M}(2-\delta_i),\qquad
+F(s)=(2-\delta_i)F(s-i)-\sum_jl_{ij}F(s-i-j).
+\]
+We call $\delta_i$ the \emph{field} at row $i$ (Figure~4) and put $S=\sum_i\delta_i$. Here $S=2|x|\le1$. From now on we only use numbers with (A.2). Rows with $l_{ij}>0$ are \emph{linked}.
+
+\fig{4}{\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[paper] (0,1.5) rectangle (13,1.98);\fill[ink!75] (5.7,1.5) rectangle (7.3,1.98);
+\node[font=\small,text=white] at (6.5,1.74) {$x$};\node[font=\footnotesize,text=muted] at (1.2,1.74) {row $0$};
+\foreach \i in {1,2,3,4} {
+  \pgfmathsetmacro{\u}{3.5*(\i-1)}
+  \rowbar{\u}{0}{.8}{.9}{.8}{}{\delta_{\i}}{}
+  \draw[clay,line width=.8pt] (\u+1.25,.24)--(5.9+.3*\i,1.5);
+  \node[font=\footnotesize,text=muted] at (\u+1.25,-.5) {row $\i$};}
+\foreach \i in {1,2,3} \draw[ink,line width=1pt] (3.5*\i-1,0)--(3.5*\i,0);
+\draw[ink,line width=1pt,rounded corners=5pt] (13,0)--(13.3,0)--(13.3,-.85)--(-.3,-.85)--(-.3,0)--(0,0);
+\node[font=\footnotesize] at (.4,0) {$W_{14}$};\node[font=\footnotesize] at (2.1,0) {$W_{12}$};
+\node[font=\footnotesize] at (3.9,0) {$W_{21}$};\node[font=\footnotesize] at (5.6,0) {$W_{23}$};
+\node[font=\footnotesize] at (7.4,0) {$W_{32}$};\node[font=\footnotesize] at (9.1,0) {$W_{34}$};
+\node[font=\footnotesize] at (10.9,0) {$W_{43}$};\node[font=\footnotesize] at (12.6,0) {$W_{41}$};
+\end{tikzpicture}}{One arbitrary row and four simple rows. The label $x$ of row $0$ can have conflicts in all rows. In a simple row each label belongs to one part: it is in conflict with $x$ (clay), or with labels of one other simple row (green). The parts are drawn with twice their weight, and labels without conflicts are left out. Black lines are links.}
+
+The idea of the next proof is to replace two neighbouring rows, or heavy pairs of rows, by a single row. This does not increase $F$ and does not change $S$. It is repeated until few rows are left.
+
+\lem{A.2}{field_le} \emph{Let $S\le2$. If $N=1$ or $N\ge3$, then $F\ge2-S$. If $N=2$, then $F\ge\kappa(S):=(2-\frac S2)(1-\frac S2)$.}\upr
+
+This gives (A.1). There $S\le1$; Theorem~B.2 needs $S\le2$. The Lean statement is the case $N\ge3$, for simple rows in which some labels are blocked.
+
+\pf \emph{(a) $F\ge0$ for all numbers with (A.2), whatever $S$ is.} More exactly $F(s)\ge(2-\delta_i-\sum_jW_{ij})F(s-i)$. By induction $F(s-i)\ge W_{ji}F(s-i-j)$, since the weight $W_{ji}$ is not used inside $s-i$. So $l_{ij}F(s-i-j)\le W_{ij}F(s-i)$, and the recursion gives the claim. In particular, if the weight $W_{ji}$ is not used in $t$, then $F(t)-W_{ji}F(t-j)\ge0$, because this is $F(t)$ with $\delta_j$ raised by $W_{ji}$.
+
+\emph{(b) One or two rows, and unions.} For $N=1$ we have $F=2-\delta_1$. Let $N=2$ and $\delta_1\ge\delta_2$. Then $l_{12}\le W_{12}\le2-\delta_1$, so $F\ge(2-\delta_1)(1-\delta_2)$. For fixed $S$ this is concave in $\delta_2\in[0,\frac S2]$. At the ends it is $2-S$ and $\kappa(S)$, and $\kappa(S)\le2-S$. If the rows fall into two parts without links and $F\ge\kappa$ for both, then $F\ge2-S$: with $x,y$ the halves of the two sums and $x+y\le1$,
+\[
+(2-x)(2-y)\ge2,\qquad(1-x)(1-y)\ge1-x-y .
+\]
+So let $N\ge3$, let the lemma hold for fewer rows, and let the rows be connected by links.
+
+\emph{(c) Corners.} By (a), $F$ falls when a link grows, so $l_{ij}=\min(W_{ij}W_{ji},W_{ij},W_{ji})$. Call $\{i,j\}$ a heavy pair if both weights exceed $1$; lower the larger one to the smaller, $1+h$, which is then the link. In all other pairs lower the weights to at most~$1$, so that $l_{ij}=W_{ij}W_{ji}$. Now $F$ is affine in the weights of one row, and falls in each of them. So we may move them to a corner, for one row after the other. A row outside heavy pairs then has two weights, $1$ and $1-\delta_i$, or one weight $2-\delta_i$ if $\delta_i>1$. A row in a heavy pair has a single further weight, $1-h-\delta_i$. A weight may also lead to no row; then it plays no role. We call a heavy pair, or a row outside heavy pairs, an \emph{item}. Moving weights can remove links. If the rows fall apart, (b) applies; otherwise the items form a path or a ring.
+
+\emph{(d) Chains.} A \emph{chain} consists of one item or two linked items. Let $t$ be the set of the other rows. Let row $j$ of $t$ have weight $\alpha$ towards the left end of the chain, and row $k$ weight $\beta$ towards the right end. Then
+\begin{equation}\tag{A.3}
+F=A\,F(t)-\alpha L\,F(t-j)-\beta R\,F(t-k)+\alpha\beta C\,F(t-j-k),
+\end{equation}
+without the last term if $j=k$. Here $A$ is $F$ of the chain, and $L,R,C$ are $F$ of the chain without its left end, without its right end, and without both, times the outer weights of the rows left out. Let $\sigma$ be the sum of the fields in the chain. We claim that for two linked items
+\begin{equation}\tag{A.4}
+\begin{gathered}
+0\le C\le L,R,\qquad A-L-R+C\ge0,\\
+A-L,\ A-R\ \ge\ \max(0,1-\sigma),\qquad A-C\ge2-\sigma .
+\end{gathered}
+\end{equation}
+
+\fig{5}{\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \y in {0,-1.5} {
+  \fill[paper] (0,\y-.24) rectangle (1.3,\y+.24);\fill[paper] (11.7,\y-.24) rectangle (13,\y+.24);
+  \node[font=\footnotesize] at (.65,\y) {row $j$};\node[font=\footnotesize] at (12.35,\y) {row $k$};
+  \node[font=\footnotesize,above] at (1.75,\y) {$\alpha$};\node[font=\footnotesize,above] at (11.25,\y) {$\beta$};}
+\rowbar{2.8}{0}{1}{1}{1}{y}{\delta'}{x}\rowbar{7.2}{0}{1}{1}{1}{v'}{\delta}{v}
+\draw[ink,line width=1pt] (1.3,0)--(2.8,0) (5.8,0)--(7.2,0) (10.2,0)--(11.7,0);
+\rowbar{4.6}{-1.5}{1}{1.8}{1}{X}{\sigma=\delta'+\delta}{Z}
+\draw[ink,line width=1pt] (1.3,-1.5)--(4.6,-1.5) (8.4,-1.5)--(11.7,-1.5);
+\draw[muted,-{Stealth[length=2mm]},line width=.8pt] (6.5,-.45)--(6.5,-1.05);
+\end{tikzpicture}}{Merging a chain of two rows. Top: the chain between the rows $j$ and $k$ of $t$. Bottom: the one row that replaces it. Its field is the sum of the two fields, and $X+Z=2-\sigma$.}
+
+\emph{(e) Merging.} Assume (A.4). Choose $X+Z=2-\sigma$ with $0\le X\le\min(1,A-R)$ and $0\le Z\le\min(1,A-L)$. This is possible, since $(A-L)+(A-R)\ge A-C\ge2-\sigma$, and $1+(A-L)$, $1+(A-R)$ and $1+1$ are at least $2-\sigma$ too. By (A.3), $F$ is the sum of
+\[
+(A-L-R+C)\,F(t),\quad(L-C)\bigl(F(t)-\alpha F(t-j)\bigr),\quad(R-C)\bigl(F(t)-\beta F(t-k)\bigr)
+\]
+and $C$ times $F(t)-\alpha F(t-j)-\beta F(t-k)+\alpha\beta F(t-j-k)$. The last bracket is $F(t)$ with the fields at $j$ and $k$ raised by $\alpha$ and $\beta$, so all four terms are nonnegative by (a). Moreover $F(t)$ is at least each of the two other brackets. Splitting the first term suitably we get
+\[
+F\ \ge\ X\bigl(F(t)-\alpha F(t-j)\bigr)+Z\bigl(F(t)-\beta F(t-k)\bigr).
+\]
+The right side is $F$ of a system in which the chain is replaced by one row (Figure~5) with field $\sigma$, weight $X$ towards $j$ and weight $Z$ towards~$k$. It satisfies (A.2) and has the same~$S$. For $j=k$ the weights are $X+Z$ and $\alpha+\beta$, and the link is $X\alpha+Z\beta$. If $t$ has at least two rows, the new system has at least three rows, but fewer than before, and the claim follows by induction. If $t$ is empty, then $F=A-C$ or $F=A$, depending on whether the chain closes to a ring, and $F\ge2-\sigma$. If $t$ is one row with field $\delta$, then $F=(2-\delta)A-\alpha L-\beta R$ with $\alpha,\beta\le1$ and $\alpha+\beta\le2-\delta$. For $\delta\le1$ this is at least $(A-L)+(1-\delta)(A-R)$, or the same with $L$ and $R$ exchanged. If $A-R\le1$, it is at least $(A-L)+(A-R)-\delta\ge2-\sigma-\delta$. Otherwise it is at least $(1-\sigma)+(1-\delta)$. For $\delta>1$ we have $F\ge(2-\delta)\bigl(A-\max(L,R)\bigr)\ge(2-\delta)\max(0,1-\sigma)\ge2-\delta-\sigma$.
+
+\emph{(f) Proof of (A.4), one of the items a row.} For one item we have
+\[
+\begin{array}{@{}l@{\quad}l@{\quad}l@{}}
+\text{row, field }\delta,\text{ weights }v',v: & A-L=v,\quad A-R=v', & A-L-R+C=0;\\
+\text{heavy pair, fields }a,b: & A-L=H(1-b),\quad A-R=H(1-a), & A-L-R+C=hH .
+\end{array}
+\]
+Here $v'+v=2-\delta$, $H=1+h$, and $v'$ and the row with field $a$ are on the left. Let us add on the left a row with field $\delta'$, weight $x$ towards the chain and weight $y$ away from it, $x+y=2-\delta'$. It changes $(A,L,R,C)$ into $\bigl((2-\delta')A-xL,\ yA,\ (2-\delta')R-xC,\ yR\bigr)=(A',L',R',C')$. So
+\[
+\begin{aligned}
+A'-L'&=x(A-L), & A'-R'&=y(A-R)+x(A-L-R+C),\\
+A'-C'&=x(A-L)+y(A-R), & A'-L'-R'+C'&=x(A-L-R+C),
+\end{aligned}
+\]
+$L'-C'=y(A-R)$ and $R'-C'=x(R-C)$. All of these are nonnegative. If $\delta'\le1$, then $x,y\ge1-\delta'$. So $A'-L'$ and $A'-R'$ are at least $(1-\delta')$ times $1-\delta$, or $1-b$ or $1-a$, when $\sigma\le1$, and this is at least $1-\sigma$. It remains to bound $A'-C'$. After a heavy pair it is at least $x(1-b)+y(1-a)\ge x+y-a-b=2-\sigma$. After a row it is $xv+yv'$. This is affine in $(x,y)$ and in $(v',v)$. If both fields are at most~$1$, we may take $\{x,y\}=\{1,1-\delta'\}$ and $\{v,v'\}=\{1,1-\delta\}$, and the value is $2-\delta-\delta'$ or $1+(1-\delta)(1-\delta')$. If $\delta'>1$, we may take $\{x,y\}=\{2-\delta',0\}$, and the value is at least $(2-\delta')(1-\delta)\ge2-\delta-\delta'$. The case $\delta>1$ is the same.
+
+\emph{(g) Two heavy pairs.} Let the four rows have fields $a,b,c,d$ from left to right, the pairs the links $H=1+h$ and $K=1+k$, and let $r=1-h-a$, $p=1-h-b$, $q=1-k-c$, $g=1-k-d$ be the other weights. The link between the pairs is $pq$. Expanding gives
+\[
+\begin{gathered}
+A-L=HK(1-b)(1-d)+Hhq(2-d),\qquad A-R=HK(1-a)(1-c)+Kkp(2-a),\\
+A-L-R+C=HK(pk+hq+hk),\qquad L-C=rK\bigl((2-b)(1-c)-pq\bigr),\\
+A-C=HK\bigl((1-a)(1-c)+(1-b)(1-d)-hk\bigr)+Kk\,rp+Hh\,qg .
+\end{gathered}
+\]
+$R-C$ is the mirror image of $L-C$. All of (A.4) follows from this, except $A-C\ge2-\sigma$. Put $m=h+k$ and $e=hk\le\frac{m^2}4$, so $HK=1+m+e$.
+
+Let $\sigma\le1$. The bracket in $A-C$ is at least $2-\sigma-e$. So it suffices that $(m+e)(2-\sigma)\ge e(1+m+e)$. We have $2-\sigma\ge1$ and $2-\sigma\ge2m-2$, since $\sigma\le2(1-h)+2(1-k)$. If $m\le\frac85$, then $e\le\frac{16}{25}$ and $e(m+e)\le em(1+\frac m4)\le0.9\,m$, which is enough. If $m\ge\frac85$, use $m\ge\frac{4e}m$ and $1+m+e\le(1+\frac m2)^2$. It is enough that $(1+\frac4m)(2m-2)\ge(1+\frac m2)^2$, that is, $5-\frac8m+m-\frac{m^2}4\ge0$. This increases for $m\le2$ and is positive at $\frac85$.
+
+Let $\sigma>1$. The difference $A-C-(2-\sigma)$ is affine in each of $a,b\in[0,1-h]$ and $c,d\in[0,1-k]$. Change one of them after the other until it is at an end of its interval or $\sigma$ is $1$ or $2$. The case $\sigma=1$ is done, and for $\sigma=2$ we have $A\ge C$. Otherwise each field is zero or \emph{full}, that is, $1-h$ or $1-k$, with $1<\sigma<2$. So at least two are full. If these are $a,b$ only, then $A-C\ge HKh(2-k)\ge2h=2-\sigma$, and similarly for $c,d$. If one of each pair is full, then $2-\sigma=m$ and the bracket is $1$ or $m-e$; both suffice, since $(1+m+e)(m-e)-m=m^2-e-e^2\ge0$. If $a,b$ and one of $c,d$ are full, the bracket is $h$, and $h(1+m+e)-(2-\sigma)\ge h(1+m)-(2h+k-1)=1-(1-h)(h+k)\ge0$; similarly for $c,d$ and one of $a,b$. If all are full, the bracket is $e\ge m-1$, and $e(1+m+e)\ge2(m-1)=2-\sigma$ holds for $m\ge1$, and trivially for $m<1$.\pmark
+
+\lead{The case $n\le3$ of Theorem A.1.} For $n\le2$ the bound is trivial. Let $n=3$, let $\pi_i$ be the weight of the conflicts of $x_0$ in row~$i$, and $l=4\PP(x_1\sim x_2)$. Then $\EE F=4\EE(1-\pi_1)(1-\pi_2)-l$. From $\pi_1+\pi_2\le\frac12$ we get $\EE F\ge2-l$. The labels of row $i$ with conflicts in row $0$ and those with conflicts in the other simple row are different, and loads are at most $\frac12$. So $2\EE\pi_i+\frac l2\le1$, and $\EE F\ge4(1-\EE\pi_1-\EE\pi_2)-l\ge l$. Hence $\EE F\ge1$, and $\PP=\frac14\EE F\ge\frac14$.\pmark
+
+\stitle{B}{Two arbitrary rows}
+
+Now let rows $0$ and $0'$ be arbitrary and the $N=n-2$ other rows simple, with labels $x$ and $x'$ in rows $0$ and~$0'$. A label of a simple row in conflict with $x$ is not in conflict with~$x'$. So for given $x,x'$ not in conflict the normal form of Appendix~A applies, with the field $\delta=d+e$, where $d_j=2\PP(x_j\sim x)$ and $e_j=2\PP(x_j\sim x')$. We write $|d|=\sum_jd_j$. Let $c(x)$ be the weight of the labels of row $0'$ in conflict with $x$, and $c'(x')$ likewise. Then $|d|+2c(x)\le1$, $|e|+2c'(x')\le1$. We put $\bar c=\PP(x\sim x')=\EE c=\EE c'$ and
+\[
+\Phi=2^{n-1}\PP=2\,\EE\bigl[1_{x\not\sim x'}F(d+e)\bigr].
+\]
+The bound (1.1) says $\Phi\ge1$. Given a pair of labels, or one label, it can fail. For instance, let the simple rows form a path with links $1$ between neighbours, let $x$ have field $\frac14$ at each end and $c(x)=\frac14$, and let the $x'$ without conflict with $x$ have the fields $\frac34,\frac14$ or $\frac14,\frac34$ at the ends. Then $F(d+e)=\frac12$ for all of them, and the part of $\Phi$ for this $x$ is $2\cdot\frac34\cdot\frac12<1$. So one has to average over both rows.
+
+\thm{B.1}{two_div_le_of_light} \emph{Let two rows be arbitrary and the others simple, and let there be no heavy pair of simple rows: no two of them such that, in each, the labels with conflicts in the other have weight more than~$\frac12$. Then $\PP\ge2/2^n$.}\upr
+
+\thm{B.2}{link_mul_le, two_div_le_of_quarter} \emph{Let $n\ge5$, and let two rows be arbitrary and the others simple. Then $\PP\ge4\bar c\cdot2/2^n$, where $\bar c$ is the probability that the labels of the two arbitrary rows are in conflict. So $\PP\ge2/2^n$ if $\bar c\ge\frac14$.}\upr
+
+\lead{Proof of Theorem B.2.} By Lemma~A.2 and part (a) of its proof, $F(d+e)\ge2-|d|-|e|\ge2c+2c'$, as $N\ge3$. The labels $x'$ without conflict with $x$ have weight $1-c(x)$. So $\Phi\ge4\EE c(1-c)+4\EE c'(1-c')\ge2\EE c+2\EE c'=4\bar c$.\pmark
+
+For Theorem~B.1 we again merge rows, now a row into its neighbour, and keep the average over $x$ and~$x'$. Let $\frac12U_i$ and $\frac12V_i$ be the weights of the labels of the simple row $i$ with conflicts in row $0$ and in row~$0'$, and $T_i=U_i+V_i$. As loads are at most $\frac12$,
+\begin{equation}\tag{B.1}
+\begin{gathered}
+0\le d_i\le U_i,\quad \EE d_i\le\tfrac12U_i,\quad 0\le e_i\le V_i,\quad \EE e_i\le\tfrac12V_i,\quad |d|\le1-2c,\quad|e|\le1-2c',\\
+T_i+\sum_jW_{ij}\le2,\qquad 0\le W_{ij}\le1,\qquad 0\le l_{ij}\le W_{ij}W_{ji} .
+\end{gathered}
+\end{equation}
+The bounds $W_{ij}\le1$ are no restriction: there is no heavy pair, so at most one of $W_{ij},W_{ji}$ exceeds $1$, and then $l_{ij}\le\min(W_{ij},W_{ji})$ lets us replace it by~$1$. Let $M(x,x')=1$ if $x\sim x'$ and $0$ otherwise. We show, for all numbers $U_i,V_i,W_{ij},l_{ij}$ and functions $d(x),e(x')$ with (B.1) and any number $N\ge1$ of rows,
+\begin{equation}\tag{B.2}
+\EE(1-M)F(d+e)\ge\tfrac12 .
+\end{equation}
+This is $\Phi\ge1$. For $n=2$ the theorem is trivial.
+
+\pf We use induction on $N$. By part (a) of Lemma~A.2 we may take $l_{ij}=W_{ij}W_{ji}$. The left side of (B.2) is then affine in the weights of one row, and falls in each of them. So we may assume that each row $i$ has weight $\min(1,2-T_i)$ on one row and $\max(0,1-T_i)$ on a second one, if there are so many. 
+
+\emph{Merging.} Let $W_{ba}=1$, so $T_b\le1$, and put $w=W_{ab}$. We remove row $b$ and change row~$a$ (Figure~6):
+\[
+d_a+wd_b,\quad e_a+we_b,\quad U_a+wU_b,\quad V_a+wV_b,\quad l_{ak}+wl_{bk},\quad W_{ak}+wW_{bk},\quad\min(1,W_{ka}+W_{kb})
+\]
+replace $d_a,e_a,U_a,V_a,l_{ak},W_{ak},W_{ka}$, for all $k\ne a,b$. Then $F$ does not grow, for any field $\delta=d+e$. To see this let $s$ be the set of all rows and $D(t)=F(t)-wF(t-a)$ for sets $t$ of rows with $a\in t$, $b\notin t$. The recursion at $b$ gives
+\[
+F_{\mathrm{old}}-F_{\mathrm{new}}=(1-\delta_b)D(s-b)+(w-l_{ab})F(s-a-b)-\sum_{k\ne a}l_{bk}D(s-b-k).
+\]
+Here $l_{ab}\le w$. By part (a) of Lemma~A.2, with the field at $a$ raised by $w$, we have $D(s-b)\ge W_{kb}D(s-b-k)\ge0$. So the last sum is at most $\sum_{k\ne a}W_{bk}D(s-b)\le(1-\delta_b)D(s-b)$, and the difference is nonnegative.
+
+\fig{6}{\begin{tikzpicture}[x=1cm,y=1cm]
+\rowbar{1.5}{0}{1.1}{1.1}{1.1}{W_{bk}}{\delta_b}{1}\rowbar{7}{0}{1.1}{1.1}{1.1}{w}{\delta_a}{W_{ak'}}
+\draw[ink,line width=1pt] (.6,0)--(1.5,0) (4.8,0)--(7,0) (10.3,0)--(11.2,0);
+\node[left,font=\footnotesize] at (.6,0) {row $k$};\node[right,font=\footnotesize] at (11.2,0) {row $k'$};
+\node[font=\footnotesize,text=muted] at (3.15,.45) {row $b$};\node[font=\footnotesize,text=muted] at (8.65,.45) {row $a$};
+\rowbar{3.7}{-1.5}{1.4}{1.8}{1.2}{wW_{bk}}{\delta_a+w\delta_b}{W_{ak'}}
+\draw[ink,line width=1pt] (.6,-1.5)--(3.7,-1.5) (8.1,-1.5)--(11.2,-1.5);
+\node[left,font=\footnotesize] at (.6,-1.5) {row $k$};\node[right,font=\footnotesize] at (11.2,-1.5) {row $k'$};
+\draw[muted,-{Stealth[length=2mm]},line width=.8pt] (5.9,-.45)--(5.9,-1.05);
+\end{tikzpicture}}{Merging row $b$ into row $a$. All of row $b$ that is not in conflict with row $a$ passes to row $a$ with the factor $w=W_{ab}$. Drawn for $k\ne k'$; if $k=k'$, the two weights on row $k$ are added.}
+
+The new numbers satisfy (B.1), except perhaps $W_{ak}+wW_{bk}\le1$. Indeed, $|d|$ and $|e|$ do not grow. The new sum in row $a$ is at most $(2-w)+w(2-1)=2$. And $l_{ak}+wl_{bk}\le W_{ak}W_{ka}+wW_{bk}W_{kb}$ is at most $W_{ak}+wW_{bk}$ times $\max(W_{ka},W_{kb})$. So if the exception does not occur, (B.2) follows by induction.
+
+\emph{The exception.} Let $W_{ak}+wW_{bk}>1$ for some $k$. Then $W_{ak}$, $w$ and $W_{bk}$ are positive, so rows $a$ and $b$ have weights only on each other and on~$k$. If $W_{ka}$ or $W_{kb}$ is $0$, we may replace $W_{ak}$ or $W_{bk}$ by $0$, and there is no exception. Otherwise row $k$ has its two weights, $1$ and $1-T_k$ in some order, on $a$ and~$b$. So $a,b,k$ have no links with other rows. After merging $b$ into $a$, let $T=T_a+wT_b$. As $W_{ak}+wW_{bk}=2-T$ and both terms are at most $1$, the link between $a$ and $k$ is at most
+\[
+W_{ak}W_{ka}+wW_{bk}W_{kb}\ \le\ 1+(1-T)(1-T_k).
+\]
+Here $T<1$ and $T_k<1$. So with the fields $\delta\le T$ and $\delta_k\le T_k$ the two rows contribute the factor $F\ge(2-\delta)(2-\delta_k)-1-(1-\delta)(1-\delta_k)=2-\delta-\delta_k$. This is $F$ of a single row with the sums of $d$, $e$, $U$ and $V$ over the two rows, and (B.2) follows by induction.
+
+\emph{The end.} If $N\ge2$ and some $T_b\le1$, then row $b$ has weight $1$ on some row, and we can merge. There remain $N=1$ and the case that all $T_i>1$. In both each row has weight on at most one other row, so the links join disjoint pairs, and $l_{ij}\le(2-T_i)(2-T_j)$ if $N\ge2$. Put $c_{ii}=1$, $c_{ij}=l_{ij}$ and $C(d,e)=\sum_{i,j}d_ie_jc_{ij}$. We claim
+\begin{equation}\tag{B.3}
+F(d+e)\ge1-C(d,e),\qquad 4\,C(\EE d,\EE e)\le|\EE d|+|\EE e| .
+\end{equation}
+
+\emph{First part of (B.3).} The part of $C$ in a single row or linked pair is at most $|d|\,|e|\le1$. As $\prod(1-C_\iota)\ge1-\sum C_\iota$ for $0\le C_\iota\le1$, it suffices to treat one row and one pair. For one row, $2-d-e=1-de+(1-d)(1-e)$. For a pair with link $l$, the expression $F-1+C$ falls in $l$, since $d_1e_2+d_2e_1\le1$. If $\delta_1,\delta_2\le1$, take $l=1$. Then it is
+\[
+(2-\delta_1)(2-\delta_2)-2+|d|\,|e|=(1-\delta_1)(1-\delta_2)+(1-|d|)(1-|e|)\ge0 .
+\]
+Otherwise let $\delta_1>1$, so $\delta_2\le1$ and $l\le2-\delta_1$. For $l=2-\delta_1$ the expression is
+\[
+\bigl(|d|\,|e|+1-|d|-|e|\bigr)+(\delta_1-1)\bigl(\delta_2-d_1e_2-d_2e_1\bigr)\ge0 .
+\]
+
+\emph{Second part.} Let $a=\EE d$, $b=\EE e$ and $s=a+b$, so $s_i\le\frac12T_i$. For a linked pair,
+\[
+s_i+l_{ij}s_j\le\tfrac12T_i+(2-T_i)\cdot\tfrac12(2-T_j)T_j\le\tfrac12T_i+\tfrac12(2-T_i)=1 .
+\]
+So $C(s,s)\le|s|$. As all $l_{ij}\le1$, the matrix $(c_{ij})$ is positive semidefinite. Hence $4C(a,b)=C(s,s)-C(a-b,a-b)\le|s|$.
+
+\emph{Conclusion.} The labels $x,x'$ are independent, and $C\ge0$. So (B.3) gives
+\[
+\EE(1-M)F(d+e)\ \ge\ 1-\bar c-C(\EE d,\EE e)\ \ge\ 1-\bar c-\tfrac14(2-4\bar c)=\tfrac12.\qquad\textcolor{jade}{\blacksquare}
+\]
+
+With a heavy pair (B.3) is false: for two rows with $l_{12}=\frac32$, $d=(\frac12,\frac12)$ and $e=0$ we have $F=\frac34<1$. So heavy pairs with $\bar c<\frac14$ remain open.
+
+\subsection*{Any number of arbitrary rows}
+
+Now let there be $k$ arbitrary rows, without conflicts among them, and $N\ge1$ simple rows, also without conflicts among them.
+
+\thm{B.3}{two_div_le_of_groups, two_div_le_of_three_simple} \emph{If $N\le3$, or if every arbitrary row has conflicts with at most two of the simple rows, then $\PP\ge2/4^N$ for every~$k$.}\upr
+
+For $k\ge N$ this contains (1.1). It is an equality for the ring of $2N$ rows, $N\ge2$, if every second row is called arbitrary.
+
+\pf Let $x_1,\dots,x_k$ be the labels of the arbitrary rows. For a simple row $j$ let $w^i_j$ be the weight of its labels with conflicts in the arbitrary row $i$, let $p^i_j\le\min(w^i_j,\frac12)$ be the weight of those in conflict with $x_i$, and $g^i_j=w^i_j-p^i_j$. Labels without conflicts count for one more index $i$, a separate one for each row~$j$, with $p^i_j=0$. So $\sum_iw^i_j=1$. The loads of the labels in row $j$ give $\EE p^i_j\le\frac12w^i_j$, hence $\EE g^i_j\ge\frac12w^i_j$. Given the $x_i$ the simple rows are independent, so
+\begin{equation}\tag{B.4}
+\PP=\EE\prod_{j=1}^N\sum_ig^i_j ,
+\end{equation}
+and the vectors $(g^i_j)_j$ for different $i$ are independent. For variables $Y\in[0,\alpha]$ and $Z\in[0,\beta]$ with means $y,z$ we have $-\operatorname{Cov}(Y,Z)\le yz$, as $\EE YZ\ge0$, and $-\operatorname{Cov}(Y,Z)\le(\alpha-y)(\beta-z)$, as $\EE(\alpha-Y)(\beta-Z)\ge0$. The product of the two bounds is at most $(\frac{\alpha\beta}4)^2$, so the smaller one is at most $\frac{\alpha\beta}4$. For $Y=p^i_j$ and $Z=p^i_l$ this gives
+\begin{equation}\tag{B.5}
+-4\operatorname{Cov}(g^i_j,g^i_l)\ \le\ \min(w^i_j,\tfrac12)\,\min(w^i_l,\tfrac12).
+\end{equation}
+
+\emph{At most two simple rows for each arbitrary row.} Put $R_j=\sum_i\EE g^i_j\ge\frac12$ and $C_{jl}=\sum_i\operatorname{Cov}(g^i_j,g^i_l)$. In the expansion of (B.4) each $i$ occurs in at most two factors, so $\PP=\sum_M\prod_{jl\in M}C_{jl}\prod_{j\notin M}R_j$, summed over the matchings $M$ of the simple rows. Let $\alpha_{jl}$ be the sum of $w^i_j$ over the $i$ that have conflicts with $j$ and $l$. Then $\sum_l\alpha_{jl}\le1$, and by (B.5) the numbers $a_{jl}=\max(0,-4C_{jl})$ satisfy (4.1). So by the proof of Theorem~4.1 $\sum_M\prod_{M}(-a_{jl})\ge2/2^{|T|}$ for every nonempty set $T$ of simple rows. The derivatives of the sum for $\PP$ in $R_j$ and $C_{jl}$ are sums of the same kind for fewer rows. By induction they are positive on the way from $(R_j,C_{jl})$ down to $(\frac12,-\frac14a_{jl})$, and there the sum is $2^{-N}\sum_M\prod_M(-a_{jl})\ge2/4^N$.
+
+\emph{At most three simple rows.} We first show, for $N\le2$ and every label $x$ of an arbitrary row, that
+\begin{equation}\tag{B.6}
+\PP(\text{no conflict}\mid x)\ \ge\ 1/4^N .
+\end{equation}
+Let $p_1,p_2$ be the weights of the conflicts of $x$ in the simple rows, and $c_j=1-p_j\ge\frac12$. The labels in conflict with the row of $x$, but not with $x$, now count as labels without conflicts. So the remaining weights in row $j$ have sum $c_j$. For $N=0$ there is nothing to show. For $N=1$ the probability is at least $\frac12c_1\ge\frac14$. For $N=2$, by (B.5), it is at least $\frac14(c_1c_2-\sigma)$ with $\sigma=\sum_iv_iv'_i$, where the numbers $v_i,v'_i\in[0,\frac12]$ have sums at most $c_1$ and $c_2$. Such a sum is largest if both sequences consist of $\frac12$ and the rest, in the same order. So $\sigma\le\frac14+(c_1-\frac12)(c_2-\frac12)$, and $16$ times the probability is at least $2c_1+2c_2-2=2-2(p_1+p_2)\ge1$.
+
+Now let $1\le N\le3$. We expand the factor of row $1$ in (B.4) and use (B.6) for the other $N-1$ rows. For the labels without conflicts we use its mean over~$x$. This gives
+\[
+\PP=\sum_i\EE\bigl[g^i_1\,\PP(\text{no conflict in the rows }2,\dots,N\mid x_i)\bigr]\ \ge\ 4^{1-N}\sum_i\tfrac12w^i_1=\frac2{4^N}.\qquad\textcolor{jade}{\blacksquare}
+\]
+
+\thm{B.4}{two_div_le_of_groups_except_one} \emph{If all arbitrary rows except one have conflicts with at most two of the simple rows, then $\PP\ge2/4^N$ for every~$k$.}\upr
+
+\pf For $N\le3$ this is part of Theorem~B.3, so let $N\ge4$. Fix the label $x$ of the exceptional row. In the simple row $j$ let $w_j$ be the weight of the labels with conflicts in the exceptional row, and $p_j\le w_j$ the weight of those in conflict with~$x$. So $|x|=\sum_jp_j\le\frac12$. The other arbitrary rows keep their $w^i_j$, now with $\sum_iw^i_j=1-w_j$, and row $j$ has the factor $w_j-p_j+\sum_ig^i_j$ in (B.4).
+
+\emph{Normal form.} As in the first part of the last proof, $\PP(\text{no conflict}\mid x)$ is a sum over matchings, with
+\[
+R_j\ \ge\ w_j-p_j+\tfrac12(1-w_j)=\tfrac14(2-\delta_j),\qquad \delta_j=4p_j-2w_j,
+\]
+and $C_{jl}\ge-\frac14a_{jl}$. Here (4.1) holds with $\sum_l\alpha_{jl}\le1-w_j$. Put $W_{jl}=2\alpha_{jl}$ and $l_{jl}=4a_{jl}$. Then $\delta_j+\sum_lW_{jl}\le2-4(w_j-p_j)\le2$, so (A.2) holds, except that $\delta_j$ may be negative. Part (a) of Lemma~A.2 does not need $\delta_j\ge0$. So the sums for fewer rows are nonnegative, and as in the proof of Theorem~B.3 we may replace $R_j$ and $C_{jl}$ by their lower bounds. This gives $4^N\,\PP(\text{no conflict}\mid x)\ge F$, where $F$ is formed with the fields~$\delta_j$.
+
+\emph{Negative fields.} Let $\delta_j=\delta_j^+-\delta_j^-$ be the positive and the negative part, with sums $S^+$ and~$S^-$. Since $p_j\le w_j$, we have $\delta_j^+\le2p_j$ and $S^+\le2|x|\le1$. Also $\sum_lW_{jl}\le2-2w_j\le2$, so (A.2) holds with the fields $\delta_j^+$. For these Lemma~A.2 gives $F\ge2-S^+$, and also $F\ge1$ without row~$j$. This is where we use $N\ge4$: for two rows the lemma gives less. Now lower the fields from $\delta_j^+$ to $\delta_j$, one row after the other. Lowering the field of row $j$ by $\delta_j^-$ adds $\delta_j^-$ times $F$ without row~$j$. This $F$ is at least $1$: it is so for the fields $\delta^+$, and by (a) it does not fall when other fields are lowered. Hence
+\[
+4^N\,\PP(\text{no conflict}\mid x)\ \ge\ 2-S^++S^-=2-\sum_j\delta_j=2+2\sum_jw_j-4|x| .
+\]
+The loads of the labels in the simple rows give $\EE|x|\le\frac12\sum_jw_j$. So the mean over $x$ is at least~$2$.\pmark
+
+\stitle{C}{Old numbers, Lean, certificates and programs}
+
+\lead{Numbers in the two earlier papers.} This paper replaces \emph{Rows without conflicts: partial results on counting independent transversals} (version~3) and \emph{Clear sets of rows: a counting inequality for independent transversals} (version~1). It is version~4 of the first. New are the constants $3000$ and $160$ in place of $6000$ and $192$, Theorem~2.1, inequality (2.2), and a Lean proof of Theorem~5.5 for $n\le27$, with new lists in which one number $\lambda$ is enough for each pair.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{\hspace{12mm}}ll@{}}
+\toprule
+\textsf{\textbf{Rows without conflicts}}&\textsf{\textbf{Here}}&\textsf{\textbf{Clear sets of rows}}&\textsf{\textbf{Here}}\\
+\midrule
+Conjecture 1.1&1.1&Theorems 1.1, 1.2&1.2, 1.3\\
+Theorem 2.1&3.1&Corollary 3.1&6.1\\
+Theorems 3.1, 3.2&4.1, 4.2&Lemma 4.1&Section 7, beginning\\
+Theorems 4.1 to 4.3&5.1 to 5.3&Lemmas 4.2, 4.3&7.1, 7.2\\
+Theorem 5.1, Lemma 5.2&A.1, A.2&Proposition 4.4&7.3\\
+Theorems 6.1 to 6.4&B.1 to B.4&Lemmas 5.1, 5.3, 5.4&8.1 (no fixed rows), 8.3, 8.4\\
+Theorems 7.1 to 7.3&11.1 to 11.3&Corollary 5.2&(2.2), 8.2\\
+Theorems 8.1 to 8.3&12.1 to 12.3&Lemmas 6.1, 6.2&9.1, 9.2\\
+&&Theorems 8.1 to 8.3&5.4, 5.5, 5.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Lean.} Everything is in the repository \href{https://github.com/Sinity/independent-transversals}{\lean{independent-transversals}}. The proofs marked \SL\ are checked by the kernel of Lean~4 with Mathlib \cite{ML}. They use only Lean's three standard axioms: propositional extensionality, choice, and quotients. The README of the repository says which outside checkers have been run.
+
+\emph{The project \lean{lean-free-rows}} has the theorems of Table~4. The statements are in one file that uses only definitions from Mathlib, in the namespace \lean{RowsWithoutConflicts}. Labels may have weight~$0$ there, and only those of positive weight have to satisfy the conditions. The theorem \lean{label_le} is (A.1) multiplied by the weight of~$x$. For Theorem~12.3 Lean has the statements for the numbers $n=\frac13(106\cdot4^k+5)$.
+
+{\setlength{\tabcolsep}{0pt}\begin{leantable}
+\lean{coeff_le}, \lean{choose_le}, \lean{two_div_le}&Theorem 3.1\\
+\lean{coeff_le_of_pairCondition}, \lean{choose_le_of_pairCondition}, \lean{pairCondition_of_sqrt}&Theorem 4.1\\
+\lean{coeff_le_of_average_load}, \lean{choose_le_of_average_load}&Theorem 4.2\\
+\lean{choose_two_le}, \lean{choose_le_of_components}, \lean{choose_three_le}&Theorems 5.1 to 5.3\\
+\lean{choose_le_union}&Section 1, unions\\
+\lean{label_le}, \lean{two_div_le_of_one_arbitrary}, \lean{field_le}&Thm.~A.1, Lem.~A.2\\
+\lean{two_div_le_of_light}, \lean{link_mul_le}, \lean{two_div_le_of_quarter}&Theorems B.1, B.2\\
+\lean{two_div_le_of_groups}, \lean{two_div_le_of_three_simple}&Theorem B.3\\
+\lean{two_div_le_of_groups_except_one}&Theorem B.4\\
+\lean{loss_le_gain}&Theorem 11.1\\
+\lean{coeff_le_of_nearRing}, \lean{choose_le_of_nearRing}, \lean{two_div_le_of_nearRing}, \lean{adj_iff_of_nearRing}&Theorem 11.2\\
+\lean{two_div_le_of_fewAdded}, \lean{add_div_le_of_fewAdded}, \lean{adj_iff_of_fewAdded}&Theorem 11.3\\
+\lean{ineqD_iff}, \lean{two_div_le_of_ineqD}, \lean{ineqD_union}, \lean{le_variance}&Theorem 12.1, (D)\\
+\lean{ineqD_of_components}, \lean{two_div_le_of_components}&Theorem 12.2\\
+\lean{exists_trees}, \lean{not_ineqD}, \lean{no_polynomial}&Theorem 12.3\\
+\end{leantable}}
+\tabcap{4}{The theorems in \lean{lean-free-rows}. The kernel also checks the certificates for Theorems~5.2, 5.3 and~12.2.}
+
+\emph{The project \lean{lean-clear-sets}} has Theorem~1.3 (\lean{pairs_and_rings}); there $X$ is the sum over the rows of the formula for $P_i-\frac12$ from Section~2. It has Theorem~1.2 (\lean{choose_le}), with the case of equality (\lean{choose_eq_iff}). For equality the Lean proof takes $X=0$ from (10.1), as here, but then derives the rings directly from $X=0$, without Corollary~6.1. Theorem~5.5 is \lean{choose_four_le}; the kernel checks the certificates there for all $n\ge4$. Theorem~5.4, Corollary~6.1 and Proposition~7.3 are not in Lean. Inequality (2.2) is \lean{succ_le}, the bound with $40^{-n}$ in the proof of Theorem~2.1 is \lean{choose_mul_pow_le}.
+
+The other files are in the folder \lean{computations/sets-of-rows}.
+
+{\sloppy\emph{Certificates.} \lean{certificates/quadruples_28.json} is the list for (5.7), and \lean{check_quadruples.py} beside it checks it. The files \lean{quadruples_6.json} to \lean{quadruples_9.json} and \lean{quadruples_10_27.json} are the lists for $6\le n\le27$, with the numbers $\lambda$ in the files \lean{slopes_6.json} to \lean{slopes_10_27.json}; \lean{check_quadruples_small.py} and \lean{check_quadruples_second.py} check the lists, and \lean{check_slopes.py} the numbers~$\lambda$. In these lists \lean{rows} gives the row of each place, and the factors \lean{[c,a,b]}, \lean{[d,a,b]}, \lean{[s,a]} stand for $c$, $1-c$ and $s$ at the places $a$, $b$. All numbers are to be divided by the common denominator. In the list for $n\ge10$ a coefficient is given by its coefficients in powers of~$n-10$.\par}
+
+\emph{Notes and programs.} \lean{notes/large-n.md} has the proofs by hand for $m=4$ and $n\ge154$ and for (12.2) with $m=2$, and \lean{test_large_n.py} tests their steps. \lean{test_structure.py} tests the proof of Theorem~1.3 on random systems. \lean{steps.cc} and \lean{steps_limit.cc} compute the numbers at the end of Section~12.
+
+\references
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, notes 2903030, 2903033 and 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{DJPR}{E.~Davies, M.~Jenssen, W.~Perkins and B.~Roberts, \emph{Tight bounds on the coefficients of partition functions via stability}, \href{https://arxiv.org/abs/1704.07784}{arXiv:1704.07784}, 2018.}
+\bibentry{DS}{K.~U.~Divya and K.~Somasundaram, \emph{Lih Wang and Dittert's conjectures on permanents}, \href{https://arxiv.org/abs/2312.00464}{arXiv:2312.00464}, 2023.}
+\bibentry{GKTW}{C.~Groenland, T.~Kaiser, O.~Treffers and M.~Wales, \emph{Graphs of low average degree without independent transversals}, J.~Graph Theory \textbf{102} (2023), 374--387; numbers as in \href{https://arxiv.org/abs/2106.15175}{arXiv:2106.15175}.}
+\bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
+\bibentry{LL}{Sinity, \emph{Avoiding conflicts up to load one half}, 2026, \href{https://github.com/Sinity/local-lemma-one-half}{paper and code}.}
+\bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, 2021.}
+\bibentry{SP}{science-prince, ai-math-research-2026, pull requests \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{\#275}, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{\#288} and \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{\#296} (open, with the folder \lean{apex-forest-bound}), folder \href{https://github.com/science-prince/ai-math-research-2026/tree/main/research/independent-transversals/2026-12-21-cycle-stability}{\lean{cycle-stability}}, 2026.}
+\bibentry{SS}{A.~D.~Scott and A.~D.~Sokal, \emph{The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma}, J.\ Stat.\ Phys. \textbf{118} (2005), 1151--1261; \href{https://arxiv.org/abs/cond-mat/0309352}{arXiv:cond-mat/0309352}. Based on J.~B.~Shearer (1985).}
+\bibentry{WW}{I.~M.~Wanless and D.~R.~Wood, \emph{A general framework for hypergraph colouring}, SIAM J.\ Discrete Math. \textbf{36} (2022), 1663--1677; numbers as in \href{https://arxiv.org/abs/2008.00775}{arXiv:2008.00775v3}.}
+
+\provenance{Sinity directed the project. Coordinated AI agents (Claude Opus~5.6, Anthropic) found the arguments, wrote the programs, the Lean proofs and this paper, and read each other's proofs. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
+\vspace{6pt}
+{\small\sffamily\color{muted}\textbf{MSC 2020:} 05C69; 05C70, 05C35, 05D15, 60C05, 68V20.\quad
+\textbf{Keywords:} independent transversal, matching polynomial, Chebyshev polynomial, list colouring, stability.\par}
+\end{document}

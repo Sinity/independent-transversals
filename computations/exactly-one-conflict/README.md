@@ -1,6 +1,6 @@
 # Trees with too many single conflicts
 
-Two trees of rows from the end of Section 8 of [*Rows without conflicts*](../../paper/rows-without-conflicts.pdf). In both, every load is at most 1/2.
+Two trees of rows from Section 12 of [*Clear rows*](../../paper/clear-rows.pdf). In both, every load is at most 1/2.
 
 - `tree_1002.json`, 1002 rows: exactly one conflict is 501578.47… times as likely as no conflict. The inequality (D) needs a quotient of at most 501501, so it is false for this tree.
 - `tree_360.json`, 360 rows: exactly one conflict, at row 0, is 359.58… times as likely as no conflict. For the ring the quotient is at most 359.

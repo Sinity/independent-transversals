@@ -3,6 +3,8 @@ module
 public import ClearSets.ManyClear.Product
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -76,56 +78,58 @@ lemma succ_mul_coeff_le (hc : ∀ i ∈ s, 0 ≤ c i) (k : ℕ) :
       push_cast at h1 ⊢
       linarith
 
-/-- One value is raised. -/
-lemma log_coeff_raise {k : ℕ} {q d D g A n : ℝ} (hA : 0 ≤ A) (g0 : 0 < g) (q0 : 0 < q) (q1 : q ≤ 1)
-    (d0 : 0 ≤ d) (d1 : d ≤ 1 / 2) (hn : 0 < n) (hD : n / 2 ≤ D) (h : (k + 1) * A ≤ (D - q) * g)
-    (he : 3 * ((k + 1) / n) ≤ 1) :
-    (1 - 3 * ((k + 1) / n)) * (k + 1) * (Real.log (D + d) - Real.log D) ≤
+/-- One value is raised. The derivatives of the two sides are compared. -/
+lemma log_coeff_raise {k : ℕ} {q d D g A n : ℝ} (hA : 0 ≤ A) (g0 : 0 < g) (q0 : 0 < q)
+    (d0 : 0 ≤ d) (d1 : q + d ≤ 1) (hn : 0 < n) (hD : n / 2 ≤ D) (h : (k + 1) * A ≤ (D - q) * g) :
+    (1 - 2 * ((k + 1) / n)) * (k + 1) * (Real.log (D + d) - Real.log D) ≤
       Real.log (A + (q + d) * g) - Real.log (A + q * g) := by
   have D0 : 0 < D := by linarith
   have k0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have E0 : 0 < A + q * g := add_pos_of_nonneg_of_pos hA (mul_pos q0 g0)
-  have E1 : 0 < A + (q + d) * g := add_pos_of_nonneg_of_pos hA (mul_pos (by linarith) g0)
   set e := (k + 1) / n with hedef
   have e0 : 0 ≤ e := by positivity
   have en : e * n = k + 1 := div_mul_cancel₀ _ hn.ne'
-  have l1 : Real.log (D + d) - Real.log D ≤ d / D := by
-    rw [← Real.log_div (by linarith) D0.ne']
-    refine (Real.log_le_sub_one_of_pos (div_pos (by linarith) D0)).trans_eq ?_
-    rw [div_sub_one D0.ne', add_sub_cancel_left]
-  have l2 : d * g / (A + (q + d) * g) ≤ Real.log (A + (q + d) * g) - Real.log (A + q * g) := by
-    have h1 := Real.log_le_sub_one_of_pos (div_pos E0 E1)
-    rw [Real.log_div E0.ne' E1.ne', div_sub_one E1.ne'] at h1
-    have h2 : (A + q * g - (A + (q + d) * g)) / (A + (q + d) * g) =
-        -(d * g / (A + (q + d) * g)) := by
-      rw [← neg_div]
-      ring
-    linarith
-  refine (mul_le_mul_of_nonneg_left l1 (mul_nonneg (by linarith) (by linarith))).trans
-    (le_trans ?_ l2)
-  rw [mul_div_assoc', div_le_div_iff₀ D0 E1]
-  have h1 : (k + 1) * (A + (q + d) * g) ≤ (D + 3 / 2 * (k + 1)) * g := by
-    have h2 : k * q * g ≤ k * 1 * g :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left q1 k0) g0.le
-    have h3 : (k + 1) * d * g ≤ (k + 1) * (1 / 2) * g :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left d1 (by linarith)) g0.le
-    linarith
-  have h2 : (1 - 3 * e) * (D + 3 / 2 * (k + 1)) ≤ D := by
-    have h3 := mul_le_mul_of_nonneg_left hD e0
-    have h4 : 0 ≤ e * (k + 1) := by positivity
-    linarith
-  calc (1 - 3 * e) * (k + 1) * d * (A + (q + d) * g) =
-        (1 - 3 * e) * d * ((k + 1) * (A + (q + d) * g)) := by ring
-    _ ≤ (1 - 3 * e) * d * ((D + 3 / 2 * (k + 1)) * g) :=
-        mul_le_mul_of_nonneg_left h1 (mul_nonneg (by linarith) d0)
-    _ = (1 - 3 * e) * (D + 3 / 2 * (k + 1)) * (d * g) := by ring
-    _ ≤ D * (d * g) := mul_le_mul_of_nonneg_right h2 (mul_nonneg d0 g0.le)
-    _ = _ := by ring
+  let f (t : ℝ) : ℝ := Real.log (A + (q + t) * g) - (1 - 2 * e) * (k + 1) * Real.log (D + t)
+  have pos {t : ℝ} (ht : 0 ≤ t) : 0 < A + (q + t) * g :=
+    add_pos_of_nonneg_of_pos hA (mul_pos (by linarith) g0)
+  have hf {t : ℝ} (ht : 0 ≤ t) :
+      HasDerivAt f (g / (A + (q + t) * g) - (1 - 2 * e) * (k + 1) * (1 / (D + t))) t := by
+    have a1 : HasDerivAt (fun t : ℝ ↦ A + (q + t) * g) g t := by
+      simpa using (((hasDerivAt_id t).const_add q).mul_const g).const_add A
+    have a2 : HasDerivAt (fun t : ℝ ↦ D + t) 1 t := (hasDerivAt_id t).const_add D
+    exact (a1.log (pos ht).ne').sub ((a2.log (by linarith)).const_mul _)
+  have h1 : MonotoneOn f (Set.Icc 0 d) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
+      (fun t ht ↦ (hf ht.1).continuousAt.continuousWithinAt) (fun t ht ↦ ?_) fun t ht ↦ ?_
+    · rw [interior_Icc] at ht
+      exact (hf ht.1.le).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc] at ht
+      obtain ⟨t0, t1⟩ := ht
+      have Dt : 0 < D + t := by linarith
+      rw [(hf t0.le).deriv, sub_nonneg, mul_one_div, div_le_div_iff₀ Dt (pos t0.le)]
+      have h2 : (k + 1) * (A + (q + t) * g) ≤ (D + t + k) * g := by
+        have : k * (q + t) * g ≤ k * 1 * g :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) k0) g0.le
+        linarith
+      have h3 : k ≤ 2 * e * (D + t) := by
+        have := mul_le_mul_of_nonneg_left (by linarith : n / 2 ≤ D + t) e0
+        linarith
+      have h4 : 0 ≤ (k + 1) * (A + (q + t) * g) := mul_nonneg (by linarith) (pos t0.le).le
+      rcases le_or_gt (1 - 2 * e) 0 with h5 | h5
+      · have h6 := mul_nonneg_of_nonpos_of_nonpos h5 (neg_nonpos.mpr h4)
+        have h7 := mul_pos g0 Dt
+        linarith
+      · have h6 := mul_le_mul_of_nonneg_left h2 h5.le
+        have h7 := mul_le_mul_of_nonneg_right h3 g0.le
+        have h8 : 0 ≤ e * k * g := by positivity
+        linarith
+  have h2 := h1 (Set.left_mem_Icc.mpr d0) (Set.right_mem_Icc.mpr d0) d0
+  simp only [f, add_zero] at h2
+  linarith
 
 /-- **The coefficients of the product.** -/
 theorem log_coeff_ge [Fintype I] (h0 : ∀ i, 1 / 2 ≤ c i) (h1 : ∀ i, c i ≤ 1) {m : ℕ} (m0 : 0 < m)
-    (hm : 3 * m ≤ Fintype.card I) :
-    (1 - 3 * ((m : ℝ) / Fintype.card I)) * m *
+    (hm : m ≤ Fintype.card I) :
+    (1 - 2 * ((m : ℝ) / Fintype.card I)) * m *
         (Real.log (∑ i, c i) - Real.log (Fintype.card I / 2)) ≤
       Real.log ((∏ i, lin (c i)).coeff m) - Real.log ((a ^ Fintype.card I).coeff m) := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
@@ -133,7 +137,7 @@ theorem log_coeff_ge [Fintype I] (h0 : ∀ i, 1 / 2 ≤ c i) (h1 : ∀ i, c i �
     have : 0 < Fintype.card I := by omega
     exact_mod_cast this
   have key (t : Finset I) :
-      (1 - 3 * (((k + 1 : ℕ) : ℝ) / Fintype.card I)) * (k + 1 : ℕ) *
+      (1 - 2 * (((k + 1 : ℕ) : ℝ) / Fintype.card I)) * (k + 1 : ℕ) *
         (Real.log (∑ i, if i ∈ t then c i else 1 / 2) - Real.log (Fintype.card I / 2)) ≤
       Real.log ((∏ i, lin (if i ∈ t then c i else 1 / 2)).coeff (k + 1)) -
         Real.log ((a ^ Fintype.card I).coeff (k + 1)) := by
@@ -167,11 +171,9 @@ theorem log_coeff_ge [Fintype I] (h0 : ∀ i, 1 / 2 ≤ c i) (h1 : ∀ i, c i �
         (n := Fintype.card I)
         (hN (k + 1))
         (coeff_pos (s := univ.erase i) (c := f) (k := k) (fun j _ ↦ by linarith [f0 j]) (by omega))
-        (by norm_num) (by norm_num) (by linarith [h0 i]) (by linarith [h1 i]) n0 hD (by
+        (by norm_num) (by linarith [h0 i]) (by linarith [h1 i]) n0 hD (by
           rw [hsum, add_sub_cancel_left]
-          exact succ_mul_coeff_le (fun j _ ↦ by linarith [f0 j]) k) (by
-          rw [mul_div_assoc', div_le_one n0]
-          exact_mod_cast hm)
+          exact succ_mul_coeff_le (fun j _ ↦ by linarith [f0 j]) k)
       have e1 : ∑ j, (if j ∈ insert i t then c j else 1 / 2) = ∑ j, f j + (c i - 1 / 2) := by
         rw [← add_sum_erase _ _ (mem_univ i), sum_congr rfl e, ite_eq_left (mem_insert_self i t),
           hsum]

@@ -169,7 +169,7 @@ theorem le_value_of_one (h : Columns Q p w)
   rw [div_le_iff₀ (by positivity)]
   linarith
 
-/-- **Theorem 6.4.** Each arbitrary row, except possibly the row `o`, has conflicts with at most two
+/-- **Theorem B.4.** Each arbitrary row, except possibly the row `o`, has conflicts with at most two
 of the simple rows. -/
 theorem two_div_le_except_one {G : SimpleGraph V} [DecidableRel G.Adj] {P : J ⊕ K → V → ℝ}
     (h : Rows G P) [Nonempty J] (o : K) (two : ∀ k ≠ o,

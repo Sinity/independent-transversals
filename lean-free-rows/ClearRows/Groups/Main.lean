@@ -17,8 +17,8 @@ two groups.
 
 * `columns`: the weights of the conflicts satisfy the conditions `Columns`.
 * `prob_eq`: the probability of no conflict is the mean of a product.
-* `two_div_le`: Theorem 6.3, if each arbitrary row has conflicts with at most two simple rows.
-* `two_div_le_of_card_le`: Theorem 6.3 for at most three simple rows.
+* `two_div_le`: Theorem B.3, if each arbitrary row has conflicts with at most two simple rows.
+* `two_div_le_of_card_le`: Theorem B.3 for at most three simple rows.
 -/
 
 @[expose] public section
@@ -206,7 +206,7 @@ lemma loadIn_eq_zero_of_two {k : K}
   rw [Set.ncard_eq_three.mpr ⟨i, j, l, hij, hil, hjl, rfl⟩] at h3
   omega
 
-/-- **Theorem 6.3.** Each arbitrary row has conflicts with at most two of the simple rows. -/
+/-- **Theorem B.3.** Each arbitrary row has conflicts with at most two of the simple rows. -/
 theorem two_div_le [DecidableEq J] [DecidableEq K] [Nonempty J]
     (two : ∀ k, {j | ∃ u v, P (.inl j) u ≠ 0 ∧ P (.inr k) v ≠ 0 ∧ G.Adj u v}.ncard ≤ 2) :
     2 / 4 ^ Fintype.card J ≤

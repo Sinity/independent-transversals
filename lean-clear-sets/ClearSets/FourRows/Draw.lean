@@ -136,6 +136,10 @@ lemma card_rest {r : ℕ} (hr : r ≤ K) (f : Fin K ↪ I) : (#(rest r f) : ℝ)
   rw [rest, compl_eq_univ_sdiff, card_sdiff_of_subset (subset_univ _), card_map, h, card_univ,
     Nat.cast_sub h1]
 
+lemma rest_eq_empty {r : ℕ} (hr : r = K ∧ Fintype.card I = K) {f : Fin K ↪ I} : rest r f = ∅ := by
+  have := card_rest hr.1.le f
+  rwa [hr.2, show (K : ℝ) = r by rw [hr.1], sub_self, Nat.cast_eq_zero, card_eq_zero] at this
+
 /-- **A new name.** -/
 theorem sum_new {r : ℕ} (hr : r < K) (g : (Fin K ↪ I) → I → ℝ)
     (hg : ∀ f f' : Fin K ↪ I, (∀ a : Fin K, (a : ℕ) < r → f a = f' a) → g f = g f') :
@@ -342,11 +346,7 @@ theorem mean_mass {r : ℕ} (hr : r < K ∨ r = K ∧ Fintype.card I = K) {k : F
     · rw [sum_new h g local_]
       exact congrArg _ (sum_congr rfl fun f _ ↦ draw f _)
     · rw [mul_zero]
-      obtain ⟨rfl, hI⟩ := hr.resolve_left h
-      refine sum_eq_zero fun f _ ↦ ?_
-      have := card_rest le_rfl f
-      rw [hI, sub_self, Nat.cast_eq_zero, card_eq_zero] at this
-      rw [this, sum_empty]
+      exact sum_eq_zero fun f _ ↦ by rw [rest_eq_empty (hr.resolve_left h), sum_empty]
 
 end System
 

@@ -4,6 +4,11 @@
   "theorem_names": [
     "ClearSetsOfRows.choose_le",
     "ClearSetsOfRows.choose_eq_iff",
+    "ClearSetsOfRows.succ_le",
+    "ClearSetsOfRows.half_choose_le",
+    "ClearSetsOfRows.choose_mul_le",
+    "ClearSetsOfRows.choose_mul_le_all",
+    "ClearSetsOfRows.choose_mul_pow_le",
     "ClearSetsOfRows.pairs_and_rings",
     "ClearSetsOfRows.choose_four_le"
   ],

@@ -105,7 +105,7 @@ lemma moment_common (h0 : ∀ i v, 0 ≤ μ i v) (m : ℕ) :
     fun h hA ↦ h hA.2.2.1.symm hA.2.2.2⟩
 
 /-- **Sets of clear rows.** -/
-theorem choose_le {m : ℕ} (hm : 6000 * m ≤ Fintype.card I) (h0 : ∀ i v, 0 ≤ μ i v)
+theorem choose_le {m : ℕ} (hm : 3000 * m ≤ Fintype.card I) (h0 : ∀ i v, 0 ≤ μ i v)
     (h1 : ∀ i, ∑ v, μ i v = 1)
     (h2 : ∀ i u, 0 < μ i u →
       ∑ k ∈ univ.erase i, ∑ v, (if G.Adj ⟨i, u⟩ ⟨k, v⟩ then μ k v else 0) ≤ 1 / 2) :
@@ -131,7 +131,7 @@ lemma sum_half (i : I) (A : Set (Σ i, V i)) :
   split_ifs <;> rfl
 
 /-- **Equality.** -/
-theorem eq_iff {m : ℕ} (hm : 2 ≤ m) (hn : 6000 * m ≤ Fintype.card I) (h0 : ∀ i v, 0 ≤ μ i v)
+theorem eq_iff {m : ℕ} (hm : 2 ≤ m) (hn : 3000 * m ≤ Fintype.card I) (h0 : ∀ i v, 0 ≤ μ i v)
     (h1 : ∀ i, ∑ v, μ i v = 1)
     (h2 : ∀ i u, 0 < μ i u →
       ∑ k ∈ univ.erase i, ∑ v, (if G.Adj ⟨i, u⟩ ⟨k, v⟩ then μ k v else 0) ≤ 1 / 2) :

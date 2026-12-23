@@ -44,17 +44,17 @@ lemma excess_eq (h : Law μ) (hG : ∀ p q, G.Adj p q → p.1 ≠ q.1) :
 
 section Size
 
-variable {m : ℕ} (hm : 6000 * m ≤ Fintype.card I) (m0 : 0 < m)
+variable {m : ℕ} (hm : 3000 * m ≤ Fintype.card I) (m0 : 0 < m)
 include hm m0
 
 /-- The bounds for all systems with at most three rows less. -/
 lemma small (h : System μ G) {N : Set (I × V)} (hN : ∑ k, part μ N k ≤ 1 / 2) {R : Finset I}
     (hR : Fintype.card I ≤ #R + 3) {j : ℕ} (hj : j + 1 ≤ m) :
-    Small (cond μ N) G R j (2.1 * (m / Fintype.card I)) := by
+    Small (cond μ N) G R j (2.01 * (m / Fintype.card I)) := by
   have hL := cond_law h.law (M := N) fun k ↦
     ((single_le_sum (fun k _ ↦ part_nonneg h.law N k) (mem_univ k)).trans hN).trans_lt
       (by norm_num)
-  have h1 : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+  have h1 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
   have h2 : (Fintype.card I : ℝ) ≤ #R + 3 := by exact_mod_cast hR
   have h3 : (j + 1 : ℝ) ≤ m := by exact_mod_cast hj
   have h4 : (1 : ℝ) ≤ m := by exact_mod_cast m0
@@ -63,7 +63,7 @@ lemma small (h : System μ G) {N : Set (I × V)} (hN : ∑ k, part μ N k ≤ 1 
   have z0 (i : ℕ) := moment_nonneg (G := G) hL R i
   -- Division by the number of rows.
   have key {a c d : ℝ} (hc : 0 < c) (hd : 0 ≤ d) {s : ℝ} (h5 : c * a ≤ s * d)
-      (h6 : s * n ≤ 2.1 * m * c) : a ≤ 2.1 * (m / n) * d := by
+      (h6 : s * n ≤ 2.01 * m * c) : a ≤ 2.01 * (m / n) * d := by
     have h7 : a ≤ s / c * d := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       linarith
@@ -73,34 +73,56 @@ lemma small (h : System μ G) {N : Set (I × V)} (hN : ∑ k, part μ N k ≤ 1 
   refine ⟨fun p ↦ ?_, fun i hi ↦ ?_⟩
   · refine key (c := #R) (by linarith) (z0 j)
       (few_hits h hN j R (nbr G p) (by omega) (h.sum_part p)) ?_
-    have h5 : 2.02 * (j : ℝ) * n ≤ 2.02 * m * n :=
-      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    have h6 : m * (0.999 * n) ≤ m * #R := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    have h7 : 0 ≤ (m : ℝ) * n := mul_nonneg (by linarith) (by linarith)
+    have h5 : (j : ℝ) * n ≤ (m - 1) * n := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    have h6 : (m : ℝ) * (n - 3) ≤ m * #R := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
     linarith
   · subst hi
     push_cast at h3 j0
-    refine key (c := #R - 3 * i - 2) (by linarith) (z0 (i + 1)) (growth_cond h hN R i) ?_
+    refine key (c := #R - 2 * i - 2) (by linarith) (z0 (i + 1)) (growth_cond h hN R i) ?_
     have h5 : 2 * ((i : ℝ) + 1) * n ≤ 2 * m * n :=
       mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    have h6 : m * (0.99 * n) ≤ m * ((#R : ℝ) - 3 * i - 2) :=
+    have h6 : m * (0.998 * n) ≤ m * ((#R : ℝ) - 2 * i - 2) :=
       mul_le_mul_of_nonneg_left (by linarith) (by linarith)
     have h7 : 0 ≤ (m : ℝ) * n := mul_nonneg (by linarith) (by linarith)
     linarith
+
+/-- One row is left out of a system without a condition. -/
+lemma moment_erase_ge (h : System μ G) {R : Finset I} (hR : Fintype.card I ≤ #R + 2) {l : I}
+    (hl : l ∈ R) {j : ℕ} (hj : j + 1 ≤ m) :
+    (1 - 1.005 * (m / Fintype.card I)) * moment μ G (R.erase l) j ≤ moment μ G R j := by
+  refine le_moment h.law hl fun v ↦ ?_
+  have c1 := card_erase_add_one hl
+  have h0 := few_hits_univ h j (R.erase l) (nbr G (l, v)) (by omega) (h.sum_part (l, v))
+  have h1 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+  have h2 : (Fintype.card I : ℝ) ≤ #(R.erase l) + 3 := by exact_mod_cast (by omega)
+  have h3 : (j + 1 : ℝ) ≤ m := by exact_mod_cast hj
+  have h4 : (1 : ℝ) ≤ m := by exact_mod_cast m0
+  set n : ℝ := (Fintype.card I : ℝ)
+  have z0 := moment_nonneg (G := G) h.law (R.erase l) j
+  have c0 : (0 : ℝ) < #(R.erase l) := by linarith
+  have h5 : (j : ℝ) ≤ m / n * #(R.erase l) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by linarith)]
+    have h6 : (j : ℝ) * n ≤ (m - 1) * n := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    have h7 : (m : ℝ) * (n - 3) ≤ m * #(R.erase l) :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  refine le_of_mul_le_mul_left (h0.trans ?_) c0
+  have h8 := mul_le_mul_of_nonneg_right h5 z0
+  linarith
 
 /-- Two rows are left out and the others are conditioned. -/
 lemma moment_pair_le (h : System μ G) {i k : I} (hik : i ≠ k) {N : Set (I × V)}
     (hN : ∑ l, part μ N l ≤ 1 / 2) (hN' : ∀ p ∈ N, p.1 ≠ i ∧ p.1 ≠ k) {j : ℕ} (hj : j + 1 ≤ m) :
     moment (cond μ N) G ((univ.erase i).erase k) j ≤
-      (1 + 6.4 * (m / Fintype.card I)) * moment μ G univ j := by
-  have h1 : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+      (1 + 4.04 * (m / Fintype.card I)) * moment μ G univ j := by
+  have h1 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
   have h4 : (1 : ℝ) ≤ m := by exact_mod_cast m0
   have p1 (l : I) : part μ N l < 1 :=
     ((single_le_sum (fun k _ ↦ part_nonneg h.law N k) (mem_univ l)).trans hN).trans_lt
       (by norm_num)
   set e : ℝ := m / Fintype.card I with he
   have e0 : 0 ≤ e := by positivity
-  have e1 : e ≤ 1 / 6000 := by
+  have e1 : e ≤ 1 / 3000 := by
     rw [he, div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   set S := (univ.erase i).erase k with hS
@@ -112,25 +134,21 @@ lemma moment_pair_le (h : System μ G) {i k : I} (hik : i ≠ k) {N : Set (I × 
     ext p
     refine ⟨fun hp ↦ hp.2, fun hp ↦ ⟨?_, hp⟩⟩
     simp [hS, hN' p hp]
-  have empty : ∑ l, part μ (∅ : Set (I × V)) l ≤ 1 / 2 := by simp [part]
-  have a1 := moment_cond_le (R := S) (j := j) (η := 2.1 * e) h.law p1 (by linarith) (by linarith)
+  have a1 := moment_cond_le (R := S) (j := j) (η := 2.01 * e) h.law p1 (by linarith) (by linarith)
     (fun Q _ l hl ↦ small hm m0 h ((sum_le_sum fun l _ ↦ part_mono h.law
       (fun p hp ↦ hp.2 : within N Q ⊆ N) l).trans hN)
         (by have := card_erase_add_one hl; omega) hj) subset_rfl
-  have a2 := small hm m0 h empty (R := S) (by omega) hj
-  have a3 := small hm m0 h empty (R := univ.erase i) (by omega) hj
-  rw [cond_empty] at a2 a3
-  have b2 := moment_le h.law hk a2
-  have b3 := moment_le h.law (mem_univ i) a3
+  have b2 := moment_erase_ge hm m0 h (by omega) hk hj
+  have b3 := moment_erase_ge hm m0 h (by rw [card_univ]; omega) (mem_univ i) hj
   rw [hW] at a1
-  set κ := 2 * (2.1 * e) / (1 - 2.1 * e) with hκ
+  set κ := 2 * (2.01 * e) / (1 - 2.01 * e) with hκ
   have κ0 : 0 ≤ κ := div_nonneg (by linarith) (by linarith)
-  have κ1 : κ ≤ 4.202 * e := by
+  have κ1 : κ ≤ 4.023 * e := by
     rw [hκ, div_le_iff₀ (by linarith)]
     nlinarith
   have s1 : ∑ l ∈ S, part μ N l ≤ 1 / 2 := (sum_le_sum_of_subset_of_nonneg (subset_univ S)
     fun l _ _ ↦ part_nonneg h.law N l).trans hN
-  have s2 : κ * ∑ l ∈ S, part μ N l ≤ 2.101 * e := by
+  have s2 : κ * ∑ l ∈ S, part μ N l ≤ 2.0115 * e := by
     have := mul_le_mul_of_nonneg_left s1 κ0
     linarith
   have a4 := a1 (by linarith)
@@ -140,20 +158,20 @@ lemma moment_pair_le (h : System μ G) {i k : I} (hik : i ≠ k) {N : Set (I × 
   set Z := moment μ G univ j
   have A0 : 0 ≤ A := moment_nonneg (cond_law h.law p1) S j
   have Z0 : 0 ≤ Z := moment_nonneg h.law univ j
-  have f1 : (1 - 2.101 * e) * A ≤ Y :=
+  have f1 : (1 - 2.0115 * e) * A ≤ Y :=
     (mul_le_mul_of_nonneg_right (by linarith) A0).trans a4
-  have t0 : 0 ≤ 1 - 2.1 * e := by linarith
-  have f2 : (1 - 2.1 * e) * ((1 - 2.1 * e) * ((1 - 2.101 * e) * A)) ≤ Z :=
+  have t0 : 0 ≤ 1 - 1.005 * e := by linarith
+  have f2 : (1 - 1.005 * e) * ((1 - 1.005 * e) * ((1 - 2.0115 * e) * A)) ≤ Z :=
     (mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left f1 t0).trans b2) t0).trans b3
-  have f3 : 1 ≤ (1 + 6.4 * e) * ((1 - 2.1 * e) * ((1 - 2.1 * e) * (1 - 2.101 * e))) := by
-    have g1 : 1 - 6.301 * e ≤ (1 - 2.1 * e) * ((1 - 2.1 * e) * (1 - 2.101 * e)) := by
-      nlinarith [mul_nonneg e0 e0, mul_nonneg (mul_nonneg e0 e0) (by linarith : 0 ≤ 1 / 6000 - e)]
+  have f3 : 1 ≤ (1 + 4.04 * e) * ((1 - 1.005 * e) * ((1 - 1.005 * e) * (1 - 2.0115 * e))) := by
+    have g1 : 1 - 4.0215 * e ≤ (1 - 1.005 * e) * ((1 - 1.005 * e) * (1 - 2.0115 * e)) := by
+      nlinarith [mul_nonneg e0 e0, mul_nonneg (mul_nonneg e0 e0) (by linarith : 0 ≤ 1 / 3000 - e)]
     refine le_trans ?_ (mul_le_mul_of_nonneg_left g1 (by linarith))
     nlinarith
   calc A = 1 * A := (one_mul A).symm
-    _ ≤ (1 + 6.4 * e) * ((1 - 2.1 * e) * ((1 - 2.1 * e) * (1 - 2.101 * e))) * A :=
+    _ ≤ (1 + 4.04 * e) * ((1 - 1.005 * e) * ((1 - 1.005 * e) * (1 - 2.0115 * e))) * A :=
         mul_le_mul_of_nonneg_right f3 A0
-    _ = (1 + 6.4 * e) * ((1 - 2.1 * e) * ((1 - 2.1 * e) * ((1 - 2.101 * e) * A))) := by ring
+    _ = (1 + 4.04 * e) * ((1 - 1.005 * e) * ((1 - 1.005 * e) * ((1 - 2.0115 * e) * A))) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left f2 (by linarith)
 
 end Size
@@ -244,19 +262,9 @@ lemma excess_sub (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ q.1) 
   push_cast
   ring
 
-/-- One conflict changes `excess` by at most `1 / 2`. -/
-lemma excess_sub_mem (h : System μ G) (h' : System μ G₀) :
-    0 ≤ excess μ G - excess μ G₀ ∧ excess μ G - excess μ G₀ ≤ 1 / 2 := by
-  have half {p q : I × V} (hA : G₀.Adj p q) : μ q.1 q.2 ≤ 1 / 2 := by
-    refine le_trans ?_ ((single_le_sum (fun k _ ↦ part_nonneg h.law (nbr G₀ p) k)
-      (mem_univ q.1)).trans (h'.sum_part p))
-    have h1 : (if (q.1, q.2) ∈ nbr G₀ p then μ q.1 q.2 else 0) = μ q.1 q.2 := ite_eq_left hA
-    rw [← h1]
-    refine single_le_sum (f := fun v ↦ if (q.1, v) ∈ nbr G₀ p then μ q.1 v else 0)
-      (fun v _ ↦ ?_) (mem_univ q.2)
-    split_ifs
-    exacts [h.nonneg _ _, le_rfl]
-  have hA : G₀.Adj p q := (hp.adj p q).mpr (.inr (.inl ⟨rfl, rfl⟩))
+/-- One conflict between labels of small weight changes `excess` very little. -/
+lemma excess_sub_mem (h : System μ G) (h' : System μ G₀) (hw : ∀ i v, μ i v ≤ 1 / 10) :
+    0 ≤ excess μ G - excess μ G₀ ∧ excess μ G - excess μ G₀ ≤ 1 / 50 := by
   have a (r : I) : 0 ≤ (mean μ fun x ↦
       if r ∈ clear G univ (update (update x p.1 p.2) q.1 q.2) then (1 : ℝ) else 0) ∧
       (mean μ fun x ↦
@@ -266,20 +274,20 @@ lemma excess_sub_mem (h : System μ G) (h' : System μ G₀) :
     · refine (mean_mono h.law fun x _ ↦ ?_).trans_eq (mean_const h.law 1)
       split_ifs <;> norm_num
   have w0 := mul_nonneg (h.nonneg p.1 p.2) (h.nonneg q.1 q.2)
-  have w1 : μ p.1 p.2 * μ q.1 q.2 ≤ 1 / 2 * (1 / 2) :=
-    mul_le_mul (half hA.symm) (half hA) (h.nonneg _ _) (by norm_num)
+  have w1 : μ p.1 p.2 * μ q.1 q.2 ≤ 1 / 10 * (1 / 10) :=
+    mul_le_mul (hw _ _) (hw _ _) (h.nonneg _ _) (by norm_num)
   rw [excess_sub hp h h'.row_ne]
   exact ⟨mul_nonneg w0 (add_nonneg (a p.1).1 (a q.1).1),
     by nlinarith [(a p.1).1, (a p.1).2, (a q.1).1, (a q.1).2]⟩
 
-variable {m : ℕ} (hm : 6000 * m ≤ Fintype.card I) (m0 : 0 < m)
+variable {m : ℕ} (hm : 3000 * m ≤ Fintype.card I) (m0 : 0 < m)
 include hm m0
 
 /-- The first of the two rows and `j` other rows. -/
 lemma mean_row_clear_le (h : System μ G) {j : ℕ} (hj : j + 1 ≤ m) :
     mean μ (fun x ↦ (if p.1 ∈ clear G univ (update (update x p.1 p.2) q.1 q.2) then 1 else 0) *
       num G ((univ.erase p.1).erase q.1) j (update (update x p.1 p.2) q.1 q.2)) ≤
-    (1 + 6.4 * (m / Fintype.card I)) * moment μ G univ j *
+    (1 + 4.04 * (m / Fintype.card I)) * moment μ G univ j *
       mean μ fun x ↦ if p.1 ∈ clear G univ (update (update x p.1 p.2) q.1 q.2) then 1 else 0 := by
   set N : Set (I × V) := {r | (r.1 ≠ p.1 ∧ r.1 ≠ q.1) ∧ G.Adj p r}
   have hN : ∑ l, part μ N l ≤ 1 / 2 := (sum_le_sum fun l _ ↦
@@ -331,7 +339,7 @@ lemma choose_add_sub_le (c a b j : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
 /-- **One conflict is removed.** -/
 theorem moment_sub_le (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ q.1) {j : ℕ}
     (hj : m = j + 2) :
-    moment μ G univ m - moment μ G₀ univ m ≤ (1 + 7.5 * (m / Fintype.card I)) *
+    moment μ G univ m - moment μ G₀ univ m ≤ (1 + 5.05 * (m / Fintype.card I)) *
       (excess μ G - excess μ G₀) * moment μ G univ (j + 1) := by
   have hL := h.law
   let up (x : I → V) : I → V := update (update x p.1 p.2) q.1 q.2
@@ -372,7 +380,7 @@ theorem moment_sub_le (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ 
     exact mul_le_mul_of_nonneg_left (by linarith [h2 (j + 1), h2 j])
       (add_nonneg (a0 p.1) (a0 q.1))
   -- The two rows.
-  set γ : ℝ := 1 + 6.4 * (m / Fintype.card I) with hγ
+  set γ : ℝ := 1 + 4.04 * (m / Fintype.card I) with hγ
   have row {i : ℕ} (hi : i + 1 ≤ m) (r : I) (hr : r = p.1 ∨ r = q.1) :
       mean μ (fun x ↦ a r x * num G S i (up x)) ≤ γ * moment μ G univ i * mean μ (a r) := by
     rcases hr with rfl | rfl
@@ -397,11 +405,11 @@ theorem moment_sub_le (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ 
   have hsmall := (small hm m0 h (N := ∅) (by simp [part]) (R := univ) (by simp)
     (j := j + 1) (by omega)).pred_le j rfl
   rw [cond_empty] at hsmall
-  have h1 : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+  have h1 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
   have h4 : (1 : ℝ) ≤ m := by exact_mod_cast m0
   set e : ℝ := m / Fintype.card I with he
   have e0 : 0 ≤ e := by positivity
-  have e1 : e ≤ 1 / 6000 := by
+  have e1 : e ≤ 1 / 3000 := by
     rw [he, div_le_div_iff₀ (by linarith) (by norm_num)]
     linarith
   have Z0 := moment_nonneg (G := G) hL univ (j + 1)
@@ -410,9 +418,9 @@ theorem moment_sub_le (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ 
     split_ifs <;> norm_num
   have w0 := mul_nonneg (h.nonneg p.1 p.2) (h.nonneg q.1 q.2)
   have f1 : γ * (moment μ G univ (j + 1) + 1 / 2 * moment μ G univ j) ≤
-      (1 + 7.5 * e) * moment μ G univ (j + 1) := by
+      (1 + 5.05 * e) * moment μ G univ (j + 1) := by
     have f2 : γ * (moment μ G univ (j + 1) + 1 / 2 * moment μ G univ j) ≤
-        γ * ((1 + 1.05 * e) * moment μ G univ (j + 1)) :=
+        γ * ((1 + 1.005 * e) * moment μ G univ (j + 1)) :=
       mul_le_mul_of_nonneg_left (by linarith) (by rw [hγ]; linarith)
     refine f2.trans ?_
     rw [← mul_assoc]
@@ -425,19 +433,20 @@ theorem moment_sub_le (h : System μ G) (hG : ∀ p q, G₀.Adj p q → p.1 ≠ 
   linarith [mul_le_mul_of_nonneg_left f3 w0]
 
 /-- **One conflict is removed:** the logarithms. -/
-theorem log_moment_sub_le (h : System μ G) (h' : System μ G₀) {j : ℕ} (hj : m = j + 2)
+theorem log_moment_sub_le (h : System μ G) (h' : System μ G₀) (hw : ∀ i v, μ i v ≤ 1 / 10) {j : ℕ}
+    (hj : m = j + 2)
     (hZ : 0 < moment μ G₀ univ m) (hX : 0 ≤ excess μ G₀) :
     Real.log (moment μ G univ m) - Real.log (moment μ G₀ univ m) ≤
-      (1 + 12.6 * (m / Fintype.card I)) * m *
+      (1 + 7.11 * (m / Fintype.card I)) * m *
         (Real.log (Fintype.card I / 2 + excess μ G) -
           Real.log (Fintype.card I / 2 + excess μ G₀)) := by
   have hsub := moment_sub_le hp hm m0 h h'.row_ne hj
   have hgrow := growth_univ h (j + 1)
-  obtain ⟨δ0, δ1⟩ := excess_sub_mem hp h h'
+  obtain ⟨δ0, δ1⟩ := excess_sub_mem hp h h' hw
   have hmono : moment μ G₀ univ m ≤ moment μ G univ m := mean_mono h.law fun x _ ↦
     Nat.cast_le.mpr (Nat.choose_le_choose m (card_le_card fun i hi ↦ mem_clear.mpr
       ⟨mem_univ i, fun k hk hA ↦ (mem_clear.mp hi).2 k hk ((hp.adj _ _).mpr (.inl hA))⟩))
-  have h1 : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+  have h1 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
   have h4 : (1 : ℝ) ≤ m := by exact_mod_cast m0
   have hj' : (m : ℝ) = j + 2 := by exact_mod_cast hj
   have Y0 := moment_nonneg (G := G) h.law univ (j + 1)
@@ -452,7 +461,7 @@ theorem log_moment_sub_le (h : System μ G) (h' : System μ G₀) {j : ℕ} (hj 
   set D' := n / 2 + excess μ G₀ with hD'
   have n0 : 0 < n := by linarith
   have e0 : 0 ≤ e := by positivity
-  have e1 : e ≤ 1 / 6000 := by
+  have e1 : e ≤ 1 / 3000 := by
     rw [he, div_le_div_iff₀ n0 (by norm_num)]
     linarith
   have en : e * n = m := div_mul_cancel₀ _ n0.ne'
@@ -464,33 +473,33 @@ theorem log_moment_sub_le (h : System μ G) (h' : System μ G₀) {j : ℕ} (hj 
   set t := (D - D') * m / D with ht
   have t0 : 0 ≤ t := by positivity
   have tD : t * D = (D - D') * m := div_mul_cancel₀ _ D0.ne'
-  have t1 : t ≤ e := by
+  have t1 : t ≤ 0.04 * e := by
     rw [ht, div_le_iff₀ D0]
     have := mul_le_mul_of_nonneg_left hDn e0
     nlinarith
   -- The bound for `Z - Z'`.
-  have g1 : (1 - 4 * e) * D * Y ≤ m * Z := by
+  have g1 : (1 - 2 * e) * D * Y ≤ m * Z := by
     refine le_trans (mul_le_mul_of_nonneg_right ?_ Y0) (hgrow.trans_eq (by rw [hj']; ring))
     have := mul_le_mul_of_nonneg_left hDn e0
     linarith
-  have g2 : (1 - 4 * e) * (Z - Z') ≤ (1 + 7.5 * e) * t * Z := by
+  have g2 : (1 - 2 * e) * (Z - Z') ≤ (1 + 5.05 * e) * t * Z := by
     refine le_of_mul_le_mul_right ?_ D0
     have k1 := mul_le_mul_of_nonneg_left hsub
-      (mul_nonneg (by linarith : 0 ≤ 1 - 4 * e) D0.le)
+      (mul_nonneg (by linarith : 0 ≤ 1 - 2 * e) D0.le)
     have k2 := mul_le_mul_of_nonneg_left g1
-      (mul_nonneg (by linarith : 0 ≤ 1 + 7.5 * e) δ0)
-    calc (1 - 4 * e) * (Z - Z') * D = (1 - 4 * e) * D * (Z - Z') := by ring
+      (mul_nonneg (by linarith : 0 ≤ 1 + 5.05 * e) δ0)
+    calc (1 - 2 * e) * (Z - Z') * D = (1 - 2 * e) * D * (Z - Z') := by ring
       _ ≤ _ := k1
-      _ = (1 + 7.5 * e) * (D - D') * ((1 - 4 * e) * D * Y) := by ring
+      _ = (1 + 5.05 * e) * (D - D') * ((1 - 2 * e) * D * Y) := by ring
       _ ≤ _ := k2
-      _ = (1 + 7.5 * e) * (t * D) * Z := by rw [tD]; ring
+      _ = (1 + 5.05 * e) * (t * D) * Z := by rw [tD]; ring
       _ = _ := by ring
-  have g3 : Z / Z' - 1 ≤ (1 + 12.6 * e) * t := by
+  have g3 : Z / Z' - 1 ≤ (1 + 7.11 * e) * t := by
     rw [div_sub_one hZ.ne', div_le_iff₀ hZ]
-    have c0 : 0 < 1 - 4 * e - (1 + 7.5 * e) * t := by nlinarith
+    have c0 : 0 < 1 - 2 * e - (1 + 5.05 * e) * t := by nlinarith
     refine le_of_mul_le_mul_left ?_ c0
-    have k1 : 1 + 7.5 * e ≤ (1 + 12.6 * e) * (1 - 4 * e - (1 + 7.5 * e) * t) := by
-      have k2 : 1 - 5 * e - 7.5 * e ^ 2 ≤ 1 - 4 * e - (1 + 7.5 * e) * t := by nlinarith
+    have k1 : 1 + 5.05 * e ≤ (1 + 7.11 * e) * (1 - 2 * e - (1 + 5.05 * e) * t) := by
+      have k2 : 1 - 2.05 * e ≤ 1 - 2 * e - (1 + 5.05 * e) * t := by nlinarith
       refine le_trans ?_ (mul_le_mul_of_nonneg_left k2 (by linarith))
       nlinarith [mul_nonneg e0 e0, mul_nonneg (mul_nonneg e0 e0) e0]
     have k3 := mul_le_mul_of_nonneg_right k1 (mul_nonneg t0 hZ.le)

@@ -341,7 +341,7 @@ theorem exists_rings (h : System μ G) (hr : Target μ G r) (hw : ∀ i k, towar
     exacts [key hu hv h1 h2 h3, (key hv hu h1 h2 h3).symm]
 
 /-- **Equality.** -/
-theorem moment_eq_iff (h : System μ G) {m : ℕ} (hm : 2 ≤ m) (hn : 6000 * m ≤ Fintype.card I) :
+theorem moment_eq_iff (h : System μ G) {m : ℕ} (hm : 2 ≤ m) (hn : 3000 * m ≤ Fintype.card I) :
     moment μ G univ m = (Fintype.card I).choose m / 2 ^ m ↔
       ∃ σ A, Rings μ G σ A ∧ ∀ i k, 0 < k → k ≤ m → (σ ^ k) i ≠ i := by
   constructor
@@ -352,7 +352,7 @@ theorem moment_eq_iff (h : System μ G) {m : ℕ} (hm : 2 ≤ m) (hn : 6000 * m 
       rw [h1, sub_self] at h2
       by_contra h3
       have h4 := (excess_nonneg h).lt_of_ne' h3
-      have h5 : (6000 * (j + 2 : ℕ) : ℝ) ≤ Fintype.card I := by exact_mod_cast hn
+      have h5 : (3000 * (j + 2 : ℕ) : ℝ) ≤ Fintype.card I := by exact_mod_cast hn
       have h6 : (0 : ℝ) < (j + 2 : ℕ) := by positivity
       refine h2.not_gt (mul_pos (mul_pos h6 (div_pos h4 (by linarith))) ?_)
       rw [mul_div_assoc', sub_pos, div_lt_one (by linarith)]

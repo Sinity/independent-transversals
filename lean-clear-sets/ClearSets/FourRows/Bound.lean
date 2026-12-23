@@ -13,8 +13,8 @@ One label is drawn from each of `n` rows. For one choice let `h i` be the number
 the label of the row `i`, `H` the sum of these numbers and `u` the number of rows whose label has no
 conflict.
 
-* `first_lower`: products with `n - c - m * H`.
-* `first_pairs`: products with `∑ i, h i * (h i - 1)`.
+* `first_hits`: products with `H`.
+* `first_star`: products with `∑ i, h i * (h i - 1) * … * (h i - r + 1)`.
 * `quadruples_ge`: a lower bound for `u * (u - 1) * (u - 2) * (u - 3)` by such products.
 -/
 
@@ -96,7 +96,8 @@ lemma mean_eq_first {p : Poly} (hp : p.low K 1 = true) :
 variable {n : Size}
 
 /-- The number of conflicts of the label of one name. -/
-lemma first_joins (hn : n.Fits S K t) {r a : ℕ} (hr : r < K) (ha : a < r) {p : Poly}
+lemma first_joins (hn : n.Fits S K t) {r a : ℕ} (hr : n.room r = true) (ha : a < r)
+    {p : Poly}
     (hp : p.low r 1 = true) {W : (Fin K ↪ I) → (I → V) → ℝ}
     (hW : ∀ f f' : Fin K ↪ I, (∀ b : Fin K, (b : ℕ) < r → f b = f' b) → W f = W f') :
     first S (fun (f : Fin K ↪ I) x ↦
@@ -104,9 +105,11 @@ lemma first_joins (hn : n.Fits S K t) {r a : ℕ} (hr : r < K) (ha : a < r) {p :
     first S fun (f : Fin K ↪ I) x ↦
       eval S t (Poly.joins n r 0 a p) (fun q ↦ x (f q.2)) * W f x := by
   have hK := hn.2.2
+  replace hr := hn.room hr
+  have hr' : r ≤ K := hr.elim le_of_lt fun h ↦ h.1.le
   have hra : rowOf a = a := Nat.mod_eq_of_lt (by omega)
   have row {b : ℕ} (hb : rowOf b < r) : ((place b : Place K).2 : ℕ) = rowOf b := by
-    simp only [place, Fin.val_ofNat, Nat.mod_eq_of_lt (hb.trans hr)]
+    simp only [place, Fin.val_ofNat, Nat.mod_eq_of_lt (hb.trans_le hr')]
   have hpa : ((place a : Place K).2 : ℕ) < r := by rwa [row (by rwa [hra]), hra]
   let g (f : Fin K ↪ I) (i : I) : ℝ := expect S.prob fun x ↦
     eval S t p (fun q ↦ x (f q.2)) * W f x * S.c (x (f (place a).2)) (x i)
@@ -132,15 +135,22 @@ lemma first_joins (hn : n.Fits S K t) {r a : ℕ} (hr : r < K) (ha : a < r) {p :
   have right (f : Fin K ↪ I) : (expect S.prob fun x ↦
       eval S t (Poly.joins n r 0 a p) (fun q ↦ x (f q.2)) * W f x) =
       ∑ b ∈ univ.filter (fun b : Fin K ↦ (b : ℕ) < r ∧ b ≠ (place a : Place K).2), g f (f b) +
-        (Fintype.card I - r) * g f (f ⟨r, hr⟩) := by
-    simp only [g, ← expect_sum, ← expect_mul_left, ← expect_add]
-    refine congrArg _ (funext fun x ↦ ?_)
-    rw [eval_joins hn hr.le (by norm_num : 0 < 6) (by rwa [hra]), dite_eq_left hr, add_mul, sum_mul]
+        (Fintype.card I - r) * if h : r < K then g f (f ⟨r, h⟩) else 0 := by
+    simp only [eval_joins hn hr' (by norm_num : 0 < 6) (by rwa [hra] : rowOf a < r), add_mul,
+      expect_add, sum_mul, expect_sum, mul_assoc, expect_mul_left]
     congr 1
-    · exact sum_congr rfl fun b _ ↦ by ring
-    · ring
+    · refine sum_congr rfl fun b _ ↦ congrArg _ (funext fun x ↦ ?_)
+      ring
+    · split_ifs
+      · refine congrArg _ (congrArg _ (funext fun x ↦ ?_))
+        ring
+      · simp [expect]
   simp only [first, left, right, sum_add_distrib]
-  rw [sum_new hr g hg, mul_sum]
+  congr 1
+  split_ifs with h
+  · rw [sum_new h g hg, mul_sum]
+  · simp only [mul_zero, sum_const_zero]
+    exact sum_eq_zero fun f _ ↦ by rw [rest_eq_empty (hr.resolve_left h), sum_empty]
 
 lemma low_succ {r k : ℕ} {p : Poly} (hp : p.low r k = true) : p.low (r + 1) k = true := by
   simp only [Poly.low, List.all_eq_true, Bool.and_eq_true, Nat.blt_eq] at hp ⊢
@@ -148,66 +158,71 @@ lemma low_succ {r k : ℕ} {p : Poly} (hp : p.low r k = true) : p.low (r + 1) k 
   have := hp s hs e he
   omega
 
+lemma place_name (hK : K ≤ 9) {b : ℕ} (hb : b < K) : (place b : Place K).2 = ⟨b, hb⟩ := by
+  refine Fin.ext ?_
+  have : rowOf b = b := Nat.mod_eq_of_lt (by omega)
+  simp only [place, Fin.val_ofNat, this, Nat.mod_eq_of_lt hb]
+
+omit [NeZero K] [DecidableEq I] in
+lemma Size.Fits.minus (hn : n.Fits S K t) (b : ℕ) :
+    (n.minus b).eval t = Fintype.card I - b := by
+  rw [hn.1]
+  simp only [Size.minus, Coeff.eval]
+  push_cast
+  ring
+
 /-- **Products with the number of conflicts.** -/
-theorem first_lower (hn : n.Fits S K t) {r c m : ℕ} (hr : r + 1 < K) {p : Poly}
-    (hp : p.low r 1 = true) (W : (I → V) → ℝ) :
-    first S (fun (f : Fin K ↪ I) x ↦ eval S t (Poly.lower n r c m p) (fun q ↦ x (f q.2)) * W x) =
+theorem first_hits (hn : n.Fits S K t) {r : ℕ} (hr : n.room r = true)
+    (hr1 : n.room (n.next r) = true) {p : Poly} (hp : p.low r 1 = true) (W : (I → V) → ℝ) :
+    first S (fun (f : Fin K ↪ I) x ↦ eval S t (Poly.hits n r p) (fun q ↦ x (f q.2)) * W x) =
       first S fun (f : Fin K ↪ I) x ↦
-        eval S t p (fun q ↦ x (f q.2)) * ((Fintype.card I - c - m * ∑ i, hits S x i) * W x) := by
+        eval S t p (fun q ↦ x (f q.2)) * ((∑ i, hits S x i) * W x) := by
   have hK := hn.2.2
-  have hr' : r < K := by omega
-  have minus (b : ℕ) : (n.minus b).eval t = Fintype.card I - b := by
-    rw [hn.1]
-    simp only [Size.minus, Coeff.eval]
-    push_cast
-    ring
-  have name {b : ℕ} (hb : b < K) : (place b : Place K).2 = ⟨b, hb⟩ := by
-    refine Fin.ext ?_
-    have : rowOf b = b := Nat.mod_eq_of_lt (by omega)
-    simp only [place, Fin.val_ofNat, this, Nat.mod_eq_of_lt hb]
+  have hrK := hn.room hr
+  have hr' : r ≤ K := hrK.elim le_of_lt fun h ↦ h.1.le
   let g (f : Fin K ↪ I) (i : I) : ℝ := expect S.prob fun x ↦
     eval S t p (fun q ↦ x (f q.2)) * W x * hits S x i
   have hg (f f' : Fin K ↪ I) (h : ∀ b : Fin K, (b : ℕ) < r → f b = f' b) : g f = g f' := by
     funext i
     refine congrArg (expect S.prob) (funext fun x ↦ ?_)
     rw [eval_congr (y' := fun q ↦ x (f' q.2)) hp fun q hq _ ↦ by
-      rw [h _ (by simpa only [place, Fin.val_ofNat, Nat.mod_eq_of_lt (hq.trans hr')] using hq)]]
+      rw [h _ (by simpa only [place, Fin.val_ofNat, Nat.mod_eq_of_lt (hq.trans_le hr')] using hq)]]
   have old : ∑ f : Fin K ↪ I, ∑ b ∈ univ.filter (fun b : Fin K ↦ (b : ℕ) < r), g f (f b) =
       ∑ b ∈ range r, first S fun (f : Fin K ↪ I) x ↦
         eval S t (Poly.joins n r 0 b p) (fun q ↦ x (f q.2)) * W x := by
-    rw [sum_comm, ← sum_names hr'.le]
+    rw [sum_comm, ← sum_names hr']
     refine sum_congr rfl fun b hb ↦ ?_
-    rw [← first_joins hn hr' (mem_filter.mp hb).2 hp fun _ _ _ ↦ rfl, name b.2]
-    rfl
-  have new : ∑ f : Fin K ↪ I, g f (f ⟨r, hr'⟩) = first S fun (f : Fin K ↪ I) x ↦
-      eval S t (Poly.joins n (r + 1) 0 r p) (fun q ↦ x (f q.2)) * W x := by
-    rw [← first_joins hn hr (Nat.lt_succ_self r) (low_succ hp) fun _ _ _ ↦ rfl, name hr']
+    rw [← first_joins hn hr (mem_filter.mp hb).2 hp fun _ _ _ ↦ rfl, place_name hK b.2]
     rfl
   have total : (first S fun (f : Fin K ↪ I) x ↦
-      eval S t p (fun q ↦ x (f q.2)) * W x * ∑ i, hits S x i) =
+      eval S t p (fun q ↦ x (f q.2)) * ((∑ i, hits S x i) * W x)) =
       ∑ b ∈ range r, (first S fun (f : Fin K ↪ I) x ↦
         eval S t (Poly.joins n r 0 b p) (fun q ↦ x (f q.2)) * W x) +
-      (Fintype.card I - r) * first S fun (f : Fin K ↪ I) x ↦
-        eval S t (Poly.joins n (r + 1) 0 r p) (fun q ↦ x (f q.2)) * W x := by
-    rw [← old, ← new, ← sum_new hr' g hg, ← sum_add_distrib]
+      ∑ f : Fin K ↪ I, ∑ i ∈ rest r f, g f i := by
+    rw [← old, ← sum_add_distrib]
     refine sum_congr rfl fun f _ ↦ ?_
-    rw [← sum_split f (g f)]
-    simp only [mul_sum, expect_sum, g]
-  have e1 (f : Fin K ↪ I) (x : I → V) :
-      eval S t (Poly.lower n r c m p) (fun q ↦ x (f q.2)) * W x =
-        (Fintype.card I - c) * (eval S t p (fun q ↦ x (f q.2)) * W x) +
-        -m * (∑ b ∈ range r, eval S t (Poly.joins n r 0 b p) (fun q ↦ x (f q.2)) * W x +
-          (Fintype.card I - r) *
-            (eval S t (Poly.joins n (r + 1) 0 r p) (fun q ↦ x (f q.2)) * W x)) := by
-    rw [Poly.lower, eval_append, eval_smul, eval_smul, eval_append, eval_smul, eval_flatMap,
-      sum_map_range', minus, minus, Coeff.eval_singleton, ← sum_mul]
-    push_cast
+    rw [← sum_split f (g f), ← expect_sum]
+    refine congrArg _ (funext fun x ↦ ?_)
+    rw [← mul_sum]
     ring
-  have e2 (f : Fin K ↪ I) (x : I → V) :
-      eval S t p (fun q ↦ x (f q.2)) * ((Fintype.card I - c - m * ∑ i, hits S x i) * W x) =
-        (Fintype.card I - c) * (eval S t p (fun q ↦ x (f q.2)) * W x) +
-        -m * (eval S t p (fun q ↦ x (f q.2)) * W x * ∑ i, hits S x i) := by ring
-  simp only [e1, e2, first_add, first_mul_left, first_sum, total]
+  rw [total]
+  by_cases h : r < K
+  · have hb : Nat.blt r n.names = true := by rwa [Nat.blt_eq, hn.2.1]
+    have new : ∑ f : Fin K ↪ I, g f (f ⟨r, h⟩) = first S fun (f : Fin K ↪ I) x ↦
+        eval S t (Poly.joins n (r + 1) 0 r p) (fun q ↦ x (f q.2)) * W x := by
+      rw [Size.next, hb, Bool.cond_true] at hr1
+      rw [← first_joins hn hr1 (Nat.lt_succ_self r) (low_succ hp) fun _ _ _ ↦ rfl,
+        place_name hK h]
+      rfl
+    rw [sum_new h g hg, new]
+    simp only [Poly.hits, hb, Bool.cond_true, eval_append, eval_smul, eval_flatMap, sum_map_range',
+      hn.minus, add_mul, sum_mul, first_add, first_sum, mul_assoc, first_mul_left]
+  · have hb : Nat.blt r n.names = false := by rwa [← Bool.not_eq_true, Nat.blt_eq, hn.2.1]
+    have none : ∑ f : Fin K ↪ I, ∑ i ∈ rest r f, g f i = 0 :=
+      sum_eq_zero fun f _ ↦ by rw [rest_eq_empty (hrK.resolve_left h), sum_empty]
+    rw [none]
+    simp only [Poly.hits, hb, Bool.cond_false, eval_append, eval_nil, eval_flatMap, sum_map_range',
+      add_zero, sum_mul, first_sum]
 
 /-! ### Collected products -/
 
@@ -232,7 +247,7 @@ lemma isMean_first (W : (I → V) → ℝ) :
     rw [this]
 
 /-- Two polynomials that are equal up to permutations. -/
-lemma first_eq_of_cancels (hK : K ≤ 8) {p q : Poly} {perms : List (ℕ × ℕ)} {w : List ℕ}
+lemma first_eq_of_cancels (hK : K ≤ 9) {p q : Poly} {perms : List (ℕ × ℕ)} {w : List ℕ}
     (h : cancels K perms w (p ++ Poly.smul [-1] q) = true) (W : (I → V) → ℝ) :
     first S (fun (f : Fin K ↪ I) x ↦ eval S t p (fun q ↦ x (f q.2)) * W x) =
       first S fun (f : Fin K ↪ I) x ↦ eval S t q (fun q ↦ x (f q.2)) * W x := by
@@ -249,75 +264,130 @@ lemma first_eq_of_cancels (hK : K ≤ 8) {p q : Poly} {perms : List (ℕ × ℕ)
   beta_reduce at h0 h1 h2
   linarith
 
-/-! ### Two conflicts of one label -/
+/-! ### Conflicts of one label -/
 
-/-- **Products with the number of pairs of conflicts.** -/
-theorem first_pairs (hn : n.Fits S K t) (hK : 3 ≤ K) (W : (I → V) → ℝ) :
+/-- The product `x * (x - 1) * … * (x - r + 1)`. -/
+def fall (r : ℕ) (x : ℝ) : ℝ := ∏ m ∈ range r, (x - m)
+
+/-- The conflicts of the label with the name `0` with `r` others. -/
+def leaves (r : ℕ) : Poly := [([1], (List.range' 1 r).map fun b ↦ (0, b))]
+
+lemma low_leaves {r : ℕ} (hr : r + 1 ≤ 9) : (leaves r).low (r + 1) 1 = true := by
+  simp only [leaves, Poly.low, List.all_cons, List.all_nil, Bool.and_true, List.all_map,
+    List.all_eq_true, List.mem_range'_1, Function.comp_apply, Bool.and_eq_true, Nat.blt_eq]
+  intro b hb
+  have h1 : rowOf 0 = 0 := rfl
+  have h2 : rowOf b = b := Nat.mod_eq_of_lt (by omega)
+  omega
+
+omit [Fintype I] [DecidableEq I] in
+lemma eval_leaves_succ (r : ℕ) (y : Place K → V) :
+    eval S t (leaves (r + 1)) y =
+      eval S t (leaves r) y * S.c (y (place 0)) (y (place (r + 1))) := by
+  simp [eval, leaves, pairProd, List.range'_concat, Nat.add_comm 1 r, Coeff.eval]
+
+omit [Fintype I] [DecidableEq I] in
+lemma eval_leaves_mul {r b : ℕ} (h1 : 1 ≤ b) (h2 : b ≤ r) (y : Place K → V) :
+    eval S t (leaves r) y * S.c (y (place 0)) (y (place b)) = eval S t (leaves r) y := by
+  induction r with
+  | zero => omega
+  | succ r ih =>
+    rw [eval_leaves_succ]
+    rcases Nat.lt_or_ge b (r + 1) with h | h
+    · rw [mul_right_comm, ih (by omega)]
+    · obtain rfl : b = r + 1 := by omega
+      rcases S.c_eq (y (place 0)) (y (place (r + 1))) with h | h <;> simp [h]
+
+/-- One more conflict of the label with the name `0`. -/
+lemma first_leaves_step (hn : n.Fits S K t) {r : ℕ} (hr : r + 1 < K)
+    {W : (Fin K ↪ I) → (I → V) → ℝ}
+    (hW : ∀ f f' : Fin K ↪ I, f 0 = f' 0 → W f = W f') :
     first S (fun (f : Fin K ↪ I) x ↦
-      eval S t [(Coeff.falling n 3 [1], [(0, 1), (0, 2)])] (fun q ↦ x (f q.2)) * W x) =
-    first S fun (_ : Fin K ↪ I) x ↦ (∑ i, hits S x i * (hits S x i - 1)) * W x := by
-  have h0 : 0 < K := by omega
-  have name : (place 0 : Place K).2 = ⟨0, h0⟩ := Fin.ext (Nat.zero_mod K)
-  let q := Poly.joins n 1 0 0 [([1], [])]
-  have hn2 := hn.2.1
-  have hq : q.low 2 1 = true := by
-    have : Nat.blt 1 n.names = true := by rw [Nat.blt_eq]; omega
-    simp only [q, Poly.joins, this]
-    rfl
-  have s1 := first_joins hn (r := 1) (a := 0) (by omega) one_pos (p := [([1], [])]) rfl
-    (W := fun _ ↦ W) fun _ _ _ ↦ rfl
-  have s2 := first_joins hn (r := 2) (a := 0) (by omega) two_pos (p := q) hq
-    (W := fun _ ↦ W) fun _ _ _ ↦ rfl
-  have s3 := first_joins hn (r := 1) (a := 0) (by omega) one_pos (p := [([1], [])]) rfl
-    (W := fun f x ↦ W x * hits S x (f ⟨0, h0⟩)) fun f f' h ↦ by rw [h ⟨0, h0⟩ one_pos]
-  simp only [name, eval_const, Coeff.eval_singleton, Int.cast_one, one_mul] at s1 s2 s3
-  have minus (b : ℕ) : (n.minus b).eval t = Fintype.card I - b := by
-    rw [hn.1]
-    simp only [Size.minus, Coeff.eval]
+      eval S t (leaves r) (fun q ↦ x (f q.2)) * W f x * hits S x (f 0)) =
+    r * first S (fun (f : Fin K ↪ I) x ↦ eval S t (leaves r) (fun q ↦ x (f q.2)) * W f x) +
+      (Fintype.card I - 1 - r) * first S (fun (f : Fin K ↪ I) x ↦
+        eval S t (leaves (r + 1)) (fun q ↦ x (f q.2)) * W f x) := by
+  have hK := hn.2.2
+  have name : (place 0 : Place K).2 = 0 := Fin.ext (Nat.zero_mod K)
+  have room : n.room (r + 1) = true := by
+    have : Nat.blt (r + 1) n.names = true := by rwa [Nat.blt_eq, hn.2.1]
+    rw [Size.room, this, Bool.true_or]
+  have h := first_joins hn room r.succ_pos (p := leaves r) (low_leaves (by omega)) (W := W)
+    fun f f' h ↦ hW f f' (h 0 r.succ_pos)
+  rw [name] at h
+  rw [h, ← first_mul_left, ← first_mul_left, ← first_add]
+  refine congrArg _ (funext fun f ↦ funext fun x ↦ ?_)
+  have hp {b : ℕ} (hb : b < K) : (place b : Place K) = (⟨0, by norm_num⟩, ⟨b, hb⟩) := by
+    have := place_placeAt (K := K) (k := 0) (by norm_num) hb hK
+    rwa [show placeAt 0 b = b from (congrArg (· + b) (Nat.mul_zero 9)).trans (Nat.zero_add b)]
+      at this
+  rw [eval_joins hn hr.le (by norm_num) (show rowOf 0 < r + 1 from r.succ_pos),
+    dite_eq_left hr, eval_leaves_succ, ← hp hr,
+    sum_congr rfl (g := fun _ ↦ eval S t (leaves r) fun q ↦ x (f q.2)) fun b hb ↦ ?_,
+    sum_const, nsmul_eq_mul]
+  · have : #(univ.filter fun b : Fin K ↦ (b : ℕ) < r + 1 ∧ b ≠ (place 0 : Place K).2) = r := by
+      have e : (univ.filter fun b : Fin K ↦ (b : ℕ) < r + 1 ∧ b ≠ (place 0 : Place K).2) =
+          (univ.filter fun b : Fin K ↦ (b : ℕ) < r + 1).erase 0 := by
+        ext b
+        simp only [name, mem_filter, mem_univ, true_and, mem_erase]
+        exact and_comm
+      have c := sum_names hr.le fun _ ↦ (1 : ℝ)
+      simp only [sum_const, card_range, nsmul_eq_mul, mul_one] at c
+      rw [e, card_erase_of_mem (by simp), Nat.cast_injective c, Nat.add_sub_cancel]
+    rw [this]
     push_cast
     ring
-  -- both sides are sums over the row with the name `0`
-  have right : first S (fun (_ : Fin K ↪ I) x ↦ (∑ i, hits S x i * (hits S x i - 1)) * W x) =
-      Fintype.card I * first S fun (f : Fin K ↪ I) x ↦
-        hits S x (f ⟨0, h0⟩) * (hits S x (f ⟨0, h0⟩) - 1) * W x := by
-    have := sum_new h0 (fun (_ : Fin K ↪ I) i ↦
-      expect S.prob fun x ↦ hits S x i * (hits S x i - 1) * W x) fun _ _ _ ↦ rfl
-    rw [Nat.cast_zero, sub_zero] at this
-    refine Eq.trans ?_ this
-    refine sum_congr rfl fun f _ ↦ ?_
-    have hr : rest 0 f = univ := by ext; simp [mem_rest]
-    rw [hr, ← expect_sum]
-    exact congrArg _ (funext fun x ↦ sum_mul _ _ _)
-  have left (f : Fin K ↪ I) (x : I → V) :
-      eval S t [(Coeff.falling n 3 [1], [(0, 1), (0, 2)])] (fun q ↦ x (f q.2)) * W x =
-        Fintype.card I * (eval S t (Poly.joins n 2 0 0 q) (fun q ↦ x (f q.2)) * W x +
-          -1 * (eval S t q (fun q ↦ x (f q.2)) * W x)) := by
-    have b1 : Nat.blt 1 n.names = true := by rw [Nat.blt_eq]; omega
-    have b2 : Nat.blt 2 n.names = true := by rw [Nat.blt_eq]; omega
-    have e1 : Poly.joins n 2 0 0 q =
-        Poly.times (0, 1) q ++ Poly.smul (n.minus 2) (Poly.times (0, 2) q) := by
-      rw [Poly.joins, b2, show List.range' 0 2 = [0, 1] from rfl, List.flatMap_cons,
-        List.flatMap_cons, List.flatMap_nil, List.append_nil]
-      rfl
-    have e2 : q = Poly.smul (n.minus 1) (Poly.times (0, 1) [([1], [])]) := by
-      simp only [q, Poly.joins, b1]
-      rfl
-    rw [e1, eval_append, eval_smul, eval_times, eval_times, e2, eval_smul, eval_times, eval_const]
-    simp only [eval, pairProd, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-      List.prod_cons, List.prod_nil, Coeff.eval_falling, Coeff.eval_singleton, minus, ← hn.1,
-      prod_range_succ, prod_range_zero]
-    rcases S.c_eq (x (f (place 0 : Place K).2)) (x (f (place 1 : Place K).2)) with h | h <;>
-      rw [h] <;> push_cast <;> ring
-  rw [right]
-  simp only [left, first_mul_left, first_add]
-  rw [← s1, ← s2]
-  have e3 : (first S fun (f : Fin K ↪ I) x ↦
-      eval S t q (fun q ↦ x (f q.2)) * W x * hits S x (f ⟨0, h0⟩)) =
-      first S fun (f : Fin K ↪ I) x ↦ W x * hits S x (f ⟨0, h0⟩) * hits S x (f ⟨0, h0⟩) := by
-    rw [s3]
-    exact congrArg _ (funext fun f ↦ funext fun x ↦ mul_assoc _ _ _)
-  rw [e3, ← first_mul_left, ← first_add]
-  exact congrArg _ (congrArg _ (funext fun f ↦ funext fun x ↦ by ring))
+  · obtain ⟨h1, h2⟩ := (mem_filter.mp hb).2
+    rw [← hp b.2]
+    refine eval_leaves_mul (Nat.one_le_iff_ne_zero.mpr fun h ↦ h2 ?_) (by omega) _
+    rw [name]
+    exact Fin.ext h
+
+lemma first_leaves (hn : n.Fits S K t) {r : ℕ} (hr : r < K) {W : (Fin K ↪ I) → (I → V) → ℝ}
+    (hW : ∀ f f' : Fin K ↪ I, f 0 = f' 0 → W f = W f') :
+    (∏ m ∈ range r, ((Fintype.card I : ℝ) - 1 - m)) *
+      first S (fun (f : Fin K ↪ I) x ↦ eval S t (leaves r) (fun q ↦ x (f q.2)) * W f x) =
+    first S fun (f : Fin K ↪ I) x ↦ fall r (hits S x (f 0)) * W f x := by
+  induction r generalizing W with
+  | zero => simp [leaves, fall, eval, pairProd, Coeff.eval]
+  | succ r ih =>
+    have h1 := first_leaves_step hn hr hW
+    have h2 := ih (by omega) hW
+    have h3 := ih (by omega) (W := fun f x ↦ W f x * hits S x (f 0)) fun f f' h ↦ by
+      rw [hW f f' h, h]
+    simp only [← mul_assoc] at h3
+    rw [prod_range_succ, mul_assoc, ← sub_eq_iff_eq_add'.mpr h1, mul_sub, h3, mul_left_comm, h2,
+      sub_eq_add_neg, ← neg_mul, ← first_mul_left, ← first_add]
+    refine congrArg _ (funext fun f ↦ funext fun x ↦ ?_)
+    rw [fall, fall, prod_range_succ]
+    ring
+
+/-- **Products with the number of sets of conflicts of one label.** -/
+theorem first_star (hn : n.Fits S K t) {r : ℕ} (hr : r < K) (W : (I → V) → ℝ) :
+    first S (fun (f : Fin K ↪ I) x ↦ eval S t (Poly.star n r) (fun q ↦ x (f q.2)) * W x) =
+      first S fun (_ : Fin K ↪ I) x ↦ (∑ i, fall r (hits S x i)) * W x := by
+  have h0 : 0 < K := by omega
+  have h := first_leaves hn hr (W := fun _ ↦ W) fun _ _ _ ↦ rfl
+  have right := sum_new h0 (fun (_ : Fin K ↪ I) i ↦
+    expect S.prob fun x ↦ fall r (hits S x i) * W x) fun _ _ _ ↦ rfl
+  have e (f : Fin K ↪ I) : rest 0 f = univ := by ext; simp [mem_rest]
+  have whole : first S (fun (_ : Fin K ↪ I) x ↦ (∑ i, fall r (hits S x i)) * W x) =
+      ∑ f : Fin K ↪ I, ∑ i ∈ rest 0 f, expect S.prob fun x ↦ fall r (hits S x i) * W x :=
+    sum_congr rfl fun f _ ↦ by
+      rw [e, ← expect_sum]
+      exact congrArg _ (funext fun x ↦ sum_mul _ _ _)
+  rw [Nat.cast_zero, sub_zero] at right
+  refine Eq.trans ?_ (whole.trans right).symm
+  refine Eq.trans ?_ (congrArg _ h)
+  rw [← mul_assoc, ← first_mul_left]
+  refine congrArg _ (funext fun f ↦ funext fun x ↦ ?_)
+  rw [← mul_assoc]
+  congr 1
+  simp only [Poly.star, leaves, eval, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+    Coeff.eval_falling, Coeff.eval_singleton, ← hn.1, prod_range_succ']
+  push_cast
+  simp only [sub_sub, add_comm (1 : ℝ)]
+  ring
 
 /-! ### Constants -/
 

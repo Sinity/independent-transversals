@@ -12,12 +12,12 @@ import Mathlib.Tactic.Positivity
 # Pairs and rings
 
 Every label has a main row, one in which its load is largest. `mainWeight` and `mainConflicts` are
-the weights `w` and `M` of `ClearSets.PairsRings.Matrix`. Their defects have at most the sum `24 X`
+the weights `w` and `M` of `ClearSets.PairsRings.Matrix`. Their defects have at most the sum `20 X`
 (`sum_total_le`), where `X` is the excess. Each good row is cut into two halves, one for each of its
 two edges (`exists_cut`). What is kept are the conflicts between main labels on heavy pairs, and
 between the right halves on edges of good rows.
 
-`exists_pairs_and_rings`: after splitting labels, conflicts of weight at most `192 X` can be removed
+`exists_pairs_and_rings`: after splitting labels, conflicts of weight at most `160 X` can be removed
 so that the other ones lie in pairs of rows and between halves of rows that are matched. In `weight`
 every conflict is counted twice.
 -/
@@ -202,7 +202,7 @@ theorem le_sum_main : ∑ p : I × V, μ p.1 p.2 * (2 * load μ G p (r p) - ∑ 
 
 /-- Inequality (5). -/
 theorem sum_total_le (hr : ∀ p k, load μ G p k ≤ load μ G p (r p)) :
-    ∑ i, total (mainWeight μ r) (mainConflicts μ G r) i ≤ 24 * excess μ G := by
+    ∑ i, total (mainWeight μ r) (mainConflicts μ G r) i ≤ 20 * excess μ G := by
   have h1 : ∑ i, total (mainWeight μ r) (mainConflicts μ G r) i =
       2 * (∑ _i : I, 1/2 - ∑ i, ∑ j, mainConflicts μ G r i j) := by
     have h2 : ∑ i, ∑ j, (mainWeight μ r i j / 2 - mainConflicts μ G r i j) =
@@ -216,15 +216,15 @@ theorem sum_total_le (hr : ∀ p k, load μ G p k ≤ load μ G p (r p)) :
     rw [Fintype.sum_prod_type]
     simp only [← sum_mul, hS.sum_one]
     simp
-  have h4 : 12 * excess μ G =
-      ∑ p : I × V, μ p.1 p.2 * (12 * (∏ k, (1 - load μ G p k) - 1/2)) := by
+  have h4 : 10 * excess μ G =
+      ∑ p : I × V, μ p.1 p.2 * (10 * (∏ k, (1 - load μ G p k) - 1/2)) := by
     have h5 := h3 (1/2)
     simp only [excess, free, sum_sub_distrib]
     rw [h5, Fintype.sum_prod_type, Fintype.sum_prod_type]
     simp only [← sum_sub_distrib, mul_sum]
     exact sum_congr rfl fun i _ => sum_congr rfl fun u _ => by ring
   have h5 : ∑ _i : I, 1/2 - ∑ p : I × V, μ p.1 p.2 * (2 * load μ G p (r p) - ∑ k, load μ G p k) ≤
-      12 * excess μ G := by
+      10 * excess μ G := by
     rw [h3, h4, ← sum_sub_distrib]
     refine sum_le_sum fun p _ => ?_
     rw [← mul_sub]
@@ -284,7 +284,7 @@ theorem exists_option {α β : Type*} (R : α → β → Prop) (h : ∀ a b c, R
   · simp only [h1, dite_false, reduceCtorEq, false_iff]
     exact fun h2 => h1 ⟨b, h2⟩
 
-/-- **Pairs and rings.** After splitting labels, conflicts of weight at most `192 X` can be removed
+/-- **Pairs and rings.** After splitting labels, conflicts of weight at most `160 X` can be removed
 so that every other conflict lies within a pair of rows or between two halves that are matched. Two
 rows have at most one pair of matched halves. -/
 theorem exists_pairs_and_rings :
@@ -298,7 +298,7 @@ theorem exists_pairs_and_rings :
       (∀ i, pair i = none → ∀ b, ∑ v, ν i (v, b) = 1/2) ∧
       (∀ i u a k v b, K.Adj (i, (u, a)) (k, (v, b)) →
         pair i = some k ∨ link (i, a) = some (k, b)) ∧
-      weight ν (G.comap (fun p : I × (V × Bool) => (p.1, p.2.1)) \ K) ≤ 384 * excess μ G := by
+      weight ν (G.comap (fun p : I × (V × Bool) => (p.1, p.2.1)) \ K) ≤ 320 * excess μ G := by
   have hr : ∀ p, ∃ j, ∀ k, load μ G p k ≤ load μ G p j := fun p =>
     haveI : Nonempty I := ⟨p.1⟩
     Finite.exists_max (load μ G p)

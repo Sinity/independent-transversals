@@ -15,9 +15,10 @@ import Mathlib.Tactic.Ring
 /-!
 # The bound
 
-* `log_moment_chain`: many conflicts are removed one after the other.
+* `log_moment_chain`: many conflicts are removed one after the other. Every label has weight at most
+  `1 / 10`, which `log_le` reaches by splitting the labels.
 * `choose_le_moment`: the mean number of sets of `m` clear rows is at least `n.choose m / 2 ^ m` for
-  all systems of `n ≥ 6000 * m` rows.
+  all systems of `n ≥ 3000 * m` rows.
 -/
 
 @[expose] public section
@@ -52,7 +53,7 @@ lemma System.mono (h : System μ G) (hHG : H ≤ G) : System μ H :=
 
 section Size
 
-variable {m : ℕ} (hm : 6000 * m ≤ Fintype.card I)
+variable {m : ℕ} (hm : 3000 * m ≤ Fintype.card I)
 include hm
 
 lemma moment_pos (h : System μ G) {j : ℕ} (hj : j ≤ m) :
@@ -65,15 +66,16 @@ lemma moment_pos (h : System μ G) {j : ℕ} (hj : j ≤ m) :
   | succ j ih =>
     have h1 := growth_univ h j
     have h2 := excess_nonneg h
-    have h3 : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+    have h3 : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
     have h4 : (j + 1 : ℝ) ≤ m := by exact_mod_cast hj
     have h5 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     exact pos_of_mul_pos_right ((mul_pos (by linarith) (ih (by omega))).trans_le h1) (by linarith)
 
 /-- **Many conflicts are removed.** -/
-theorem log_moment_chain (h : System μ H) (hKH : K ≤ H) {j : ℕ} (hj : m = j + 2) :
+theorem log_moment_chain (hw : ∀ i v, μ i v ≤ 1 / 10) (h : System μ H) (hKH : K ≤ H) {j : ℕ}
+    (hj : m = j + 2) :
     Real.log (moment μ K univ m) - Real.log (moment μ H univ m) ≤
-      (1 + 12.6 * (m / Fintype.card I)) * m *
+      (1 + 7.11 * (m / Fintype.card I)) * m *
         (Real.log (Fintype.card I / 2 + excess μ K) -
           Real.log (Fintype.card I / 2 + excess μ H)) := by
   induction hn : #{x : (I × V) × (I × V) | H.Adj x.1 x.2 ∧ ¬ K.Adj x.1 x.2}
@@ -107,7 +109,7 @@ theorem log_moment_chain (h : System μ H) (hKH : K ≤ H) {j : ℕ} (hj : m = j
     simp only [mem_filter, mem_univ, true_and] at hx ⊢
     exact ⟨((adj _ _).mp hx.1).1, hx.2⟩).mpr ⟨(p, q), by simpa using ⟨hA, hA'⟩, by
       simp [adj]⟩)) hs hK rfl
-  have h4 := log_moment_sub_le h2 hm (by omega) hs h hj (moment_pos hm h le_rfl)
+  have h4 := log_moment_sub_le h2 hm (by omega) hs h hw hj (moment_pos hm h le_rfl)
     (excess_nonneg h)
   linarith
 
@@ -146,59 +148,74 @@ lemma excess_sub_le (h : System μ H) (hKH : K ≤ H) :
 
 section Split
 
-variable {ν : I → V × Bool → ℝ} (h : ∀ i v, ν i (v, true) + ν i (v, false) = μ i v)
+variable {B : Type*} [Fintype B] {ν : I → V × B → ℝ} (h : ∀ i v, ∑ b, ν i (v, b) = μ i v)
 include h
 
 lemma mean_split (F : (I → V) → ℝ) : (mean ν fun x ↦ F fun i ↦ (x i).1) = mean μ F := by
-  rw [mean, ← (Equiv.arrowProdEquivProdArrow I (fun _ ↦ V) fun _ ↦ Bool).symm.sum_comp,
+  rw [mean, ← (Equiv.arrowProdEquivProdArrow I (fun _ ↦ V) fun _ ↦ B).symm.sum_comp,
     Fintype.sum_prod_type]
   refine sum_congr rfl fun x _ ↦ ?_
-  have e : ∏ i, μ i (x i) = ∑ b : I → Bool, ∏ i, ν i (x i, b i) := by
-    have := prod_univ_sum (fun _ : I ↦ (univ : Finset Bool)) fun i b ↦ ν i (x i, b)
+  have e : ∏ i, μ i (x i) = ∑ b : I → B, ∏ i, ν i (x i, b i) := by
+    have := prod_univ_sum (fun _ : I ↦ (univ : Finset B)) fun i b ↦ ν i (x i, b)
     rw [Fintype.piFinset_univ] at this
     rw [← this]
-    exact prod_congr rfl fun i _ ↦ by rw [Fintype.sum_bool, h]
+    exact prod_congr rfl fun i _ ↦ by rw [h]
   rw [e, sum_mul]
   rfl
 
 lemma system_split (hS : System μ G) (h0 : ∀ i x, 0 ≤ ν i x) :
-    System ν (G.comap fun p : I × (V × Bool) ↦ (p.1, p.2.1)) := by
+    System ν (G.comap fun p : I × (V × B) ↦ (p.1, p.2.1)) := by
   refine ⟨h0, fun i ↦ ?_, fun p q hA ↦ hS.row_ne _ _ hA, fun p ↦ ?_⟩
-  · simp only [Fintype.sum_prod_type, Fintype.sum_bool, h, hS.sum_one]
+  · simp only [Fintype.sum_prod_type, h, hS.sum_one]
   · refine (sum_congr rfl fun k _ ↦ ?_).trans_le (hS.sum_load (p.1, p.2.1))
     rw [load, load, Fintype.sum_prod_type]
     refine sum_congr rfl fun v _ ↦ ?_
-    simp only [SimpleGraph.comap_adj, Fintype.sum_bool, ← h]
+    simp only [SimpleGraph.comap_adj]
     split_ifs
-    exacts [rfl, add_zero 0]
+    exacts [h k v, sum_const_zero]
 
 lemma moment_split (j : ℕ) :
-    moment ν (G.comap fun p : I × (V × Bool) ↦ (p.1, p.2.1)) univ j = moment μ G univ j := by
+    moment ν (G.comap fun p : I × (V × B) ↦ (p.1, p.2.1)) univ j = moment μ G univ j := by
   rw [moment, moment, ← mean_split h]
   refine congrArg _ (funext fun x ↦ ?_)
   exact congrArg (fun s ↦ ((#s).choose j : ℝ)) (filter_congr fun i _ ↦ Iff.rfl)
 
 lemma excess_split (hS : System μ G) (h0 : ∀ i x, 0 ≤ ν i x) :
-    excess ν (G.comap fun p : I × (V × Bool) ↦ (p.1, p.2.1)) = excess μ G := by
+    excess ν (G.comap fun p : I × (V × B) ↦ (p.1, p.2.1)) = excess μ G := by
   have e := moment_split (G := G) h 1
   rwa [moment_one (system_split h hS h0), moment_one hS, add_right_inj] at e
 
 end Split
 
 /-- **The bound**, with the difference of the logarithms. -/
-theorem log_le (h : System μ G) {m j : ℕ} (hm : 6000 * m ≤ Fintype.card I) (hj : m = j + 2) :
+theorem log_le (h : System μ G) {m j : ℕ} (hm : 3000 * m ≤ Fintype.card I) (hj : m = j + 2) :
     m * (excess μ G / (Fintype.card I / 2 + excess μ G)) *
-        (1 - 5993.4 * (m / Fintype.card I)) ≤
+        (1 - 2917.2 * (m / Fintype.card I)) ≤
       Real.log (moment μ G univ m) - Real.log ((Fintype.card I).choose m / 2 ^ m) := by
-  obtain ⟨ν, K, pair, link, h0, h1, h2, h3, h4, _, h5, h6, h7⟩ :=
+  obtain ⟨ν, K, pair, link, h0, h1', h2, h3, h4, _, h5, h6, h7⟩ :=
     PairsRings.exists_pairs_and_rings h
+  have h1 (i : I) (v : V) : ∑ b, ν i (v, b) = μ i v := by rw [Fintype.sum_bool, h1']
   set G' := G.comap fun p : I × (V × Bool) ↦ (p.1, p.2.1) with hG'
   have hs : System ν G' := system_split h1 h h0
   have hK : K ≤ G' := fun p q hA ↦ h2 p.1 p.2.1 p.2.2 q.1 q.2.1 q.2.2 hA
   have hKs := hs.mono hK
   have hM : Matched ν K pair link := ⟨fun x y hxy ↦ (h4 x y hxy).2.2, h5, h6⟩
   have m0 : 0 < m := by omega
-  have l1 := log_moment_chain hm hs hK hj
+  -- All labels are split into ten equal parts, so that no conflict has much weight.
+  let ω (i : I) (p : (V × Bool) × Fin 10) : ℝ := ν i p.1 / 10
+  have w1 (i : I) (v : V × Bool) : ∑ b : Fin 10, ω i (v, b) = ν i v := by
+    simp only [ω, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    push_cast
+    ring
+  have w0 (i : I) (p : (V × Bool) × Fin 10) : 0 ≤ ω i p := div_nonneg (h0 _ _) (by norm_num)
+  have w2 (i : I) (p : (V × Bool) × Fin 10) : ω i p ≤ 1 / 10 := by
+    refine div_le_div_of_nonneg_right ?_ (by norm_num)
+    rw [← hs.sum_one i]
+    exact single_le_sum (fun v _ ↦ h0 i v) (mem_univ p.1)
+  have w3 : K.comap (fun p : I × ((V × Bool) × Fin 10) ↦ (p.1, p.2.1)) ≤
+      G'.comap fun p : I × ((V × Bool) × Fin 10) ↦ (p.1, p.2.1) := fun p q hA ↦ hK hA
+  have l1 := log_moment_chain hm w2 (system_split w1 hs w0) w3 hj
+  rw [excess_split w1 hs w0, excess_split w1 hKs w0, moment_split w1, moment_split w1] at l1
   have w := (excess_sub_le hs hK).trans h7
   rw [excess_split h1 h h0] at l1 w
   rw [moment_split h1] at l1
@@ -216,7 +233,7 @@ theorem log_le (h : System μ G) {m j : ℕ} (hm : 6000 * m ≤ Fintype.card I) 
     ring
   rw [e1, ClearRows.Links.coeff_a_pow] at l2
   have X0 := excess_nonneg h
-  have hmn : (6000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+  have hmn : (3000 * m : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
   have m1 : (1 : ℝ) ≤ m := by exact_mod_cast m0
   set n : ℝ := (Fintype.card I : ℝ)
   set e : ℝ := m / n with he
@@ -233,21 +250,21 @@ theorem log_le (h : System μ G) {m j : ℕ} (hm : 6000 * m ≤ Fintype.card I) 
       field_simp
       ring
     linarith
-  have k2 : Real.log (n / 2 + Y) - Real.log (n / 2 + X) ≤ 384 * (X / (n / 2 + X)) := by
+  have k2 : Real.log (n / 2 + Y) - Real.log (n / 2 + X) ≤ 320 * (X / (n / 2 + X)) := by
     rw [← Real.log_div (by linarith) D0.ne']
     refine (Real.log_le_sub_one_of_pos (div_pos (by linarith) D0)).trans ?_
     rw [div_sub_one D0.ne', mul_div_assoc']
     exact div_le_div_of_nonneg_right (by linarith) D0.le
-  have e1 : e ≤ 1 / 6000 := by
+  have e1 : e ≤ 1 / 3000 := by
     rw [he, div_le_div_iff₀ n0 (by norm_num)]
     linarith
-  have k3 := mul_le_mul_of_nonneg_left k1 (by linarith : 0 ≤ 1 - 3 * e)
-  have k4 := mul_le_mul_of_nonneg_left k2 (by linarith : 0 ≤ 15.6 * e)
+  have k3 := mul_le_mul_of_nonneg_left k1 (by linarith : 0 ≤ 1 - 2 * e)
+  have k4 := mul_le_mul_of_nonneg_left k2 (by linarith : 0 ≤ 9.11 * e)
   have k5 := mul_le_mul_of_nonneg_left (add_le_add k3 (neg_le_neg k4)) (by linarith : (0 : ℝ) ≤ m)
   linarith
 
 /-- **The mean number of sets of `m` clear rows.** -/
-theorem choose_le_moment (h : System μ G) {m : ℕ} (hm : 6000 * m ≤ Fintype.card I) :
+theorem choose_le_moment (h : System μ G) {m : ℕ} (hm : 3000 * m ≤ Fintype.card I) :
     ((Fintype.card I).choose m : ℝ) / 2 ^ m ≤ moment μ G univ m := by
   have X0 := excess_nonneg h
   match m with
@@ -261,8 +278,8 @@ theorem choose_le_moment (h : System μ G) {m : ℕ} (hm : 6000 * m ≤ Fintype.
   | j + 2 =>
     have h1 := log_le h hm rfl
     have m1 : (1 : ℝ) ≤ (j + 2 : ℕ) := by exact_mod_cast (by omega : 1 ≤ j + 2)
-    have hmn : (6000 * (j + 2 : ℕ) : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
-    have h2 : 0 ≤ 1 - 5993.4 * (((j + 2 : ℕ) : ℝ) / Fintype.card I) := by
+    have hmn : (3000 * (j + 2 : ℕ) : ℝ) ≤ Fintype.card I := by exact_mod_cast hm
+    have h2 : 0 ≤ 1 - 2917.2 * (((j + 2 : ℕ) : ℝ) / Fintype.card I) := by
       rw [mul_div_assoc', sub_nonneg, div_le_one (by linarith)]
       linarith
     have h3 : (0 : ℝ) < ((Fintype.card I).choose (j + 2) : ℝ) / 2 ^ (j + 2) :=

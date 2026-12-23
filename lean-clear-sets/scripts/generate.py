@@ -1,26 +1,33 @@
-"""Writes ClearSets/FourRows/Data/*.lean from certificates/rows28.json.
+"""Writes ClearSets/FourRows/Rows*/*.lean from certificates/rows*.json.
 
-Use: python3 scripts/generate.py
+Use: python3 scripts/generate.py [name ...]     (names: Rows4 ... Rows10 Rows28)
 
 A certificate has a list of terms. A term has the row names of its labels, the factors
 ["c", a, b] (conflict), ["d", a, b] (no conflict) and ["s", a] (1/2 minus the conflict mass), and a
-polynomial in t = n - 28 as coefficient. The terms are written in blocks. The sum of a block is
-written out, and the last files add these sums.
+coefficient. The sum of the terms is the mean of phi minus n (n - 1) (n - 2) (n - 3) / 16. Here phi is
+a combination of h^j and h^j sum_i binomial(h_i, r), where h_i is the number of conflicts in the row
+i and h = H / 2 is the number of all conflicts. For Rows10 (n = 10 + t) and Rows28 (n = 28 + t) the
+coefficients are polynomials in t.
+The terms are written in blocks. The sum of a block is written out, and Sum.lean adds these sums.
 Nothing here has to be trusted: Lean checks the result. The functions follow
 ClearSets/FourRows/Checker.lean.
 """
 import json
 import os
+import sys
 from collections import Counter
 from fractions import Fraction
-from math import lcm
+from math import factorial, lcm
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-N0, K, COPIES = 28, 8, 6
-PLACES = K * COPIES
+BASE, COPIES = 9, 6
+PLACES = BASE * COPIES
 BLOCK = 600        # products in a block of terms
-certificate = json.load(open(f"{ROOT}/certificates/rows28.json"))
-C = lcm(*(Fraction(c).denominator for t in certificate["terms"] for c in t["coeff"]))
+TESTS = 32000      # inequalities for slopes in a file
+# name: (n0, d, number of names) for n = n0 + d t rows
+SIZES = {"Rows4": (4, 0, 4), "Rows5": (5, 0, 5), "Rows6": (6, 0, 6), "Rows7": (7, 0, 7),
+         "Rows8": (8, 0, 8), "Rows9": (9, 0, 9), "Rows10": (10, 1, 8), "Rows28": (28, 1, 8)}
+N0 = D = K = None  # the size in use
 
 
 # ----- polynomials -----
@@ -37,7 +44,7 @@ def cmul(a, b):
 
 
 def minus(r):
-    return [N0 - r, 1]
+    return [N0 - r, D]
 
 
 def falling(m, a):
@@ -46,18 +53,27 @@ def falling(m, a):
     return a
 
 
+def trim(a):
+    while a and a[-1] == 0:
+        a = a[:-1]
+    return a
+
+
 def reduce(m, a):
     """The quotient of a by n (n - 1) ... (n - m + 1)."""
+    a = trim(a)
     for r in range(m):
+        if D == 0:
+            assert all(x % (N0 - r) == 0 for x in a)
+            a = [x // (N0 - r) for x in a]
+            continue
         q, rest = [], 0
         for x in reversed(a):                   # division by t + (N0 - r)
             q.append(rest)
             rest = x - rest * (N0 - r)
         assert rest == 0
         a = q[:0:-1]
-    while a and a[-1] == 0:
-        a = a[:-1]
-    return a
+    return trim(a)
 
 
 def smul(a, p):
@@ -71,27 +87,31 @@ def times(e, p):
 def joins(r, k, a, p):
     out = []
     for b in range(r):
-        if b != a % K:
-            out += times((a, K * k + b), p)
-    return out + (smul(minus(r), times((a, K * k + r), p)) if r < K else [])
+        if b != a % BASE:
+            out += times((a, BASE * k + b), p)
+    return out + (smul(minus(r), times((a, BASE * k + r), p)) if r < K else [])
 
 
-def lower(r, c, m, p):
-    first = [s for a in range(r) for s in joins(r, 0, a, p)]
-    return smul(minus(c), p) + smul([-m], first + smul(minus(r), joins(r + 1, 0, r, p)))
+def following(r):
+    return r + 1 if r < K else r
 
 
-def term(t):
+def hits(r, p):
+    out = [s for a in range(r) for s in joins(r, 0, a, p)]
+    return out + (smul(minus(r), joins(r + 1, 0, r, p)) if r < K else [])
+
+
+def term(t, scale):
     seen, at = {}, []
     for r in t["rows"]:
         k = seen[r] = seen.get(r, -1) + 1
-        at.append(K * k + r)
+        at.append(BASE * k + r)
     pairs = {x: [(at[f[1]], at[f[2]]) for f in t["factors"] if f[0] == x] for x in "cd"}
     slack = [at[f[1]] for f in t["factors"] if f[0] == "s"]
-    coeff = [Fraction(c) * 16 * C / 2 ** len(slack) for c in t["coeff"]]
+    coeff = [c * scale / 2 ** len(slack) for c in t["coeff"]]
     assert all(c.denominator == 1 and c >= 0 for c in coeff)
-    return max(t["rows"]) + 1, max(seen.values()) + 1, pairs["c"], pairs["d"], slack, [
-        int(c) for c in coeff]
+    return max(t["rows"]) + 1, max(seen.values()) + 1, pairs["c"], pairs["d"], slack, trim([
+        int(c) for c in coeff])
 
 
 def term_poly(t):
@@ -99,8 +119,10 @@ def term_poly(t):
     p = [([1], base)]
     for e in reversed(none):
         p = p + smul([-1], times(e, p))
+    r = rows
     for i, a in enumerate(slack):
-        p = p + smul([-2], joins(rows + i, copies + i, a, p))
+        p = p + smul([-2], joins(r, copies + i, a, p))
+        r = following(r)
     return smul(falling(rows, coeff), p)
 
 
@@ -117,12 +139,11 @@ def canonical(es):
         for a, b in es:
             near[a].append(b)
             near[b].append(a)
-        mates = {p: [q for q in used if q != p and q % K == p % K] for p in used}
+        mates = {p: [q for q in used if q != p and q % BASE == p % BASE] for p in used}
 
         def refine(col):
             while True:
-                key = {p: (col[p], sorted(col[q] for q in near[p]),
-                           sorted(col[q] for q in mates[p]))
+                key = {p: (col[p], sorted(col[q] for q in near[p]), sorted(col[q] for q in mates[p]))
                        for p in used}
                 rank = sorted(map(repr, key.values()))
                 rank = {x: i for i, x in enumerate(dict.fromkeys(rank))}
@@ -140,8 +161,8 @@ def canonical(es):
                             for q in used if col[q] == twice[0]), key=lambda x: x[0])
             names, copies, to = {}, Counter(), {}
             for p in sorted(used, key=col.get):
-                r = names.setdefault(p % K, len(names))
-                to[p] = K * copies[r] + r
+                r = names.setdefault(p % BASE, len(names))
+                to[p] = BASE * copies[r] + r
                 copies[r] += 1
             return tuple(sorted(tuple(sorted((to[a], to[b]))) for a, b in es)), to, names
 
@@ -150,8 +171,8 @@ def canonical(es):
         full = list(range(PLACES))
         for r in range(K):
             s = names[r] if r in names else next(rest)
-            free = iter(p for p in range(s, PLACES, K) if p not in to.values())
-            for p in range(r, PLACES, K):
+            free = iter(p for p in range(s, PLACES, BASE) if p not in to.values())
+            for p in range(r, PLACES, BASE):
                 full[p] = to[p] if p in to else next(free)
         memo[es] = key, tuple(full)
     return memo[es]
@@ -170,7 +191,7 @@ def build(total):
     """Normal forms with the factor n (n - 1) ... for their rows taken out."""
     out = []
     for key, c in sorted(total.items()):
-        m = len({p % K for e in key for p in e})
+        m = len({p % BASE for e in key for p in e})
         out.append((m, reduce(m, c), list(key)))
     return out
 
@@ -184,7 +205,7 @@ def seq(items, indent=4):
     lines, line = [], ""
     for i, x in enumerate(items):
         x += "," if i + 1 < len(items) else ""
-        if line and indent + len(line) + 1 + len(x) > 99:
+        if line and indent + len(line) + 1 + len(x) > 97:
             lines.append(line)
             line = ""
         line += (" " if line else "") + x
@@ -210,32 +231,70 @@ def coeffs(a):
     return "[" + ", ".join(map(number, a)) + "]"
 
 
-def show_poly(l):
-    return seq([f"({m}, {coeffs(a)}, {e})" for m, a, e in l])
+def show_poly(l, indent=4):
+    return seq([f"({m}, {coeffs(a)}, {e})" for m, a, e in l], indent)
 
 
 def word(p):
-    """The proof that the products of p cancel."""
+    """The proof that the products of p cancel: permutations and their numbers."""
     total, perms, w = {}, {}, []
     for c, es in p:
         key, full = canonical(es)
         total[key] = cadd(total.get(key, []), c)
         w.append(perms.setdefault(full, len(perms)))
     assert not any(any(c) for c in total.values()), "the identity fails"
-    show = seq([f"({hex(digits(x))}, {hex(digits(inverse(x)))})" for x in perms])
-    return len(perms), f"""/-- Permutations of the places, with their inverses. -/
+    show = [f"({hex(digits(x))}, {hex(digits(inverse(x)))})" for x in perms]
+    return len(perms), show, [str(i) for i in w]
+
+
+def show_word(perms, w):
+    return f"""/-- Permutations of the places, with their inverses. -/
 def perms : List (Nat × Nat) := [
-    {show}]
+    {seq(perms)}]
 
 /-- The numbers of the permutations for all products. -/
 def word : List Nat := [
-    {seq([str(i) for i in w])}]
+    {seq(w)}]
 """
 
 
-def write(name, title, body, imports=("ClearSets.FourRows.Checker",)):
+def read(name):
+    """The coefficients of phi and of the terms as lists of fractions."""
+    data = json.load(open(f"{ROOT}/certificates/{name.lower()}.json"))
+    d = int(data.get("denominator", 1))
+
+    def coeff(c):
+        return [Fraction(x) / d for x in (c if isinstance(c, list) else [c])]
+
+    terms = [dict(t, coeff=coeff(t["coeff"])) for t in data["terms"]]
+    if name == "Rows28":
+        return None, terms
+    phi = {}
+    for x in data["phi"]:
+        phi[x["r"], x["j"]] = [c / 2 ** x["j"] / factorial(x["r"]) for c in coeff(x["coeff"])]
+    return phi, terms
+
+
+def large():
+    """The function phi for n >= 28: the product of n - H, n - 1 - H, n - 2 - H and n - 3 - H, minus
+    n (n - 2 H)^2 sum_i h_i (h_i - 1) / 4."""
+    n = [28, 1]
+
+    def poly(*cs):                              # a polynomial in n
+        out = []
+        for c in cs:
+            out = cadd(cmul(n, out), [Fraction(c)])
+        return out
+
+    return {(0, 0): poly(1, -6, 11, -6, 0), (0, 1): poly(-4, 18, -22, 6), (0, 2): poly(6, -18, 11),
+            (0, 3): poly(-4, 6), (0, 4): poly(1),
+            (2, 0): poly(Fraction(-1, 4), 0, 0, 0), (2, 1): poly(1, 0, 0), (2, 2): poly(-1, 0)}
+
+
+def write(case, name, title, body, imports):
     head = "\n".join(f"public import {i}" for i in imports)
-    with open(f"{ROOT}/ClearSets/FourRows/Data/{name}.lean", "w") as f:
+    os.makedirs(f"{ROOT}/ClearSets/FourRows/{case}", exist_ok=True)
+    with open(f"{ROOT}/ClearSets/FourRows/{case}/{name}.lean", "w") as f:
         f.write(f"""module
 
 {head}
@@ -243,74 +302,161 @@ def write(name, title, body, imports=("ClearSets.FourRows.Checker",)):
 /-!
 # {title}
 
-Written by `scripts/generate.py` from `certificates/rows28.json`.
+Written by `scripts/generate.py` from `certificates/{case.lower()}.json`.
 -/
 
 @[expose] public section
 
-namespace ClearSets.FourRows.{name}
+namespace ClearSets.FourRows.{case}{"." + name if name.startswith("Block") else ""}
 
 {body}
-end ClearSets.FourRows.{name}
+end ClearSets.FourRows.{case}{"." + name if name.startswith("Block") else ""}
 """)
 
 
-def main():
-    # the goal
-    third_step = lower(4, 2, 1, lower(2, 1, 1, lower(0, 0, 1, [([1], [])])))
-    third = build(collect(third_step))
-    two_step = lower(3, 0, 2, [(falling(3, [1]), [(0, 1), (0, 2)])])
-    two = build(collect(two_step))
-    goal = smul([16 * C], lower(6, 3, 1, unbuild(third)))
-    goal += smul(cmul(minus(0), [-4 * C]), lower(5, 0, 2, unbuild(two)))
+def steps(r, p, count):
+    """The products of p with the powers of H, and the text of the steps."""
+    polys, out = [p], []
+    for _ in range(count):
+        q = hits(r, p)
+        total = build(collect(q))
+        n, perms, w = word(q + smul([-1], unbuild(total)))
+        out.append(f"""⟨.build size [
+        {show_poly(total, 8)}], [
+        {seq(perms, 8)}], [
+        {seq(w, 8)}]⟩""")
+        p = unbuild(total)
+        polys.append(p)
+        r = following(following(r))
+    return polys, "[" + ",\n    ".join(out) + "]"
+
+
+def combine(coeffs, polys):
+    return [s for a, p in zip(coeffs, polys) for s in smul(a, p)]
+
+
+def slope(low, high):
+    """The integer with the least absolute value from low to high, or None."""
+    a = None if low is None else -(-low.numerator // low.denominator)
+    b = None if high is None else high.numerator // high.denominator
+    if a is not None and b is not None and a > b:
+        return None
+    if a is not None and a > 0:
+        return a
+    return b if b is not None and b < 0 else 0
+
+
+def slopes(n, base, stars, c):
+    """The factor q and the slopes for n rows. The numbers base[j] are the coefficients of H^j, and
+    stars[r - 2][j] those of H^j sum_i h_i (h_i - 1) ... (h_i - r + 1). The bound is c (u)_4."""
+    def fall(x, r):
+        out = 1
+        for i in range(r):
+            out *= x - i
+        return out
+
+    rows = []
+    for k in range(1, n + 1):
+        row = []
+        for h in range((k + 1) // 2, k * (k - 1) // 2 + 1):
+            star = [sum(a * (2 * h) ** j for j, a in enumerate(s)) for s in stars]
+            most = c * fall(n - k, 4) - sum(a * (2 * h) ** j for j, a in enumerate(base))
+            low = high = None
+            for x in range(1, k):
+                room = most - k * sum(g * fall(x, r + 2) for r, g in enumerate(star))
+                m = 2 * h - k * x              # the slope p has p m <= room
+                if m == 0:
+                    assert room >= 0
+                else:
+                    v = Fraction(room, m * c)
+                    if m > 0:
+                        high = v if high is None else min(high, v)
+                    else:
+                        low = v if low is None else max(low, v)
+            row.append((low, high))
+        rows.append(row)
+    for q in range(1, 100):
+        out = [[slope(low and low * q, high and high * q) for low, high in row] for row in rows]
+        if all(p is not None for row in out for p in row):
+            return q, out
+    raise ValueError("no slopes")
+
+
+def main(case):
+    global N0, D, K
+    N0, D, K = SIZES[case]
+    memo.clear()
+    phi, raw = read(case)
+    if case == "Rows28":
+        phi = large()
+    values = [c for a in phi.values() for c in a]
+    values += [c / 2 ** sum(f[0] == "s" for f in t["factors"]) for t in raw for c in t["coeff"]]
+    C = lcm(*((16 * c).denominator for c in values))
+    rows = f"{N0} rows" if D == 0 else f"at least {N0} rows"
+
+    # phi, multiplied by 16 C, and the goal
+    def part(r):
+        js = [j for i, j in phi if i == r and any(phi[r, j])]
+        assert js, "a part of phi is missing"
+        return [trim([int(16 * C * c) for c in phi.get((r, j), [])]) for j in range(max(js) + 1)]
+
+    base = part(0)
+    stars = [part(r) for r in range(2, max(r for r, _ in phi) + 1)]
+    polys, base_steps = steps(0, [([1], [])], len(base) - 1)
+    goal = combine(base, polys)
+    star_steps = []
+    for i, A in enumerate(stars):
+        r = i + 2
+        star = [(falling(r + 1, [1]), [(0, b) for b in range(1, r + 1)])]
+        polys, text = steps(r + 1, star, len(A) - 1)
+        goal += combine(A, polys)
+        star_steps.append(text)
     goal += [(falling(4, [-C]), [])]
-    write("Goal", "The goal for at least 28 rows", f"""/-!
-Here `H` is the sum of the numbers `h i` of conflicts of all labels. The polynomials `third` and
-`twoAt` are products that have been collected up to permutations of the places.
--/
 
-/-- The product `(n - H) * (n - H - 1) * (n - H - 2)`. -/
-def third : Poly := .build large [
-    {show_poly(third)}]
+    def show(A, indent):
+        return "[" + seq([coeffs(a) for a in A], indent) + "]"
 
-/-- The product of `n`, the number of ordered pairs of conflicts at a label and `n - 2 * H`. -/
-def twoAt : Poly := .build large [
-    {show_poly(two)}]
+    if case == "Rows28":
+        define = "def phi : Phi := .smul factor .large"
+    else:
+        lists = ",\n      ".join(show(A, 6) for A in stars)
+        define = f"""def phi : Phi where
+  base := {show(base, 4)}
+  stars := [
+      {lists}]"""
+    star_lists = ",\n    ".join(star_steps)
+    write(case, "Goal", f"The goal for {rows}", f"""/-- The number of rows, and the number of names. -/
+abbrev size : Size := ⟨{N0}, {D}, {K}⟩
 
-/-- The product `16 * c * (n - H) * (n - H - 1) * (n - H - 2) * (n - H - 3)` minus
-`4 * c * n * (∑ i, h i * (h i - 1)) * (n - 2 * H) ^ 2` and `c * n * (n - 1) * (n - 2) * (n - 3)`. -/
-def goal (c : Nat) : Poly :=
-  Poly.smul [16 * (c : Int)] (Poly.lower large 6 3 1 third) ++
-    (Poly.smul ((large.minus 0).mul [-4 * (c : Int)]) (Poly.lower large 5 0 2 twoAt) ++
-      [(Coeff.falling large 4 [-(c : Int)], [])])
+/-- The factor of the goal. -/
+def factor : Nat := {hex(C)}
 
-namespace Third
+/-- The polynomial in the numbers of conflicts. -/
+{define}
 
-{word(third_step + smul([-1], unbuild(third)))[1]}
-theorem check : cancels 8 perms word (Poly.lower large 4 2 1 (Poly.lower large 2 1 1
-    (Poly.lower large 0 0 1 [([1], [])])) ++ Poly.smul [-1] third) = true := by
-  decide +kernel
+/-- The powers of `H`. -/
+def base : List Step := {base_steps}
 
-end Third
+/-- The products of the powers of `H` and the sums over the rows. -/
+def stars : List (List Step) := [
+    {star_lists}]
 
-namespace TwoAt
+/-- The goal. -/
+def goal : Poly := phi.goal size factor base stars
 
-{word(two_step + smul([-1], unbuild(two)))[1]}
-theorem check : cancels 8 perms word (Poly.lower large 3 0 2
-    [(Coeff.falling large 3 [1], [(0, 1), (0, 2)])] ++ Poly.smul [-1] twoAt) = true := by
-  decide +kernel
+theorem valid : phi.valid size base stars = true := by decide +kernel
 
-end TwoAt
-""")
+theorem low : goal.low {K} 1 = true := by decide +kernel
+""", ["ClearSets.FourRows." + ("Large" if case == "Rows28" else "Slopes")])
     # blocks of terms with similar products
     terms = []
-    for t in map(term, certificate["terms"]):
+    for t in (term(t, 16 * C) for t in raw):
         p = term_poly(t)
         terms.append((sorted((canonical(e)[0] for _, e in p), key=lambda k: (-len(k), k)), t, p))
     terms.sort(key=lambda x: x[0])
     blocks, size = [[]], 0
     for x in terms:
-        if size + len(x[2]) > BLOCK:
+        if blocks[-1] and size + len(x[2]) > BLOCK:
             blocks.append([])
             size = 0
         blocks[-1].append(x)
@@ -320,48 +466,97 @@ end TwoAt
         products = [s for x in block for s in x[2]]
         total = build(collect(products))
         sums.append(total)
-        everything = products + smul([-1], unbuild(total))
-        n, proof = word(everything)
-        print(f"Block{i}: {len(block)} terms, {len(products)} products, {len(total)} shapes, "
+        n, perms, w = word(products + smul([-1], unbuild(total)))
+        print(f"{case} Block{i}: {len(block)} terms, {len(products)} products, {len(total)} shapes, "
               f"{n} permutations")
-        show = [f"⟨{r}, {k}, {b}, {d}, {s},\n      {coeffs(c)}⟩"
-                for _, (r, k, b, d, s, c), _ in block]
-        write(f"Block{i}", f"The certificate for at least 28 rows, part {i}", f"""/-- The terms. -/
+        show_terms = [f"⟨{r}, {k}, {b}, {d}, {s},\n      {coeffs(c)}⟩"
+                      for _, (r, k, b, d, s, c), _ in block]
+        write(case, f"Block{i}", f"The certificate for {rows}, part {i}", f"""/-- The terms. -/
 def terms : List Term := [
-    {seq(show)}]
+    {seq(show_terms)}]
 
 /-- The sum of the terms. -/
-def total : Poly := .build large [
+def total : Poly := .build size [
     {show_poly(total)}]
 
-{proof}
+{show_word(perms, w)}
 set_option maxRecDepth 100000 in
-theorem check : certifies large terms total perms word = true := by
+theorem check : certifies size terms total perms word = true := by
   decide +kernel
-""")
+""", [f"ClearSets.FourRows.{case}.Goal"])
     everything = [s for x in sums for s in unbuild(x)] + smul([-1], goal)
-    n, proof = word(everything)
-    print(f"Sum: {len(goal)} products in the goal, {len(everything)} products, {n} permutations")
-    write("Sum", "The sum of the blocks", f"""/-- The sums of the blocks. -/
+    n, perms, w = word(everything)
+    print(f"{case} Sum: {len(goal)} products in the goal, {len(everything)} products, "
+          f"{n} permutations")
+    write(case, "Sum", f"The sum of the blocks for {rows}", f"""/-- The sums of the blocks. -/
 def blocks : List Poly := [
     {seq([f"Block{i}.total" for i in range(len(sums))])}]
 
-/-- The factor of the goal. -/
-def factor : Nat := {hex(C)}
-
-{proof}
+{show_word(perms, w)}
 set_option maxRecDepth 100000 in
-theorem check :
-    cancels 8 perms word (blocks.flatten ++ Poly.smul [-1] (Goal.goal factor)) = true := by
+theorem sum : cancels {K} perms word (blocks.flatten ++ Poly.smul [-1] goal) = true := by
   decide +kernel
 
 /-- Each block has been checked. -/
-theorem checks : ∀ p ∈ blocks, ∃ terms perms word, certifies large terms p perms word = true := by
+theorem checks : ∀ p ∈ blocks, ∃ terms perms word, certifies size terms p perms word = true := by
   simp only [blocks, List.forall_mem_cons]
   exact ⟨{seq([f"⟨_, _, _, Block{i}.check⟩" for i in range(len(sums))])}, by simp⟩
-""", ["ClearSets.FourRows.Data.Goal"] + [
-        f"ClearSets.FourRows.Data.Block{i}" for i in range(len(sums))])
+""", [f"ClearSets.FourRows.{case}.Block{i}" for i in range(len(sums))])
+    if case == "Rows28":
+        return
+    # the slopes, in two parts if there are many
+    files, size = [[]], 0
+
+    def add(tests, text):
+        nonlocal size
+        if files[-1] and size + tests > TESTS:
+            files.append([])
+            size = 0
+        size += tests
+        files[-1].append(text)
+
+    last = 27 if D else N0
+    for n in range(N0, last + 1):
+        def at(a):
+            return sum(c * (n - N0) ** e for e, c in enumerate(a))
+        q, out = slopes(n, [at(a) for a in base], [[at(a) for a in A] for A in stars], 16 * C)
+        tests = [k * len(row) for k, row in enumerate(out)]
+        print(f"{case} slopes for n = {n}: q = {q}, {sum(map(len, out))} pairs, "
+              f"{sum(tests)} inequalities, largest {max(abs(p) for row in out for p in row)}")
+        data = f"""(16 * factor) {q} (phi.base.map (Coeff.at {n - N0}))
+    (phi.stars.map fun A ↦ A.map (Coeff.at {n - N0}))"""
+
+        def define(name, about, rows):
+            lists = ",\n    ".join("[" + seq([str(p) for p in row]) + "]" for row in rows)
+            return f"""set_option maxRecDepth 100000 in
+/-- {about} -/
+def {name} : List (List Int) := [
+    {lists}]
+
+set_option maxRecDepth 100000 in
+"""
+        if sum(tests) <= TESTS:
+            add(sum(tests), define(f"slopes{n}", f"The slopes for {n} rows.", out) + f"""\
+theorem slopes{n}_valid : slopesValid {n} {data} slopes{n} = true := by
+  decide +kernel
+""")
+            continue
+        m = next(m for m in range(n) if 2 * sum(tests[:m]) >= sum(tests))
+        add(sum(tests[:m]), define(f"first{n}", f"The slopes for {n} rows, at most {m} of them with "
+                                   "conflicts.", out[:m]) + f"""\
+theorem first{n}_valid : firstValid {n} {data} first{n} = true := by
+  decide +kernel
+""")
+        add(sum(tests[m:]), define(f"rest{n}", f"The slopes for {n} rows, more than {m} of them with "
+                                   "conflicts.", out[m:]) + f"""\
+theorem rest{n}_valid : restValid {n} {data} {m + 1} rest{n} = true := by
+  decide +kernel
+""")
+    for i, body in enumerate(files):
+        write(case, f"Slopes{i}", f"The slopes for {rows}, part {i}", "\n".join(body),
+              [f"ClearSets.FourRows.{case}.Goal"] + ["ClearSets.FourRows.Parts"] * (D > 0))
 
 
 if __name__ == "__main__":
-    main()
+    for case in sys.argv[1:] or SIZES:
+        main(case)

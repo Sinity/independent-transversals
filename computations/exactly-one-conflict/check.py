@@ -1,4 +1,4 @@
-"""Checks the two trees of rows at the end of Section 8 of paper/rows-without-conflicts.tex.
+"""Checks the two trees of rows in Section 12 of paper/clear-rows.tex.
 
 Use: python3 check.py        (standard library only, less than a second)
 

@@ -25,10 +25,9 @@ variable {I V : Type*} [Fintype I] [Fintype V]
 noncomputable def clearRows (G : SimpleGraph (I × V)) (x : I → V) : ℕ :=
   #{i | ∀ k, ¬ G.Adj (i, x i) (k, x k)}
 
-/-- **The bound.** For `n ≥ 28` rows with all loads at most `1 / 2`, the mean number of sets of four
+/-- **The bound.** For `n` rows with all loads at most `1 / 2`, the mean number of sets of four
 rows without conflict is at least `n.choose 4 / 16`. -/
-theorem choose_four_le (μ : I → V → ℝ) (G : SimpleGraph (I × V)) (hS : System μ G)
-    (hn : 28 ≤ Fintype.card I) :
+theorem choose_four_le (μ : I → V → ℝ) (G : SimpleGraph (I × V)) (hS : System μ G) :
     ((Fintype.card I).choose 4 : ℝ) / 16 ≤
       ∑ x : I → V, (∏ i, μ i (x i)) * ((clearRows G x).choose 4 : ℝ) := by
   let w (i : I) (p : I × V) : ℝ := if p.1 = i then μ i p.2 else 0
@@ -55,7 +54,7 @@ theorem choose_four_le (μ : I → V → ℝ) (G : SimpleGraph (I × V)) (hS : S
     · exact sum_nonneg fun v _ ↦ by split_ifs <;> simp [hS.nonneg]
   have free (x : I → V) : FourRows.free S (fun i ↦ (i, x i)) = clearRows G x := by
     simp [FourRows.free, clearRows, S]
-  refine (FourRows.le_expect (S := S) half hn).trans (le_of_eq ?_)
+  refine (FourRows.le_expect (S := S) half).trans (le_of_eq ?_)
   refine (Fintype.sum_of_injective (fun (x : I → V) i ↦ (i, x i))
     (fun x y h ↦ funext fun i ↦ congrArg Prod.snd (congrFun h i)) _ _ (fun y hy ↦ ?_)
     fun x ↦ ?_).symm

@@ -1,4 +1,4 @@
-// The limit of the unions in Section 9, for N -> infinity copies of one tree (k = 0,...,9). Usage: steps_limit 17
+// The limit of the unions in Section 12, for N -> infinity copies of one tree (k = 0,...,9). Usage: steps_limit 17
 // For a number w > 0 let A(w) = E w^(n-u) (1+w)^u and r = w A'(w) / (n A(w)). In the limit r is the share 1 - m/n that
 // belongs to w, and q_{m+1}/q_m tends to w (1-r)/r. The program runs through w = e^t, -60 <= t < 3, in steps of 0.002.
 // Floating point; this is a numerical result, not a proof.

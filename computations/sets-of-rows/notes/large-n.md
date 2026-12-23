@@ -1,12 +1,12 @@
 # Three and four clear rows for large n: proofs by hand
 
-This note belongs to the paper "Clear sets of rows". It proves two statements that the paper only mentions. Here $q_m=\mathbb E\binom um/\binom nm$.
+This note belongs to the paper "Clear rows: a counting conjecture for independent transversals". It proves two statements that the paper only mentions. Here $q_m=\mathbb E\binom um/\binom nm$.
 
 **Theorem A.** For all systems with $n\ge511$ rows, $q_3\ge\frac12q_2$.
 
 **Theorem B.** For all systems with $n\ge154$ rows, $\mathbb E\binom u4\ge\frac1{16}\binom n4$.
 
-Theorem 8.2 of the paper has the better range $n\ge28$ in Theorem B, with a certificate that Lean has checked. The proof here needs no certificate, and it is not in Lean. The constants are chosen so that the reasons stay short. They are not optimized.
+Theorem 5.5 of the paper has Theorem B for all $n\ge4$, with certificates that Lean has checked. The proof here needs no certificate, and it is not in Lean. The constants are chosen so that the reasons stay short. They are not optimized.
 
 ## 1. Notation and what is used from the paper
 
@@ -16,12 +16,12 @@ The number of conflicts at row $i$ is $h_i$, their total number is $h$, and
 $$v=n-2h,\qquad V=v-\tfrac n2=2g-2H,\qquad P=\sum_i\tbinom{h_i}2 .$$
 As $\sum a_{ij}=\mathbb Eh=\frac n4-g$, we have $g\le\frac n4$.
 
-From Section 8 of the paper:
+From Section 5 of the paper:
 
-* (8.1): $\sigma=4\mathbb E(1-c)pp'+4\mathbb Ec(\frac12-p)(\frac12-p')+2\mathbb Ep(\frac12-p)+2\mathbb Ep'(\frac12-p')$, all four terms $\ge0$. Also $\sigma=4a^2+3a-4M$ with $M=\mathbb E(p^2+p'^2)$.
-* $\mathbb EH^3=K_3+R_3$ with $8K_3\le\frac{21}2\Sigma$ (8.2) and $8R_3\le31g$. So $\mathbb EH^3\le\frac{21}{16}\Sigma+\frac{31}8g$.
-* The formula for $\mathbb E(v)_3$ before (8.2), with $Q\ge(\frac{3n}2-3)(4g^2+\Theta)$.
-* The lemma in the proof of Theorem 8.2. The paper calls the polynomial $\Phi$; here it is $\psi$: $\psi=(v)_4-2nPV^2\le(u)_4$ for $n\ge4$.
+* (5.4): $\sigma=4\mathbb E(1-c)pp'+4\mathbb Ec(\frac12-p)(\frac12-p')+2\mathbb Ep(\frac12-p)+2\mathbb Ep'(\frac12-p')$, all four terms $\ge0$. Also $\sigma=4a^2+3a-4M$ with $M=\mathbb E(p^2+p'^2)$.
+* $\mathbb EH^3=K_3+R_3$ with $8K_3\le\frac{21}2\Sigma$ (5.5) and $8R_3\le31g$. So $\mathbb EH^3\le\frac{21}{16}\Sigma+\frac{31}8g$.
+* The formula for $\mathbb E(v)_3$ before (5.5), with $Q\ge(\frac{3n}2-3)(4g^2+\Theta)$.
+* The lemma in the proof of Theorem 5.5. The paper calls the polynomial $\Phi$; here it is $\psi$: $\psi=(v)_4-2nPV^2\le(u)_4$ for $n\ge4$.
 
 The $\xi_{ij}$ and $\varphi_i$ are uncorrelated, so
 $$\mathbb EV^2=4g^2+4\operatorname{Var}h=\tfrac n4+\Sigma-g+4g^2+\Theta. \tag{1}$$
@@ -33,7 +33,7 @@ Here $4\sum\mathbb E\xi^2=\Sigma+\sum a=\Sigma+\frac n4-g$.
 
 **Lemma 1.** $\mathbb EP\le\frac14\Sigma$ and $\mathbb E\,PV^2\le\frac14\Sigma\,(n+4g^2+44g+123)$.
 
-*Proof.* Given $x_i$, the conflicts of row $i$ with the other rows are independent. So $\mathbb E\binom{h_i}2=\mathbb E\sum_{j<k}p_jp_k\le\frac12\mathbb E\sum_jp_j(\frac12-p_j)$. The last two terms of (8.1) give $\Sigma\ge2\sum_i\mathbb E\sum_jp_j(\frac12-p_j)$. This is the first claim.
+*Proof.* Given $x_i$, the conflicts of row $i$ with the other rows are independent. So $\mathbb E\binom{h_i}2=\mathbb E\sum_{j<k}p_jp_k\le\frac12\mathbb E\sum_jp_j(\frac12-p_j)$. The last two terms of (5.4) give $\Sigma\ge2\sum_i\mathbb E\sum_jp_j(\frac12-p_j)$. This is the first claim.
 
 For the second, $P$ is the sum of $c_{ij}c_{ik}$ over all $i$ and $j<k$. It is enough to bound the mean of $V^2$ given the labels $x_i,x_j,x_k$, if $c_{ij}=c_{ik}=1$. Fix these three labels.
 
@@ -72,9 +72,9 @@ At $n=510$ the first bracket is negative, so this proof does not reach further.
 
 (E2) Let $\frac18<a<\frac38$, let $A$ be the set of labels of row $i$ with $p>\frac14$ and $B$ the set of labels of row $j$ with $p'>\frac14$, and $\eta=(1_A-\frac12)(1_B-\frac12)$. Then $\mathbb E|\xi-\eta|\le6\sigma$, and the weights of $A$ and $B$ differ from $\frac12$ by at most $8\sigma$.
 
-*Proof.* (E1) Let $\rho=\mathbb Ecpp'$. The first two terms of (8.1) give $\rho\le a^2$ and $\rho\ge\frac M2-\frac a4$. So $4M\le8a^2+2a$ and $\sigma\ge a-4a^2$. Also $p,p'\le\frac12$ gives $M\le a$, so $\sigma\ge4a^2-a$.
+*Proof.* (E1) Let $\rho=\mathbb Ecpp'$. The first two terms of (5.4) give $\rho\le a^2$ and $\rho\ge\frac M2-\frac a4$. So $4M\le8a^2+2a$ and $\sigma\ge a-4a^2$. Also $p,p'\le\frac12$ gives $M\le a$, so $\sigma\ge4a^2-a$.
 
-(E2) Put $X=\mathbb E(1-c)pp'$ and $Y=\mathbb Ep(\frac12-p)+\mathbb Ep'(\frac12-p')$. By (8.1), $\sigma\ge4X+2Y$. For $0\le p\le\frac12$ we have $|p-\frac12 1_A|\le4p(\frac12-p)$, because one of $p,\frac12-p$ is at least $\frac14$. So $\mathbb E|p-\frac121_A|+\mathbb E|p'-\frac121_B|\le4Y$. On $A\times B$ we have $pp'>\frac1{16}$, so $\mathbb E(1-c)1_A1_B\le16X$. Outside, $\mathbb Ec\,1_{x\notin A}=\mathbb Ep\,1_{x\notin A}$ and the same for $B$, together at most $4Y$. So $\mathbb E|c-1_A1_B|\le16X+4Y$. By (E1), $|a-\frac14|\le\frac\sigma{4a}\le2\sigma$. As
+(E2) Put $X=\mathbb E(1-c)pp'$ and $Y=\mathbb Ep(\frac12-p)+\mathbb Ep'(\frac12-p')$. By (5.4), $\sigma\ge4X+2Y$. For $0\le p\le\frac12$ we have $|p-\frac12 1_A|\le4p(\frac12-p)$, because one of $p,\frac12-p$ is at least $\frac14$. So $\mathbb E|p-\frac121_A|+\mathbb E|p'-\frac121_B|\le4Y$. On $A\times B$ we have $pp'>\frac1{16}$, so $\mathbb E(1-c)1_A1_B\le16X$. Outside, $\mathbb Ec\,1_{x\notin A}=\mathbb Ep\,1_{x\notin A}$ and the same for $B$, together at most $4Y$. So $\mathbb E|c-1_A1_B|\le16X+4Y$. By (E1), $|a-\frac14|\le\frac\sigma{4a}\le2\sigma$. As
 $$\xi-\eta=(c-1_A1_B)-(p-\tfrac121_A)-(p'-\tfrac121_B)+(a-\tfrac14),$$
 we get $\mathbb E|\xi-\eta|\le16X+8Y+2\sigma\le6\sigma$. Let $w$ be the weight of $A$. Then $|a-\frac w2|\le\mathbb E|p-\frac121_A|\le4Y\le2\sigma$, so $|w-\frac12|\le2(2\sigma+2\sigma)$. ∎
 
@@ -82,7 +82,7 @@ In the ring $\xi=\eta$ for neighbours, and $\xi=0$ for all other pairs. The erro
 
 ## 5. The fourth cumulant
 
-Let $\kappa=\mathbb EH^4-3(\mathbb EH^2)^2$. For the ring with at least five rows, $16\kappa=-\frac n8$: by (4.2) of the paper the first four moments of $u$ are those of the number of heads of $n$ independent fair coins, whose fourth cumulant is $-\frac n8$, and there $u-\frac n2=V=-2H$.
+Let $\kappa=\mathbb EH^4-3(\mathbb EH^2)^2$. For the ring with at least five rows, $16\kappa=-\frac n8$: by (1.2) of the paper the first four moments of $u$ are those of the number of heads of $n$ independent fair coins, whose fourth cumulant is $-\frac n8$, and there $u-\frac n2=V=-2H$.
 
 **Lemma 3.** $16\kappa+\frac n8\ \ge\ -9833\,\Sigma-12900\,g$.
 

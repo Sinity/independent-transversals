@@ -1,4 +1,4 @@
-"""Exact check of the certificates for (C_4) with 6 <= n <= 27 (Theorem 8.3). Standard library only.
+"""Exact check of the certificates for (C_4) with 6 <= n <= 27 (Theorem 5.5). Standard library only.
 Usage: python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json
 A file is for one n, or for all n from n0 to n1; then it is checked at every n of the range. P_r = sum_i C(h_i, r), P_0 = 1.
 1. The identity: E phi - n(n-1)(n-2)(n-3)/16 = sum of coeff*term. Every term is expanded into products of conflict

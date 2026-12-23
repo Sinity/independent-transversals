@@ -73,7 +73,7 @@ def IsSimple (G : SimpleGraph V) (P : I → V → ℝ) (i : I) : Prop :=
 def link (G : SimpleGraph V) [DecidableRel G.Adj] (P : I → V → ℝ) (i j : I) : ℝ :=
   ∑ u, P i u * rowLoad G P j u
 
-/-- The condition on the pairs of rows of Theorem 3.1, with numbers `α i j`. -/
+/-- The condition on the pairs of rows of Theorem 4.1, with numbers `α i j`. -/
 structure PairCondition [Fintype I] [DecidableEq I] (G : SimpleGraph V) [DecidableRel G.Adj]
     (P : I → V → ℝ) (α : I → I → ℝ) : Prop where
   nonneg : ∀ i j, i ≠ j → 0 ≤ α i j
@@ -155,7 +155,7 @@ end Definitions
 variable {I J V : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Fintype V]
   (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-! ### Simple rows (Theorem 2.1) -/
+/-! ### Simple rows (Theorem 3.1) -/
 
 /-- **The coefficients.** If all rows are simple and `m < n`, then the mean number of sets of `m`
 clear rows is at least `n.choose m / 2 ^ m`. -/
@@ -174,7 +174,7 @@ theorem coeff_le [Nonempty I] {P : I → V → ℝ} (rows : IsRows P) (half : Lo
     ((1 + C (1 / 2) * X : ℝ[X]) ^ Fintype.card I + (C (1 / 2) * X) ^ Fintype.card I).coeff m ≤
       (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := sorry
 
-/-! ### A condition on the pairs of rows (Theorem 3.1) -/
+/-! ### A condition on the pairs of rows (Theorem 4.1) -/
 
 /-- **All coefficients together,** under the condition on the pairs of rows. The loads need not be
 at most `1 / 2`. -/
@@ -194,7 +194,7 @@ theorem pairCondition_of_sqrt {P : I → V → ℝ} (rows : IsRows P)
     (h : ∀ i, ∑ j ∈ univ.erase i, max √(link G P i j) (2 * link G P i j) ≤ 1) :
     PairCondition G P fun i j ↦ max √(link G P i j) (2 * link G P i j) := sorry
 
-/-! ### An average load of at most one quarter (Theorem 3.2) -/
+/-! ### An average load of at most one quarter (Theorem 4.2) -/
 
 /-- **The coefficients.** For every row let the probabilities of a conflict with the other rows have
 the sum at most `1 / 4`. Then the mean number of sets of `m` clear rows is at least
@@ -211,7 +211,7 @@ theorem coeff_le_of_average_load [Nonempty I] {P : I → V → ℝ} (rows : IsRo
     ((1 + X) * (1 + C (1 / 2) * X) ^ (Fintype.card I - 1) : ℝ[X]).coeff m ≤
       (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := sorry
 
-/-! ### Two and three rows, small components, and unions (Theorems 4.1 to 4.3, Section 1) -/
+/-! ### Two and three rows, small components, and unions (Theorems 5.1 to 5.3, Section 1) -/
 
 /-- **Two rows.** The mean number of sets of two clear rows is at least `n.choose 2 / 4`. -/
 theorem choose_two_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) :
@@ -240,7 +240,7 @@ theorem choose_le_union {P : I ⊕ J → V → ℝ} (rows : IsRows P)
     ((Fintype.card (I ⊕ J)).choose m : ℝ) / 2 ^ m ≤
       mean P fun x ↦ ((clearRows G x).choose m : ℝ) := sorry
 
-/-! ### One arbitrary row (Theorem 5.1 and Lemma 5.2) -/
+/-! ### One arbitrary row (Theorem A.1 and Lemma A.2) -/
 
 /-- **The bound for each label.** The row `o` is arbitrary, the other rows are simple, and `n ≥ 4`.
 Then row `o` has the label `u` and there is no conflict with probability at least
@@ -265,7 +265,7 @@ theorem field_le [DecidableEq V] {P : I → V → ℝ} (rows : IsRows P) (half :
     max 0 (2 - 2 * ∑ i, ∑ u ∈ B i, P i u) / 2 ^ Fintype.card I ≤
       ∑ x : I → V with (∀ i, x i ∉ B i) ∧ ∀ i j, ¬ G.Adj (x i) (x j), prob P x := sorry
 
-/-! ### Two arbitrary rows (Theorems 6.1 and 6.2) -/
+/-! ### Two arbitrary rows (Theorems B.1 and B.2) -/
 
 /-- **Two arbitrary rows without heavy pairs.** The rows `o` and `o'` are arbitrary and the others
 are simple. For two rows `i` and `j` other than `o` and `o'`, the labels of row `i` that have
@@ -291,7 +291,7 @@ theorem two_div_le_of_quarter {P : I → V → ℝ} (rows : IsRows P) (half : Lo
     (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i) (five : 5 ≤ Fintype.card I)
     (quarter : 1 / 4 ≤ link G P o o') : 2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Any number of arbitrary rows (Theorems 6.3 and 6.4) -/
+/-! ### Any number of arbitrary rows (Theorems B.3 and B.4) -/
 
 /-- **Any number of arbitrary rows.** The rows `I` are simple, the rows `J` are arbitrary, and there
 are no conflicts inside these two groups. If each arbitrary row has conflicts with at most two of
@@ -312,7 +312,7 @@ theorem two_div_le_of_three_simple [Nonempty I] {P : I ⊕ J → V → ℝ} (row
     (right : ∀ j j', ¬ (rowGraph G P).Adj (.inr j) (.inr j')) (three : Fintype.card I ≤ 3) :
     2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-- **Theorem 6.4.** Theorem 6.3 holds also if one arbitrary row `o` has conflicts with any number
+/-- **Theorem B.4.** Theorem B.3 holds also if one arbitrary row `o` has conflicts with any number
 of simple rows. -/
 theorem two_div_le_of_groups_except_one [Nonempty I] {P : I ⊕ J → V → ℝ} (rows : IsRows P)
     (half : LoadLeHalf G P) (simple : ∀ i, IsSimple G P (.inl i))
@@ -321,7 +321,7 @@ theorem two_div_le_of_groups_except_one [Nonempty I] {P : I ⊕ J → V → ℝ}
     (two : ∀ j ≠ o, {i | (rowGraph G P).Adj (.inl i) (.inr j)}.ncard ≤ 2) :
     2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Near the ring (Theorems 7.1 to 7.3) -/
+/-! ### Near the ring (Theorems 11.1 to 11.3) -/
 
 /-- **One conflict in the ring.** Let `x` and `y` be labels of different rows of the ring. When the
 conflict of `x` and `y` is added, the loss in every coefficient is at most `3 / 4` of the gain when
@@ -366,27 +366,27 @@ theorem adj_iff_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n →
     {i j : ZMod n} (hij : i ≠ j) {u v : V} (hu : P i u ≠ 0) (hv : P j v ≠ 0) :
     G.Adj u v ↔ (j = i + 1 ∧ u ∉ A i ∧ v ∈ A j) ∨ (i = j + 1 ∧ v ∉ A j ∧ u ∈ A i) := sorry
 
-/-- **Theorem 7.3.** With few added conflicts, there is no conflict with probability at least
+/-- **Theorem 11.3.** With few added conflicts, there is no conflict with probability at least
 `2 / 2 ^ n`. The distance `1 / 1000` from the ring does not depend on `n`. -/
 theorem two_div_le_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
     (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
     (h : HasFewAdded G P A) : 2 / 2 ^ n ≤ noConflict G P := sorry
 
-/-- **Theorem 7.3**, the stronger bound. Each `i` contributes the measure of the missing conflicts
+/-- **Theorem 11.3**, the stronger bound. Each `i` contributes the measure of the missing conflicts
 between `B i` and `A (i + 1)`, but at most `1 / 500`. -/
 theorem add_div_le_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
     (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
     (h : HasFewAdded G P A) :
     (2 + (∑ i, min (1 / 500) (missing G P A i)) / 3) / 2 ^ n ≤ noConflict G P := sorry
 
-/-- **Theorem 7.3**, the case of equality: the conflicts between labels of positive weight are those
-of the ring. -/
+/-- **Theorem 11.3**, the case of equality: the conflicts between labels of positive weight are
+those of the ring. -/
 theorem adj_iff_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
     (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
     (h : HasFewAdded G P A) (heq : noConflict G P = 2 / 2 ^ n) {i k : ZMod n} (hik : i ≠ k)
     {u v : V} (hu : P i u ≠ 0) (hv : P k v ≠ 0) : G.Adj u v ↔ IsRingPair A i k u v := sorry
 
-/-! ### The inequality (D) (Theorems 8.1 and 8.2) -/
+/-! ### The inequality (D) (Theorems 12.1 and 12.2) -/
 
 /-- The second form of (D): `K'' ≤ n ^ 2 * K` for `K x = cosh x ^ n * F (tanh x ^ 2)`. -/
 theorem ineqD_iff (n : ℕ) (F : ℝ[X]) : IneqD n F ↔ ∀ x, 0 < x →
@@ -423,7 +423,7 @@ theorem two_div_le_of_components [Nonempty I] {P : I → V → ℝ} (rows : IsRo
     (half : LoadLeHalf G P) (small : ∀ c : (rowGraph G P).ConnectedComponent, c.supp.ncard ≤ 5) :
     2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Trees that refute (D) (Theorem 8.3) -/
+/-! ### Trees that refute (D) (Theorem 12.3) -/
 
 /-- **The trees.** For every `k` there is a system with `n = (106 * 4 ^ k + 5) / 3` rows in which
 exactly one conflict is at least `9 * 2 ^ 2 ^ k` times as likely as no conflict. -/

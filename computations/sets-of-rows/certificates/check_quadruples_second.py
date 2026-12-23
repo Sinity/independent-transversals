@@ -1,4 +1,4 @@
-"""Second exact check of the certificates for (C_4) with 6 <= n <= 27 (Theorem 8.3). Standard library only.
+"""Second exact check of the certificates for (C_4) with 6 <= n <= 27 (Theorem 5.5). Standard library only.
 It was written from the description of the certificates and shares no code with check_quadruples_small.py.
 Usage: python3 check_quadruples_second.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json
 The exit code is 0 if everything is right.

@@ -77,7 +77,7 @@ lemma cut_eq (i : ZMod n) : cut G (fun i u ↦ decide (u ∈ A i)) P i = min (1 
   rw [← sum_subset (subset_univ (A (i + 1))) fun v _ hv ↦ by simp [NearRing.lack, hv]]
   exact sum_congr rfl fun v hv ↦ by by_cases hA : G.Adj u v <;> simp [NearRing.lack, hu, hv, hA]
 
-/-- **Theorem 7.3**, with the measure of the missing conflicts. -/
+/-- **Theorem 11.3**, with the measure of the missing conflicts. -/
 theorem System.add_div_le (hn : 3 ≤ n) (h : System G P A) :
     (2 + (∑ i, min (1 / 500) (4 * ∑ u ∈ (A i)ᶜ, ∑ v ∈ A (i + 1),
       if G.Adj u v then 0 else P i u * P (i + 1) v)) / 3) / 2 ^ n ≤ free G P := by
@@ -91,7 +91,7 @@ theorem System.two_div_le (hn : 3 ≤ n) (h : System G P A) : 2 / 2 ^ n ≤ free
   simp only [cut_eq] at h2
   linarith
 
-/-- The case of equality in Theorem 7.3. -/
+/-- The case of equality in Theorem 11.3. -/
 theorem System.adj_iff (hn : 3 ≤ n) (h : System G P A) (heq : free G P = 2 / 2 ^ n)
     {i k : ZMod n} (hik : i ≠ k) {u v : V} (hu : P i u ≠ 0) (hv : P k v ≠ 0) :
     G.Adj u v ↔ RingPair A i k u v := by

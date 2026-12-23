@@ -83,20 +83,20 @@ end Coeff
 variable {I V : Type*} [Fintype V] (S : System I V) {K : ℕ} [NeZero K] (t : ℝ)
 
 /-- The place with the number `p`. -/
-def place (p : ℕ) : Place K := (Fin.ofNat 6 (p / 8), Fin.ofNat K (rowOf p))
+def place (p : ℕ) : Place K := (Fin.ofNat 6 (p / 9), Fin.ofNat K (rowOf p))
 
-lemma place_placeAt {k r : ℕ} (hk : k < 6) (hr : r < K) (hK : K ≤ 8) :
+lemma place_placeAt {k r : ℕ} (hk : k < 6) (hr : r < K) (hK : K ≤ 9) :
     place (placeAt k r) = ((⟨k, hk⟩, ⟨r, hr⟩) : Place K) := by
-  have h1 : placeAt k r = 8 * k + r := rfl
+  have h1 : placeAt k r = 9 * k + r := rfl
   have h2 : rowOf (placeAt k r) = r := by
-    change (8 * k + r) % 8 = r
+    change (9 * k + r) % 9 = r
     omega
   refine Prod.ext (Fin.ext ?_) (Fin.ext ?_)
   · simp only [place, Fin.val_ofNat, h1]
     omega
   · simp only [place, Fin.val_ofNat, h2, Nat.mod_eq_of_lt hr]
 
-lemma placeAt_div {p : ℕ} : placeAt (p / 8) (rowOf p) = p := Nat.div_add_mod p 8
+lemma placeAt_div {p : ℕ} : placeAt (p / 9) (rowOf p) = p := Nat.div_add_mod p 9
 
 /-- The product of the conflict indicators of the pairs. -/
 def pairProd (L : List Pair) (y : Place K → V) : ℝ :=
@@ -183,9 +183,18 @@ lemma sum_names {r : ℕ} (hr : r ≤ K) (g : ℕ → ℝ) :
 
 /-- The number of rows. -/
 def Size.Fits [Fintype I] (_ : System I V) (K : ℕ) (t : ℝ) (n : Size) : Prop :=
-  (Fintype.card I : ℝ) = n.n₀ + n.d * t ∧ n.names = K ∧ K ≤ 8
+  (Fintype.card I : ℝ) = n.n₀ + n.d * t ∧ n.names = K ∧ K ≤ 9
 
 variable {S t} {n : Size}
+
+omit [NeZero K] in
+lemma Size.Fits.room [Fintype I] (hn : n.Fits S K t) {r : ℕ} (h : n.room r = true) :
+    r < K ∨ r = K ∧ Fintype.card I = K := by
+  obtain ⟨hc, rfl, -⟩ := hn
+  simp only [Size.room, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  refine h.imp_right fun ⟨h1, h2, h3⟩ ↦ ⟨h1, ?_⟩
+  rw [h3, Nat.cast_zero, zero_mul, add_zero, h2] at hc
+  exact_mod_cast hc
 
 /-- The value of `Poly.joins`. -/
 lemma eval_joins [Fintype I] (hn : n.Fits S K t) {r k a : ℕ} (hr : r ≤ K) (hk : k < 6)
@@ -217,7 +226,7 @@ lemma eval_joins [Fintype I] (hn : n.Fits S K t) {r k a : ℕ} (hr : r ≤ K) (h
 
 /-- A polynomial with few places depends on few labels. -/
 lemma eval_congr {r k : ℕ} {p : Poly} (hp : p.low r k = true) {y y' : Place K → V}
-    (h : ∀ q : ℕ, rowOf q < r → q < 8 * k → y (place q) = y' (place q)) :
+    (h : ∀ q : ℕ, rowOf q < r → q < 9 * k → y (place q) = y' (place q)) :
     eval S t p y = eval S t p y' := by
   simp only [Poly.low, List.all_eq_true, Bool.and_eq_true, Nat.blt_eq] at hp
   unfold eval pairProd
@@ -247,15 +256,11 @@ lemma mean_withSlack (hn : n.Fits S K t) {l : List ℕ} {r k : ℕ} {p : Poly}
     obtain ⟨⟨hp, hroom, hk⟩, hl, h⟩ := h
     rw [Term.withSlack, ← ih h]
     obtain ⟨hc, rfl, hK⟩ := id hn
-    have hr : r < n.names ∨ r = n.names ∧ Fintype.card I = n.names := by
-      simp only [Size.room, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hroom
-      refine hroom.imp_right fun ⟨h1, h2, h3⟩ ↦ ⟨h1, ?_⟩
-      rw [h3, Nat.cast_zero, zero_mul, add_zero, h2] at hc
-      exact_mod_cast hc
+    have hr := hn.room hroom
     have hr' : r ≤ n.names := hr.elim le_of_lt fun h ↦ h.1.le
     have row {b : ℕ} (hb : rowOf b < r) : ((place b : Place n.names).2 : ℕ) = rowOf b := by
       simp only [place, Fin.val_ofNat, Nat.mod_eq_of_lt (hb.trans_le hr')]
-    have copy {b : ℕ} (hb : b < 8 * k) : (place b : Place n.names).1 ≠ ⟨k, hk⟩ := fun h ↦ by
+    have copy {b : ℕ} (hb : b < 9 * k) : (place b : Place n.names).1 ≠ ⟨k, hk⟩ := fun h ↦ by
       have := congrArg Fin.val h
       simp only [place, Fin.val_ofNat] at this
       omega
@@ -264,7 +269,7 @@ lemma mean_withSlack (hn : n.Fits S K t) {l : List ℕ} {r k : ℕ} {p : Poly}
       (by rwa [row ha]) (copy hak)
       (F := fun f (y : Place n.names → V) ↦ eval S t p y * slackProd S l f y)
       fun f f' y y' hf hy ↦ by
-        have e {b : ℕ} (hb : rowOf b < r) (hb' : b < 8 * k) : y (place b) = y' (place b) :=
+        have e {b : ℕ} (hb : rowOf b < r) (hb' : b < 9 * k) : y (place b) = y' (place b) :=
           hy _ (by rwa [row hb]) (copy hb')
         rw [eval_congr hp fun q ↦ e]
         unfold slackProd
@@ -332,23 +337,23 @@ open scoped Classical in
 variable (S) in
 /-- The product of the conflict indicators over a set of pairs. -/
 noncomputable def maskValue (M : ℕ) (y : Place K → V) : ℝ :=
-  if ∀ i, M.testBit i = true → S.c (y (place (i / 48))) (y (place (i % 48))) = 1 then 1 else 0
+  if ∀ i, M.testBit i = true → S.c (y (place (i / 54))) (y (place (i % 54))) = 1 then 1 else 0
 
 omit [Fintype I] [DecidableEq I] in
-lemma c_code {p q : ℕ} (hp : p < 48) (hq : q < 48) (y : Place K → V) :
-    S.c (y (place (code p q / 48))) (y (place (code p q % 48))) =
+lemma c_code {p q : ℕ} (hp : p < 54) (hq : q < 54) (y : Place K → V) :
+    S.c (y (place (code p q / 54))) (y (place (code p q % 54))) =
       S.c (y (place p)) (y (place q)) := by
-  have : code p q = bif Nat.ble p q then 48 * p + q else 48 * q + p := rfl
+  have : code p q = bif Nat.ble p q then 54 * p + q else 54 * q + p := rfl
   rw [this]
   cases Nat.ble p q
-  · rw [Bool.cond_false, show (48 * q + p) / 48 = q by omega, show (48 * q + p) % 48 = p by omega]
+  · rw [Bool.cond_false, show (54 * q + p) / 54 = q by omega, show (54 * q + p) % 54 = p by omega]
     exact S.c_symm _ _
-  · rw [Bool.cond_true, show (48 * p + q) / 48 = p by omega, show (48 * p + q) % 48 = q by omega]
+  · rw [Bool.cond_true, show (54 * p + q) / 54 = p by omega, show (54 * p + q) % 54 = q by omega]
 
 omit [Fintype I] [DecidableEq I] in
 lemma maskValue_lor (M i : ℕ) (y : Place K → V) : maskValue S (M ||| 1 <<< i) y =
-    S.c (y (place (i / 48))) (y (place (i % 48))) * maskValue S M y := by
-  let P (j : ℕ) : Prop := S.c (y (place (j / 48))) (y (place (j % 48))) = 1
+    S.c (y (place (i / 54))) (y (place (i % 54))) * maskValue S M y := by
+  let P (j : ℕ) : Prop := S.c (y (place (j / 54))) (y (place (j % 54))) = 1
   have : (∀ j, (M ||| 1 <<< i).testBit j = true → P j) ↔
       P i ∧ ∀ j, M.testBit j = true → P j := by
     simp only [Nat.testBit_or, Bool.or_eq_true, Nat.one_shiftLeft, Nat.testBit_two_pow,
@@ -357,9 +362,9 @@ lemma maskValue_lor (M i : ℕ) (y : Place K → V) : maskValue S (M ||| 1 <<< i
       fun h j hj ↦ hj.elim (h.2 j) fun e ↦ e ▸ h.1⟩
   unfold maskValue
   split_ifs with h1 h2 h2
-  · rw [show S.c (y (place (i / 48))) (y (place (i % 48))) = 1 from (this.mp h1).1, one_mul]
+  · rw [show S.c (y (place (i / 54))) (y (place (i % 54))) = 1 from (this.mp h1).1, one_mul]
   · exact absurd (this.mp h1).2 h2
-  · have h : S.c (y (place (i / 48))) (y (place (i % 48))) = 0 ∨ P i := S.c_eq _ _
+  · have h : S.c (y (place (i / 54))) (y (place (i % 54))) = 0 ∨ P i := S.c_eq _ _
     rw [h.resolve_right fun h ↦ h1 (this.mpr ⟨h, h2⟩), zero_mul]
   · rw [mul_zero]
 
@@ -369,21 +374,21 @@ lemma allBelow_iff {k : ℕ} {f : ℕ → Bool} : allBelow k f = true ↔ ∀ i 
   | succ k ih => rw [allBelow, Bool.and_eq_true, ih, Nat.forall_lt_succ_right, and_comm]
 
 omit [NeZero K] in
-lemma isPlace_iff {p : ℕ} : isPlace K p = true ↔ p < 48 ∧ rowOf p < K := by
+lemma isPlace_iff {p : ℕ} : isPlace K p = true ↔ p < 54 ∧ rowOf p < K := by
   simp only [isPlace, Bool.and_eq_true, Nat.blt_eq]
 
-lemma placeAt_of_isPlace {p : ℕ} (hK : K ≤ 8) (h : isPlace K p = true) :
+lemma placeAt_of_isPlace {p : ℕ} (hK : K ≤ 9) (h : isPlace K p = true) :
     placeAt (place p : Place K).1 (place p : Place K).2 = p := by
   obtain ⟨h1, h2⟩ := isPlace_iff.mp h
-  have := place_placeAt (K := K) (k := p / 8) (by omega) h2 hK
+  have := place_placeAt (K := K) (k := p / 9) (by omega) h2 hK
   rw [placeAt_div] at this
   rw [this]
   exact placeAt_div
 
 /-- A valid pair of numbers is a permutation of the places. -/
-lemma exists_perm (hK : K ≤ 8) {x : ℕ × ℕ} (h : permValid K x = true) :
+lemma exists_perm (hK : K ≤ 9) {x : ℕ × ℕ} (h : permValid K x = true) :
     ∃ (σ : Equiv.Perm (Place K)) (τ : Equiv.Perm (Fin K)), (∀ a, (σ a).2 = τ a.2) ∧
-      ∀ p, isPlace K p = true → digit x.1 p < 48 ∧ place (digit x.1 p) = σ (place p) := by
+      ∀ p, isPlace K p = true → digit x.1 p < 54 ∧ place (digit x.1 p) = σ (place p) := by
   simp only [permValid, allBelow_iff, Bool.and_eq_true, Nat.beq_eq] at h
   let σ (a : Place K) : Place K := place (digit x.1 (placeAt a.1 a.2))
   let τ (r : Fin K) : Fin K := (σ (0, r)).2
@@ -399,7 +404,7 @@ lemma exists_perm (hK : K ≤ 8) {x : ℕ × ℕ} (h : permValid K x = true) :
   have hrow (a : Place K) : (σ a).2 = τ a.2 := by
     have h1 := (h a.1 a.1.2 a.2 a.2.2).2.2
     have h2 : placeAt (0 : Fin 6) a.2 = a.2 := by
-      change 8 * 0 + (a.2 : ℕ) = a.2
+      change 9 * 0 + (a.2 : ℕ) = a.2
       omega
     refine Fin.ext ?_
     change rowOf (digit x.1 (placeAt a.1 a.2)) % K = rowOf (digit x.1 (placeAt (0 : Fin 6) a.2)) % K
@@ -417,7 +422,7 @@ lemma exists_perm (hK : K ≤ 8) {x : ℕ × ℕ} (h : permValid K x = true) :
 
 omit [Fintype I] [DecidableEq I] in
 lemma maskValue_maskOf {x : ℕ} {σ : Equiv.Perm (Place K)}
-    (hσ : ∀ p, isPlace K p = true → digit x p < 48 ∧ place (digit x p) = σ (place p))
+    (hσ : ∀ p, isPlace K p = true → digit x p < 54 ∧ place (digit x p) = σ (place p))
     {L : List Pair} (hL : ∀ e ∈ L, isPlace K e.1 = true ∧ isPlace K e.2 = true) (y : Place K → V) :
     maskValue S (maskOf x L) y = pairProd S L (y ∘ σ) := by
   induction L with
@@ -479,7 +484,7 @@ lemma Table.value_of_isZero {T : Table} (h : T.isZero = true) : T.value S t M = 
 
 omit [Fintype I] [DecidableEq I] in
 /-- **A polynomial that cancels has the mean zero.** -/
-theorem IsMean.eval_eq_zero (hM : IsMean M) (hK : K ≤ 8) {perms : List (ℕ × ℕ)} {W : List ℕ}
+theorem IsMean.eval_eq_zero (hM : IsMean M) (hK : K ≤ 9) {perms : List (ℕ × ℕ)} {W : List ℕ}
     {p : Poly} (h : cancels K perms W p = true) : M (eval S t p) = 0 := by
   simp only [cancels, Bool.and_eq_true, List.all_eq_true, Nat.beq_eq, Nat.blt_eq] at h
   obtain ⟨⟨hperms, hW⟩, hp, hlen, h0⟩ := h

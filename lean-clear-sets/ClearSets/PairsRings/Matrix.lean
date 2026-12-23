@@ -52,7 +52,7 @@ theorem prod_ge {κ : Type*} (S : Finset κ) (p : κ → ℝ) {P : ℝ} (h0 : �
 /-- Inequality (4). -/
 theorem one_label (p : ι → ℝ) (j : ι) (h0 : ∀ i, 0 ≤ p i) (hj : ∀ i, p i ≤ p j)
     (hs : ∑ i, p i ≤ 1/2) :
-    1/2 - ∑ i, p i + 2 * (∑ i, p i - p j) ≤ 12 * (∏ i, (1 - p i) - 1/2) := by
+    1/2 - ∑ i, p i + 2 * (∑ i, p i - p j) ≤ 10 * (∏ i, (1 - p i) - 1/2) := by
   have h1 := prod_ge univ p (fun i _ => h0 i) (fun i _ => hj i) hs
   have h2 := single_le_sum (fun i _ => h0 i) (mem_univ j)
   have h3 := h0 j

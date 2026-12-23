@@ -8,13 +8,15 @@ project:
     conflicting labels in the other rows have total weight at most 1/2. One
     label is chosen from each row, independently, and a row is clear if its
     label is in conflict with no other chosen label. Proved here: for n >=
-    6000 m the mean number of sets of m clear rows is at least C(n, m)/2^m.
+    3000 m the mean number of sets of m clear rows is at least C(n, m)/2^m.
     For m >= 2 equality holds exactly for the unions of rings with more than m
     rows each; in a ring the rows stand in a circle, each has two halves of
     weight 1/2, and one half of each row is in conflict with one half of the
-    next. For n >= 28 the bound also holds for m = 4. For every n, if the mean
+    next. For m = 4 the bound holds for every n. For all m and n it holds with
+    the additional factor 640000^(-m^2/n), and for 2 m <= n with the factor
+    4^(-m^2/n). For every n, if the mean
     number of clear rows is n/2 + X, then after labels have been split into
-    two parts one can remove conflicts of total weight at most 192 X so that
+    two parts one can remove conflicts of total weight at most 160 X so that
     some rows are matched in pairs with conflicts only inside their pair, and
     every other row consists of two halves of weight 1/2, each in conflict
     with at most one half of another row.
@@ -29,12 +31,12 @@ classification:
   arxiv: ["math.CO", "math.PR"]
   msc2020: ["05C69", "05D40", "05C35", "60C05", "68V05", "68V20"]
 sources:
-  - title: "Clear sets of rows: a counting inequality for independent transversals"
+  - title: "Clear rows: a counting conjecture for independent transversals"
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/sets-of-rows.pdf"
-    note: "Theorems 1.1, 1.2 and 8.2 of the paper."
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf"
+    note: "Theorems 1.2, 1.3, 2.1 and 5.5 and inequality (2.2) of the paper."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -49,10 +51,11 @@ sources:
     note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
 status:
   scope: >-
-    Theorems 1.1, 1.2 and 8.2 of the paper. The four statements are listed in
-    comparator.json and stated in ClearSetsChallenge.lean. Not formalized:
-    Theorem 8.3 (four rows for 6 <= n <= 27, with certificates that two
-    programs check), and the other results of the paper.
+    Theorems 1.2, 1.3, 2.1 and 5.5 and inequality (2.2) of the paper. The nine
+    statements are listed in comparator.json and stated in
+    ClearSetsChallenge.lean. Most other theorems of the paper are in
+    ../lean-free-rows. Not formalized: Theorem 5.4, Corollary 6.1 and
+    Proposition 7.3.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -67,13 +70,13 @@ automation:
   notes: "Sinity directed the project."
 fidelity:
   divergences: >-
-    Labels of weight 0 are allowed. In choose_le and choose_eq_iff each row
-    has its own set of labels, conflicts within a row do not count, and only
-    labels of positive weight have to satisfy the condition on the weight of
-    the conflicts. In the other two theorems all rows take their labels from
-    one common finite set, and the condition also holds for labels of weight
-    0. This is no restriction, because the conflicts of such labels can be
-    removed first.
+    Labels of weight 0 are allowed. In pairs_and_rings and choose_four_le all
+    rows take their labels from one common finite set, and the condition on
+    the weight of the conflicts also holds for labels of weight 0. This is no
+    restriction, because the conflicts of such labels can be removed first. In
+    the other theorems each row has its own set of labels, conflicts within a
+    row do not count, and only labels of positive weight have to satisfy the
+    condition; succ_le has no such condition.
 review:
   status: agent-reviewed
   reviewers: ["Anthropic Claude agents"]
@@ -81,19 +84,39 @@ review:
 alignment:
   namespace: "ClearSetsOfRows"
   statements:
-    - source: "paper, Theorem 1.1, equality"
-      lean: "ClearSetsOfRows.choose_eq_iff"
-      module: "ClearSetsOfRows"
-      status: proved
-    - source: "paper, Theorem 1.1, the bound"
+    - source: "paper, Theorem 1.2, the bound"
       lean: "ClearSetsOfRows.choose_le"
       module: "ClearSetsOfRows"
       status: proved
-    - source: "paper, Theorem 1.2"
+    - source: "paper, Theorem 1.2, equality"
+      lean: "ClearSetsOfRows.choose_eq_iff"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 1.3"
       lean: "ClearSetsOfRows.pairs_and_rings"
       module: "ClearSetsOfRows"
       status: proved
-    - source: "paper, Theorem 8.2"
+    - source: "paper, inequality (2.2)"
+      lean: "ClearSetsOfRows.succ_le"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 2.1, the first bound"
+      lean: "ClearSetsOfRows.half_choose_le"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 2.1, the second bound"
+      lean: "ClearSetsOfRows.choose_mul_le"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 2.1, the bound for all m"
+      lean: "ClearSetsOfRows.choose_mul_le_all"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 2.1, a step in the proof"
+      lean: "ClearSetsOfRows.choose_mul_pow_le"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 5.5"
       lean: "ClearSetsOfRows.choose_four_le"
       module: "ClearSetsOfRows"
       status: proved

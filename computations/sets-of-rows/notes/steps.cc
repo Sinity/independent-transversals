@@ -1,4 +1,4 @@
-// The quotients q_{m+1}/q_m of Section 9 for the trees of "Rows without conflicts", Theorem 8.3, and for unions
+// The quotients q_{m+1}/q_m of Section 12 for the trees of Theorem 12.3 and for unions
 // of N copies of the last tree. Here q_m = E C(u,m) / C(n,m).
 // Usage: steps CHAIN LEVELS LENGTH SCALE [N].  The trees of the paper have CHAIN = 17.
 //   steps 17 4 9048 1         all m for the trees with k = 0,...,4

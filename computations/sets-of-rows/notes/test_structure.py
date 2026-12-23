@@ -1,7 +1,7 @@
-"""Test of the proof of Theorem 1.2, with exact fractions. It is a test for slips, not part of the proof.
+"""Test of the proof of Theorem 1.3, with exact fractions. It is a test for slips, not part of the proof.
 Usage: python3 test_structure.py [SEED] [SYSTEMS]
 It makes random systems with 3 to 40 rows, many of them near unions of rings and pairs, builds the system R as in
-Section 3, and checks (3.1), the sum of the d_ij, (3.3), the two big rows, the degrees and n/4-K <= 192X."""
+Section 6, and checks (6.1), the sum of the d_ij, (6.3), the two big rows, the degrees and n/4-K <= 160X."""
 import random,sys,itertools as I,math
 from fractions import Fraction as F
 seed,large=(int(sys.argv[k]) if len(sys.argv)>k else d for k,d in ((1,1),(2,300)))
@@ -48,7 +48,7 @@ def clear(N,n,W): p=loads(N,n,W); return [sum(prod(1-q for q in p[i,a].values())
 for _ in range(large):
     n=rnd.randint(3,40); W=rnd.choice([4,8,12]); N=system(n,W,rnd.choice(['ring','ring','ring','any'])); p=loads(N,n,W); P=clear(N,n,W); X=sum(P)-F(n,2); main={}
     for x in N:
-        s=sum(p[x].values(),F(0)); g=prod(1-q for q in p[x].values())-H; m1=max(p[x].values(),default=F(0)); chk('(3.1) one label',(H-s)+2*(s-m1)<=12*g)
+        s=sum(p[x].values(),F(0)); g=prod(1-q for q in p[x].values())-H; m1=max(p[x].values(),default=F(0)); chk('(6.1) one label',(H-s)+2*(s-m1)<=10*g)
         main[x]=max(p[x],key=lambda j:(p[x][j],-j)) if p[x] else (x[0]+1)%n
     w={};M={};ker={}
     for x in N: w[x[0],main[x]]=w.get((x[0],main[x]),F(0))+F(1,W)
@@ -56,9 +56,9 @@ for _ in range(large):
         for y in N[x]:
             if main[x]==y[0] and main[y]==x[0]: M[x[0],y[0]]=M.get((x[0],y[0]),F(0))+F(1,W*W); ker.setdefault((x[0],y[0]),set()).add((x,y))
     z=F(0); gM=lambda i,j:M.get((i,j),z); dl=lambda i,j:w.get((i,j),z)/2-gM(i,j); prs=set(w)|{(j,i) for i,j in w}
-    T=sum(dl(i,j) for i,j in prs); chk('sum of d_ij <= 12X',T<=12*X); th=[z]*n
+    T=sum(dl(i,j) for i,j in prs); chk('sum of d_ij <= 10X',T<=10*X); th=[z]*n
     for i,j in prs:
-        th[i]+=dl(i,j)+dl(j,i); q=gM(i,j); chk('(3.3) two rows',dl(i,j)>=0 and max(z,q*(1-4*q))<=dl(i,j)+dl(j,i))
+        th[i]+=dl(i,j)+dl(j,i); q=gM(i,j); chk('(6.3) two rows',dl(i,j)>=0 and max(z,q*(1-4*q))<=dl(i,j)+dl(j,i))
     heavy={}
     for (i,j),q in M.items():
         if q>F(5,16): assert i not in heavy; heavy[i]=j
@@ -75,6 +75,6 @@ for _ in range(large):
         K+=F(sum((x in Ho[i,j]) and (y in Ho[j,i]) for x,y in ker[i,j]),W*W)
         for r in (i,j): deg[r]=deg.get(r,0)+1
     chk('degrees at most 2',all(v<=2 for v in deg.values()))
-    d=F(n,4)-K; chk('n/4-K <= 192X',d<=192*X,float(d/X) if X else 0.0)
+    d=F(n,4)-K; chk('n/4-K <= 160X',d<=160*X,float(d/X) if X else 0.0)
 for k,v in stat.items(): print(f'{k:34s} cases {v[0]:6d} failures {v[1]}'+(f'   largest (n/4-K)/X {worst[k]:.4f}' if k in worst else ''))
 sys.exit(1 if any(v[1] for v in stat.values()) else 0)

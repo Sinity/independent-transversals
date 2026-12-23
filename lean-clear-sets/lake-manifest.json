@@ -5,10 +5,28 @@
   {
    "type": "path",
    "scope": "",
+   "name": "IndependentTransversals",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "..",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
    "name": "ClearRows",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../lean-free-rows",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
+   "name": "FewRows",
+   "manifestFile": "lake-manifest.json",
+   "inherited": true,
+   "dir": "../lean-few-rows",
    "configFile": "lakefile.toml"
   },
   {
