@@ -89,7 +89,7 @@ Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finit
 
 ## Independent programs
 
-The first, second, fourth and fifth of these results are also proved in Lean, without the programs; the third and sixth are not. Each program rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
+The first, second, fourth and sixth of these results are also proved in Lean, without the programs; the others are not. Each program rests on exact integer computations and written reductions, described in the paper (Appendix C) or in the README of its directory.
 
 | Result | Command |
 |---|---|
@@ -97,6 +97,7 @@ The first, second, fourth and fifth of these results are also proved in Lean, wi
 | The inequality for groups of three parts behind Theorem 6.2 (Lemma 6.3(a), Appendix A.2). It is also proved in Lean, in `OneFreeRow/ThreeRows.lean` and `OneFreeRow/FewRows.lean` | `python3 computations/three-rows/check.py`; independently `second_check.py` |
 | A graph with *d* = 3 and seven parts in which one part cannot be deleted in an induction (Section 11) | `python3 computations/deleting-a-row/graphb.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
+| The weighted switching inequality H2 is false (*d* = 5, 975 parts; see [Sources and contributions](#sources-and-contributions)) | `python3 computations/weighted-switches/check.py` |
 | Union condition, four and five parts: a stronger inequality for all graphs ([paper](paper/union-transversals.pdf), Theorem 3.2). It gives at least 3*r*<sup>4</sup>/32 and 24*r*<sup>5</sup>/625. All of this is also proved in Lean, without these programs, in [`lean-union`](lean-union/) | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
 | Sets of four clear rows, 6 ≤ *n* ≤ 27: the mean number is at least C(*n*, 4)/16 ([paper](paper/sets-of-rows.pdf), Theorem 8.3) | in `computations/sets-of-rows/certificates`: `python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json`; independently `check_quadruples_second.py` with the same files |
 
@@ -111,7 +112,7 @@ The paper [*Independent transversals under a union condition*](paper/union-trans
 - The counting conjecture: Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966), Conjecture 4; Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367), Conjecture 3.1. The [Left to Solve problem](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree) supplies the formal statement used in `Catalogue.lean`.
 - The cases *n* = 4 and *n* = 5 are due to BeiningWu (Left to Solve notes 2903030 and 2903033, 19 December 2026), and the small-order counting here builds on these notes. science-prince ([#288](https://github.com/science-prince/ai-math-research-2026/pull/288)) gave another proof for *n* = 4, with a Lean proof of the count, and the equality case for both. The proof for *n* = 4 printed in the note is BeiningWu's.
 - Two results behind Theorem 8.8 are due to science-prince ([#275](https://github.com/science-prince/ai-math-research-2026/pull/275)): the step for a part linked to one other part, and the bound if every component has at most one cycle.
-- The reduction of the conjecture to the weighted switching inequality H2 is due to Cameron-Lyons, with conditional Lean code (note 2918993). Note 2919008 also shows that H2 cannot be proved one power of *t* at a time: the coefficientwise version fails for two rings of three rows at *d* = 1. H2 itself is open.
+- The reduction of the conjecture to the weighted switching inequality H2 is due to Cameron-Lyons (note 2918993) and science-prince ([#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665)), both with conditional Lean code. Note 2919008 also shows that H2 cannot be proved one power of *t* at a time: the coefficientwise version fails for two rings of three rows at *d* = 1. H2 itself is false: an explicit tree of 975 parts with *d* = 5 violates it for all sufficiently small *t* > 0. This is an exact integer computation, not in Lean ([`computations/weighted-switches`](computations/weighted-switches/)). The conjecture itself is not affected. Version 10 of the paper still calls H2 open.
 - The ring is Example 17 of Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966).
 - The example in `PinExample.lean` was described earlier by hjamet (note 2885512); the Lean proof is ours.
 - One AI agent carried out the literature audit, and another an independent audit of the degree-two proof.

@@ -6,7 +6,7 @@ Termwise H2 at level k:  d k (k-1) #{f : K(f) = k}
                          <= (n-1) sum_{K(f)=k} sum_i sum_y max(0, c_i(f_i) - c_i(y))^2.
 The inequality is from the reduction of Cameron-Lyons (Left to Solve, note 2918993); their note
 2919008 has the failure of this termwise version for two rings of three rows at d = 1.
-H2 itself is open.
+H2 itself is false, see computations/weighted-switches.
 Usage: python3 -I h2_termwise.py     (prints failures per degree; observation only)
 """
 import itertools
