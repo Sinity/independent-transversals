@@ -785,7 +785,7 @@ Finally let row $0$ have two labels of weight $\frac12$. Let each be in conflict
 
 \stitle{A}{Lean and programs}
 
-The proofs marked \SL\ are checked by the kernel of Lean~4 with Mathlib \cite{ML}. They use only Lean's three standard axioms: propositional extensionality, choice, and quotients. The statements are in one file that uses only definitions from Mathlib, in the namespace \lean{RowsWithoutConflicts}. Labels may have weight~$0$ there, and only those of positive weight have to satisfy the conditions. The theorem \lean{label_le} is (5.1) multiplied by the weight of~$x$. The README of the repository lists what outside checkers have accepted.
+The proofs marked \SL\ are checked by the kernel of Lean~4 with Mathlib \cite{ML}. They use only Lean's three standard axioms: propositional extensionality, choice, and quotients. The statements are in one file that uses only definitions from Mathlib, in the namespace \lean{RowsWithoutConflicts}. Labels may have weight~$0$ there, and only those of positive weight have to satisfy the conditions. The theorem \lean{label_le} is (5.1) multiplied by the weight of~$x$. The README of the repository says which outside checkers have been run.
 
 % status 7.1, 7.2, 7.3 (Appendix A, and Table 3 below)
 For Theorem~8.3 Lean has the statements for the numbers $n=\frac13(106\cdot4^k+5)$. Not in Lean are Theorems 7.1, 7.2 and 7.3 and Lemma~7.4. Tests on examples found no contradiction; for Theorem~7.3 these were $32$ systems with $1000$ or $2000$ labels in each row and $n=3,4,9,14$.
