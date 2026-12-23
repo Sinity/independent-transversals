@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Avoiding conflicts up to load one half},pdfsubject={A lower bound for the probability that independent random variables have no pairwise conflict},pdfkeywords={local lemma, independent transversals, list colouring, rainbow matchings, counting, Lean}}
-\field{PROBABILITY AND COMBINATORICS}\version{Version 2}\paperdate{23 December 2026}
+\field{PROBABILITY AND COMBINATORICS}\version{Version 3}\paperdate{23 December 2026}
 \shorttitle{Avoiding conflicts up to load one half}
 \footlinks{\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:6]{Earlier results}\slashsep\hyperref[sec:7]{Lean}}
 \setlength{\bibwidth}{2.1em}
@@ -435,7 +435,7 @@ For finite sets the theorem counts. If $X_i$ is uniform on a finite set $V_i$ an
 
 The proof gives more. If all lists $L(v)$ are nonempty and $\sum1/|L(w)|\le\frac12$ for each colour $a$ in each list $L(v)$, where the sum is over the neighbours $w$ of $v$ with $a\in L(w)$, then there are at least $\prod_v(|L(v)|/40)$ proper colourings. Wanless and Wood have the corresponding statement for averages \cite[Theorem~15]{3}: if $|L(v)|\ge4\sum_w|L(v)\cap L(w)|/|L(w)|$ for every $v$, there are at least $\prod_v(|L(v)|/2)$. 
 
-The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le20$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2, a written proof in version~4]{1}. What Theorem~7 adds is an explicit constant.
+The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le20$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2]{1}, also proved in Lean. What Theorem~7 adds is an explicit constant.
 
 \thm{8}{rainbowMatchings_uniform, rainbowMatchings_two} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{D-1}{10}\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex.\upr
 \pf Let $X_i$ be a random edge of colour $i$. Edges with a common vertex are in conflict. An edge meets at most $2(D-1)$ others, so its load is at most $\frac12$, and $4(D-1)/40=(D-1)/10$. For $D=2$ use~\cite{2} again.\pmark
