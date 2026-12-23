@@ -10,6 +10,10 @@ public import DegreeTwo.Cert.Defs
 In an equality case every outside choice is tight in a deletion certificate, and the outside
 labels have uniform marginals. The test `tightOK c β` rules this out: every selection which is
 tight in `c` carries more than a quarter of the total weight `β`.
+
+The test also bounds the number of new edges: a certificate deletes `k ≤ 3` rows and adds at
+most `12 - k` edges in every move, too few for a ring on the other rows if there are thirteen or
+more rows.
 -/
 
 namespace DegreeTwo.Equality
@@ -30,9 +34,11 @@ def tightAt (k W : Nat) (forb : List (Nat × Nat)) (opts : List Nat) (mm : List 
     (β : List Nat) (t S : Nat) : Bool :=
   Nat.blt t (4 * wt β S) || (forbHit forb S || Nat.blt (2^k * survW mm S) (countC opts S * W))
 
-/-- Every selection of the entry `c` is heavy for `β`, forbidden, or has slack. -/
+/-- The entry `c` deletes `k ≤ 3` rows, its moves add at most `12 - k` edges, and every selection is
+heavy for `β`, forbidden, or has slack. -/
 def tightOK (c : Entry) (β : List Nat) : Bool :=
-  β.length == c.B.D.length &&
+  Nat.ble c.B.k 3 && c.mv.all (fun m => Nat.ble (c.B.k + m.2.length) 12) &&
+    β.length == c.B.D.length &&
     allBelow (tightAt c.B.k c.W c.B.forb c.opts c.mm β (tot β)) c.B.D.length 0
 
 /-- Some list of weights passes `tightOK`. -/

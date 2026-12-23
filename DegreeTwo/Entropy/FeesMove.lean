@@ -24,16 +24,15 @@ variable {R : Type} [Fintype R] {G : Graph R}
 /-- `sum_charge_nonneg` with weights. -/
 theorem sum_charge_nonneg_weighted {ι : Type} [Fintype ι] {D : Finset R} (w : ι → ℕ)
     (M : ι → Move G D)
-    (hD0 : D.Nonempty) (hD : D.card < Fintype.card R)
-    (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) (charge : Choice R → ℤ)
+    (hD0 : D.Nonempty) (hD2 : D.card ≤ 2) (hD : D.card < Fintype.card R) (hst : Stable G)
+    (charge : Choice R → ℤ)
     (h : ∀ x : Choice ↥(Dᶜ), OutLegal G D x →
       2 ^ D.card * ((∑ i, if Legal (rewire (M i)) x then w i else 0 : ℕ) : ℤ) -
         ((∑ i, w i : ℕ) : ℤ) * Delete.ext G D x ≤
         ∑ y ∈ univ.filter (fun y : Choice ↥D => Legal G (glue D x y)), charge (glue D x y)) :
     0 ≤ ∑ x ∈ legal G, charge x := by
-  refine sum_charge_nonneg (ι := Σ i, Fin (w i)) (fun i => M i.1) hD0 hD hsmall hle charge 1
-    fun x hx => ?_
+  refine sum_charge_nonneg (ι := Σ i, Fin (w i)) (fun i => M i.1) hD0 hD2 hD hst charge
+    1 fun x hx => ?_
   have e1 : (univ.filter fun i : Σ i, Fin (w i) => Legal (rewire (M i.1)) x).card =
       ∑ i, if Legal (rewire (M i)) x then w i else 0 := by
     rw [card_filter, Fintype.sum_sigma]
@@ -251,9 +250,8 @@ from the active slots. -/
 theorem fee_of_frame (F : Frame G D n occ L) (l : List (ℕ × List (ℕ × ℕ)))
     (hl : ∀ q ∈ l, PairOK n L q.2)
     (hd : ∀ q ∈ l, ∀ p ∈ q.2, ∀ v, occ p.1 = some v → occ p.2 ≠ some v)
-    (hD0 : D.Nonempty) (hD : D.card < Fintype.card R)
-    (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) (charge : Choice R → ℤ) (c : ℤ) (hc : 0 < c)
+    (hD0 : D.Nonempty) (hD2 : D.card ≤ 2) (hD : D.card < Fintype.card R) (hst : Stable G)
+    (charge : Choice R → ℤ) (c : ℤ) (hc : 0 < c)
       (f : ℕ → ℕ) (Φ : ℕ → ℤ)
     (hext : ∀ x y, OutLegal G D x → Delete.ext G D x = f (actM occ n (glue D x y)))
     (hch : ∀ z, Legal G z → charge z = Φ (actM occ n z))
@@ -262,7 +260,7 @@ theorem fee_of_frame (F : Frame G D n occ L) (l : List (ℕ × List (ℕ × ℕ)
   refine nonneg_of_mul_nonneg_right (a := c) ?_ hc
   rw [mul_sum]
   refine sum_charge_nonneg_weighted (ι := Fin l.length) (fun i => l[i.1].1)
-    (fun i => F.move l[i.1].2 (hl _ (List.getElem_mem _))) hD0 hD hsmall hle (fun x => c * charge x)
+    (fun i => F.move l[i.1].2 (hl _ (List.getElem_mem _))) hD0 hD2 hD hst (fun x => c * charge x)
       fun x hx => ?_
   let y0 : Choice ↥D := fun _ => 0
   have e1 : ∑ y ∈ univ.filter (fun y : Choice ↥D => Legal G (glue D x y)), c * charge (glue D x y) =

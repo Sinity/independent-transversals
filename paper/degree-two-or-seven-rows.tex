@@ -1,0 +1,713 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Counting independent transversals: maximum degree two, or at most seven rows},pdfsubject={The conjecture of Buys, Kang and Ozeki for maximum degree two, and for at most seven rows},pdfkeywords={independent transversals, counting, maximum degree two, linear programming certificate, Lean, computer-assisted proof}}
+\field{GRAPH THEORY}\version{Version 4}\paperdate{23 December 2026}
+\shorttitle{Counting independent transversals}
+\footlinks{\hyperref[sec:2]{Maximum degree two}\slashsep\hyperref[sec:6]{At most seven rows}\slashsep\hyperref[sec:10]{What Lean checks}}
+\setlength{\bibwidth}{3.6em}
+\newcommand{\IT}{\operatorname{IT}}
+\begin{document}
+\papertitle[22.5]{Counting independent transversals:\\maximum degree two, or at most seven rows}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+{\small
+\lead{Abstract.}
+Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that there are at least $2d^n$ independent transversals, that is, choices of one label from every row with no two chosen labels adjacent. We prove this for $d=2$ and every $n$, and for $n=4,5,6,7$ and every $d$. In both cases with $n\ge3$ only one graph attains the bound: the ring, in which the rows form a cycle and each row faces its two neighbours with $d$ labels each. For $n\le6$ the bound was known, and for $3\le n\le6$ also that only the ring attains it; we know of no earlier proof for $n=7$, or for all $n$ at $d=2$. Both theorems are proved in Lean~4, whose kernel also carries out the large finite checks. For $d=2$ the proof reduces a smallest counterexample to graphs with sparse links and then counts, for $n\ge13$ by an entropy argument. For four to seven rows it writes the difference of the two sides as a sum of terms that are not negative. For four and five rows we print BeiningWu's proofs; the first needs no computer, the second only a check of $1{,}024$ small graphs.\par}
+
+\stitle{1}{The results}
+
+Choose one representative from each of $n$ groups of $2d$ people. Some pairs refuse to serve together, and nobody refuses more than $d$ others. How many choices are left? There is always at least one, by a theorem of Haxell \cite{H01}.
+
+We call the groups \emph{rows} and their members \emph{labels}. The refusals are the edges of a graph $G$ on the labels. Edges inside a row never matter and are discarded. An \emph{independent transversal} is a choice of one label from each row with no two chosen labels adjacent, and $\IT(G)$ is their number.
+
+\lead{Conjecture (Buys, Kang and Ozeki \cite{BKO}; in this form \cite[Conjecture~4]{CHKW}).} \emph{If every label has at most $d$ neighbours, then $\IT(G)\ge2d^n$.}
+
+We prove this for $d=2$ and every $n$, and for $4\le n\le7$ and every $d$. For $n\le3$ it was proved in \cite{CHKW}. The \emph{ring}, which attains the bound, is shown in Figure~1.
+
+\thmbox{THEOREM 1.1 (MAXIMUM DEGREE TWO)}{Let $G$ have $n\ge1$ rows of four labels, and let every label have at most two neighbours. Then $\IT(G)\ge2^{n+1}$. For $n\ge3$ equality holds if and only if $G$ is a ring.\leanend{bound, sharp_iff_ring}}
+
+\thmbox{THEOREM 1.2 (FOUR TO SEVEN ROWS)}{Let $n\in\{4,5,6,7\}$ and $d\ge1$. A graph of maximum degree at most $d$ with $n$ rows of $2d$ labels has at least $2d^n$ independent transversals, and up to relabelling only the ring attains this.
+
+More generally, let the rows have any finite numbers of labels, with positive weights of sum $1$ in every row, such that the neighbours of every label have total weight at most~$\frac12$. Choose one label from every row, independently and with these probabilities. Then with probability at least $2/2^n$ no two chosen labels are adjacent. Equality holds only for the ring with weights, in which each half of a row has weight~$\frac12$.\leanend{four_rows to seven_weighted_rows_eq_iff}}
+
+\noindent\begin{minipage}[c]{.52\linewidth}\setlength{\parskip}{4pt}
+In a \emph{ring} the rows are arranged in a cycle. Each row is split into two halves of $d$ labels, one for each neighbouring row, and halves that face each other are joined completely (Figure~1).
+A chosen label points to the row that its half faces. Two chosen labels are adjacent exactly if they point at each other. So all choices point clockwise or all point anticlockwise. There are two
+directions, and each row still offers $d$ labels, which gives $2d^n$.
+\end{minipage}\hfill
+\begin{minipage}[c]{.43\linewidth}\centering
+\begin{tikzpicture}[scale=.76]
+\def\R{2.6}
+\foreach \i in {0,...,5}{\begin{scope}[rotate={90-60*\i}]
+  \fill[jade!25,rounded corners=4pt] (\R-.64,-.84) rectangle (\R+.64,-.04);
+  \fill[thinrule!45,rounded corners=4pt] (\R-.64,.04) rectangle (\R+.64,.84);
+  \coordinate (r\i a) at (\R+.34,-.46);\coordinate (r\i b) at (\R-.34,-.46);
+  \coordinate (r\i c) at (\R+.34,.46);\coordinate (r\i e) at (\R-.34,.46);
+\end{scope}}
+\foreach \i in {0,...,5}{\pgfmathtruncatemacro{\j}{mod(\i+1,6)}
+  \foreach \u in {a,b}{\foreach \v in {c,e}{\draw[muted,line width=.6pt] (r\i\u)--(r\j\v);}}}
+\foreach \i in {0,...,5}{
+  \foreach \n in {b,c,e}{\draw[ink,fill=white,line width=.8pt] (r\i\n) circle (3.2pt);}
+  \fill[clay] (r\i a) circle (4.2pt);}
+\draw[-{Stealth[length=6pt]},clay,line width=.9pt] (150:1.3) arc (150:-90:1.3);
+\node[font=\sffamily\small,color=muted,align=center] at (0,0) {$n=6$\\[1pt]$2^{n+1}=128$};
+\end{tikzpicture}
+\end{minipage}\par\vspace{5pt}
+\figcaption{1}{The ring with six rows for $d=2$. In each row the dark pair faces the next row clockwise and the light pair the previous one. The
+solid labels form one of the $128$ independent transversals.}
+
+The ring is described by Cames van Batenburg, Haxell, Kang and Wdowinski \cite[Example 17]{CHKW}. They proved the conjecture for $n\le3$, and that for $n=3$ only the ring attains the bound; they conjectured the same for all $n\ge3$. For $d=1$ the graph is a matching, and the conjecture is easy. In general it is open.
+
+Labels of weight $0$ may be allowed: the bound stays true, and in the case of equality the labels of positive weight form the ring. Lean has the bound for weights $\ge0$ and the case of equality for positive weights; the rest follows by leaving out the labels of weight~$0$.
+
+In Theorem~1.1, all four choices work for one row, and for two rows equality holds if and only if every label has exactly two neighbours.
+
+\lead{What was known.} BeiningWu \cite{BW}, a user of Left to Solve, proved the bound for $n=4$ and $n=5$. The user science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and settled the case of equality for both. We proved the case $n=6$, with equality, in version~3 of \cite{AD}, by a much longer computation. We know of no earlier proof for $n=7$, nor for all $n$ at $d=2$ (search of 23~December 2026). The companion paper \cite{AD} proves the conjecture for several classes of graphs with any $n$ and $d$; Section~11 has more on earlier work.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textsf{\textbf{Rows}} & \textsf{\textbf{The bound}} & \textsf{\textbf{Only the ring attains it}}\\
+\midrule
+4 & Lean; also by hand, Section 6.1 & Lean; also by hand, Section 9\\
+5 & Lean; also by hand, Section 6.2 & Lean; also by hand, Section 9\\
+6 & Lean; also two exact programs & Lean; also two exact programs and Section 9\\
+7 & Lean; also two exact programs & Lean; also two exact programs and Section 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{1}{How each part of Theorem 1.2 is proved. ``Lean'' covers both forms of the theorem, for labels that are counted and for labels with weights. The proof by hand for five rows uses a check of all graphs on five points by a program. The two programs (Section~7) were written separately by different AI agents.}
+
+\lead{Status.} Theorems 1.1 to 1.3 and Theorem~5.2, a gap above the ring for $d=2$, are proved in Lean, with only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. No person has reviewed the text or the proofs.
+
+\lead{Two consequences.} The first allows larger rows, the second treats some graphs with larger $d$. Both are proved in Lean too.
+
+\thm{1.3}{larger_rows, four_classes}
+\textup{(a)} If the rows have sizes $r_i\ge4$ and every label has at most two neighbours, then $\IT(G)\ge2^{n+1}\prod_i(r_i/4)$.
+
+\textup{(b)} Let $d$ be even, let the rows have $2d$ labels, and let every label have at most $d$ neighbours. Suppose that every row is split into four classes of $d/2$ labels, and that every
+class has edges to at most two other classes. Then $\IT(G)\ge2d^n$.\upr
+
+\pf (a) Choose four labels from each row at random. The expected number of independent transversals that survive is $\IT(G)\prod_i(4/r_i)$, and by
+Theorem~1.1 it is at least $2^{n+1}$. (b) Apply Theorem~1.1 to the graph of the classes. Every independent choice of classes contains $(d/2)^n$ choices of labels, which gives $2^{n+1}(d/2)^n=2d^n$.\pmark
+
+\stitle{2}{Maximum degree two: outline of the proof}
+
+In Sections 2 to~5 and Appendix~A, ``the theorem'' and ``the bound'' are those of Theorem~1.1, and $G$ has $n$ rows of four labels, no edges inside rows, and at most two edges at every label. A \emph{link} is the set of all edges between two given rows. A \emph{donor}
+to a row $A$ is a label outside $A$ with two neighbours in $A$; it \emph{hits} this pair of labels of $A$. In a ring every label is a donor.
+
+A \emph{counterexample} is a graph with $\IT(G)<2^{n+1}$. The first cases are easy. One row has four choices. An edge between two rows excludes $4^{n-2}$ of the $4^n$ choices, and there are at most $4n$ edges, so
+$\IT(G)\ge4^n-4n\cdot4^{n-2}$. This is $8$ for $n=2$ and $16$ for $n=3$. So a counterexample has at least four rows.
+
+\lead{Three parts.}
+\entry{1.}{\textbf{Delete rows.} We remove one, two or three rows from a smallest counterexample and use the freed edge ends to add new edges between the remaining rows. The smaller graph satisfies the theorem.
+If the added edges are chosen well, the bound for the smaller graph implies the bound for the larger one. So a smallest counterexample cannot contain any configuration for which such a choice exists. After finitely many
+cases, only graphs with very sparse links remain (Section~3).}
+\entry{2.}{\textbf{Count.} Graphs with sparse links are far from the ring, and they have more than $2^{n+1}$ independent transversals. For $4\le n\le12$ we show this with linear inequalities between
+numbers of partial choices, and for $n\ge13$ with one inequality for each row, averaged over a random order of the rows (Section~4).}
+\entry{3.}{\textbf{Equality.} In a graph that attains the bound, every deletion of Section~3 must be exact. In the smaller graph every label lies in exactly a
+quarter of the transversals. These two facts contradict each other unless the graph is a ring (Section~5).}
+
+\stitle{3}{Reductions}
+
+\subsection*{3.1\quad Deleting rows}
+
+Delete a set $D$ of $k\le3$ rows. A remaining label that had $j$ neighbours in $D$ may now receive up to $j$ new edges. A \emph{move} is a set of new edges between
+remaining labels that respects these limits. Then the smaller graph again has maximum degree at most two. New edges inside a row may be dropped. A \emph{completion} of a choice $x$ on the remaining rows is a choice of one label from each row of $D$ that turns $x$ into an independent transversal of $G$.
+
+\lem{3.1}{Delete.deletion}
+Let $M$ be a random move, and let $G_M$ be the graph on the remaining $n-k$ rows with the new edges of $M$. Suppose that every independent choice $x$ on the
+remaining rows of $G$ satisfies
+\begin{equation}
+2^k\,\Pr(x\text{ contains no edge of }M)\ \le\ \#\{\text{completions of }x\text{ in }D\} .\tag{3.1}
+\end{equation}
+Then $\IT(G)\ge2^k\,\mathbb E\,\IT(G_M)$.\upr
+
+\pf Sum (3.1) over $x$. The right sides add up to $\IT(G)$, the probabilities to $\mathbb E\,\IT(G_M)$.\pmark
+
+So if the theorem holds for $n-k$ rows, then $\IT(G)\ge2^k\cdot2^{n-k+1}=2^{n+1}$, and $G$ is not a counterexample. Condition (3.1) is local. It involves only the edges inside $D$ and, for each outside label,
+its set of neighbours in $D$. We call these data a \emph{boundary}. A \emph{certificate} for a boundary is a list of moves with integer weights that satisfies (3.1). The labels of $D$ have at most $8k$ edge ends, so at most $8k$ outside labels matter, and (3.1) is a finite check.
+
+A few boundaries have no certificate for all $x$ separately. Two of the later arguments therefore check (3.1) only in sum over groups of choices $x$, which is enough for the proof.
+
+\subsection*{3.2\quad What remains}
+
+\lem{3.2}{MinCex.reduced}
+A counterexample with the least number of rows has the following properties.
+
+(a) In every row the donors hit no pair, or two pairs with a common label, or the three pairs of a triangle. We say that the row has type $0$, $2$ or $3$.
+
+(b) Two rows have at most two edges between them, or they form the \emph{nine-cycle} of Figure~2.
+
+(c) If the only edges between two rows join one label of the first to two labels of the second, then the first row has type~$0$.
+
+(d) In a nine-cycle the labels $a,b,c$ lie in one row or in three different rows. In the first case $A$, $B$ and the row of $a,b,c$ have type $2$, and in the second case the rows of $a,b,c$ have type $0$.
+
+(e) At most one row has type $3$, and it is linked only to rows of type $0$. Three pairwise adjacent labels never lie in three rows of type $2$ or $3$.
+
+(f) A row of type $0$ contains at most one donor.\upr
+
+The complete list in Lean (\lean{MinCex.reduced}) contains further restrictions on (d), on pairs of rows of type $2$ or $3$ and on their common neighbours, and a lower bound for the number of rows of type~$0$.
+
+The proof enumerates boundaries. For each one there is a certificate, or one of the statements (a) to (f) describes it. Table~2 shows the size of this enumeration in the Lean proof.
+
+\fig{2}{\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{lab/.style={circle,draw=ink,fill=white,line width=.8pt,inner sep=0pt,minimum size=12pt,font=\scriptsize\sffamily}}
+\fill[sea,rounded corners=4pt] (-.4,-.4) rectangle (.4,3.1);\fill[sea,rounded corners=4pt] (3.6,-.4) rectangle (4.4,3.1);
+\coordinate (0) at (0,2.7);\coordinate (1) at (0,1.8);\coordinate (2) at (0,.9);\coordinate (3) at (0,0);
+\coordinate (5) at (4,2.7);\coordinate (4) at (4,1.8);\coordinate (6) at (4,.9);\coordinate (7) at (4,0);
+\coordinate (a) at (-1.6,1.35);\coordinate (b) at (2,.35);\coordinate (c) at (5.6,1.8);
+\draw[jade,line width=1.4pt] (0)--(5) (0)--(4)--(1);
+\draw[clay,line width=.9pt] (1)--(a)--(2)--(b)--(6)--(c)--(5);
+\foreach \n in {0,...,7}{\node[lab] at (\n) {\n};}
+\foreach \n in {a,b,c}{\node[lab,fill=clay,draw=clay,text=white] at (\n) {$\n$};}
+\node[font=\sffamily\small,text=muted] at (0,-.75) {row $A$};\node[font=\sffamily\small,text=muted] at (4,-.75) {row $B$};
+\end{tikzpicture}}{The only link with three edges that a smallest counterexample can contain. The rows are $A=\{0,1,2,3\}$ and $B=\{4,5,6,7\}$, the link has the edges $04,05,14$, and three other labels $a,b,c$ close the
+cycle $0,4,1,a,2,b,6,c,5,0$.}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textsf{\textbf{Statement}} & \textsf{\textbf{Rows deleted}} & \textsf{\textbf{What is enumerated}}\\
+\midrule
+(a) & $1$ & $513$ ways to share the eight edge ends of a row\\
+(b), (c) & $2$ or $3$ & $7{,}343$ links, reduced to $32$ by symmetry\\
+(d) & $2$ or $3$ & $8{,}673$ boundaries\\
+(e) & $2$ or $3$ & $6{,}542$ boundaries\\
+(f) & $2$, in groups & $35$ grouped certificates\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{2}{The case analysis behind Lemma~3.2.}
+
+As an example, take (a) for a row $\{0,1,2,3\}$ in which two labels $u$ and $v$ both hit the pair $\{0,1\}$. Then $0$ and $1$ have no other neighbours. Suppose that $2$ has the neighbours
+$p,p'$, that $3$ has the neighbours $q,q'$, and that these are four different labels. With probability $\frac12$ add the edges $up,up',vq,vq'$, and otherwise $uq,uq',vp,vp'$. This is a move, since $u$ and $v$ have lost two edges each and the others one. We check (3.1) with
+$k=1$. If $x$ contains neither $u$ nor $v$, the labels $0$ and $1$ are free, so there are at least two completions. If $x$ contains $u$ or $v$, only $2$ and $3$ can be free. If both are free, there are two completions. If $x$ contains $p$ or $p'$ but not $q$ or $q'$, there is one completion, and one of
+the two sets of edges destroys $x$. The same holds with $2$ and $3$ exchanged. If neither $2$ nor $3$ is free, there is no completion, and both sets of edges destroy $x$. So no smallest counterexample contains a row of this kind, with four different labels next to $2$ and $3$. The other cases are similar.
+
+\stitle{4}{Counting after the reductions}
+
+Now let $G$ have at least four rows and the properties of Lemma~3.2. We show $\IT(G)>2^{n+1}$, using the theorem for fewer rows. This contradicts that $G$ is a counterexample.
+
+\subsection*{4.1\quad Four to twelve rows}
+
+Let $P_j$ be the number of pairs that consist of a set of $j$ rows and an independent choice on them. So $P_0=1$ and $P_n=\IT(G)$. For each such choice count the labels in the other rows that can be added. The
+sum of these numbers is $(j+1)P_{j+1}$. A lower bound for the number of labels that can be added therefore gives a lower bound for $P_{j+1}$ in terms of $P_j$. The number of labels that can be added to a single choice may be small, but then
+choices that differ from it in one or two rows have more. The certificates specify how to exchange terms between such choices, and the properties of Lemma~3.2 limit the cases.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+$\IT(G)$ is at least & 76 & 124 & 271 & 573 & 1{,}136 & 1{,}948 & 2{,}197 & 4{,}214 & 9{,}275\\
+$2^{n+1}$ & 32 & 64 & 128 & 256 & 512 & 1{,}024 & 2{,}048 & 4{,}096 & 8{,}192\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{3}{Lower bounds for graphs with all properties in the complete Lean list (\lean{MinCex.reduced}) behind Lemma~3.2. The ring does not have them. For $n=11$ and $n=12$ the bound for one row less is used. In Lean: \lean{count_table}.}
+
+This proves the inequality of Theorem~1.1 for $n\le12$ (\lean{boundAt_small}).
+
+There is a second proof for $n\le8$ that does not use Section~3. It bounds an alternating sum over the matchings of the conflict graph on a random choice, with two exact computations over $119$ shapes and $27{,}332{,}973$
+matrices. It is computer-assisted and not in Lean.
+
+\subsection*{4.2\quad Thirteen rows and more}
+
+By Haxell's theorem there is an independent transversal. Let $X$ be a uniformly random one, and reveal its labels row by row in a random order. If $p_A$ is the conditional probability of
+the label in row $A$, given the labels revealed before, then
+\[
+\log\IT(G)=\sum_A\mathbb E\,[-\log p_A] .
+\]
+For any number $q>0$ that depends only on what was revealed and on the label in row $A$ we have $-\log p\ge\log q+1-pq$. We choose $q$ from a fixed table. It depends on how many labels of $A$ are free, how many donors to $A$ are chosen, and the position of $A$ in the order. This gives a lower bound for the
+term of row $A$ that involves only the rows next to $A$. By Lemma~3.2 there are few possibilities for them. Weight may be exchanged between choices that differ in one row, and between neighbouring rows, as long as the exchanges cancel in the sum over all rows. Where a local
+term is too small, we add a multiple of the inequality $\IT(G)\ge2^k\,\mathbb E\,\IT(G_M)\ge2^{n+1}$ for a deletion that applies there. In a counterexample these multiples are nonnegative.
+
+What is left is a finite list of inequalities about \emph{stars}, a star being a label with the rows of its neighbours. In our Python program there are $45{,}837$ inequalities about $9{,}269$ stars. They imply
+\begin{equation}
+\log\IT(G)\ \ge\ n\,(\log2+0.05334) .\tag{4.1}
+\end{equation}
+Since $13\cdot0.05334>\log2$, this gives $\IT(G)>2^{n+1}$ for $n\ge13$.
+
+The inequalities contain logarithms of rational numbers. These are replaced by rational lower bounds, so that the check is exact.
+Lean proves in its kernel that the inequalities hold and that they cover every graph (\lean{Entropy.finiteChecks}). There the list is organized differently: it starts from $14{,}083$ stars with one root; some of them cannot occur and need no inequality. Lean proves (4.1) from this list, for $n\ge13$ (\lean{Entropy.Layout.Checks.log_count}).
+
+In Lean no probability is needed. The average over the orders becomes a sum over the sets $S$ of rows that come before $A$, with the weight $1/\bigl(n\binom{n-1}{|S|}\bigr)$, and the first formula of this subsection becomes a telescoping sum (\lean{chain_subsets}).
+
+\stitle{5}{Equality}
+
+We show that for $n\ge3$ only the ring attains the bound. For $n=3$ this follows by inclusion and exclusion (\lean{Equality.ring_three}). Suppose $G$ is a graph with the least number $n\ge4$ of rows that attains the bound and is not a ring. We show that $G$ has the properties of
+Lemma~3.2. Then Section~4 gives $\IT(G)>2^{n+1}$, a contradiction.
+
+We call a graph \emph{sharp} if it attains the bound. The following lemma excludes all deletions of one row.
+
+\lem{5.1}{Equality.ring_of_delete}
+Let $n\ge4$, let $r$ be a row of $G$, and suppose that the graph $G-r$ is contained in a ring $C$ on the other rows. If $\IT(G)\le2^{n+1}$, then $G$ is a ring.\upr
+
+\pf Every independent transversal of $C$ is also independent in $G-r$. It extends to $G$ by at least $4-h$ labels of $r$, where $h$ is the number of edges between its labels and $r$. There are $2^n$ such transversals, each label lies in a quarter of them, and
+there are at most eight edges at $r$. So these extensions number at least
+\[
+4\cdot2^n-8\cdot\tfrac14\cdot2^n=2^{n+1} .
+\]
+Hence there are exactly eight edges at $r$, and no other transversal of $G-r$ extends to $G$.
+
+Let $uv$ be an edge of $C$ that is missing in $G$. There is one, since otherwise the labels outside $r$ have no room for an edge to $r$. Suppose a label $c$ of $r$ is adjacent to neither $u$ nor $v$. Choose $u$ and $v$, and in the
+other rows labels that all point clockwise or all anticlockwise. Such a choice contains no edge of $C$ except $uv$. We can also avoid the two neighbours of $c$: if they are the two clockwise labels of one row, let all rows point anticlockwise, and conversely; otherwise use that every row has two labels in each
+direction. So this transversal extends by $c$, although it is not independent in $C$. This is a contradiction. Hence every label of $r$ is adjacent to $u$ or $v$. So $u$ and $v$ have two neighbours each in $r$, which split $r$ into two pairs, and all edges of $C$ at $u$ and at $v$ are missing in $G$.
+
+By the same argument for the other edges at $u$ and $v$, the four edges of the link of $C$ that contains $uv$ are all missing, and their four end labels use all eight edges at $r$. The two labels on one side have the same two neighbours in $r$, and the labels on the other side have the other two. So $G$ arises from $C$ by inserting the row $r$ into
+this link. No other edge of $C$ is missing, since the argument applies to every missing edge and the eight edges at $r$ are used. Hence $G$ is a ring.\pmark
+
+\lead{Deletions of two or three rows.} Suppose a certificate that satisfies (3.1) for each $x$ applies to a set $D$ of $k$ rows of $G$. As $\IT(G)=2^{n+1}$, there is equality in Lemma~3.1. So every graph $G_M$ that occurs is sharp, and (3.1) is an equality for every $x$. Fix one graph $G_M$. It is a ring, or it has one or two rows. In each case
+every label lies in exactly a quarter of its independent transversals.
+
+Now give the outside labels $i$ of the boundary weights $\beta_i\ge0$ such that every set $S$ of labels with equality in (3.1) has weight more than $\frac14\sum_i\beta_i$. For a random independent transversal $x$ of $G_M$ the expected weight is at most $\frac14\sum_i\beta_i$, but each $x$ has more. This is a contradiction, and
+so no certificate with such weights applies to $G$. The weights were found by computer, and the Lean kernel checks them for $1{,}807$ boundaries and for the certificates that are named in the proof (\lean{Equality.not_tight}). They exist for all certificates that are needed, except for some deletions of two rows that occur only for $n\ge11$, among them the grouped ones behind (f). There a count of edges suffices (\lean{Equality.no_ring_pair}). By (a), $G$ has no complete link between two pairs of labels. So a ring on the remaining $n-2\ge9$ rows would need a new edge in each of its $n-2$ links, but
+a deletion of two rows allows at most $8$ new edges.
+
+If one row is deleted, $G_M$ is a ring that contains $G-r$, and Lemma~5.1 applies. So $G$ has all the properties that Section~4 uses (\lean{Crit.reduced}).\pmark
+
+\subsection*{A gap above the ring}
+
+\thm{5.2}{gap}
+If $n\ge3$ and $G$ is not a ring, then $\IT(G)\ge(1+2^{-13})\,2^{n+1}$.\upr
+
+\pf For $n\le12$ this follows from Theorem~1.1, since $\IT(G)$ is an integer. Let $n\ge13$ and let $G$ be a counterexample with the least number of rows.
+
+Suppose first that $G$ has a complete link between two pairs of labels. Contract it: delete the two pairs and join the other two pairs $U$, $V$ of these rows to one row. Every transversal of the smaller graph lifts in two ways. So the smaller graph is a ring, by the choice of $G$. If $U$ and $V$ are the two pairs of this ring in the new row, then $G$ is a ring. Otherwise each of $U,V$ has one label for each direction. There are no edges between $U$ and $V$, since in the ring every label already has two neighbours in other rows.
+Then $G$ also has the transversals that use a label of $U$ and a label of $V$ with the same direction, and these are $2\cdot2^{n-2}$ more. So $\IT(G)=2^{n+1}+2^{n-1}$, which is too large.
+
+So $G$ has no complete link. A deletion of $k=1,2,3$ rows in Section~3 adds at most $4,8,9$ edges, because the deletions of three rows that we use have at least three edges inside. A ring on the remaining $n-k\ge12,11,10$ rows would need a new edge in each of its links. So $G_M$ is never a ring, and it satisfies the bound of the theorem. Hence all arguments of Sections~3
+and~4.2 apply to $G$ with $(1+2^{-13})2^{n+1}$ in place of $2^{n+1}$. But (4.1) gives $\IT(G)\ge2^n e^{0.05334n}$, which is more than $1.0002\cdot2^{n+1}$ for $n\ge13$.\pmark
+
+The Lean proof excludes complete links in another way: it strengthens Lemma~5.1, which then holds for $\IT(G)<2^{n+1}+2^{n-5}$. For the deletions of two and three rows it checks only that at most $10$ and $9$ edges are added, which is enough. The true gap is probably larger. For every $n\ge4$ there are graphs with exactly $\frac54\cdot2^{n+1}$ transversals, by the second paragraph of the printed proof, and a local search for small $n$ found no smaller value except for rings. Is $\frac54$ the right factor for all $n\ge4$?
+
+\stitle{6}{Four and five rows by hand}
+
+From here to Section~9, $d$ is arbitrary and $n$ is at most $7$. Letters and the word certificate get new meanings; only a link is still the set of edges between two rows. Let $p$ be the probability in Theorem~1.2. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part of the theorem contains the first.
+
+\subsection*{6.1\quad Four rows}
+
+The following proof is BeiningWu's \cite{BW}, written here for labels with weights and with a first step that needs no table. It gives more than $p\ge\frac18$. Choose labels $x_1,\dots,x_4$ from the four rows as in Theorem~1.2, and let $Q$ be the expected number of adjacent pairs among them. Then $Q\le1$ and
+\begin{equation}\tag{6.1}
+p\ \ge\ \tfrac18+\tfrac18(1-Q)(7-4Q).
+\end{equation}
+
+\lead{Notation.} Let $c_{ij}=1$ if $x_i\sim x_j$, and $c_{ij}=0$ otherwise. Let $r_{ij}$ be the total weight of the neighbours of $x_i$ in row $j$, and $m_i=\sum_jr_{ij}\le\frac12$. The mean of $c_{ij}$ over $x_j$ alone is $r_{ij}$. Put $q_{ij}=\mathbf E\,c_{ij}=\mathbf E\,r_{ij}=\mathbf E\,r_{ji}$ and $\mu_i=\mathbf E\,m_i=\sum_jq_{ij}$. Then $Q=\sum_{i<j}q_{ij}$ and $2Q=\sum_i\mu_i\le2$.
+
+\lead{Step 1: one choice of labels.} The adjacent pairs among $x_1,\dots,x_4$ form a graph on four points. Let it have $h$ edges, $M$ pairs of disjoint edges, $W$ pairs of edges with a common end, and $L$ paths of three edges. Then
+\[
+\mathbf 1[h=0]\ \ge\ 1-h+M+\tfrac12W-\tfrac12L.
+\]
+Indeed, two edges are disjoint or have a common end, so $W=\frac12h(h-1)-M$. The outer edges of a path of three edges are disjoint, and each of the other $h-2$ edges completes such a pair to a path, so $L=(h-2)M$. Hence the right side is $\frac14\bigl((h-1)(h-4)+2M(3-h)\bigr)$. This is $1$ for $h=0$ and $0$ for $h=1$. For $h=2$ it is $\frac12(M-1)\le0$, with equality only if the two edges are disjoint. For $h=3$ it is $-\frac12$, and for $h=4$ it is $-\frac12M\le-\frac12$, since four edges on four points always include two disjoint ones. For $h=5$ and $h=6$ we have $M=2$ and $M=3$, and it is $-1$ and $-2$.
+
+\lead{Step 2: one pair of rows.} Let $k,l$ be the two rows besides $i,j$. Given $x_i$ and $x_j$, the labels $x_k$ and $x_l$ are independent. So the expected number of paths with middle edge $x_ix_j$ is
+\begin{align*}
+\mathbf E\,c_{ij}(r_{ik}r_{jl}+r_{il}r_{jk})
+&\le\mathbf E\,c_{ij}(r_{ik}+r_{il})(r_{jk}+r_{jl})
+\le\mathbf E\,c_{ij}(\tfrac12-r_{ij})(\tfrac12-r_{ji})\\
+&\le\tfrac14q_{ij}-\tfrac12\bigl(\mathbf E\,r_{ij}^2+\mathbf E\,r_{ji}^2\bigr)+q_{ij}^2.
+\end{align*}
+The last step uses $\mathbf E\,c_{ij}r_{ij}=\mathbf E\,r_{ij}^2$ and $\mathbf E\,c_{ij}r_{ij}r_{ji}\le\mathbf E\,r_{ij}r_{ji}=q_{ij}^2$; the labels $x_i$ and $x_j$ are independent.
+
+\lead{Step 3: the sum.} Disjoint pairs of rows are independent. With sums over the six pairs $i<j$ for $q_{ij}$ and over the twelve ordered pairs for $r_{ij}$ this gives
+\begin{gather*}
+\mathbf E\,M=\tfrac12\Bigl(Q^2+\sum q_{ij}^2-\sum_i\mu_i^2\Bigr),\qquad
+\mathbf E\,W=\tfrac12\Bigl(\sum_i\mathbf E\,m_i^2-\sum\mathbf E\,r_{ij}^2\Bigr),\\
+\mathbf E\,L\le\tfrac14Q-\tfrac12\sum\mathbf E\,r_{ij}^2+\sum q_{ij}^2.
+\end{gather*}
+Take the mean of Step~1. The squares of $q_{ij}$ and of $r_{ij}$ cancel, and
+\[
+p\ \ge\ 1-\tfrac98Q+\tfrac12Q^2-\tfrac12\sum_i\mu_i^2+\tfrac14\sum_i\mathbf E\,m_i^2.
+\]
+Since $\mathbf E\,m_i^2\ge\mu_i^2$ and $\mu_i^2\le\frac12\mu_i$, the last two sums together are at least $-\frac14\sum_i\mu_i^2\ge-\frac14Q$. What remains is $1-\frac{11}8Q+\frac12Q^2$, the right side of~(6.1).\pmark
+
+\subsection*{6.2\quad Five rows}
+
+The following proof is BeiningWu's \cite{BW}, written here for labels with weights and with its last part as one lemma. Choose $x_1,\dots,x_5$ as before, and let $Q$ again be the expected number of adjacent pairs, now $Q\le\frac54$. Then
+\begin{equation}\tag{6.2}
+p\ \ge\ \tfrac1{16}+\tfrac1{16}(5-4Q)(3-2Q).
+\end{equation}
+
+\lead{Step 1.} For the graph of adjacent pairs among $x_1,\dots,x_5$ define $h$, $M$, $W$ and $L$ as for four rows. A \emph{wedge} is a pair of edges with a common end, so $W$ counts the wedges. Let $S$ be the number of triples of edges with a common end, and $J$ the number of wedges for which the two other points are joined by an edge. Then
+\[
+\mathbf 1[h=0]\ \ge\ 1-h+M+\tfrac23(W-J)-\tfrac12L-\tfrac13S .
+\]
+The program \lean{five_rows_graphs.py} checks this for all $1{,}024$ graphs on five points.
+
+\lead{Step 2.} The right side is $\bigl(1-h+M+\frac12W-\frac12L\bigr)+\frac16(W-4J-2S)$. For the first bracket, Steps~2 and~3 for four rows work in the same way. The expected number of paths with middle edge $x_ix_j$ is now $\mathbf E\,c_{ij}\sum r_{ik}r_{jl}$ over all $k\ne l$ different from $i,j$. If we add the terms with $k=l$, we get at most $\mathbf E\,c_{ij}(\frac12-r_{ij})(\frac12-r_{ji})$, as before. The sums in Step~3 run over all pairs of rows. We now keep the loss $C_{ij}=\mathbf E(1-c_{ij})r_{ij}r_{ji}\ge0$, for which $\mathbf E\,c_{ij}r_{ij}r_{ji}=q_{ij}^2-C_{ij}$. With $C=\sum_{i<j}C_{ij}$ we get
+\[
+\mathbf E\bigl(1-h+M+\tfrac12W-\tfrac12L\bigr)\ \ge\ 1-\tfrac{11}8Q+\tfrac12Q^2+\tfrac12C ,
+\]
+and $1-\frac{11}8Q+\frac12Q^2$ is the right side of (6.2). So it remains to show the following.
+
+\lead{Lemma.} $4\,\mathbf E\,J+2\,\mathbf E\,S\ \le\ \mathbf E\,W+3C$.
+
+\pf Consider a wedge at row $i$ with ends in rows $j,k$, and let $l,m$ be the two other rows. The mean number of such wedges is $w=\mathbf E\,r_{ij}r_{ik}$. So $\mathbf E\,W$ is the sum of all $w$. The pair $x_l,x_m$ is independent of the wedge, so $\mathbf E\,J$ is the sum of all $w\,q_{lm}$.
+
+\emph{Three edges with a common end.} Let $s=\mathbf E\,r_{ij}r_{ik}r_{il}$ be the mean for an end in row $i$, let $m$ be the remaining row, and put $b_{lm}=\max(\frac14-q_{lm},0)$. Since $q_{jm}+q_{km}+q_{lm}\le\mu_m\le\frac12$, we have $b_{jm}+b_{km}+b_{lm}\ge\frac14$ and hence $2s\le8s\,(b_{jm}+b_{km}+b_{lm})$. Assign the part $8s\,b_{lm}$ to the wedge at $i$ with ends in $j,k$, and the two other parts likewise. This wedge receives a part from $s$ and one from the triple with $m$ in place of~$l$. Since $r_{il}+r_{im}\le\frac12$, they are together
+\[
+8\,b_{lm}\,\mathbf E\,r_{ij}r_{ik}(r_{il}+r_{im})\ \le\ 4\,b_{lm}\,w .
+\]
+So $2\,\mathbf E\,S$ is at most the sum of all $4\,b_{lm}w$.
+
+\emph{Pairs of rows with many adjacencies.} Since $4q_{lm}-1+4b_{lm}=4\max(q_{lm}-\frac14,0)$, it is enough to show for every pair $l,m$ with $q=q_{lm}>\frac14$ that
+\[
+4\bigl(q-\tfrac14\bigr)\sum w\ \le\ 3\,C_{lm},
+\]
+where the sum runs over the three wedges on the three other rows $i,j,k$. By $r_{ij}r_{ik}\le\frac14(r_{ij}+r_{ik})^2\le\frac18(r_{ij}+r_{ik})$ this sum is at most $\frac18(\mu_i+\mu_j+\mu_k)\le\frac3{16}$. On the other side $r_{lm}r_{ml}\le\frac14$ gives $C_{lm}=q^2-\mathbf E\,c_{lm}r_{lm}r_{ml}\ge q\,(q-\frac14)$. As $\frac34<3q$, the claim follows.\pmark
+
+\stitle{7}{A sum of terms that are not negative}
+
+For more rows we use a longer sum of the same kind. For a label $x$ with the set $N(x)$ of neighbours, let $s(x)=\frac12-m(N(x))$, where $m$ is the weight of a set of labels. By hypothesis $s(x)\ge0$. For two rows the bound is one line: if $x$ is a random label of the first row, then $p-\frac12=\mathbf E\,s(x)$. For more rows we also need patterns.
+
+A \emph{pattern} consists of some labels, each assigned to one of the $n$ rows, and a set of adjacencies between labels of different rows. Take a random order of the rows and independent random labels from the rows that the pattern prescribes. The pattern \emph{occurs} if these labels have exactly the prescribed adjacencies. The same label may be drawn twice. The proof of the bound is an identity that holds for every graph with weights, whatever its degrees:
+\begin{equation}\tag{7.1}
+p-\frac2{2^n}=\sum_ja_j\,\mathbf P(H_j)+\sum_jb_j\,\mathbf E\bigl[\mathbf 1_{H'_j}\,s(x_j)\bigr]+\sum_jc_j\,\mathbf E\bigl[\mathbf 1_{H''_j}\,s(y_j)\,s(z_j)\bigr].
+\end{equation}
+Here $H_j$, $H'_j$ and $H''_j$ are patterns of $n$, $n-1$ and $n-2$ labels; $x_j$ is a label of $H'_j$; $y_j$ and $z_j$ are labels of $H''_j$, possibly the same one; and all coefficients $a_j,b_j,c_j$ are positive rational numbers. If the degree condition holds, every term is at least~$0$, and so $p\ge2/2^n$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textsf{\textbf{Rows}} & \textsf{\textbf{Terms $H_j$}} & \textsf{\textbf{Terms $H'_j$}} & \textsf{\textbf{Terms $H''_j$}} & \textsf{\textbf{Coefficients compared}} & \textsf{\textbf{File}}\\
+\midrule
+4 & 19 & 13 & 8 & 23 & 2 kB\\
+5 & 167 & 65 & 22 & 139 & 14 kB\\
+6 & 2,071 & 421 & 59 & 1,640 & 196 kB\\
+7 & 41,576 & 601 & 51 & 34,816 & 0.5 MB\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{4}{The size of the identity (7.1). The terms were found by linear programming in floating point, rounded, and corrected to an exact solution. For seven rows the file contains only the terms with a factor $s$; the others follow from them, see the end of this section. The number $34{,}816$ belongs to the identity written out in full; the short check there looks at $41{,}794$ numbers instead.}
+
+\lead{How the identity is checked.} Write $c(x,y)=1$ if $x\sim y$ and $c(x,y)=0$ otherwise. A pair that is not adjacent gives a factor $1-c(x,y)$, and
+\[
+s(x)=\tfrac12-\sum_j\mathbf E\,c(x,y_j),
+\]
+where $j$ runs through the other rows and $y_j$ is a further random label of row~$j$. Multiply out. Each side of~(7.1) becomes a combination of means of products of values $c(x,y)$. After averaging over the orders of the rows, such a mean depends only on the graph $F$ formed by the pairs $xy$ in the product, and on which of its labels share a row. If both sides have the same coefficient at every $F$, then (7.1) holds for all graphs with weights.
+
+For example, one term of the smaller certificate for four rows (Section~8) is $3\,\mathbf E\bigl[c(a',b)\bigl(1-c(a,b)\bigr)s(a)\bigr]$, where $a,a'$ are random labels of one row and $b$ of another. Let $b'$ be a further label of the row of $b$, and let $e,f$ be labels of the other two rows. The term is
+\[
+3\,\mathbf E\bigl[c(a',b)\bigl(1-c(a,b)\bigr)\bigl(\tfrac12-c(a,b')-c(a,e)-c(a,f)\bigr)\bigr],
+\]
+a combination of eight products. Those with $e$ and with $f$ have the same mean, so six graphs $F$ remain.
+
+Every factor $s(x)$ adds at most one label to a product, so no $F$ has more than $n$ labels, and the comparison is finite. The program \lean{symbolic.py} makes it modulo nine primes whose product is far larger than any numerator that can occur; \lean{second_check.py}, written separately from the definitions, makes it in exact integers and checks all signs. For seven rows each takes less than a minute on one processor. Further programs evaluate both sides from the definitions on random graphs with weights.
+
+\lead{Seven rows.} Here the certificate has another form, which makes the check much shorter. Let $x_H$ be the probability that $7$ random labels form exactly the pattern $H$, averaged over the orders of the rows. Then $p=x_H$ for the pattern with one label in every row and no adjacency, and $x_H=1$ for the pattern of $7$ labels in one row. A pattern $H'$ of $6$ labels can be extended by a label in any row~$j$; the sum of $x_H$ over all these extensions is $\mathbf P(H')$, for every $j$. This has two consequences. The sums for two rows $j$ agree, which gives a linear equation between the numbers $x_H$, a \emph{row equation}. And $\mathbf E[\mathbf 1_{H'}s(x)]$ is a combination of the numbers $x_H$, since $s(x)$ is $\frac12$ minus the probability that a further label is adjacent to $x$, summed over the other rows; for a term with two factors this is done twice, starting from a pattern of $5$ labels. The file \lean{compact_7_equality.json} contains the $652$ terms with a factor $s$ and multipliers for $6{,}978$ row equations, with the common denominator $2^{18}$. Subtract all of them from $p-\frac2{2^7}$. What remains is a combination of the $41{,}794$ numbers $x_H$, and only the signs of its coefficients matter. In our file $218$ of them are $0$ and the other $41{,}576$ are positive; these are the $a_j$ in~(7.1).
+
+The program \lean{check_compact.py} makes this calculation with integers in $526{,}013$ steps, in a few seconds; \lean{second_check_compact.py} was written separately. The first program can also write out the identity~(7.1) in full, and then the programs named above apply to it too.
+
+\stitle{8}{Four to seven rows: the check in Lean}
+
+Fewer terms suffice if some pairs of labels in a pattern may be left open, adjacent or not. For four, five and six rows the Lean proof uses certificates of this kind, which are part of the Lean project. For seven rows it uses the certificate of Section~7; see the end of this section.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+\textsf{\textbf{Rows}} & \textsf{\textbf{Terms}} & \textsf{\textbf{Products}} & \textsf{\textbf{Graphs $F$}} & \textsf{\textbf{Permutations}} & \textsf{\textbf{Theorems in Lean}}\\
+\midrule
+4 & 16 & 176 & 17 & 36 & \lean{four_rows}, \lean{four_rows_eq_iff}\\
+5 & 56 & 1,581 & 57 & 187 & \lean{five_rows}, \lean{five_rows_eq_iff}\\
+6 & 306 & 47,828 & 313 & 1,118 & \lean{six_rows}, \lean{six_rows_eq_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{5}{The certificates checked in Lean for four, five and six rows. ``Products'' counts all products of values $c(x,y)$ after multiplying out both sides. The theorems for labels with weights have the same names with \lean{weighted_rows} in place of \lean{rows}.}
+
+The proof has two parts. The first is ordinary mathematics, proved once for every $n$: the mean of a product, averaged over the orders of the rows, does not change when its labels are permuted along a permutation of the rows; under the degree condition a term with a positive coefficient is not negative; and a bound for $p$ gives the bound for the number of independent transversals.
+
+The second part is a calculation, done by the kernel of Lean itself. For at most six rows it runs as follows. All coefficients are multiplied by a common denominator, so that only integers occur. For every product the data name a graph $F$ from a list and a permutation of the labels. The kernel multiplies out the terms, applies the permutation, checks that the result is $F$, and adds the coefficient to an account kept for $F$. At the end the positive and the negative entries of every account must agree. Nothing in the data is trusted: whatever the data are, if the check succeeds, the identity holds. The programs that found the certificate and wrote the data play no role in the proof, and neither does the Lean compiler, since \lean{native_decide} is not used.
+
+Two features keep this small. Identities of this kind usually contain sums of squares, and then a proof must also show that large matrices are positive semidefinite. Here the terms are products of factors that are not negative, so only the sign of each coefficient matters. And the calculation is cut into pieces, for six rows of at most 4,200 products, which limits the memory. Of the products for six rows, $2^{15}=32{,}768$ come from $p$ itself, the mean of $\prod(1-c(x,y))$ over the $15$ pairs of rows.
+
+For the case of equality with at most six rows Lean needs only three terms of each certificate, and for six rows a fourth. In the case of equality every term with a positive coefficient has mean~$0$, and all weights are positive. So the terms show that the neighbours of every label have weight exactly $\frac12$, that no label has neighbours in two other rows, that the labels linked between two rows are completely joined, and, for six rows, that no three rows are linked in a triangle. The rest is the end of the proof in Section~9, except that Lean needs no count to exclude two rings: they need at least six rows, and with six or seven rows one of them would be a triangle.
+
+\lead{Seven rows.} Here multiplying out would give about $100$ million products. So Lean checks the certificate of Section~7 in the form described there, with the $652$ terms and the $6{,}978$ row equations of the file \lean{compact_7_equality.json}. The mathematical part shows that the numbers $x_H$ are not negative and do not change when labels are renumbered, that the row equations hold, and how the terms with a factor $s$ are combinations of the numbers~$x_H$. The kernel adds up the coefficients of every $x_H$ in integers, in $72$ pieces, and checks that none of them is negative at the end. As before, the data only name the renumberings, and the kernel checks each of them.
+
+For the case of equality one term gives that the neighbours of every label have weight exactly~$\frac12$, and five patterns $H$ with positive coefficients exclude the rest: two of them exclude a label with neighbours in two other rows, two exclude a link that is not complete, and one excludes a triangle of rows. The theorems are \lean{seven_rows} and \lean{seven_rows_eq_iff}, and for labels with weights \lean{seven_weighted_rows} and \lean{seven_weighted_rows_eq_iff}.
+
+With Mathlib already compiled, building the whole project for four to seven rows took $19$ minutes and at most $3.4$~GB of memory on our computer, with the pieces for seven rows built one after the other.
+
+\stitle{9}{Four to seven rows: only the ring attains the bound}
+
+Let $p=2/2^n$, with positive weights. We need three facts.
+\entry{(a)}{\emph{The neighbours of every label have total weight $\frac12$.}}
+\entry{(b)}{\emph{No label has neighbours in two different rows.}}
+\entry{(c)}{\emph{If $x\sim y$ and $x'\sim y'$, where $x,x'$ lie in one row and $y,y'$ in another, then $x\sim y'$.}}
+
+\emph{Four rows, by hand.} This case was first proved by science-prince \cite{SPb}. By~(6.1) we have $Q=1$, so $\sum_i\mu_i=2$ and $m_i=\frac12$ for every choice of labels. This is~(a). In Step~1 equality holds for every choice of labels. If a label had neighbours in two different rows, a choice containing all three would have two edges with a common end, and the list of values in Step~1 shows that equality fails. This is~(b). In Step~2 we have $\mathbf E(1-c_{ij})r_{ij}r_{ji}=0$. So if a label of row $i$ has a neighbour in row $j$, and a label of row $j$ has a neighbour in row $i$, the two labels are adjacent. This gives~(c).
+
+\emph{Five rows, by hand.} This case, too, was first proved by science-prince \cite{SPb}, and we follow that argument except for the last step. By~(6.2) we have $Q=\frac54$, so $m_i=\frac12$ for every choice of labels. This is~(a). All estimates in Section~6.2 are equalities. In the estimate for the paths with middle edge $x_ix_j$ we had added the terms with $k=l$, that is $\mathbf E\,c_{ij}\sum_kr_{ik}r_{jk}$. So this is $0$, and no three labels are pairwise adjacent. In Step~1 equality holds for every choice of labels. The graphs on five points that contain a wedge and give equality are, by the same program, a wedge with a separate edge, and a triangle alone, with a pendant edge or with a separate edge. Only the first has no triangle. So if a label had neighbours in two different rows, then any two labels of the two remaining rows would be adjacent, and a label there would have neighbours of weight~$1$. This is impossible and gives~(b). Now there are no wedges, so $W$, $J$ and $S$ are $0$ and $C=0$. This gives~(c), as for four rows.
+
+\emph{Six and seven rows.} All terms of (7.1) vanish. The programs \lean{equality.py} and \lean{second_check.py} confirm two facts about the files; for seven rows we apply them to the identity written out in full by \lean{check_compact.py}. The facts are: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row and no adjacencies. The second fact gives $\mathbf E\,s(x)=0$ for a random label $x$ of any row, hence (a). By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels. The ring satisfies (b) and (c), and each of them excludes a pattern of at most four labels. So $G$ satisfies them too.
+
+\emph{The end of the proof.} By (a) and (b) every label has all its neighbours in one other row, and they have weight~$\frac12$. So every label of row $i$ belongs to exactly one of the sets ``labels of row $i$ with neighbours in row $j$''. By (c) the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$. If there are such labels, both sets have weight~$\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows no two chosen labels are adjacent only if all of them lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $t$ rings $p=2^t/2^n$. Hence $t=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
+
+\stitle{10}{What Lean checks}
+
+Theorems 1.1 and 1.2 are proved in Lean with the case of equality, and so is Theorem~1.3. There is no \lean{sorry}, no added axiom and no \lean{native_decide}. The \href{https://github.com/Sinity/independent-transversals}{repository} has a project for each. The proof for four to seven rows is the folder \lean{lean-few-rows}, described in Section~8; its certificates and programs are in \lean{computations/few-rows}. Theorem~1.2 is \lean{four_rows} to \lean{seven_rows} and \lean{four_weighted_rows} to \lean{seven_weighted_rows}, and the same names with \lean{_eq_iff} for equality; \lean{FewRowsChallenge.lean} restates them. The READMEs say which outside checkers have accepted which statements. The proofs by hand in Sections 6 and~9 and the identities of Section~7 for four to six rows are not in Lean as written; Lean proves the same theorems with the certificates of Section~8.
+
+\lead{Maximum degree two.} All names are in the namespace \lean{DegreeTwo} of the main project. The complete project, including the finite checks, compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the main theorems, among them Theorem~1.1 but not Theorem~1.3.
+
+In Lean a graph is a symmetric relation on \lean{R}${}\times{}$\lean{Fin 4} for a finite type \lean{R} of rows, without edges inside a row and with at most two neighbours for each label. \lean{Bound G} says $2^{|R|+1}\le\IT(G)$. The theorem \lean{catalogue} is
+the formal statement of the conjecture on the Left to Solve page \cite{LTS} for $d=2$. The table also names a form for list colouring: if a graph with $n$ vertices has lists of four colours, and each colour in the list of a vertex is in the lists of at most two of its neighbours, then there are at least $2^{n+1}$ proper colourings from the lists, and more for $n\ge3$.
+
+Not in Lean for maximum degree two: the second proof for $n\le8$ in Section~4.1.
+
+\begin{leantable}
+\lean{boundAt_small}, \lean{sharp_iff_ring_small} & Thm.~1.1, $n\le12$\\
+\lean{Entropy.finiteChecks}, \lean{bound}, \lean{sharp_iff_ring} & Theorem 1.1\\
+\lean{larger_rows}, \lean{four_classes} & Theorem 1.3\\
+\lean{ring_sharp} & the ring has $2^{n+1}$\\
+\lean{Delete.deletion}, \lean{GroupedDeletion.deletion_grouped} & Lemma 3.1\\
+\lean{Cert.sound} & certificates\\
+\lean{one_row_restriction}, \lean{link_cases}, \lean{donor_two_link} & Lemma 3.2 (a)--(c)\\
+\lean{nine_cycle_cases}, \lean{BigCrit.receiving}, \lean{BigCrit.q0_one_donor} & Lemma 3.2 (d)--(f)\\
+\lean{count_table} & Table 3\\
+\lean{Positive.haxell} & existence\\
+\lean{Entropy.chain_subsets}, \lean{Entropy.Scheme.bound} & Section 4.2\\
+\lean{Entropy.Layout.Checks.log_count} & (4.1)\\
+\lean{Equality.ring_of_delete}, \lean{Equality.not_tight} & Section 5\\
+\lean{gap} & Theorem 5.2\\
+\lean{catalogue} & form of \cite{LTS}\\
+\lean{listColouring_lower}, \lean{listColouring_gt} & list colouring\\
+\end{leantable}
+
+\lead{Old numbers.} This is version~4 of \emph{Counting independent transversals of up to seven rows}, \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}, under a new title. It contains the paper \emph{Independent transversals at maximum degree two}, \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326}, marked T in the table. The theorems have not changed.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}ll@{\qquad\quad}ll@{}}
+\toprule
+\textsf{\textbf{Here}}&\textsf{\textbf{Before}}&\textsf{\textbf{Here}}&\textsf{\textbf{Before}}\\
+\midrule
+Theorem 1.1&T, Theorem 1.1&Theorem 1.2&Theorem 1\\
+Theorem 1.3&T, Theorem 1.2&Section 6&Section 2\\
+Sections 3, 4, 5&T, Sections 4, 5, 6&Section 7&Sections 3, 4\\
+Lemmas 3.1, 3.2, 5.1&T, Lemmas 4.1, 4.2, 6.1&Sections 8, 9&Sections 5, 6\\
+Theorem 5.2&T, Theorem 6.2&Section 11&T, Section 8; Section 7\\
+Sections 2, 10&T, Sections 2 and 3, 7&(6.1), (6.2), (7.1)&(1), (1$'$), (2)\\
+(3.1), (4.1)&T, (4.1), (5.1)&Tables 1, 4, 5&Tables 1, 2, 3\\
+Tables 2, 3&T, Tables 1, 2&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+\stitle{11}{Earlier work and remarks}
+
+Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO} conjectured that disjoint copies of $K_{d,d}$ give the least number. For general $d$, \cite{CHKW} gives a lower bound with an exponent of about $n/2$. The counting in Section~4.1 builds on an idea in
+\cite{BW}, to count subgraphs on a random choice. Tang and Zhao \cite{TZ} treat fixed $n$ and large $d$.
+
+Cameron-Lyons \cite{CL} reduced the whole conjecture to an inequality between weighted counts, called H2 in \cite{SPd}. It is false in general: the repository \href{https://github.com/Sinity/weighted-switches}{weighted-switches} has a Lean proof, with a graph for $d=16$. For $d=2$ it would imply the bound of Theorem~1.1; we do not know whether it holds there.
+
+A first version of Theorem~1.1, with the Python checks and without most of the Lean proof, appeared in version~3 of \cite{AD}. That version credited the inequality H2 to science-prince; it is due to Cameron-Lyons.
+
+We also found no earlier version of the gap in Theorem~5.2. For four rows, hjamet \cite{Hj} reported a computer search with minimum $32$ for four cycles of length four and at least $45$ for every other type of cycles. science-prince \cite[\lean{twin-blowdown}]{SPb} proved a gap for six rows and even $d$, for graphs of a special form: at least $3d^6$ unless the graph consists of six copies of $K_{d,d}$. For $d=2$ the special form only asks that the six rows split into two groups of three with no edges inside a group.
+
+\lead{Small patterns.} Identities between densities of small patterns are the method of Razborov's flag algebras \cite{Ra}, usually with sums of squares found by semidefinite programming. Here the number of rows is fixed, the identity is exact for every graph, and linear programming is enough. The products $s(y)s(z)$ in~(7.1) are needed: without them the same linear programme for $n=4$ gives only about $\frac1{13}$ in place of $\frac18$ (in floating point).
+
+We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. For five rows there is also an exact identity that bounds $p-\frac1{16}$ from below by a sum of seven probabilities and of terms with factors $s$. It is longer than the proof in Section~6.2, and we have not published it. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Version~1 of this paper, on up to seven rows only, prints the $13$ terms for four rows, with a table that checks them by hand. Perhaps a reader sees the rule there. The user science-prince \cite{SPc} has partial results for seven rows in restricted classes of graphs.
+
+\parttitle{A}{Maximum degree two: certificates and reproduction}
+
+\lead{Certificates.} A certificate for a boundary consists of the edges inside the deleted rows, the set of deleted neighbours of each outside label, the pairs of outside labels known to share a row, and a list of moves with positive integer weights. The checker computes, for every set of outside labels, the number of completions and the
+total weight of the surviving moves, and compares them as in (3.1). It is a short function in core Lean with a soundness proof (\lean{Cert.sound}). Unused edge ends of deleted labels are assigned to outside labels that are never chosen.
+
+The certificates were found by Python programs. These programs, and the scripts that write the certificates as Lean files, need not be trusted, because Lean recomputes everything. The same holds for the certificates of Table~3 and for the weights in Section~5.
+
+\lead{Symmetry.} Two rows can be linked in $7{,}343$ ways, and with all possibilities for the outside labels there are about $7.5\cdot10^7$ cases. The kernel follows, for each link, a list of label exchanges to one of $32$ representatives, and enumerates outside labels only for these. This leaves $3{,}848$ boundaries for the links with three or more edges.
+
+\lead{The finite list for $n\ge13$.} The Python program \lean{computations/degree-two/fluxend/check.py} uses integers only. Logarithms are bounded with $19$ terms of a series in units of $10^{-20}$, always rounded in the safe direction. It runs for about ten seconds.
+The Lean proof does not use this program. Its finite check is divided into about $400$ modules in the folders \lean{DegreeTwo/Entropy/Checks} and \lean{DegreeTwo/Entropy/Data}.
+
+{\small
+\begin{verbatim}
+git clone https://github.com/Sinity/independent-transversals
+cd independent-transversals
+python3 -I -B computations/degree-two/verify-degree-two.py   # Python checks
+lake exe cache get
+lake build                             # prints the axiom report
+\end{verbatim}
+}
+
+For four to seven rows see the READMEs in \lean{lean-few-rows} and \lean{computations/few-rows}. The Lean build of the main project needs about $7.3$~GB of memory for the largest module, and about four hours of computing time in total.
+
+\references
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CL}{Cameron-Lyons, notes 2918993 and 2919008 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}
+\bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{Hj}{hjamet, note 2885512 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, 2026.}
+\bibentry{Ra}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}
+\bibentry{SPb}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{pull request \#288} (merged), 2026; the Lean proof of the count for $n=4$ is in the folder \lean{four-parts-20261221/standalone-graph-lean}.}
+\bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open), 2026.}
+\bibentry{SPd}{science-prince, open-math-agents, \href{https://github.com/lefttosolve2/open-math-agents/pull/330665}{pull request \#330665} (merged), 2026.}
+\bibentry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{\emph{Number of independent transversals in multipartite graphs}}, Forum Math.\ Sigma \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
+\provenance{Sinity directed the project. Apart from the arguments credited to others, the mathematics, the Lean proofs, the computations and this text were produced by AI systems working as coordinated agents. For maximum degree two, OpenAI Codex (GPT-6.3 Astra) developed the written proof and its Python checkers, Anthropic Claude Fable~5.2 designed the certificate checker, the symmetry reduction and most Lean statements of Section~3, and Claude Opus agents wrote most of the Lean proofs, including those of Sections~4 and~5. For four to seven rows, Claude Opus~5.6 agents found the certificates, wrote the programs and the Lean proofs, and checked each other's work. They also wrote this paper. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
+\vspace{6pt}
+{\small\sffamily\color{muted}\textbf{MSC 2020:} 05C69 (primary); 05C35, 05C30, 05D15, 68V15, 68V05.\quad
+\textbf{Keywords:} independent transversal, counting, maximum degree two, linear programming certificate, Lean, computer-assisted proof.\par}
+\end{document}

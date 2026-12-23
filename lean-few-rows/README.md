@@ -1,12 +1,12 @@
 # Four to seven rows, in Lean
 
-Lean 4 proof of Theorem 1 of the note *Counting independent transversals of up to seven rows* ([PDF](../paper/up-to-seven-rows.pdf)) for *n* = 4, 5, 6, 7 and every *d*: the bound, and that only the ring attains it. This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
+Lean 4 proof of Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)) for *n* = 4, 5, 6, 7 and every *d*: the bound, and that only the ring attains it. This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
 
 ## Statements
 
 [`Check.lean`](Check.lean) contains the statements, written with Mathlib definitions only, and prints the axioms they use. [`FewRowsChallenge.lean`](FewRowsChallenge.lean) repeats them without proofs, and [`comparator.json`](comparator.json) is the configuration with which Comparator compares the two files. Edges inside a row play no role.
 
-| Lean name | In the note |
+| Lean name | In the paper |
 |---|---|
 | `four_rows`, `five_rows`, `six_rows`, `seven_rows` | *n* rows of 2*d* labels, every label with at most *d* neighbours in the other rows: at least 2*d*<sup>*n*</sup> independent transversals. |
 | `four_weighted_rows`, `five_weighted_rows`, `six_weighted_rows`, `seven_weighted_rows` | The form with weights: independent choices have no two adjacent labels with probability at least 2/2<sup>*n*</sup>. Labels of weight 0 are allowed. |
@@ -17,7 +17,7 @@ The bound for *n* = 4 and *n* = 5 was first proved by BeiningWu, and the case of
 
 ## How it works
 
-The certificates are in the folder `certificates`. Section 5 of the note describes the check. Lean's kernel makes the whole calculation in integers. Neither the data nor the scripts are trusted, and `native_decide` is not used.
+The certificates are in the folder `certificates`. Section 8 of the paper describes the check. Lean's kernel makes the whole calculation in integers. Neither the data nor the scripts are trusted, and `native_decide` is not used.
 
 **Four, five and six rows.** The certificates have 16, 56 and 306 terms. `scripts/generate.py` writes them as Lean data; its header describes the format. They are other solutions of the same problem as the smaller files `linear_4.json` to `linear_6.json` in [`computations/few-rows`](../computations/few-rows/). The kernel multiplies out all terms (176, 1,581 and 47,828 products) and compares the coefficients. In the case of equality every term of the certificate vanishes. Three terms, and a fourth for six rows, are enough to show that the graph is a ring; see `FewRows/Equality.lean` and `FewRows/Ring.lean`.
 

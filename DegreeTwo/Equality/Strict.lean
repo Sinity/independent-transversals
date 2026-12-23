@@ -7,9 +7,10 @@ public import DegreeTwo.Cert.Sound
 @[expose] public section
 
 /-!
-# Deletion certificates at equality
+# Deletion certificates at equality and close to it
 
-`exists_sharp`: at equality some rewired graph attains the bound. `not_tight`: a certificate that
+`exists_sharp`: at equality some rewired graph attains the bound. `exists_near`: below the bound
+times `1 + 2 ^ (-13)` the same holds for some rewired graph. `not_tight`: a certificate that
 passes `tightOK` excludes equality, given uniform marginals for equality graphs on fewer
 rows. -/
 
@@ -71,6 +72,49 @@ theorem exists_sharp {ι : Type} [Fintype ι] (w : ι → ℕ) (M : ι → Move 
   have h2 := Nat.mul_le_mul_left (∑ i, w i) hN
   omega
 
+/-- Fewer than `(1 + 2 ^ (-13)) * 2 ^ (n + 1)` independent transversals. -/
+def Near (G : Graph R) : Prop := 8192 * count G < 8193 * 2 ^ (Fintype.card R + 1)
+
+theorem near_of_le (h : count G ≤ 2 ^ (Fintype.card R + 1)) : Near G := by
+  have : 0 < 2 ^ (Fintype.card R + 1) := by positivity
+  unfold Near
+  omega
+
+/-- For at most twelve rows there is no integer in the gap. -/
+theorem Near.count_le (h : Near G) (h12 : Fintype.card R ≤ 12) :
+    count G ≤ 2 ^ (Fintype.card R + 1) := by
+  have : 2 ^ (Fintype.card R + 1) ≤ 2 ^ 13 := Nat.pow_le_pow_right two_pos (by omega)
+  unfold Near at h
+  omega
+
+theorem Near.lt_add (h : Near G) (h5 : 5 ≤ Fintype.card R) :
+    count G < 2 ^ (Fintype.card R + 1) + 2 ^ (Fintype.card R - 5) := by
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' h5
+  unfold Near at h
+  rw [hk] at h ⊢
+  rw [Nat.add_sub_cancel]
+  have : 0 < 2 ^ k := by positivity
+  rw [show k + 5 + 1 = k + 6 from rfl, pow_add] at h ⊢
+  omega
+
+/-- If the factor of `G` is below `1 + 2 ^ (-13)`, so is that of some rewiring. -/
+theorem exists_near {ι : Type} [Fintype ι] (w : ι → ℕ) (M : ι → Move G D)
+    (hw : 0 < ∑ i, w i)
+    (h : 2 ^ D.card * ∑ i, w i * count (rewire (M i)) ≤ (∑ i, w i) * count G)
+    (hN : Near G) : ∃ i, Near (rewire (M i)) := by
+  by_contra hno
+  simp only [Near, not_exists, not_lt] at hno
+  have h1 : 8193 * ((∑ i, w i) * 2 ^ (Fintype.card ↥(Dᶜ) + 1)) ≤
+      8192 * ∑ i, w i * count (rewire (M i)) := by
+    rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have := Nat.mul_le_mul_left (w i) (hno i)
+    linarith
+  have h2 := Nat.mul_le_mul_left (2 ^ D.card) h1
+  have h3 := Nat.mul_lt_mul_of_pos_left hN hw
+  have h4 := pow_split D (∑ i, w i)
+  linarith
+
 theorem sumTo_eq (g : ℕ → ℕ) : ∀ n, sumTo g n = ∑ i ∈ Finset.range n, g i
   | 0 => rfl
   | n+1 => by
@@ -89,7 +133,7 @@ theorem not_tight (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ
     (hN : count G ≤ 2 ^ (Fintype.card R + 1)) : False := by
   obtain ⟨hopts, hmm, hW, hWpos, hwf, hbud, hok⟩ := check_spec hc
   simp only [tightOK, Bool.and_eq_true, beq_iff_eq] at hβ
-  obtain ⟨hlen, hβ⟩ := hβ
+  obtain ⟨⟨-, hlen⟩, hβ⟩ := hβ
   have hβ' : ∀ S < 2 ^ B.D.length, tightAt B.k W B.forb opts mm β (tot β) S = true :=
     fun S hS => by simpa using allBelow_spec hβ S hS
   subst hopts hmm

@@ -36,7 +36,8 @@ their definitions, in `Challenge.lean`.
   degree; independent halves; the coin inequality and binary elimination; the
   conditional moment bounds of the batch argument; simultaneous switches.
 * `DegreeTwo`: at maximum degree two, at least `2 ^ (n + 1)` independent transversals for every
-  `n ≥ 1`, with equality for `n ≥ 3` exactly for the rings. Finite checks run in the kernel.
+  `n ≥ 1`, with equality for `n ≥ 3` exactly for the rings, and at least the factor `1 + 2 ^ (-13)`
+  more for every other graph. Finite checks run in the kernel.
 * `RingExamples`: the ring for every `d`, rows of other sizes, and further examples.
 * `RegularPieces`: the count `2 * d ^ n` if the conflicts lie inside pieces of `2 * d` labels.
 * `RingLinks`: the count `2 * d ^ n` if every row is linked to at most two others.
@@ -84,6 +85,7 @@ their definitions, in `Challenge.lean`.
 #print axioms DegreeTwo.mainBound
 #print axioms DegreeTwo.bound
 #print axioms DegreeTwo.sharp_iff_ring
+#print axioms DegreeTwo.gap
 #print axioms DegreeTwo.catalogue
 #print axioms DegreeTwo.degreeTwoBound
 #print axioms DegreeTwo.listColouring_lower

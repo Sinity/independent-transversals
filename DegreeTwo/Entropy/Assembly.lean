@@ -10,8 +10,9 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 # The entropy argument: the parts, and the conclusion from them
 
 `Layout.Checks L` lists what the argument needs about a layout `L` of a reduced graph with at least
-thirteen rows, one field per part. `Layout.Checks.large` derives the contradiction with
-`count G ≤ 2 ^ (n + 1)`. The parts are proved in the other files of this folder.
+thirteen rows, one field per part. `Layout.Checks.log_count` derives
+`log (count G) ≥ n * (log 2 + 0.05334999)`, and `Layout.Checks.large` that `G` is not close to the
+bound `2 ^ (n + 1)`. The parts are proved in the other files of this folder.
 -/
 
 noncomputable section
@@ -88,8 +89,8 @@ structure Checks : Prop where
   /-- the charges cancel -/
   cancel : ∀ x, Legal G x → ∑ A, L.rowBias x A ≤ ∑ v, L.rootCh x v + ∑ A ∈ hubs L, L.hubCh x A
   /-- the deletion fees -/
-  fee : count G ≤ 2 ^ (Fintype.card R + 1) → ∀ A ∈ hubs L, 0 ≤ ∑ x ∈ legal G, L.fee x A
-  cycFee : count G ≤ 2 ^ (Fintype.card R + 1) → ∀ v, 0 ≤ ∑ x ∈ legal G, L.bridgeFee x v
+  fee : ∀ A ∈ hubs L, 0 ≤ ∑ x ∈ legal G, L.fee x A
+  cycFee : ∀ v, 0 ≤ ∑ x ∈ legal G, L.bridgeFee x v
   /-- the finite inequalities -/
   hub : ∀ A ∈ hubs L, GROUP * RR * ((L.roots A).card * (legal G).card : ℕ) ≤ 4 * ∑ x ∈ legal G,
     L.hubScore x A
@@ -135,7 +136,7 @@ theorem Checks.cards (h : L.Checks) :
   linarith
 
 /-- The integer part: groups, cancellation and fees. -/
-theorem Checks.total (h : L.Checks) (hle : count G ≤ 2 ^ (Fintype.card R + 1)) :
+theorem Checks.total (h : L.Checks) :
     GROUP * RR * (Fintype.card R * (legal G).card : ℕ) + RR * ∑ x ∈ legal G, ∑ A, L.rowBias x A ≤
       ∑ x ∈ legal G, ∑ v, ((if Sel x v then L.atomSum v x else 0) + L.moveSum v x) := by
   have e1 : ∀ x, ∑ v, ((if Sel x v then L.atomSum v x else 0) + L.moveSum v x) =
@@ -157,10 +158,10 @@ theorem Checks.total (h : L.Checks) (hle : count G ≤ 2 ^ (Fintype.card R + 1))
     ring
   have f1 : 0 ≤ ∑ x ∈ legal G, ∑ A ∈ hubs L, L.fee x A := by
     rw [sum_comm]
-    exact sum_nonneg fun A hA => h.fee hle A hA
+    exact sum_nonneg fun A hA => h.fee A hA
   have f2 : 0 ≤ ∑ x ∈ legal G, ∑ v, L.bridgeFee x v := by
     rw [sum_comm]
-    exact sum_nonneg fun v _ => h.cycFee hle v
+    exact sum_nonneg fun v _ => h.cycFee v
   have c1 : ∑ x ∈ legal G, ∑ A, L.rowBias x A ≤ ∑ x ∈ legal G,
       (∑ v, L.rootCh x v + ∑ A ∈ hubs L, L.hubCh x A) :=
     sum_le_sum fun x hx => h.cancel x (mem_filter.mp hx).2
@@ -186,10 +187,8 @@ theorem Checks.total (h : L.Checks) (hle : count G ≤ 2 ^ (Fintype.card R + 1))
   linarith
 
 /-- **Conclusion.** -/
-theorem Checks.large (h : L.Checks) (hn : 13 ≤ Fintype.card R) :
-    2 ^ (Fintype.card R + 1) < count G := by
-  by_contra hc
-  have hle := not_lt.mp hc
+theorem Checks.log_count (h : L.Checks) :
+    Fintype.card R * (Real.log 2 + 0.05334999) ≤ Real.log (count G) := by
   have hN : 0 < count G := count_pos G
   have hN' : (0 : ℝ) < count G := by exact_mod_cast hN
   have hcard : ((legal G).card : ℝ) = count G := by rw [card_legal]
@@ -227,7 +226,7 @@ theorem Checks.large (h : L.Checks) (hn : 13 ≤ Fintype.card R) :
     have := h.restore A
     push_cast at this
     exact this
-  have hT := h.total hle
+  have hT := h.total
   have hT' :
       ((GROUP * RR * (Fintype.card R * (legal G).card : ℕ) + RR * ∑ x ∈ legal G, ∑ A,
       L.rowBias x A : ℤ) : ℝ) ≤
@@ -255,32 +254,40 @@ theorem Checks.large (h : L.Checks) (hn : 13 ≤ Fintype.card R) :
     ← mul_sum] at hbig
   push_cast at hT' hbig hres
   simp only [sum_add_distrib, hcard] at hT'
-  have hlog : Real.log (count G) ≤ (Fintype.card R + 1) * Real.log 2 := by
-    have : (count G : ℝ) ≤ 2 ^ (Fintype.card R + 1) := by exact_mod_cast hle
-    calc Real.log (count G) ≤ Real.log (2 ^ (Fintype.card R + 1)) := Real.log_le_log hN' this
-      _ = _ := by rw [Real.log_pow]; push_cast; ring
-  have hn' : (13 : ℝ) ≤ Fintype.card R := by exact_mod_cast hn
-  have h2 := Real.log_two_lt_d9
   -- everything is a multiple of `RR * count G`
   have key : (RR : ℝ) * count G *
       (UNIT * (Fintype.card R * Real.log 2) + (GROUP - 10000) * Fintype.card R) ≤
-      RR * count G * (UNIT * ((Fintype.card R + 1) * Real.log 2)) := by
-    have := mul_le_mul_of_nonneg_left hlog (by positivity : (0 : ℝ) ≤ RR * UNIT * count G)
+      RR * count G * (UNIT * Real.log (count G)) := by
     nlinarith
   have key2 := le_of_mul_le_mul_left key (by positivity)
   have hG : (GROUP : ℝ) = 53350000000 := by unfold GROUP; norm_num
   have hUv : (UNIT : ℝ) = 1000000000000 := by unfold UNIT; norm_num
   rw [hG, hUv] at key2
-  nlinarith
+  linarith
+
+/-- For at least thirteen rows this exceeds `(1 + 2 ^ (-13)) * 2 ^ (n + 1)`. -/
+theorem Checks.large (h : L.Checks) (hn : 13 ≤ Fintype.card R) : ¬ Equality.Near G := by
+  intro hN
+  have h1 : (0 : ℝ) < count G := by exact_mod_cast count_pos G
+  have h2 : (count G : ℝ) ≤ (1 + 1 / 8192) * 2 ^ (Fintype.card R + 1) := by
+    have : (8192 * count G : ℝ) < 8193 * 2 ^ (Fintype.card R + 1) := by exact_mod_cast hN
+    linarith
+  have h3 := Real.log_le_log h1 h2
+  rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow] at h3
+  have h4 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + 1 / 8192 by norm_num)
+  have h5 := h.log_count
+  have h6 : (13 : ℝ) ≤ Fintype.card R := by exact_mod_cast hn
+  have h7 := Real.log_two_lt_d9
+  push_cast at h3
+  linarith
 
 end Layout
 
-/-- What remains: a layout with all the checks for every reduced graph with at least thirteen
+/-- What remains: a layout with all the checks for every stable reduced graph with at least thirteen
 rows. -/
 theorem largeStrict_of_checks
     (h : ∀ (R : Type) [Fintype R] (G : Graph R), 13 ≤ Fintype.card R →
-      (∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m) → Reduced G → ∃ L : Layout G, L.Checks) :
-        LargeStrict :=
-  fun R _ G hn hsmall hred => (h R G hn hsmall hred).elim fun _ hL => hL.large hn
+      Stable G → Reduced G → ∃ L : Layout G, L.Checks) : LargeStrict :=
+  fun R _ G hn hst hred => (h R G hn hst hred).elim fun _ hL => hL.large hn
 
 end DegreeTwo.Entropy

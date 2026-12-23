@@ -32,9 +32,8 @@ structure Layout.Finite (L : Layout G) : Prop where
 def FiniteChecks : Prop :=
   ∀ (R : Type) [Fintype R] (G : Graph R), 13 ≤ Fintype.card R → ∀ L : Layout G, L.Good → L.Finite
 
-theorem Layout.Good.checks {L : Layout G} (h : L.Good) (hsmall : ∀ m, 1 ≤ m →
-    m < Fintype.card R → BoundAt m)
-    (hf : L.Finite) : L.Checks where
+theorem Layout.Good.checks {L : Layout G} (h : L.Good) (hst : Stable G) (hf : L.Finite) :
+    L.Checks where
   partition := h.partition
   notMem := h.T_not
   c_pos := L.c_pos
@@ -43,17 +42,17 @@ theorem Layout.Good.checks {L : Layout G} (h : L.Good) (hsmall : ∀ m, 1 ≤ m 
   restore := h.restore
   row := h.row
   cancel := fun _ hx => h.cancel hx
-  fee := h.fee hsmall
-  cycFee := h.cycFee hsmall
+  fee := h.fee hst
+  cycFee := h.cycFee hst
   hub := hf.hub
   one := hf.one
 
-/-- The strict bound for reduced graphs with at least thirteen rows, given the finite
+/-- The better bound for stable reduced graphs with at least thirteen rows, given the finite
 inequalities. -/
 theorem largeStrict_of_finite (hf : FiniteChecks) : LargeStrict :=
-  largeStrict_of_checks fun R _ G hn hsmall hred => by
+  largeStrict_of_checks fun R _ G hn hst hred => by
     obtain ⟨L, hL⟩ := exists_good hred hn
-    exact ⟨L, hL.checks hsmall (hf R G hn L hL)⟩
+    exact ⟨L, hL.checks hst (hf R G hn L hL)⟩
 
 /-- The bound for every number of rows, given the finite inequalities. -/
 theorem mainBound_of_finite (hf : FiniteChecks) : MainBound :=

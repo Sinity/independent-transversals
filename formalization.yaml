@@ -92,12 +92,12 @@ sources:
     relationship: formalizes
     id: "https://hexagonmath.org/2612.05701"
     note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 10."
-  - title: "Independent transversals at maximum degree two"
+  - title: "Counting independent transversals: maximum degree two, or at most seven rows"
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    id: "https://hexagonmath.org/2612.06326"
-    note: "Called \"degree-two paper\" in the alignment below; also paper/degree-two-transversals.pdf."
+    id: "https://hexagonmath.org/2612.06302"
+    note: "Called \"degree-two paper\" in the alignment below; also paper/degree-two-or-seven-rows.pdf. The theorem numbers are those of version 4."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -139,15 +139,13 @@ sources:
       with n = 3 and d = 2 is due to hjamet.
 status:
   scope: >-
-    The 36 theorems listed in comparator.json and stated in Challenge.lean.
+    The 37 theorems listed in comparator.json and stated in Challenge.lean.
     The conjecture for all d and n is open; nothing here proves it.
-    Also proved in this project, but not among the 36 theorems: Theorems 6.6
-    and 8.8 of the paper and Theorem 1.2 of the degree-two paper. Theorem 9.1
+    Also proved in this project, but not among the 37 theorems: Theorems 6.6
+    and 8.8 of the paper and Theorem 1.3 of the degree-two paper. Theorem 9.1
     of the paper, for four to seven parts and every d, is proved in the
     package lean-few-rows, which this project requires.
-    Not formalized: Theorem 6.2 of the degree-two paper (every graph other
-    than the rings has clearly more independent transversals), which is
-    computer-assisted, and the second proof for n <= 8 at d = 2.
+    Not formalized: the second proof for n <= 8 at d = 2.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -208,6 +206,10 @@ alignment:
       status: proved
     - source: "degree-two paper, Theorem 1.1"
       lean: "DegreeTwo.sharp_iff_ring"
+      module: "DegreeTwo.Theorems"
+      status: proved
+    - source: "degree-two paper, Theorem 5.2"
+      lean: "DegreeTwo.gap"
       module: "DegreeTwo.Theorems"
       status: proved
     - source: "degree-two paper, Theorem 1.1"
@@ -362,11 +364,11 @@ alignment:
       lean: "CoreRows.blocked_le"
       module: "CoreRows"
       status: proved
-    - source: "degree-two paper, Theorem 1.2"
+    - source: "degree-two paper, Theorem 1.3"
       lean: "DegreeTwo.larger_rows"
       module: "DegreeTwo.Consequences"
       status: proved
-    - source: "degree-two paper, Theorem 1.2"
+    - source: "degree-two paper, Theorem 1.3"
       lean: "DegreeTwo.four_classes"
       module: "DegreeTwo.Consequences"
       status: proved

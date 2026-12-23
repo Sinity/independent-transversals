@@ -118,8 +118,7 @@ theorem row_fee {A : R} {bd : List ℕ} {occ : ℕ → Option (Vertex R)} {l : L
       G.adj v (L.lab A a))
     (hcov : ∀ v a, G.adj v (L.lab A a) → ∃ s, occ s = some v ∧ (bd.getD s 0).testBit a = true)
     (hl : pairsOK bd l = true) (hR : 1 < Fintype.card R)
-    (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) (charge : Choice R → ℤ) (Φ : ℕ → ℤ)
+    (hst : Stable G) (charge : Choice R → ℤ) (Φ : ℕ → ℤ)
     (hch : ∀ z, Legal G z → charge z = Φ (actM occ bd.length z))
     (hfin : ∀ m < 2 ^ bd.length, 2 * (wsurv l m : ℤ) ≤ wtot l * free1 bd m + free1 bd m * Φ m) :
     0 ≤ ∑ x ∈ legal G, charge x := by
@@ -137,7 +136,7 @@ theorem row_fee {A : R} {bd : List ℕ} {occ : ℕ → Option (Vertex R)} {l : L
   refine fee_of_frame F l
     (fun q hq => ⟨fun p hp => ⟨((hl q hq).1 p hp).1, ((hl q hq).1 p hp).2.1⟩, fun s hs => ?_⟩)
     (fun q hq p hp v h1 h2 => ((hl q hq).1 p hp).2.2 (hinj _ _ v h1 h2)) (singleton_nonempty A)
-    (by rwa [card_singleton]) hsmall hle charge 1 one_pos (free1 bd) Φ (fun x y hx => ?_) hch ?_
+    (by simp) (by rwa [card_singleton]) hst charge 1 one_pos (free1 bd) Φ (fun x y hx => ?_) hch ?_
   · refine le_trans ((hl q hq).2 s hs) (le_of_eq ?_)
     rw [slotL, card_image_of_injective _ fun a b => L.lab_cancel]
   · unfold Delete.ext free1
@@ -277,8 +276,7 @@ theorem Good.feeMask_two (h : L.Good) {A : R} (h2 : qtype G A = 2) {x : Choice R
     bit2_actM x (by omega) (by omega)]
   simp only [e3, w1, w2, a0, a1]
 
-theorem Good.fee_two (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) {A : R} (h2 : qtype G A = 2) : 0 ≤ ∑ x ∈ legal G,
+theorem Good.fee_two (h : L.Good) (hst : Stable G) {A : R} (h2 : qtype G A = 2) : 0 ≤ ∑ x ∈ legal G,
       L.fee x A := by
   obtain ⟨d1, d2⟩ := h.d_two' h2
   have i1 : 1 ∈ L.dix A := by simp [L.dix_two h2]
@@ -293,7 +291,7 @@ theorem Good.fee_two (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card 
   have hr : role G A < 3 := Nat.lt_succ_of_le (h.role_le A h2)
   refine L.row_fee (bd := bd2) (occ := L.occ2 A) (l := fees2 (role G A)) (A := A) ?_
     (by decide) ?_ ?_ ?_
-    (fees2_ok _ hr) hR hsmall hle _ (fun m => pFee (role G A) (rec2 m)) (fun z hz => ?_)
+    (fees2_ok _ hr) hR hst _ (fun m => pFee (role G A) (rec2 m)) (fun z hz => ?_)
       (fees2_fin _ hr)
   · intro s v hs
     show s < 6
@@ -402,9 +400,8 @@ theorem Good.feeMask_three (h : L.Good) {A : R} (h3 : qtype G A = 3) {x : Choice
     bit2_actM x (by omega) (by omega), eh]
   simp only [e3]
 
-theorem Good.fee_three (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) {A : R} (h3 : qtype G A = 3) : 0 ≤ ∑ x ∈ legal G,
-      L.fee x A := by
+theorem Good.fee_three (h : L.Good) (hst : Stable G) {A : R} (h3 : qtype G A = 3) :
+    0 ≤ ∑ x ∈ legal G, L.fee x A := by
   have hi : ∀ s < 3, s + 1 ∈ L.dix A := by rw [L.dix_three h3]; decide
   have hd : ∀ s < 3, ∀ a, G.adj (L.d A (s + 1)) (L.lab A a) ↔ a ≠ 3 ∧ a.val ≠ s := fun s hs a => by
     rw [h.d_three A h3 _ (hi s hs) a]
@@ -415,7 +412,7 @@ theorem Good.fee_three (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.car
     simpa using card_lt_univ_of_notMem this
   have hro : role G A = 3 := ite_eq_left h3
   refine L.row_fee (bd := bd3) (occ := L.occ3 A) (l := fees3) (A := A) ?_ (by decide) ?_ ?_ ?_
-    fees3_ok hR hsmall hle _ (fun m => pFee 3 (rec3 m)) (fun z hz => ?_) fees3_fin
+    fees3_ok hR hst _ (fun m => pFee 3 (rec3 m)) (fun z hz => ?_) fees3_fin
   · intro s v hs
     show s < 5
     rcases occ3_spec hs with ⟨e, -⟩ | ⟨-, -, e⟩ <;> omega
@@ -463,13 +460,12 @@ theorem Good.fee_three (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.car
     rfl
 
 /-- **The field `fee`.** -/
-theorem Good.fee (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) : ∀ A ∈ hubs L, 0 ≤ ∑ x ∈ legal G, L.fee x A := by
+theorem Good.fee (h : L.Good) (hst : Stable G) : ∀ A ∈ hubs L, 0 ≤ ∑ x ∈ legal G, L.fee x A := by
   intro A hA
   rcases h.qtype_cases A with h0 | h2 | h3
   · exact absurd h0 (mem_filter.mp hA).2
-  · exact h.fee_two hsmall hle h2
-  · exact h.fee_three hsmall hle h3
+  · exact h.fee_two hst h2
+  · exact h.fee_three hst h3
 
 end Layout
 end DegreeTwo.Entropy

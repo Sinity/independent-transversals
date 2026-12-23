@@ -4,10 +4,10 @@ Author: Sinity
 Code (Lean sources, lean-clear-sets/, lean-few-rows/, lean-free-rows/, lean-three-rows/, lean-union/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
-The papers (paper/independent-transversals.tex, paper/degree-two-transversals.tex,
+The papers (paper/independent-transversals.tex, paper/degree-two-or-seven-rows.tex,
 paper/union-transversals.tex, paper/clear-rows.tex and their PDF files,
+paper/degree-two-transversals.pdf, paper/up-to-seven-rows.pdf,
 paper/rows-without-conflicts.pdf, paper/sets-of-rows.pdf),
-the note (paper/up-to-seven-rows.tex, paper/up-to-seven-rows.pdf),
 the figure paper/ring.svg and the prose in computations/*/README.md and other
 Markdown files outside lean-union/ are licensed under the Creative Commons Attribution 4.0
 International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.

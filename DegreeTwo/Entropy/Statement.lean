@@ -9,48 +9,36 @@ public import DegreeTwo.SmallOrders
 # The entropy argument: its statement, and the general form of the deletion fees
 
 `LargeStrict` is what the entropy argument has to prove: a graph with at least thirteen rows that
-satisfies the reductions has *more* than `2 ^ (n + 1)` transversals, if the bound holds for fewer
-rows. It does not mention smallest counterexamples, so it also covers the equality case.
-`mainBound_of_largeStrict` derives `MainBound` from it.
+satisfies the reductions and is `Stable` has at least `(1 + 2 ^ (-13)) * 2 ^ (n + 1)` transversals.
+Smallest counterexamples are stable, and so are the graphs in the proofs of the equality case and of
+the gap above the rings. `mainBound_of_largeStrict` derives `MainBound` from it.
 
-`sum_charge_nonneg` is the only place where the bound for fewer rows is used. It needs
-`count G ≤ 2 ^ (n + 1)`, not the strict inequality.
+`sum_charge_nonneg` is the only place where stability is used.
 -/
 
 noncomputable section
 open Classical Finset
 namespace DegreeTwo.Entropy
-open DegreeTwo.Delete
+open DegreeTwo.Delete DegreeTwo.Equality
 
 /-- **The goal of the entropy argument.** -/
 def LargeStrict : Prop :=
-  ∀ (R : Type) [Fintype R] (G : Graph R), 13 ≤ Fintype.card R →
-    (∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m) → Reduced G →
-    2 ^ (Fintype.card R + 1) < count G
+  ∀ (R : Type) [Fintype R] (G : Graph R), 13 ≤ Fintype.card R → Stable G → Reduced G → ¬ Near G
 
 theorem mainBound_of_largeStrict (h : LargeStrict) : MainBound :=
-  mainBound_of_large fun R _ G hmin hred hn => (h R G hn hmin hred).le
+  mainBound_of_large fun R _ G hmin hred hn => by
+    by_contra hG
+    have hN : count G ≤ 2 ^ (Fintype.card R + 1) := (not_le.mp hG).le
+    exact h R G hn (stable_of_bound hmin hN) hred (near_of_le hN)
 
 variable {R : Type} [Fintype R] {G : Graph R}
 
-/-- Deleting the rows `D` and rewiring in any of the ways `M i` loses at most a factor `2 ^ |D|`, if
-`G` has at most `2 ^ (n + 1)` transversals. -/
+/-- Stability for a family of moves. -/
 theorem card_mul_count_le {ι : Type} [Fintype ι] {D : Finset R} (M : ι → Move G D)
-    (hD0 : D.Nonempty) (hD : D.card < Fintype.card R)
-    (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) :
+    (hD0 : D.Nonempty) (hD2 : D.card ≤ 2) (hD : D.card < Fintype.card R) (hst : Stable G) :
     Fintype.card ι * count G ≤ 2 ^ D.card * ∑ i, count (rewire (M i)) := by
-  have hpos := hD0.card_pos
-  have hc : Fintype.card ↥(Dᶜ) = Fintype.card R - D.card := by
-    rw [Fintype.card_coe, card_compl]
-  have hi : ∀ i, count G ≤ 2 ^ D.card * count (rewire (M i)) := fun i => by
-    have h1 : 2 ^ (Fintype.card ↥(Dᶜ) + 1) ≤ count (rewire (M i)) :=
-      hsmall _ (by omega) (by omega) _ (rewire (M i)) rfl
-    calc count G ≤ 2 ^ (Fintype.card R + 1) := hle
-      _ = 2 ^ D.card * 2 ^ (Fintype.card ↥(Dᶜ) + 1) := by rw [← pow_add]; congr 1; omega
-      _ ≤ _ := Nat.mul_le_mul_left _ h1
   rw [mul_sum, ← smul_eq_mul, ← card_univ, ← sum_const]
-  exact sum_le_sum fun i _ => hi i
+  exact sum_le_sum fun i _ => hst D hD0 hD2 hD (M i)
 
 /-- Sums over the legal assignments, by outside choices. -/
 theorem sum_legal_eq (D : Finset R) (f : Choice R → ℤ) :
@@ -68,9 +56,8 @@ least a multiple of `2 ^ |D| · (number
 of moves that keep the choice legal) - (number of moves) · (number of
 completions)`, then the total charge is nonnegative. -/
 theorem sum_charge_nonneg {ι : Type} [Fintype ι] {D : Finset R} (M : ι → Move G D)
-    (hD0 : D.Nonempty) (hD : D.card < Fintype.card R)
-    (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) (charge : Choice R → ℤ) (κ : ℕ)
+    (hD0 : D.Nonempty) (hD2 : D.card ≤ 2) (hD : D.card < Fintype.card R) (hst : Stable G)
+    (charge : Choice R → ℤ) (κ : ℕ)
     (h : ∀ x : Choice ↥(Dᶜ), OutLegal G D x →
       (κ : ℤ) * (2 ^ D.card * ((univ.filter fun i => Legal (rewire (M i)) x).card : ℤ) -
         Fintype.card ι * ext G D x) ≤
@@ -98,7 +85,7 @@ theorem sum_charge_nonneg {ι : Type} [Fintype ι] {D : Finset R} (M : ι → Mo
   refine le_trans ?_ (sum_le_sum fun x _ => hx x)
   rw [← mul_sum, sum_sub_distrib, ← mul_sum, ← mul_sum]
   refine mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr ?_)
-  have key := card_mul_count_le M hD0 hD hsmall hle
+  have key := card_mul_count_le M hD0 hD2 hD hst
   have e1 : ∑ i, count (rewire (M i)) = ∑ x,
       (univ.filter fun i => Legal (rewire (M i)) x).card := by
     simp only [card_filter]

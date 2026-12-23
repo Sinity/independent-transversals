@@ -390,8 +390,8 @@ theorem Sep.ext_eq (h : L.Sep A B) {x : Choice ↥(({A, B} : Finset R)ᶜ)} (hx 
 
 end
 
-theorem Good.cycFee_row (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) {A : R} (h2 : qtype G A = 2) (h1 : role G A = 1) :
+theorem Good.cycFee_row (h : L.Good) (hst : Stable G) {A : R} (h2 : qtype G A = 2)
+    (h1 : role G A = 1) :
     0 ≤ ∑ x ∈ legal G, L.cycFee x A := by
   have S := h.sep h2 h1
   have hok := feesC_ok
@@ -404,7 +404,7 @@ theorem Good.cycFee_row (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.ca
   refine fee_of_frame S.frame feesC
     (fun q hq => ⟨fun p hp => ⟨((hok q hq).1 p hp).1, ((hok q hq).1 p hp).2.1⟩,
       fun s hs => ((hok q hq).2 s hs).trans (slotC_card S.ne hs)⟩)
-    (fun q hq p hp v e1 e2 => ?_) ⟨A, mem_insert_self _ _⟩ hD hsmall hle _ 8 (by decide) freeC
+    (fun q hq p hp v e1 e2 => ?_) ⟨A, mem_insert_self _ _⟩ card_le_two hD hst _ 8 (by decide) freeC
     (fun m => pCycCost (recC m) - pCyc (recC m)) (fun x y hx => S.ext_eq hx y) (fun z hz => ?_)
       (fun m hm => ?_)
   · obtain ⟨-, -, n1, n2, n3⟩ := (hok q hq).1 p hp
@@ -434,13 +434,12 @@ theorem Good.cycFee_row (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.ca
     exact feesC_fin m hm
 
 /-- **The field `cycFee`.** -/
-theorem Good.cycFee (h : L.Good) (hsmall : ∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m)
-    (hle : count G ≤ 2 ^ (Fintype.card R + 1)) : ∀ v, 0 ≤ ∑ x ∈ legal G, L.bridgeFee x v := by
+theorem Good.cycFee (h : L.Good) (hst : Stable G) : ∀ v, 0 ≤ ∑ x ∈ legal G, L.bridgeFee x v := by
   intro v
   unfold bridgeFee
   rw [sum_comm]
   exact sum_nonneg fun A hA =>
-    h.cycFee_row hsmall hle (mem_filter.mp hA).2.1 (mem_filter.mp hA).2.2.1
+    h.cycFee_row hst (mem_filter.mp hA).2.1 (mem_filter.mp hA).2.2.1
 
 end Layout
 end DegreeTwo.Entropy

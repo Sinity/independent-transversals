@@ -9,8 +9,8 @@ public import Mathlib.GroupTheory.Perm.Support.Basic
 /-!
 # One deleted row
 
-`ring_of_delete`: if the graph left after deleting one row lies inside a ring on the other rows
-and `G` has at most `2 ^ (n + 1)` independent transversals, then `G` is a ring.
+`ring_of_delete_lt`: if the graph left after deleting one row lies inside a ring on the other rows
+and `G` has fewer than `2 ^ (n + 1) + 2 ^ (n - 5)` independent transversals, then `G` is a ring.
 -/
 
 noncomputable section
@@ -177,21 +177,29 @@ theorem two_mul_le (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x 
   have h2 := hit_sum (G := G) hu
   omega
 
-/-- If `G` has at most twice as many transversals as `C`, no other choice extends. -/
-theorem free_empty (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x y) (hu : Uniform C)
-    (hN : count G ≤ 2 * count C) {x : Choice ↥(({r} : Finset R)ᶜ)} (hx : ¬ Legal C x)
-    {c : Label} : ¬ Legal G (ins r x c) := by
-  intro hc
-  have h1 := two_mul_le hsub hu
-  have h2 : 0 < (free G r x).card := Finset.card_pos.mpr ⟨c, by simp [free, hc]⟩
-  have h3 := Finset.sum_le_sum_of_subset (f := fun x => (free G r x).card)
-    (Finset.subset_univ (insert x (Finset.univ.filter (fun x => Legal C x))))
-  rw [Finset.sum_insert (by simp [hx]), ← count_split] at h3
+/-- A box of transversals of `G` off `C`, all with the label `c` in `r`, counts on top of these. -/
+theorem box_le (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x y) (hu : Uniform C)
+    {c : Label} {S : ↥(({r} : Finset R)ᶜ) → Finset Label}
+    (hS : ∀ x, (∀ j, x j ∈ S j) → ¬ Legal C x ∧ Legal G (ins r x c)) :
+    2 * count C + ∏ j, (S j).card ≤ count G := by
+  obtain ⟨P, hP⟩ : ∃ P : Finset (Choice ↥(({r} : Finset R)ᶜ)), P = Fintype.piFinset S := ⟨_, rfl⟩
+  have hmem : ∀ x ∈ P, ¬ Legal C x ∧ Legal G (ins r x c) := fun x hx =>
+    hS x (Fintype.mem_piFinset.mp (hP ▸ hx))
+  have hdisj : Disjoint (Finset.univ.filter fun x => Legal C x) P :=
+    Finset.disjoint_left.mpr fun x h1 h2 => (hmem x h2).1 (Finset.mem_filter.mp h1).2
+  have h1 : P.card ≤ ∑ x ∈ P, (free G r x).card := by
+    rw [Finset.card_eq_sum_ones]
+    exact Finset.sum_le_sum fun x hx => Finset.card_pos.mpr ⟨c, by simp [free, (hmem x hx).2]⟩
+  have h2 := Finset.sum_le_sum_of_subset (f := fun x => (free G r x).card)
+    (Finset.subset_univ ((Finset.univ.filter fun x => Legal C x) ∪ P))
+  rw [Finset.sum_union hdisj, ← count_split] at h2
+  rw [← Fintype.card_piFinset, ← hP]
+  have h3 := two_mul_le hsub hu
   omega
 
 /-- `r` has a neighbour. -/
 theorem exists_nbr (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x y)
-    (hC : 0 < count C) (hN : count G ≤ 2 * count C) :
+    (hN : count G < 4 * count C) :
     ∃ (c : Label) (v : Vertex ↥(({r} : Finset R)ᶜ)), G.adj (r, c) (includeV v) := by
   by_contra hc
   push Not at hc
@@ -219,9 +227,56 @@ theorem ring_ne {S : Type} {C : Graph S} {σ : Equiv.Perm S} {p : S → (Label �
   have := (ha i i ((p i).symm (true, 0)) ((p i).symm (false, 0))).mpr (.inl ⟨h, by simp, by simp⟩)
   exact C.cross this rfl
 
-/-- What the count gives: no transversal of `G` off the ring. -/
+/-- What the count gives: only small boxes of transversals of `G` lie off the ring. -/
 def Tight (G : Graph R) (C : Graph ↥(({r} : Finset R)ᶜ)) : Prop :=
-  ∀ x, ¬ Legal C x → ∀ c, ¬ Legal G (ins r x c)
+  ∀ (c : Label) (S : ↥(({r} : Finset R)ᶜ) → Finset Label),
+    (∀ x, (∀ j, x j ∈ S j) → ¬ Legal C x ∧ Legal G (ins r x c)) →
+    ∏ j, (S j).card < 2 ^ (Fintype.card R - 5)
+
+/-- A box with one label in each of two rows, and in every other row a label of a given direction
+that is not adjacent to `c`: there are two of these, except in the rows of the at most two
+neighbours of `c`. -/
+theorem le_box (c : Label) (d : ↥(({r} : Finset R)ᶜ) → Bool) (i k : ↥(({r} : Finset R)ᶜ))
+    {S : ↥(({r} : Finset R)ᶜ) → Finset Label} (h1 : ∀ j, (S j).Nonempty)
+    (h2 : ∀ j, j ≠ i → j ≠ k → ∀ e, (p j e).1 = d j → ¬ G.adj (r, c) (includeV (j, e)) → e ∈ S j) :
+    2 ^ (Fintype.card R - 5) ≤ ∏ j, (S j).card := by
+  let N : Finset (Vertex ↥(({r} : Finset R)ᶜ)) :=
+    Finset.univ.filter fun v => G.adj (r, c) (includeV v)
+  have hN : N.card ≤ 2 := by
+    have := split_cap G ({r} : Finset R) (r, c)
+    have e : N.card = contacts G ({r} : Finset R)ᶜ (r, c) := by
+      rw [contacts, ← Finset.card_filter]
+    omega
+  let B : Finset ↥(({r} : Finset R)ᶜ) := {i, k} ∪ N.image Prod.fst
+  have hB : B.card ≤ 4 := by
+    have a1 : B.card ≤ _ := Finset.card_union_le {i, k} (N.image Prod.fst)
+    have a2 : ({i, k} : Finset ↥(({r} : Finset R)ᶜ)).card ≤ 2 := Finset.card_le_two
+    have a3 : (N.image Prod.fst).card ≤ N.card := Finset.card_image_le
+    omega
+  have hcard : Fintype.card R - 5 ≤ Bᶜ.card := by
+    rw [Finset.card_compl, Fintype.card_coe, Finset.card_compl, Finset.card_singleton]
+    omega
+  calc 2 ^ (Fintype.card R - 5) ≤ 2 ^ Bᶜ.card := Nat.pow_le_pow_right two_pos hcard
+    _ = ∏ _j ∈ Bᶜ, 2 := by rw [Finset.prod_const]
+    _ ≤ ∏ j ∈ Bᶜ, (S j).card := by
+      refine Finset.prod_le_prod fun j hj => ?_
+      simp only [B, N, Finset.mem_compl, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+        Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_exists,
+        not_and] at hj
+      obtain ⟨⟨h3, h4⟩, h5⟩ := hj
+      have hmem : ∀ ε, (p j).symm (d j, ε) ∈ S j := fun ε =>
+        h2 j h3 h4 _ (by simp) fun e => h5 _ e rfl
+      have hne : (p j).symm (d j, 0) ≠ (p j).symm (d j, 1) := fun h => by
+        have := (p j).symm.injective h
+        simp at this
+      rw [← Finset.card_pair hne]
+      refine Finset.card_le_card fun e he => ?_
+      rcases Finset.mem_insert.mp he with rfl | he
+      · exact hmem 0
+      · exact Finset.mem_singleton.mp he ▸ hmem 1
+    _ ≤ ∏ j, (S j).card :=
+      Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
+        fun j _ _ => Finset.card_pos.mpr (h1 j)
 
 /-- Both ends of a missing ring edge together meet every label of `r`. -/
 theorem missing_cover (ha : RingAdj C σ p)
@@ -274,23 +329,28 @@ theorem missing_cover (ha : RingAdj C σ p)
       have := (p j0).symm.injective (congrArg Prod.snd h)
       simp at this
   obtain ⟨d, hdi, hds, hdu, hde⟩ := hd
-  have hx : ∃ x : Choice ↥(({r} : Finset R)ᶜ), x i = a ∧ x (σ i) = b ∧
-      ∀ j, (p j (x j)).1 = d j ∧ ¬ G.adj (r, c) (includeV (j, x j)) := by
-    have hch : ∀ j, ∃ e, (j = i → e = a) ∧ (j = σ i → e = b) ∧
-        (p j e).1 = d j ∧ ¬ G.adj (r, c) (includeV (j, e)) := by
-      intro j
-      by_cases h1 : j = i
-      · subst h1
-        exact ⟨a, fun _ => rfl, fun h => (hii h.symm).elim, by rw [hpa, hdi], hca⟩
-      by_cases h2 : j = σ i
-      · subst h2
-        exact ⟨b, fun h => (hii h).elim, fun _ => rfl, by rw [hpb, hds], hcb⟩
-      obtain ⟨e, he⟩ := hde j h1 h2
-      exact ⟨e, fun h => (h1 h).elim, fun h => (h2 h).elim, he⟩
-    choose x hx using hch
-    exact ⟨x, (hx i).1 rfl, (hx (σ i)).2.1 rfl, fun j => (hx j).2.2⟩
-  obtain ⟨x, hxi, hxs, hxj⟩ := hx
-  refine hT x ?_ c (legal_ins ?_ fun j => (hxj j).2)
+  -- the choices in these directions that contain the missing edge and avoid the neighbours of `c`
+  let S : ↥(({r} : Finset R)ᶜ) → Finset Label := fun j => Finset.univ.filter fun e =>
+    (j = i → e = a) ∧ (j = σ i → e = b) ∧ (p j e).1 = d j ∧ ¬ G.adj (r, c) (includeV (j, e))
+  have hS1 : ∀ j, (S j).Nonempty := by
+    intro j
+    by_cases h1 : j = i
+    · subst h1
+      exact ⟨a, by simp [S, hii.symm, hpa, hdi, hca]⟩
+    by_cases h2 : j = σ i
+    · subst h2
+      exact ⟨b, by simp [S, hii, hpb, hds, hcb]⟩
+    obtain ⟨e, he⟩ := hde j h1 h2
+    exact ⟨e, by simp [S, h1, h2, he]⟩
+  refine (le_box (G := G) (p := p) c d i (σ i) hS1 fun j h1 h2 e h3 h4 => by
+    simp [S, h1, h2, h3, h4]).not_gt (hT c S fun x hx => ?_)
+  have hx' : ∀ j, (j = i → x j = a) ∧ (j = σ i → x j = b) ∧
+      (p j (x j)).1 = d j ∧ ¬ G.adj (r, c) (includeV (j, x j)) :=
+    fun j => (Finset.mem_filter.mp (hx j)).2
+  have hxi := (hx' i).1 rfl
+  have hxs := (hx' (σ i)).2.1 rfl
+  have hxj := fun j => (hx' j).2.2
+  refine ⟨?_, legal_ins ?_ fun j => (hxj j).2⟩
   · intro hl
     apply hl i (σ i)
     rw [ha, hxi, hxs]
@@ -629,24 +689,34 @@ theorem ring_of_link (hσ : Cyclic σ) (ha : RingAdj C σ p)
         · exact key _ _ _ _ h1 h2 h3
         · exact G.symm (key _ _ _ _ h1 h2 h3)
 
-/-- **One deleted row.** If `G - r` lies in a ring on the other rows and `G` has at most
-`2 ^ (n + 1)` independent transversals, then `G` is a ring. -/
-theorem ring_of_delete (hσ : Cyclic σ) (ha : RingAdj C σ p) (o : ↥(({r} : Finset R)ᶜ))
+/-- **One deleted row.** If `G - r` lies in a ring on the other rows and `G` has fewer than
+`2 ^ (n + 1) + 2 ^ (n - 5)` independent transversals, then `G` is a ring. -/
+theorem ring_of_delete_lt (hσ : Cyclic σ) (ha : RingAdj C σ p) (o : ↥(({r} : Finset R)ᶜ))
     (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x y)
-    (hN : count G ≤ 2 ^ (Fintype.card R + 1)) : Ring G := by
+    (hN : count G < 2 ^ (Fintype.card R + 1) + 2 ^ (Fintype.card R - 5)) : Ring G := by
   have hc := ring_count hσ ha o
   have hcard : Fintype.card ↥(({r} : Finset R)ᶜ) + 1 = Fintype.card R := by
     have h0 : 0 < Fintype.card R := Fintype.card_pos_iff.mpr ⟨r⟩
     rw [Fintype.card_coe, Finset.card_compl, Finset.card_singleton]
     omega
-  have hN' : count G ≤ 2 * count C := by
+  have hN' : count G < 2 * count C + 2 ^ (Fintype.card R - 5) := by
     rw [hc, hcard]
     rw [pow_succ] at hN
     omega
-  have hT : Tight G C := fun x hx c => free_empty hsub (ring_uniform hσ ha) hN' hx
-  obtain ⟨i, U, h1, h2, h3⟩ := missing_link ha hsub hT
-    (exists_nbr hsub (by rw [hc]; positivity) hN')
+  have h5 : 2 ^ (Fintype.card R - 5) ≤ count C := by
+    rw [hc, hcard]
+    exact Nat.pow_le_pow_right two_pos (Nat.sub_le _ _)
+  have hT : Tight G C := fun c S hS => by
+    have := box_le hsub (ring_uniform hσ ha) hS
+    omega
+  obtain ⟨i, U, h1, h2, h3⟩ := missing_link ha hsub hT (exists_nbr hsub (by omega))
   exact ring_of_link hσ ha hsub hT h1 h2 h3
+
+/-- `ring_of_delete_lt` for a graph that attains the bound. -/
+theorem ring_of_delete (hσ : Cyclic σ) (ha : RingAdj C σ p) (o : ↥(({r} : Finset R)ᶜ))
+    (hsub : ∀ x y, G.adj (includeV x) (includeV y) → C.adj x y)
+    (hN : count G ≤ 2 ^ (Fintype.card R + 1)) : Ring G :=
+  ring_of_delete_lt hσ ha o hsub (hN.trans_lt (Nat.lt_add_of_pos_right (by positivity)))
 
 end Equality
 end DegreeTwo

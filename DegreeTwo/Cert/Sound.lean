@@ -332,12 +332,12 @@ lemma countC_le_ext (h : Realizes G D B rows f) {x : Choice ↥(Dᶜ)} (hx : Out
           rw [h.idx_eq hj]
     _ ≤ _ := Finset.card_image_le
 
-/-- **Soundness of the checker.** Each weighted move of an accepted certificate
-gives a rewired graph on the remaining rows, and
+/-- **Soundness of the checker.** Each weighted move of an accepted certificate, a list of pairs of
+indices, gives a rewired graph on the remaining rows, and
 `2^k · Σ w_i N(G_i) ≤ W · N(G)`. -/
 theorem sound (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ}
     {mm : List (ℕ × List ℕ)} {W : ℕ} (hc : check B mv opts mm W = true) :
-    ∃ M : Fin mv.length → Move G D,
+    ∃ M : Fin mv.length → Move G D, (∀ i, (M i).add = addRel f (mv.get i).2) ∧
       2 ^ B.k * ∑ i, (mv.get i).1 * count (rewire (M i)) ≤ W * count G := by
   obtain ⟨hopts, hmm, hW, -, hwf, hbud, hok⟩ := check_spec hc
   subst hopts hmm
@@ -351,7 +351,7 @@ theorem sound (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ}
     obtain ⟨h1, h2⟩ := hbud _ (List.get_mem _ _)
     exact ⟨h1, fun j hj => h2 j (List.mem_range.mpr hj)⟩
   let M : Fin mv.length → Move G D := fun i => move h hwf (mv.get i).2 (hbud' i).2
-  refine ⟨M, ?_⟩
+  refine ⟨M, fun _ => rfl, ?_⟩
   have hsum : ∑ i : Fin mv.length, (mv.get i).1 = W := by rw [hW, sum_get_fst]
   have hh : ∀ x : Choice ↥(Dᶜ), OutLegal G D x →
       2 ^ D.card * ∑ i, (if Legal (rewire (M i)) x then (mv.get i).1 else 0)
@@ -401,7 +401,7 @@ theorem sound (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ}
 theorem bound_of_cert (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ}
     {mm : List (ℕ × List ℕ)} {W : ℕ} (hc : check B mv opts mm W = true)
     (hs : ∀ G' : Graph ↥(Dᶜ), Bound G') : Bound G := by
-  obtain ⟨M, hM⟩ := sound h hc
+  obtain ⟨M, -, hM⟩ := sound h hc
   obtain ⟨-, -, hW, hWpos, -, -, -⟩ := check_spec hc
   have hsum : ∑ i : Fin mv.length, (mv.get i).1 = W := by rw [hW, sum_get_fst]
   have hk : B.k ≤ Fintype.card R := by

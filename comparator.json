@@ -10,6 +10,7 @@
     "DegreeTwo.ring_sharp",
     "DegreeTwo.bound",
     "DegreeTwo.sharp_iff_ring",
+    "DegreeTwo.gap",
     "DegreeTwo.catalogue",
     "DegreeTwo.listColouring_lower",
     "DegreeTwo.listColouring_gt",

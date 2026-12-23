@@ -24,12 +24,12 @@ classification:
   arxiv: ["math.CO"]
   msc2020: ["05C69", "05C35", "05C30", "05D15", "68V05", "68V20"]
 sources:
-  - title: "Counting independent transversals of up to seven rows"
+  - title: "Counting independent transversals: maximum degree two, or at most seven rows"
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06302"
-    note: "Theorem 1 of the note, also in paper/up-to-seven-rows.pdf."
+    note: "Theorem 1.2 of version 4, also in paper/degree-two-or-seven-rows.pdf."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -61,7 +61,7 @@ related_formalizations:
       and has the case of equality.
 status:
   scope: >-
-    Theorem 1 of the note for n = 4, 5, 6, 7 and every d: the bound and the
+    Theorem 1.2 of the paper for n = 4, 5, 6, 7 and every d: the bound and the
     case of equality, for labels and for weights. The 16 theorems are listed in
     comparator.json and stated in FewRowsChallenge.lean.
   sorry_count: 0
@@ -74,7 +74,7 @@ automation:
       framework: "Claude Code"
       tool_setup: >-
         Coordinated agents found the certificates and wrote the programs, the
-        Lean proofs and the note. Lean checked the proofs.
+        Lean proofs and the paper. Lean checked the proofs.
   notes: "Sinity directed the project."
 fidelity:
   divergences: >-

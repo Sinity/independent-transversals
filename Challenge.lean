@@ -253,6 +253,12 @@ theorem bound [Nonempty R] (G : Graph R) : Bound G := by
 theorem sharp_iff_ring (G : Graph R) (h3 : 3 ≤ Fintype.card R) : Sharp G ↔ Ring G := by
   sorry
 
+/-- **The gap above the ring.** With at least three rows, a graph other than a ring has at least
+`(1 + 2 ^ (-13)) * 2 ^ (n + 1)` independent transversals. -/
+theorem gap (G : Graph R) (h3 : 3 ≤ Fintype.card R) (hG : ¬ Ring G) :
+    (2 ^ 13 + 1) * 2 ^ (Fintype.card R + 1) ≤ 2 ^ 13 * count G := by
+  sorry
+
 open OMA.S_independent_transversals_count_at_twice_maximum_degree in
 /-- The Left to Solve statement at `d = 2`. -/
 theorem catalogue (n : ℕ) (hn : 1 ≤ n) (G : SimpleGraph (Fin n × Fin (2 * 2)))

@@ -13,6 +13,7 @@ For a graph on `n ≥ 1` rows of four labels in which every label has at most tw
 
 * `bound`: there are at least `2 ^ (n + 1)` independent transversals;
 * `sharp_iff_ring`: for `n ≥ 3` there are exactly `2 ^ (n + 1)` if and only if the graph is a ring;
+* `gap`: for `n ≥ 3` every other graph has at least `(1 + 2 ^ (-13)) * 2 ^ (n + 1)`;
 * `catalogue`: the same bound in the terms of the Left to Solve statement;
 * `degreeTwoBound`: the same bound for simple graphs, counting only neighbours in other rows;
 * `listColouring_lower`, `listColouring_gt`: the consequences for list colourings.
@@ -31,6 +32,12 @@ theorem bound [Nonempty R] (G : Graph R) : Bound G := mainBound _ Fintype.card_p
 /-- **Equality.** With at least three rows the minimum is attained exactly by the rings. -/
 theorem sharp_iff_ring (G : Graph R) (h3 : 3 ≤ Fintype.card R) : Sharp G ↔ Ring G :=
   sharp_iff_ring_of_large Entropy.largeStrict G h3
+
+/-- **The gap above the ring.** With at least three rows, a graph other than a ring has at least
+`(1 + 2 ^ (-13)) * 2 ^ (n + 1)` independent transversals. -/
+theorem gap (G : Graph R) (h3 : 3 ≤ Fintype.card R) (hG : ¬ Ring G) :
+    (2 ^ 13 + 1) * 2 ^ (Fintype.card R + 1) ≤ 2 ^ 13 * count G :=
+  not_lt.mp fun h => hG (gapAt_of_large Entropy.largeStrict _ h3 R G rfl h)
 
 /-- The Left to Solve statement at `d = 2`. -/
 theorem catalogue (n : ℕ) (hn : 1 ≤ n) (G : SimpleGraph (Fin n × Fin (2 * 2)))

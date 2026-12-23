@@ -83,8 +83,10 @@ theorem Big.relabel {G : Graph R} (h : Big G) (π : R → Equiv.Perm Label) : Bi
 theorem Crit.relabel {G : Graph R} (h : Crit G) (π : R → Equiv.Perm Label) :
     Crit (G.relabel π) where
   bound := h.bound
-  kind := h.kind.imp (fun h hb => h ((bound_relabel G π).mp hb))
-    fun ⟨h1, h2, h3⟩ => ⟨by rw [count_relabel]; exact h1, fun hr => h2 (ring_of_relabel hr), h3⟩
+  kind := h.kind.imp (fun h hb => h ((bound_relabel G π).mp hb)) <| Or.imp
+    (fun ⟨h1, h2, h3⟩ => ⟨by rw [count_relabel]; exact h1, fun hr => h2 (ring_of_relabel hr), h3⟩)
+    fun ⟨h1, h2, h3⟩ => ⟨by unfold Equality.Near; rw [count_relabel]; exact h1,
+      fun hr => h2 (ring_of_relabel hr), h3⟩
 
 theorem BigCrit.relabel {G : Graph R} (h : BigCrit G) (π : R → Equiv.Perm Label) :
     BigCrit (G.relabel π) := ⟨h.toCrit.relabel π, h.big.relabel π⟩
