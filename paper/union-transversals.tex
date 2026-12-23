@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 2}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 3}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:8]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -179,14 +179,14 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $r$ labels, with conflicts between some labels of different rows, and choose one label from every row without a conflict. Haxell's theorem gives such a choice if every label has at most $r/2$ conflicts. We assume less: any two
-labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for three, four and five rows, with the case of equality. Three rows and the bound for four are verified in Lean, the rest by exact computation. Also in Lean is an entropy form of the conjecture for two rows and for any number of equal rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$.\par}
+labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for three, four and five rows, with the case of equality. Three rows and the bound for four are verified in Lean, the rest by exact computation. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too.\par}
 
 \stitle{1}{The conjecture}
 
 There are $n$ groups of $r$ pupils. We want one pupil from each group, no two from the same school class. If every class has at most $r$ pupils in the $n$ groups together, this is always possible, and there are at least $r^n\,n!/n^n$ ways to do it. This is a form of van der Waerden's bound
 for permanents (Section~2).
 
-Now let the conflicts be arbitrary. We call the groups \emph{rows} and their members \emph{labels}. Conflicts are pairs of labels from different rows, and $N(x)$ is the set of labels in conflict with $x$. An \emph{independent transversal} consists of one label from every row, no two in conflict. In the example, $N(x)\cup N(y)$
+Now let the conflicts be arbitrary. We call the groups \emph{rows} and their members \emph{labels}, and assume $r\ge1$ throughout. Conflicts are pairs of labels from different rows, and $N(x)$ is the set of labels in conflict with $x$. An \emph{independent transversal} consists of one label from every row, no two in conflict. In the example, $N(x)\cup N(y)$
 is the whole class of $x$ and $y$ whenever these are in conflict.
 
 \lead{Union condition.} \emph{$|N(x)\cup N(y)|\le r$ for every two labels $x,y$ in conflict.}
@@ -231,13 +231,14 @@ the same for $n=2$ & Section~2 & \SH\\
 the same for $n=3$, with the case of equality & Thm.~1.2 & \SL\\
 the same for $n=4$ & Thm.~1.2 & \SL\\
 equality for $n=4$; the bound and equality for $n=5$ & Thm.~1.2 & \SC\\
-the same if all conflicts lie inside pieces of at most $r$ labels; a corollary of Gurvits's theorem & Thm.~2.1 & \SH\\
-at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SH\\
-at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SH\\
-$(c'r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows, with $c'$ depending on $\varepsilon$ & Thm.~5.4 & \SH\\
-a random independent transversal that is uniform in every row & Thm.~6.1 & \SH\\
-rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & Thms.~6.2, 6.3 & \SH\\
+the same if all conflicts lie inside pieces of at most $r$ labels; a corollary of Gurvits's theorem & Thm.~2.1 & \SL\\
+at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
+at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
+$(c'r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows, with $c'$ depending on $\varepsilon$ & Thm.~5.4 & \SL\\
+a random independent transversal that is uniform in every row & Thm.~6.1 & \SL\\
+rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & Thms.~6.2, 6.3 & \SL\\
 an entropy form of the conjecture (Question~8.5) for equal rows and for $n=2$ & Thms.~7.1, 7.2 & \SL\\
+the bound $n!/n^n$ for random vertices of a graph with claw-free components, if all rows have the same distribution inside each component & Thm.~7.3 & \SH\\
 at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Section~8 & open\\
 \bottomrule
 \end{tabular}
@@ -258,23 +259,21 @@ One case of the conjecture is easy. If every label has at most $r/n$ conflicts \
 \lead{Two rows.} Here the bound is $\frac12$. Let $e$ be the probability of a conflict. For $x,y$ in conflict, $N(x)$ and $N(y)$ lie in different rows, so $m(N(x))+m(N(y))\le1$. The average of $m(N(x))+m(N(y))$ over the conflicts, weighted by probability, is $\frac1e\sum_x m(\{x\})\,m(N(x))^2$, summed over both rows. By Cauchy--Schwarz the
 sum is at least $2e^2$. So $2e\le1$.
 
-\wthm{2.1} Let the labels be divided into pieces of weight at most~$1$, each spread over the rows in any way, such that conflicts occur only inside pieces. Then the probability of no conflict is at least $n!/n^n$.\upr
+\thm{2.1}{factorial_div_pow_le_sum_no_conflict} Let the labels be divided into pieces of weight at most~$1$, each spread over the rows in any way, such that conflicts occur only inside pieces. Then the probability of no conflict is at least $n!/n^n$.\upr
 
-\pf Adding conflicts lowers the probability, so let any two labels of the same piece in different rows be in conflict. Let $a_{ij}$ be the weight of piece $j$ in row $i$. The row sums are $1$, the column sums $c_j$ are at most $1$, and $\sum_jc_j=n$. The probability $p$ of no conflict is the sum of $\prod_ia_{i,j_i}$ over all choices of $n$ different pieces $j_1,\dots,j_n$.
+\pf Adding conflicts lowers the probability, so let any two labels of the same piece in different rows be in conflict. Let there be $k$ pieces, and let $a_{ij}$ be the weight of piece $j$ in row $i$. The row sums are $1$, and the column sums are at most $1$. Let $L_j(x)=\sum_ia_{ij}x_i$ and $Q=e_n(L_1,\dots,L_k)$, where $e_n$ is the elementary symmetric polynomial of degree~$n$. The probability $p$ of no conflict is the sum of $\prod_ia_{i,j_i}$ over all choices of $n$ different pieces $j_1,\dots,j_n$. So $p$ is the coefficient of $x_1\cdots x_n$ in~$Q$.
 
-Since $0\le c_j\le1$ and $\sum c_j=n$, the Schur--Horn theorem gives an orthogonal projection of rank $n$ with diagonal $(c_j)$. In other words, there are unit vectors $v_j\in\mathbf R^n$ with $\sum_jc_jv_jv_j^{\mathsf T}=I$. Put $A_i=\sum_ja_{ij}v_jv_j^{\mathsf T}$. These matrices are positive semidefinite, have trace~$1$ and add up to $I$. Gurvits \cite{Gu} proved, as conjectured by Bapat, that
-the mixed discriminant $D(A_1,\dots,A_n)=\partial^n\det(\sum t_iA_i)/\partial t_1\cdots\partial t_n$ of such matrices is at least $n!/n^n$. Expanding,
-\[
-D(A_1,\dots,A_n)=\sum_{j_1,\dots,j_n}\Bigl(\prod_i a_{i,j_i}\Bigr)\det(v_{j_1},\dots,v_{j_n})^2 .
-\]
-The determinant vanishes if a piece is repeated, and by Hadamard's inequality its square is at most $1$. So $p\ge D\ge n!/n^n$.\pmark
+\emph{Capacity.} We show $Q(x)\ge x_1\cdots x_n$ for all $x>0$. Fix $x$ and regard $Q$ as a function of the matrix $(a_{ij})$, on the polytope of all nonnegative matrices with row sums $1$ and column sums at most~$1$. The function $e_n^{1/n}$ is concave for nonnegative arguments \cite[Theorem~2]{MaL}, and the $L_j$ are linear in the matrix. So $Q^{1/n}$ is concave and is smallest at a vertex of the polytope. The vertices are the matrices of zeros and ones in which the ones lie in different columns. There the $L_j$ are $x_1,\dots,x_n$ and zeros, and $Q=x_1\cdots x_n$.
 
-If there are exactly $n$ pieces, the matrix $(a_{ij})$ is doubly stochastic and $p$ is its permanent. The theorem is then van der Waerden's conjecture, proved by Egorychev and Falikman (see \cite{Gu}). So Conjecture~1.1 contains it. The proof above does not extend to general conflicts, because it needs labels in conflict to have the same vector.
+\emph{Stability.} The polynomial $\prod_j(t+L_j(x))$ has no zero at which all variables have positive imaginary part. Such a polynomial is called stable, and its coefficients with respect to $t$ are again stable or zero. One of them is~$Q$. Gurvits \cite[Corollary~2.5]{GuS} proved that in a stable homogeneous polynomial of degree $n$ in $x_1,\dots,x_n$, with nonnegative coefficients and with $Q(x)\ge x_1\cdots x_n$ for all $x>0$, the coefficient of $x_1\cdots x_n$ is at least $n!/n^n$.\pmark
+
+If there are exactly $n$ pieces, the matrix $(a_{ij})$ is doubly stochastic and $p$ is its permanent. The theorem is then van der Waerden's conjecture, proved by Egorychev and Falikman (see \cite{GuS}). So Conjecture~1.1 contains it.
+
+\emph{What is missing for other conflicts.} Let $Q(x)$ be the sum of $\prod_{v\in S}m(v)x_{i(v)}$ over all sets $S$ of $n$ labels without conflicts, where $i(v)$ is the row of $v$; several labels of $S$ may lie in one row. The coefficient of $x_1\cdots x_n$ is again the probability of no conflict. Under the union condition a label together with its conflicts has weight at most~$1$, so Theorem~7.1 below gives $Q(x)\ge x_1\cdots x_n$ in every case. But $Q$ need not be stable, not even for disjoint cliques, since labels of one clique in the same row do not exclude each other here, as they do in the proof above. For example, two rows of four labels and two classes, each with two labels in every row, give $Q=\frac18(3x_1^2+4x_1x_2+3x_2^2)$. If only the weight of a label together with its conflicts is bounded by $1$, the bound is false: take a cycle of six labels of weight $\frac13$, alternately in two rows. Then $Q=\frac13(x_1^2+x_1x_2+x_2^2)$, and the probability is $\frac13<\frac12$.
 
 \lead{Independence is needed.} Choose four bits $X_1,\dots,X_4$ uniformly among those with odd sum, and let $X_1=X_2$ and $X_3=X_4$ be the conflicts. Any three of the bits are independent, every label has conflicts of weight $\frac12$, and the union condition holds. But exactly one of the two conflicts always occurs. So a proof for $n\ge4$ has to use more than the independence of any three rows.
 
-\lead{Search for counterexamples.} We looked for small counts by simulated annealing, with exact counting, from starts of several kinds (cliques, rings, Latin squares, mixtures). There were $37$ runs with $3\le n\le6$. None went below the conjecture, and every run ended in a disjoint union of cliques, that is, in the case of Theorem~2.1. For three labels in each row, the least counts found were $6,9,12,17$ for $n=3,4,5,6$, with the bounds $6$, $7.6$, $9.3$, $11.3$. For $r=n$ the bound was reached.
-The rows are few and short, and the search was not exhaustive for any size. The results suggest that disjoint cliques give the minimum for every $n$ and $r$. The table of values is in the README of the programs (Appendix~A).
+\lead{Search for counterexamples.} In $37$ runs of simulated annealing with exact counting, for $3\le n\le6$ and from starts of several kinds, no count went below the conjecture, and every run ended in a disjoint union of cliques, that is, in the case of Theorem~2.1. For three labels in each row the least counts found were $6,9,12,17$ for $n=3,4,5,6$, with the bounds $6$, $7.6$, $9.3$, $11.3$. The search was not exhaustive for any size. The table of values is in the README of the programs (Appendix~A).
 
 \stitle{3}{Three, four and five rows}
 
@@ -329,8 +328,7 @@ If $b+c\ge\frac12$, this is at least $\frac1{16}(b-c)^2$. If $b+c<\frac12$, then
 Let $x,x'$ be labels of one row with a common neighbour $y$, and let $z\in N(x)$ lie in the third row. Then $y,z\in N(x)$, so $y$ and $z$ are in conflict. Hence $x',z\in N(y)$, and they are in conflict too. So $N(x)$ and $N(x')$ agree in the third row, and then, by the same argument with a common neighbour $z$, in the second.
 The conflict graph is therefore a disjoint union of complete tripartite graphs with weight $\frac13$ in every row, and there are three of them. For equal weights $1/r$ this is the statement of Theorem~1.2.\pmark
 
-\lead{Relation to triangle densities.} In the complementary graph, $p$ is the density of triangles in a tripartite graph. If $b=c$ for every label, the theorem is close to a result of Bondy, Shen, Thomass\'e and Thomassen \cite[Theorem~4]{BSTT}: a tripartite graph in which every vertex has equally many neighbours in the two other parts has a triangle if two of its densities add up to more than~$1$. A small change in their proof gives a triangle density of at least $q(2q-1)$,
-where $q$ is then the common density between two parts. This is $\frac29$ for $q=\frac23$, and the union condition with $b=c$ implies $q\ge\frac23$. What Steps~2 and~3 add is the control of the term $R$, that is, of labels with $b\ne c$. A bound $\frac23$ on the degrees alone, as in the extreme case, does not give $\frac29$: there are three rows of three labels with at most two conflicts at each label and only three independent transversals.
+\lead{Relation to triangle densities.} In the complementary graph, $p$ is the density of triangles in a tripartite graph. If $b=c$ for every label, the theorem is close to a result of Bondy, Shen, Thomass\'e and Thomassen \cite[Theorem~4]{BSTT}: a tripartite graph in which every vertex has equally many neighbours in the two other parts has a triangle if two of its densities add up to more than~$1$. A small change in their proof then gives $p\ge\frac29$. What Steps~2 and~3 add is the control of the term $R$, that is, of labels with $b\ne c$. A bound $\frac23$ on the degrees alone, as in the extreme case, does not give $\frac29$: there are three rows of three labels with at most two conflicts at each label and only three independent transversals.
 
 \subsection*{3.2\quad Four and five rows}
 
@@ -346,13 +344,11 @@ p-\frac{n!}{n^n}=\sum_s\mathbf E\bigl[\mathbf 1_{F_s}\,\varphi_s^{\mathsf T}Y_s\
 \entry{2.}{The $H_i$ are patterns of $n$ labels, and $x_i,y_i$ are two of these labels that are in conflict.}
 \entry{3.}{The $H'_j$ are patterns of $n+1$ labels.}
 
-All terms involve at most $n+1$ labels, since the quadratic forms multiply two conditional probabilities. For $n=4$ there are two roots. The first is a single label $x$ with two further labels, which gives $46$ patterns. The second consists of $x,x'$ from one row and $y$ from another, with $x',y$ in conflict and $x,y$ not. It has one further label and $22$ patterns. There are $86$ terms with a pattern $H_i$ and $119$ with a pattern $H'_j$.
-For $n=5$ there are three roots of two labels, with two further labels: the root labels lie in one row ($265$ patterns), or in two rows without a conflict ($236$), or in two rows and in conflict ($236$). There are $847$ terms with a pattern $H_i$ and $1{,}837$ with a pattern $H'_j$.
+All terms involve at most $n+1$ labels, since the quadratic forms multiply two conditional probabilities. For $n=4$ there are two roots and $86+119$ terms with patterns $H_i$ and $H'_j$; for $n=5$ there are three roots and $847+1{,}837$ terms.
 
 The $Y_s$ are positive semidefinite, and $c_i,c'_j>0$. So the union condition gives $p\ge n!/n^n$.
 
-\lead{How (3.2) is checked.} Expand every term into products of conflict indicators, average over the orders of the rows and compare the coefficients. There is one coefficient for each graph without isolated labels on at most $n+1$ labels in at most $n$ rows, up to renaming labels and rows and with the empty graph included: $116$ for $n=4$ and $1{,}518$ for $n=5$. The two sides of (3.2) agree at each of them. For $n=4$ a second program, written separately, evaluates both sides on random weighted graphs, until these graphs
-span the space in which both sides are linear. For $n=5$ the program that made the certificate solved (3.2) exactly, and the comparison of coefficients was written without its code. The signs are checked exactly too.
+\lead{How (3.2) is checked.} Expand every term into products of conflict indicators, average over the orders of the rows and compare the coefficients. There is one coefficient for each graph without isolated labels on at most $n+1$ labels in at most $n$ rows, up to renaming labels and rows and with the empty graph included: $116$ for $n=4$ and $1{,}518$ for $n=5$. The two sides of (3.2) agree at each of them. For $n=4$ a second program, written separately, evaluates both sides on random weighted graphs that span the space in which both sides are linear. For $n=5$ the comparison was written without the code that made the certificate. The signs are checked exactly too.
 
 \lead{Equality.} Let $p=n!/n^n$. Then every term of (3.2) vanishes. Two finite facts about the certificates are checked by computer. First, up to renaming labels and rows, the $H'_j$ are exactly the patterns of $n+1$ labels that do not occur in a disjoint union of cliques. A graph that is not such a union shows this on at most four labels, which we can repeat to get $n+1$. So the conflict graph is a disjoint union of cliques. Second, one of the $H_i$ consists of $n-1$ labels of one row, all in conflict with a label of another row. For $x,y$ in conflict this pattern occurs with $x$ drawn $n-1$ times.
 So $m(N(x)\cup N(y))=1$, and every clique that meets at least two rows has weight~$1$.
@@ -389,7 +385,7 @@ At $t=\frac1n$ the left side is $0$ and no term on the right is negative, so all
 
 The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$, as in both certificates. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~8.6.
 
-\lead{More rows.} For disjoint cliques (3.2) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, which they verified in Lean; a proof of Dittert's conjecture for all $n$ is announced in \cite{DDSWY}. For $n=4,5$ it is enough to look at $n+1$ labels at a time. We do not know whether this is so for every $n$. Numerically, $n$ labels are not enough for $n=4$.
+\lead{More rows.} For disjoint cliques (3.2) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, which they verified in Lean; a proof of Dittert's conjecture for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$.
 
 \stitle{4}{The search}
 
@@ -439,7 +435,7 @@ They are covered and marked, and their number $q$ is at most $|B|+|A|\le2n$, bec
 
 \subsection*{5.2\quad A count at the exact threshold}
 
-\wthm{5.2} Assume the union condition. Let $0<c\le1$ and $L=\log(1/c)$, and let $h$ be the number of rows that contain a label with more than $(1-c)r$ conflicts. Then the number of independent transversals is at least
+\thm{5.2}{union_condition} Assume the union condition. Let $0<c\le1$ and $L=\log(1/c)$, and let $h$ be the number of rows that contain a label with more than $(1-c)r$ conflicts. Then the number of independent transversals is at least
 \[
 \Bigl(\frac{c\,r}{50\,(7+2L)}\Bigr)^{n-h}\Bigl(\frac{c\,r}{3000\,n\,(1+\log n+L)}\Bigr)^{h}.
 \]
@@ -490,54 +486,65 @@ The sum over all $F$ is at least $\frac34\ge0.72^n$, and $36/0.72=50$. This give
 
 The first step of the proof alone gives a bound without any cap. It has the right power of $r$, but it loses a factor of about $n\log n$ in every row.
 
-\wthm{5.3} Under the union condition there are at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$ independent transversals.\upr
+\thm{5.3}{union_condition_no_cap} Under the union condition there are at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$ independent transversals.\upr
 \pf By (5.1) the palette $P_0$ contains an independent transversal with probability at least $0.98$, and it contains a given one with probability at most $(k_0/r)^n$.\pmark
 
 This says something only if $r$ is larger than about $12n\log n$. If we may leave a few rows empty, the loss disappears.
 
-\wthm{5.4} Assume the union condition. Let $0<\varepsilon\le1$ and $k=\frac{12}\varepsilon\bigl(1+\log\frac1\varepsilon\bigr)\le r$. Then there are at least $0.98\,(r/k)^{(1-\varepsilon)n}$ sets of labels without conflicts that have at most one label in every row and miss at most $\varepsilon n$ rows.\upr
+\thm{5.4}{union_condition_partial} Assume the union condition. Let $0<\varepsilon\le1$ and $k=\frac{12}\varepsilon\bigl(1+\log\frac1\varepsilon\bigr)\le r$. Then there are at least $0.98\,(r/k)^{(1-\varepsilon)n}$ sets of labels without conflicts that have at most one label in every row and miss at most $\varepsilon n$ rows.\upr
 \pf Run the vacant search with a palette of density $k$. If it stops with more than $\varepsilon n$ roots, more than $\varepsilon nr$ labels are not covered. This has probability at most $\exp(-k\varepsilon n+2n\log k+(1+\log4)n)\le e^{-4.6n}$. So with probability at least $0.98$ the palette contains a set of the required kind. It contains a given one with probability at most $(k/r)^{(1-\varepsilon)n}$, since $k\le r$.\pmark
 
 \subsection*{5.4\quad What follows from known tools}
 
-Parts of Theorem~5.2 with $h=0$ can also be obtained by \emph{halving}, if the constant $c'$ need not be explicit. Keep a random half of every row. By the Lov\'asz local lemma, one round with rows of $s$ labels keeps the conditions, with a small loss, with probability at least $e^{-n/s^2}$. Repeat this until the length $k$ of the rows is bounded in terms of $c$ or $\varepsilon$; all rounds together succeed with probability at least $e^{-n}$. Then use a theorem that gives one transversal in what is left.
-A fixed transversal survives with probability $(k/r)^n$, so there must be at least $(c'r)^n$ of them. This works in two cases:
-\entry{1.}{\emph{Unions with slack:} $|N(x)\cup N(y)|\le(1-\varepsilon)r$ for all $x,y$ in conflict. This includes at most $(1-c)r$ conflicts at each label with $c>\frac12$. One transversal exists by Section~4.}
-\entry{2.}{\emph{Locally sparse conflicts:} at most $(1-c)r$ conflicts at each label, and at most $\lambda r$ of them in any single row, where $\lambda>0$ depends on $c$. One transversal exists by a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}, without the union condition.}
-
+Parts of Theorem~5.2 with $h=0$ can also be obtained by \emph{halving}, if the constant $c'$ need not be explicit. Keep a random half of every row, and repeat this until the length of the rows is bounded. By the Lov\'asz local lemma the conditions persist, with a small loss, in all rounds together with probability at least $e^{-n}$. Then use a theorem that gives one transversal in what is left. This works in two cases: if $|N(x)\cup N(y)|\le(1-\varepsilon)r$ for all conflicts, by Section~4; or if every label has at most $(1-c)r$ conflicts and at most $\lambda r$ of them in any single row, where $\lambda>0$ depends on $c$, by a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}. If the final length is $k$, a fixed transversal survives with probability $(k/r)^n$, so there must be at least $(c'r)^n$ of them.
 Without slack, random fluctuations destroy the union condition. We did not find the remaining case in the literature: $c\le\frac12$, unions of up to $r$ labels, and many labels in conflict with a fixed fraction of another row.
 
 \stitle{6}{Prescribed probabilities}
 
-If every label has at most $r/2$ conflicts, some random independent transversal is uniform in every row. This is a theorem of Aharoni, Berger and Ziv \cite[Theorem~5.7]{ABZ}. We extend it to the union condition, with weights and with rows of any sizes. A \emph{partial transversal} is a set of labels without conflicts that has at most one label in every row. For weights $p$ write $p(A)=\sum_{v\in A}p(v)$.
+If every label has at most $r/2$ conflicts, some random independent transversal is uniform in every row. This is a theorem of Aharoni, Berger and Ziv (\cite{ABZ}, Theorem~5.7 of the preprint). We extend it to the union condition, with weights and with rows of any sizes. A \emph{partial transversal} is a set of labels without conflicts that has at most one label in every row. For a function $p$ on the labels write $p(A)=\sum_{v\in A}p(v)$. We first state what we need from Section~4.
 
-\wthm{6.1} Let $p\ge0$ be weights on the labels with sum at most $1$ in every row, and let $p(N(x)\cup N(y))\le1$ for all $x,y$ in conflict with $p(x),p(y)>0$. Then there is a random partial transversal that contains every label $v$ with probability exactly $p(v)$. If all rows have sum $1$, it is an independent transversal. In particular, under the union condition there is a random independent transversal that is uniform in every row.\upr
+\lead{Search lemma.} \emph{Let $\mathcal R$ be a set of rows, and let $W$ be a set of labels that meets every row of $\mathcal R$ but contains no independent transversal of $\mathcal R$. Let $Z\subseteq W$ be a partial transversal with labels in rows of $\mathcal R$ only. Then there are a partial transversal $X\subseteq W$ with a label in every row that $Z$ meets, a nonempty set $Y\subseteq X$ and, for every $y\in Y$, a label $a(y)\in W$ in a row of $\mathcal R$ and in conflict with $y$, such that every label of $W$ in the rows of $Y$ is in conflict with some $y\in Y$ or some $a(y)$.}
 
-\pf A row is used with probability the sum of its weights, and for the last sentence we take $p=1/r$. So only the first needs a proof. Delete the labels with $p=0$; this changes neither the hypothesis nor the conclusion. For a function $w\ge0$ on the labels let $w(M)$ be its sum over $M$, let $\nu(w)$ be the largest value $w(M)$ of a partial transversal, and let $p\cdot w=\sum_vp(v)w(v)$. Suppose that $p$ is not a convex combination of partial transversals. Subsets of partial transversals are partial transversals. So some $w\ge0$ separates $p$ from them, and we can scale it such that $p\cdot w-\nu(w)\ge1$. Among all such $w$ choose one with $\nu(w)$ as small as possible. It exists, because $\nu(w)\ge\max w$, so that the $w$ with bounded $\nu(w)$ form a compact set. Let $V^+$ be the set of labels with $w>0$, and let $\mathcal O$ be the set of partial transversals $M\subseteq V^+$ with $w(M)=\nu(w)$. From now on all labels and neighbourhoods are taken in $V^+$, and only the rows that meet $V^+$ count.
+\pf Take only the rows of $\mathcal R$, mark the labels of $W$, and run the vacant search from $X=Z$, with the rows that $Z$ does not meet as roots. Rows that are not roots keep a label of $X$, and $X\subseteq W$. By Lemma~4.1, which needs neither the union condition nor equal rows, the search stops. A root remains, since $W$ contains no independent transversal of $\mathcal R$, and all labels of $W$ in the rows of $\mathcal S$ are covered. Let $Y$ be the set of labels of $X$ in the rows of $B$, and let $a(y)=a_i$ for $y$ in a row of $B_i$. A root contains a covered label of $W$, so there is a center, and $Y\ne\emptyset$.\pmark
 
-\emph{Step 1. There are no $c\ge0$ on $V^+$ and $k>0$ with $p\cdot c\le k$ and $c(M)\ge k$ for all $M\in\mathcal O$.} Otherwise let $w'=w-sc$ on $V^+$ and $w'=0$ elsewhere, with a small $s>0$. Then $p\cdot w'\ge p\cdot w-sk$. The members of $\mathcal O$ lose at least $sk$, and all other partial transversals in $V^+$ stay below $\nu(w)-sk$ if $s$ is small. So $\nu(w')\le\nu(w)-sk$. Hence $w'$ also satisfies $p\cdot w'-\nu(w')\ge1$, which contradicts the choice of $w$.
+\thm{6.1}{prescribed_partial, uniform} Let $p\ge0$ be weights on the labels with sum at most $1$ in every row, and let $p(N(x)\cup N(y))\le1$ for all $x,y$ in conflict with $p(x),p(y)>0$. Then there is a random partial transversal that contains every label $v$ with probability exactly $p(v)$. If all rows have sum $1$, it is an independent transversal. In particular, under the union condition there is a random independent transversal that is uniform in every row.\upr
 
-\emph{Step 2. The search.} Let $W$ be the set of labels at which $w$ is largest in their row. If $W$ contains an independent transversal of the rows, then every $M\in\mathcal O$ meets every row. This contradicts Step~1 with $c=1$ on one row, $c=0$ elsewhere and $k=1$. So run the vacant search with the labels of $W$ marked and all rows as roots. By Lemma~4.1, which needs neither the union condition nor equal rows, it stops with $\mathcal R\ne\emptyset$, and all labels of $W$ in the rows of $\mathcal S$ are covered. Let $T_i$ be the set of labels of $X$ in the rows of $B_i$, and let $Y=\bigcup_iT_i$. The labels of $Y$ lie in $W$, no two of them are in conflict, and there is one in each row of $B$.
-A root contains a covered label of $W$, so $Y\ne\emptyset$.
+\pf A row is used with probability the sum of its weights, and for the last sentence we take $p=1/r$. So only the first needs a proof.
 
-\emph{Step 3. The function $c$.} Let $c(v)=|N(v)\cap Y|$ if $v$ is in conflict with a label of $Y$. Let $c=1$ on the set $W_0$ of the other labels of $W$ in the rows of $B$, which contains $Y$, and $c=0$ elsewhere. Every label of $W_0$ is in conflict with a center and with no label of $Y$. In each $T_i$ single out one label~$t_i$. Then
+\emph{Step 1. The nearest point.} Among all random partial transversals take one, $S$, for which the probabilities $q(v)=\mathbf P(v\in S)$ minimise $\sum_v(p(v)-q(v))^2$. It exists by compactness. Let $w=p-q$ and suppose that $w\ne0$. Let $\mathcal O$ be the set of partial transversals $M$ for which $w(M)$ is largest.
+
+\emph{Every value of $S$ with positive probability is in $\mathcal O$.} For replace $S$ by a fixed $T$ with probability $s$. Then $q$ changes by $s(\mathbf 1_T-q)$ and the sum of squares by $-2s\bigl(w(T)-\sum_vq(v)w(v)\bigr)+O(s^2)$. So $w(T)\le\sum_vq(v)w(v)$, and the right side is the mean of $w(S)$.
+
+\emph{We have $w\ge0$.} If $q(v)=0$, then $w(v)=p(v)\ge0$. Otherwise $v$ lies in some $M\in\mathcal O$, and $M$ without $v$ is not heavier.
+
+\emph{Let $c\ge0$ be a function on the labels with $c(M)\ge k$ for all $M\in\mathcal O$. Then}
+\begin{equation}\tag{$\dagger$}
+\sum_vp(v)c(v)\ \ge\ k+\sum_vw(v)c(v),
+\end{equation}
+because $p=q+w$, and $\sum_vq(v)c(v)$ is the mean of $c(S)$.
+
+\emph{Step 2. The search.} Let $\mathcal R$ be the set of rows that contain a label with $w>0$, and let $W$ be the set of labels with $w>0$ at which $w$ is largest in their row. If $W$ contains an independent transversal of $\mathcal R$, then every $M\in\mathcal O$ meets every row of $\mathcal R$. For $c=1$ on one such row, $c=0$ elsewhere and $k=1$, ($\dagger$) then says that $p$ has sum more than $1$ in this row, a contradiction. So the search lemma applies, with $Z=\emptyset$, and gives $Y\subseteq W$ and the labels $a(y)$.
+
+\emph{Step 3. The function $c$.} Let $W_0$ be the set of labels of $W$ in the rows of $Y$ that are in conflict with no label of $Y$. It contains $Y$. Let $c=1$ on $W_0$ and $c(v)=|N(v)\cap Y|$ for all other labels. For every label $a$ among the $a(y)$ single out one $t_a\in Y$ with $a(t_a)=a$. Every label of $W_0$ is in conflict with some $a$ and not with $t_a$. Hence
 \[
-p\cdot c=\sum_{y\in Y}p(N(y))+p(W_0)\le\sum_i\Bigl(\,\sum_{t\in T_i\setminus t_i}p(N(t))+p\bigl(N(t_i)\cup N(a_i)\bigr)\Bigr)\le\sum_i|T_i|=|Y|,
+\sum_vp(v)c(v)=\sum_{y\in Y}p(N(y))+p(W_0)\le\sum_{y\in Y}p(N(y))+\sum_ap\bigl(N(a)\setminus N(t_a)\bigr)\le|Y|,
 \]
-since every $t\in T_i$ is in conflict with $a_i$.
+because $p(N(t_a)\cup N(a))\le1$, and $p(N(y))\le1$ for the other $y\in Y$. Here we used $p\ge w>0$ on~$W$.
 
-\emph{Step 4. Exchange.} Let $M\in\mathcal O$. Suppose that some $y\in Y\setminus M$ is in conflict with no label of $M$. Put $y$ into $M$, in place of the label $v$ of $M$ in its row. As $w(y)$ is the largest value in the row and $w(M)$ is maximal, $v$ exists and lies in $W$, and the new set is in $\mathcal O$. Since $c(v)\ge1=c(y)$, the value $c(M)$ does not increase. And $|M\cap Y|$ grows, because $v\notin Y$. So the exchanges come to an end. Then every $y\in Y$ lies in $M$ or is in conflict with a label of $M\setminus Y$, and $c(M)\ge|Y|$. So $c(M)\ge|Y|$ held at the start. With $k=|Y|$ this contradicts Step~1.\pmark
+\emph{Step 4. Exchange.} We show $c(M)\ge|Y|$ for all $M\in\mathcal O$. Suppose that some $y\in Y\setminus M$ is in conflict with no label of $M$. Put $y$ into $M$, in place of the label $v$ of $M$ in its row. As $w(y)>0$ is the largest value in the row and $w(M)$ is largest, $v$ exists and lies in $W$, and the new set is in $\mathcal O$. Since $c(v)\ge1=c(y)$, the value $c(M)$ does not increase. And $|M\cap Y|$ grows, because $v\notin Y$. So the exchanges come to an end. Then every $y\in Y\setminus M$ is in conflict with a label of $M$, and the labels of $M\cap Y$ lie in $W_0$. So $c(M)\ge|Y\setminus M|+|Y\cap M|=|Y|$, and this held at the start too.
 
-The proof is not constructive. For equal weights, a longer induction as in \cite{ABZ} is constructive; it is in the folder of the programs (Appendix~A).
+Now ($\dagger$) with $k=|Y|$ gives $\sum_vp(v)c(v)>|Y|$, since $w>0$ and $c=1$ on $Y\ne\emptyset$. This contradicts Step~3.\pmark
 
-If $p(N(x))\le\frac12$ for all $x$, the weighted form is again due to Aharoni, Berger and Ziv (\cite[Theorem~4.1]{ABZ}, see \cite[Theorem~21]{GHH}). Su \cite{Su1,Su2} also prescribes the probabilities of the labels, and bounds the probability of every single transversal from below. Su's theorems assume a bound with fixed slack on the conflicts at one label or at two labels in conflict, and that single labels, or the conflicts of a label in one row, have small weight. So they do not cover the union condition.
+The proof gives no efficient construction. For equal weights, a longer induction as in \cite{ABZ} is constructive; it is in the folder of the programs (Appendix~A).
 
-\lead{Rows of different sizes.} Now let the rows $V_1,\dots,V_n$ have any sizes, and assume
+If $p(N(x))\le\frac12$ for all $x$, the weighted form is again due to Aharoni, Berger and Ziv (\cite{ABZ}, Theorem~4.1 of the preprint; see \cite[Theorem~21]{GHH}, where it is cited as Theorem~10). Su \cite{Su1,Su2} also prescribes the probabilities of the labels, and bounds the probability of every single transversal from below. Su's theorems assume a bound with fixed slack on the conflicts at one label or at two labels in conflict, and that single labels, or the conflicts of a label in one row, have small weight. So they do not cover the union condition.
+
+\lead{Rows of different sizes.} Now let the rows $V_1,\dots,V_n$ be nonempty and of any sizes, and assume
 \begin{equation}\tag{6.1}
 |N(x)\cup N(y)|\le\min(|V_i|,|V_j|)\qquad\text{for all }x\in V_i,\ y\in V_j\text{ in conflict.}
 \end{equation}
 
-\wthm{6.2} Assume (6.1).
+\thm{6.2}{half, avoiding} Assume (6.1).
 
 (a) There is a random partial transversal that contains every label $v$ with probability exactly $1/(2|V_i|)$, where $V_i$ is the row of $v$.
 
@@ -548,7 +555,7 @@ If $p(N(x))\le\frac12$ for all $x$, the weighted form is again due to Aharoni, B
 (b) For a graph $H$ let $\eta(H)$ be the connectivity of its independence complex plus~$2$. It is $0$ if $H$ is empty and $\infty$ if $H$ has an isolated vertex. We use two theorems, both quoted from \cite[Theorems~7 and~13]{HW}. The topological Hall theorem says that there is an independent transversal if for every set $J$ of rows the graph on their labels has $\eta\ge|J|$. Meshulam's theorem says that $\eta(H)\ge\min\{\eta(H-e),\eta(H')+1\}$ for every edge $e=xy$, where $H'$ is $H$ without $N(x)\cup N(y)$. Remove the conflicts one by one, in the order of the smaller of their two row sizes, smallest first.
 When $xy$ is removed, let $m$ be this size. All labels that still have conflicts then lie in rows of size at least~$m$. So the present set $N(x)\cup N(y)$, which has at most $m$ labels, has $p(N(x)\cup N(y))\le1$. By induction on the number of conflicts, for all sets $Z$ of labels at once, the graph on $Z$ has $\eta\ge p(Z)$. Apply this to the labels outside $C$ in the rows of $J$. There $p(Z)>|J|-1$, so $\eta\ge|J|$, since $\eta$ is an integer or~$\infty$.\pmark
 
-\wthm{6.3} Assume (6.1). Let $b$ be the largest row size, and let every label in a row of fewer than $b$ labels have at most one conflict. Then there is a random independent transversal that is uniform in every row.\upr
+\thm{6.3}{small_rows} Assume (6.1). Let $b$ be the largest row size, and let every label in a row of fewer than $b$ labels have at most one conflict. Then there is a random independent transversal that is uniform in every row.\upr
 
 \stmt{COROLLARY 6.4} \emph{Let $k\in\{1,2\}$, and let every label of $V_i$ have at most $\min(k,|V_i|-k)$ conflicts, for every $i$. Then there is a random independent transversal that is uniform in every row.}
 
@@ -556,19 +563,15 @@ King \cite[version~1, Theorem~5]{Ki} announced this for all $k$, but withdrew it
 
 \emph{Proof of the corollary.} If $|V_i|>2k$, replace $V_i$ by a random set of $2k$ of its labels. This keeps the hypothesis, and uniform choices from the random sets are uniform in $V_i$. Rows of $k$ labels have no conflicts, and we can choose from them separately. The other rows have $k+1$ to $2k$ labels, so for $k\le2$ at most the sizes $k+1$ and $2k$ occur. In rows of $k+1$ labels every label has at most one conflict. If $|V_i|\le|V_j|$, then $|N(x)|+|N(y)|\le|V_i|-k+k$, which gives (6.1).\pmark
 
-\emph{Proof of Theorem 6.3.} Rows with one label have no conflicts by (6.1); drop them. Let $p(v)=1/|V_i|$ for $v\in V_i$, suppose that the theorem fails, and take $w$, $V^+$ and $W$ from the proof of Theorem~6.1. Neighbourhoods are again taken in $V^+$, and only rows that meet $V^+$ count, but the size of a row is still $|V_i|$. By Step~2 there, $W$ contains no independent transversal. Step~4 there works for every partial transversal $Y\subseteq W$, $Y\ne\emptyset$, with $c$ as in Step~3 and $W_0$ the set of labels of $W$ in the rows of $Y$ without conflicts with~$Y$. So we need such a $Y$ with $p\cdot c\le|Y|$.
+\emph{Proof of Theorem 6.3.} Rows with one label have no conflicts by (6.1); drop them. Let $p(v)=1/|V_i|$ for $v\in V_i$, suppose that the theorem fails, and take $w$, $\mathcal O$, $\mathcal R$ and $W$ from Steps 1 and~2 of the proof of Theorem~6.1. They use only that $p$ has sum at most $1$ in every row. Let $V^+$ be the set of labels with $w>0$. For a partial transversal $Y\subseteq W$, $Y\ne\emptyset$, define $W_0$ and $c$ as in Step~3, but with $c=0$ outside $V^+$. If $M\in\mathcal O$, then $M\cap V^+$ is also in $\mathcal O$ and has the same value of~$c$. Step~4 for sets $M\subseteq V^+$ stays inside $V^+$. So again $c(M)\ge|Y|$ on $\mathcal O$, and by ($\dagger$) it is enough to find such a $Y$ with $\sum_vp(v)c(v)\le|Y|$.
 
-\emph{Rows.} Call rows of fewer than $b$ labels small. If $W$ contains an independent transversal of the small rows, let $Q$ be a maximal set of rows that contains all small rows and has an independent transversal in $W$, and let $\rho\notin Q$ be another row. If not, let $Q$ be a maximal set of small rows with an independent transversal in $W$, and let $\rho\notin Q$ be another small row.
+\emph{Search.} Call rows of fewer than $b$ labels small. If $W$ contains no independent transversal of the small rows in $\mathcal R$, apply the search lemma to these rows in place of~$\mathcal R$, with $Z=\emptyset$. All $y$ and $a(y)$ then lie in small rows, so $N(y)\cup N(a(y))=\{a(y),y\}$ has weight at most~$1$, and the $Y$ of the lemma satisfies the inequality as in Step~3. Otherwise apply the lemma to $\mathcal R$, and let $Z$ be such a transversal. Let $Y_0\subseteq X$ be the set $Y$ that it gives.
 
-\emph{Search.} Consider an independent transversal $M\subseteq W$ of $Q$ and labels $a_1,\dots,a_h$ of $W$, $h\ge1$. The \emph{leaves} of $a_i$ are the labels of $M$ in conflict with it. Each $a_i$ must lie in $\rho$ or in the row of a leaf of an earlier $a_j$, and must not be in conflict with an earlier $a_j$ or its leaves. All $a_i$ with $i<h$ must have leaves. As $W$ has a label in $\rho$, there is such a choice with $h=1$. No two $a_i$ share a leaf, so there are finitely many choices. Take one for which the sequence of the numbers of leaves, continued by $\infty,\infty,\dots$, is lexicographically least.
+\emph{Closure.} Start with $Y=Y_0$. As long as a small row that contains no label of $Y$ has a label of $V^+$ in conflict with $Y$, add the label of $X$ in this row to $Y$. At the end $Y\subseteq X$ is a partial transversal.
 
-Then $a_h$ has a leaf. Otherwise, if $a_h$ lies in $\rho$, we can add it to $M$, and $Q$ was not maximal. If it lies in the row of a leaf $y$ of $a_j$, put $a_h$ into $M$ in place of $y$ and stop the sequence at $a_j$. The leaves of $a_1,\dots,a_{j-1}$ stay the same and $a_j$ loses one, so the sequence was not least. Moreover, every label of $W$ in $\rho$ and in the rows of the leaves is in conflict with some $a_i$ or with a leaf. Otherwise it could be $a_{h+1}$. Let $Y_0\ne\emptyset$ be the set of all leaves. Each $y\in Y_0$ is a leaf of exactly one $a(y)$. If $\rho$ is small, all $a_i$ and leaves lie in small rows, so $N(y)\cup N(a(y))=\{a(y),y\}$ has weight at most~$1$, and $Y=Y_0$ satisfies $p\cdot c\le|Y|$ as in Step~3 of Theorem~6.1.
-
-\emph{Closure.} Now let $Q$ contain all small rows. Start with $Y=Y_0$. As long as a small row that contains no label of $Y$ has a label in conflict with $Y$, add the label of $M$ in this row to $Y$. At the end $Y\subseteq M$ is a partial transversal.
-
-\emph{Count.} Let $c_s$ be the sum of $c$ over the labels in rows of at most $s$ labels, and $n_s$ the sum of the sizes of those rows of $Y$ that have at most $s$ labels. We show $c_s\le n_s$ for all $s\le b$. Let $s=b$. For $y\in Y_0$ we have $|N(y)\cup N(a(y))|\le n(y)$, the size of the row of $y$, by (6.1). A label of $W_0$ in the rows of $Y_0$ is in conflict with some $a_i$ and not with $Y$. Count it with one leaf of $a_i$, the same for all labels counted for $a_i$. As in Step~3 of Theorem~6.1, the labels of $Y_0$ and these labels contribute at most $\sum_{y\in Y_0}n(y)$ to $c_b$. A label $y$ added later has at most one conflict, and its row contains a label in conflict with $Y$, hence at most $n(y)-1$ labels of $W_0$. Together this is at most $n(y)$. Now let $s<b$. Labels in small rows have at most one conflict, so $c\le1$ there. By the closure, $c=0$ in small rows without a label of~$Y$. So $c_s\le n_s$. Finally, a label in a row of $m$ labels has weight $\frac1m=\frac1b+\sum_{m\le s<b}\bigl(\frac1s-\frac1{s+1}\bigr)$. Hence
+\emph{Count.} Let $c_s$ be the sum of $c$ over the labels in rows of at most $s$ labels, and $n_s$ the sum of the sizes of those rows of $Y$ that have at most $s$ labels. We show $c_s\le n_s$ for all $s\le b$. Let $s=b$. For $y\in Y_0$ we have $|N(y)\cup N(a(y))|\le n(y)$, the size of the row of $y$, by (6.1). A label of $W_0$ in the rows of $Y_0$ is in conflict with some $a(y)$, $y\in Y_0$, and not with $Y$. As in Step~3 of Theorem~6.1, the sums $|N(y)|$ for $y\in Y_0$ and these labels together contribute at most $\sum_{y\in Y_0}n(y)$ to $c_b$. A label $y$ added later has at most one conflict, and its row contains a label in conflict with $Y$, hence at most $n(y)-1$ labels of $W_0$. Together this is at most $n(y)$. Now let $s<b$. Labels in small rows have at most one conflict, so $c\le1$ there. By the closure, $c=0$ in small rows without a label of~$Y$. So $c_s\le n_s$. Finally, a label in a row of $m$ labels has weight $\frac1m=\frac1b+\sum_{m\le s<b}\bigl(\frac1s-\frac1{s+1}\bigr)$. Hence
 \[
-p\cdot c=\frac{c_b}b+\sum_{s<b}\Bigl(\frac1s-\frac1{s+1}\Bigr)c_s\le\frac{n_b}b+\sum_{s<b}\Bigl(\frac1s-\frac1{s+1}\Bigr)n_s=|Y|.\tag*{\textcolor{jade}{$\blacksquare$}}
+\sum_vp(v)c(v)=\frac{c_b}b+\sum_{s<b}\Bigl(\frac1s-\frac1{s+1}\Bigr)c_s\le\frac{n_b}b+\sum_{s<b}\Bigl(\frac1s-\frac1{s+1}\Bigr)n_s=|Y|.\tag*{\textcolor{jade}{$\blacksquare$}}
 \]
 
 \stitle{7}{Entropy}
@@ -619,7 +622,19 @@ $\mathbf E\rho_\varepsilon^2\le\mathbf E\rho_\varepsilon r=2\zeta/(1+\zeta)<2$. 
 
 Neither proof covers three different rows: the first averages over the rows, and the second uses that no entry of $Z$ off the diagonal is positive.
 
-\lead{Related results.} We found no source for Theorems~7.1 and~7.2. Lee and Seo \cite[Theorem~1.2]{LeS} bound the weighted number of independent sets of all sizes from below by the degrees. The entropic form of Tur\'an's theorem by Chao and Yu \cite[Theorem~1.2]{CY}, extended by Bruno and Vaccaro \cite[Lemma~12]{BrV}, bounds the entropy of a random edge from above.
+\lead{Claw-free components.} In the splitting form, Theorem~7.1 and the proof of Theorem~2.1 have a common extension. A graph is \emph{claw-free} if no vertex has three neighbours without edges between them.
+
+\wthm{7.3} Let $G$ be a graph with claw-free components $G_1,\dots,G_k$, and let $\nu_j$ be a probability distribution on the vertices of $G_j$. Choose $n$ vertices independently: the $i$-th lies in $G_j$ with probability $a_{ij}$ and then has the distribution $\nu_j$. For every vertex $v$ let the expected number of chosen vertices in $N[v]$ be at most~$1$. Then with probability at least $n!/n^n$ the $n$ vertices are different and no two are adjacent.\upr
+
+\pf Let $q_i(v)=a_{ij}\nu_j(v)$ for $v\in G_j$, $q=\sum_iq_i$ and $L_v(x)=\sum_iq_i(v)x_i$, and let $Q$ be the sum of $\prod_{v\in S}L_v$ over the independent sets $S$ of $n$ vertices. The probability in question is the coefficient of $x_1\cdots x_n$ in $Q$. By Theorem~7.1 and the inequality of the means,
+\[
+Q(x)\ \ge\prod_{v:\,q(v)>0}\Bigl(\sum_i\frac{q_i(v)}{q(v)}\,x_i\Bigr)^{q(v)}\ge\ \prod_v\prod_ix_i^{q_i(v)}=x_1\cdots x_n\qquad(x>0).
+\]
+For stability let $I_j(z)$ be the sum of $\prod_{v\in S}\nu_j(v)z$ over the independent sets $S$ of $G_j$. All zeros of $I_j$ are real, by a theorem of Chudnovsky and Seymour, which Engstr\"om \cite[Theorem~2.5]{En} extended to weights (another proof is in \cite[Theorem~3.5]{LR}). The coefficients are nonnegative and $I_j(0)=1$, so $I_j(z)=\prod_l(1+r_{jl}z)$ with $r_{jl}>0$. Now $L_v=\nu_j(v)z_j$ for $v\in G_j$, with $z_j=\sum_ia_{ij}x_i$. So $Q$, the part of degree $n$ of $\prod_jI_j(z_j)$, is $e_n$ of the linear forms $r_{jl}z_j$. The proof of Theorem~2.1 shows that it is stable, and gives the bound.\pmark
+
+For complete components this is Theorem~2.1, and for one component it is the case of equal rows for claw-free graphs. By the hexagon in Section~2 it fails if the distributions inside a component may differ.
+
+\lead{Related results.} We found no earlier statement of Theorems~7.1 to~7.3. Lee and Seo \cite[Theorem~1.1]{LeS} bound the weighted number of independent sets of all sizes from below by the degrees, with a separate weight for every vertex; Theorem~7.1 is of this kind for sets of one size. Theorem~7.3 with the weaker bound $e^{-n}$ follows from published results: replace every vertex by a clique, and combine the bound of Lee and Seo with \cite[Theorem~2.5]{En} and Gurvits's theorem on strongly log-concave functions \cite[Theorem~3.5]{GuL}.
 
 \stitle{8}{What is open}
 
@@ -659,8 +674,11 @@ We found no source for Conjecture~1.1 or for Theorems~1.2, 5.2 and~6.1. The last
 \parttitle{A}{Checks by computer}
 
 \lead{In Lean.} The \href{https://github.com/Sinity/independent-transversals}{repository} contains two projects for this paper, with Lean and Mathlib~4.37.1 \cite{ML}. In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-three-rows}{\lean{lean-three-rows}} the theorems \lean{three_rows} and \lean{three_weighted_rows} are the two forms of the bound for $n=3$. In the case of equality \lean{three_weighted_rows_equality} gives conflicts of weight $\frac13$ in each other row, and transitivity between different rows; the three classes follow directly.
-In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-union}{\lean{lean-union}} the theorems \lean{four_rows} and \lean{four_weighted_rows} are the two forms for $n=4$; Lean's kernel multiplies out the certificate behind (3.3) and compares the coefficients. Theorem~7.1 is \lean{capacity} and \lean{entropy}, with \lean{equal_rows_entropy} for $n$ equal rows, and Theorem~7.2 is \lean{two_rows}.
-All these theorems use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run. Not in Lean are five rows, equality for four rows, (3.3) itself, Lemma~3.1, and Sections~2, 4, 5 and~6.
+In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-union}{\lean{lean-union}} the theorems \lean{four_rows} and \lean{four_weighted_rows} are the two forms for $n=4$; Lean's kernel multiplies out the certificate behind (3.3) and compares the coefficients. The other theorems with the tag ``Lean'' are in the same project, under the names printed with them; Corollary~6.4 is \lean{few_conflicts}, and \lean{equal_rows_entropy} is the entropy form for $n$ equal rows.
+
+The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
+
+All these theorems use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run. Not in Lean are five rows, equality for four rows, (3.2) and (3.3) for all graphs, Lemma~3.1 and Theorem~7.3.
 
 \lead{Exact programs.} The case $n=5$, equality for $n=4$, and (3.3) rest on exact computations outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and the signs. For (3.2) a second program evaluates both sides on random graphs, and the two facts for the case of equality are checked separately. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
 
@@ -669,22 +687,25 @@ All these theorems use only the three standard axioms and are checked by Lean's 
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
 \bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
 \bibentry{BSTT}{A.~Bondy, J.~Shen, S.~Thomass\'e and C.~Thomassen, \href{https://doi.org/10.1007/s00493-006-0009-y}{\emph{Density conditions for triangles in multipartite graphs}}, Combinatorica \textbf{26} (2006), 121--131.}
-\bibentry{BrV}{R.~Bruno and U.~Vaccaro, \emph{The information bottleneck and the privacy funnel are NP-hard}, \href{https://arxiv.org/abs/2610.22272}{arXiv:2610.22272}, version 2, 2026.}
 \bibentry{BW}{BeiningWu, notes 2903030, 2903033 and 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}
 \bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
 \bibentry{CHL}{Y.~Chen, J.~He, A.~Lo, C.~Luo, J.~Ma and Y.~Zhao, \emph{Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree}, \href{https://arxiv.org/abs/2411.19773}{arXiv:2411.19773}, version 3, 2026.}
-\bibentry{CY}{T.-W.~Chao and H.-H.~H.~Yu, \emph{When entropy meets Tur\'an: new proofs and hypergraph Tur\'an results}, \href{https://arxiv.org/abs/2412.08075}{arXiv:2412.08075}, version 3, 2026.}
 \bibentry{DDSWY}{X.~Dai, W.~Deng, Y.~Shi, T.~Wu and Y.~Yang, \emph{A proof of the Dittert conjecture via boundary rigidity}, \href{https://arxiv.org/abs/2610.10545}{arXiv:2610.10545}, 2026.}
 \bibentry{EM}{P.~J.~Eberlein and G.~S.~Mudholkar, \href{https://doi.org/10.1016/S0021-9800(68)80015-8}{\emph{Some remarks on the van der Waerden conjecture}}, J.\ Combin.\ Theory \textbf{5} (1968), 386--396. Cited after J.~Dubois, \href{https://www.cambridge.org/core/journals/canadian-journal-of-mathematics/article/note-on-the-van-der-waerden-permanent-conjecture/085073F15054FB624A4AA010C0F7DC18}{Canad.\ J.\ Math.\ \textbf{26} (1974), 352--354}.}
+\bibentry{En}{A.~Engstr\"om, \href{https://web.archive.org/web/20170816162514/http://www.emis.de/journals/JIPAM/images/186_07_JIPAM/186_07.pdf}{\emph{Inequalities on well-distributed point sets on circles}}, J.\ Inequal.\ Pure Appl.\ Math.\ \textbf{8} (2007), no.~2, Art.~34.}
 \bibentry{GHH}{A.~Graf, D.~G.~Harris and P.~Haxell, \emph{Algorithms for weighted independent transversals and strong colouring}, \href{https://arxiv.org/abs/1907.00033}{arXiv:1907.00033}, version 8, 2021.}
 \bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
 \bibentry{Gu}{L.~Gurvits, \emph{Van der Waerden conjecture for mixed discriminants}, \href{https://arxiv.org/abs/math/0406420}{arXiv:math/0406420}, 2004.}
+\bibentry{GuL}{L.~Gurvits, \emph{On multivariate Newton-like inequalities}, \href{https://arxiv.org/abs/0812.3687}{arXiv:0812.3687}, version 3, 2009.}
+\bibentry{GuS}{L.~Gurvits, \href{https://doi.org/10.37236/790}{\emph{Van der Waerden/Schrijver--Valiant like conjectures and stable (aka hyperbolic) homogeneous polynomials: one theorem for all}}, Electron.\ J.\ Combin.\ \textbf{15} (2008), R66; \href{https://arxiv.org/abs/0711.3496}{arXiv:0711.3496}.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
 \bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
 \bibentry{Ki}{A.~D.~King, \emph{A stronger result on fractional strong colourings}, \href{https://arxiv.org/abs/1010.0032}{arXiv:1010.0032}, 2010; withdrawn.}
-\bibentry{LeS}{J.~Lee and J.~Seo, \emph{Antiferromagnetic models are clique-minimizing}, \href{https://arxiv.org/abs/2608.17920}{arXiv:2608.17920}, 2026.}
+\bibentry{LeS}{J.~Lee and J.~Seo, \emph{Lower bounds for multivariate independence polynomials and their generalisations}, \href{https://arxiv.org/abs/2602.02450}{arXiv:2602.02450}, version 2, 2026.}
+\bibentry{LR}{J.~Leake and N.~Ryder, \emph{Generalizations of the matching polynomial to the multivariate independence polynomial}, \href{https://arxiv.org/abs/1610.00805}{arXiv:1610.00805}, version 4, 2019.}
 \bibentry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{\emph{Independent transversals in locally sparse graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
 \bibentry{LXY}{J.~Li, B.~Xiong and Z.~Yang, \emph{A proof of the Dittert conjecture in dimension 4 via an exact constrained sum-of-squares certificate}, \href{https://arxiv.org/abs/2607.29191}{arXiv:2607.29191}, version 2, 2026.}
+\bibentry{MaL}{M.~Marcus and L.~Lopes, \href{https://doi.org/10.4153/CJM-1957-037-9}{\emph{Inequalities for symmetric functions and Hermitian matrices}}, Canad.\ J.\ Math.\ \textbf{9} (1957), 305--312.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, 2021.}
 \bibentry{Ra}{L.~Rabern, \emph{Coloring graphs with dense neighborhoods}, \href{https://arxiv.org/abs/1209.3646}{arXiv:1209.3646}, version 3, 2012.}
 \bibentry{Raz}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}

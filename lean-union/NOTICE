@@ -1,0 +1,20 @@
+Independent transversals under a union condition, in Lean
+Author: Sinity
+
+The whole project is licensed under the Apache License, Version 2.0. See LICENSE.
+
+Two files are modified copies from https://github.com/cslib-community/cslib-frontier, commit
+65d6879af7721b9698c5a9b3d7a00d3621b574c9, licensed under the Apache License, Version 2.0:
+
+- Gurvits/RealStable.lean, from CslibFrontier/Foundations/Algebra/Polynomial/RealStable.lean.
+  Copyright (c) 2026 Karn Seth.
+  Changes: imports and module comment; results that are not used here were left out.
+- Gurvits/Capacity.lean, from CslibFrontier/Foundations/Combinatorics/VanDerWaerden.lean.
+  Copyright (c) 2026 Samuel Schlesinger.
+  Changes: imports and module comment; three auxiliary theorems are public; the polynomial of a
+  matrix is shown to be real-stable for all nonnegative matrices without zero rows; the theorems on
+  doubly stochastic matrices were left out.
+
+The lemma permanent_submatrix_equiv in Gurvits/Permanent.lean is from
+CslibFrontier/Foundations/Data/Matrix/Permanent/Blocks.lean in the same repository.
+Copyright (c) 2026 Kenny Lau, Chris Hughes, Anne Baanen, Samuel Schlesinger.

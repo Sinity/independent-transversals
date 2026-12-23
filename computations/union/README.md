@@ -1,6 +1,6 @@
 # Independent transversals under a union condition
 
-Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The case *n* = 3 has a written proof and a proof in Lean ([`lean-three-rows`](../../lean-three-rows/)). The bound for *n* = 4 is also proved in Lean, from `four_rows_short_certificate.json` ([`lean-union`](../../lean-union/)). **The case *n* = 5 and the case of equality for *n* = 4 rest on the first two certificates below.** They are not verified in Lean.
+Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The case *n* = 3 has a written proof and a proof in Lean ([`lean-three-rows`](../../lean-three-rows/)). The bound for *n* = 4 is also proved in Lean, from `four_rows_short_certificate.json` ([`lean-union`](../../lean-union/)). **The case *n* = 5 and the case of equality for *n* = 4 rest on the first two certificates below.** They are not verified in Lean. Most of the results for all *n* are also proved in `lean-union`; its README lists them.
 
 ## The certificates
 
@@ -50,7 +50,7 @@ The programs in `tests` are not part of any proof. They run the steps of the wri
 
 | Command | Part of the paper | Arithmetic | The output must contain | Time |
 |---|---|---|---|---|
-| `python3 theorem_2_1.py` | Theorem 2.1 | floating point | `no violation` | 3 s |
+| `python3 theorem_2_1.py` | Theorem 2.1 and the capacity step in its proof | exact | `no violation` | 1 s |
 | `python3 three_rows.py 1` | Section 3.1 | exact | `all assertions hold` | 40 s |
 | `python3 search_stop.py 1` | Section 4, the search | exact | `no violation` | 50 s |
 | `python3 search_stop_fixed_labels.py 1 30` | Section 4, the search as it is used in Section 5 | exact | `all assertions held` | 30 s |
@@ -59,6 +59,7 @@ The programs in `tests` are not part of any proof. They run the steps of the wri
 | `python3 theorem_6_3.py 30 1` | Theorem 6.3, two row sizes | exact | no error; largest f(Y) at most 0 | 30 s |
 | `python3 theorem_6_3_direct.py` | Theorem 6.3, any row sizes | exact | `no violation` | 45 s |
 | `python3 section_7.py` | Theorems 7.1 and 7.2 | floating point | `no violation` | 25 s |
+| `python3 theorem_7_3.py` | Theorem 7.3 | exact | `no violation` | 15 s |
 | `python3 question_8_4.py` | Question 8.4, random graphs | floating point | `failures 0` twice | 90 s |
 | `python3 question_8_4_sat.py K 2 3 60 4,4,3/4,3,3` | Question 8.4, partial search | SAT solver | no `COUNTEREXAMPLE` | 3 s |
 | `python3 question_8_5.py 40` | Question 8.5, random graphs | floating point | `no violation` | 40 s |

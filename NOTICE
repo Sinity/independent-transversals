@@ -14,3 +14,6 @@ International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
 Catalogue.lean copies two definitions verbatim from the Left to Solve
 statement of the problem "Independent transversals: count at twice the
 maximum degree" (https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree).
+
+lean-union/Gurvits/ contains shortened copies of two files of cslib-frontier
+(https://github.com/cslib-community/cslib-frontier), Apache License 2.0; see lean-union/NOTICE.

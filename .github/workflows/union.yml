@@ -65,3 +65,4 @@ jobs:
           python3 theorem_6_3.py 20 1
           python3 theorem_6_3_direct.py | tee out.txt; grep -q "no violation" out.txt
           python3 section_7.py | tee out.txt; grep -q "no violation" out.txt
+          python3 theorem_7_3.py | tee out.txt; grep -q "no violation" out.txt
