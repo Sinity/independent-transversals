@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Avoiding conflicts up to load one half},pdfsubject={A lower bound for the probability that independent random variables have no pairwise conflict},pdfkeywords={local lemma, independent transversals, list colouring, rainbow matchings, counting, Lean}}
-\field{PROBABILITY AND COMBINATORICS}\version{Version 1}\paperdate{23 December 2026}
+\field{PROBABILITY AND COMBINATORICS}\version{Version 2}\paperdate{23 December 2026}
 \shorttitle{Avoiding conflicts up to load one half}
 \footlinks{\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:6]{Earlier results}\slashsep\hyperref[sec:7]{Lean}}
 \setlength{\bibwidth}{2.1em}
@@ -437,7 +437,7 @@ The proof gives more. If all lists $L(v)$ are nonempty and $\sum1/|L(w)|\le\frac
 
 The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le20$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2, a written proof in version~4]{1}. What Theorem~7 adds is an explicit constant.
 
-\thm{8}{rainbowMatchings_uniform, rainbowMatchings_two} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{D-1}{10}\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$.\upr
+\thm{8}{rainbowMatchings_uniform, rainbowMatchings_two} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{D-1}{10}\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex.\upr
 \pf Let $X_i$ be a random edge of colour $i$. Edges with a common vertex are in conflict. An edge meets at most $2(D-1)$ others, so its load is at most $\frac12$, and $4(D-1)/40=(D-1)/10$. For $D=2$ use~\cite{2} again.\pmark
 
 For the existence of one such matching $2D$ edges of each colour are enough, by a theorem of Aharoni, Berger and Meshulam \cite{13}, and $2D-1$ are not~\cite{14}. Theorem~8 asks for more edges and gives a number that grows exponentially when $D>11$ or $D=2$.
@@ -487,7 +487,7 @@ The others are stated in \lean{Check.lean} in the terms of Mathlib and depend on
 
 \textbf{Where the formal proof differs.} It follows Section~3, with a cruder bound for the variance.
 
-\textbf{How to reproduce it.} The repository \mbox{\href{https://github.com/Sinity/local-lemma-one-half}{github.com/Sinity/local-lemma-one-half}} contains the Lean files and this paper. \texttt{lake build} checks everything and prints the axioms. Comparator and independent proof checkers other than Lean's own kernel have not been run yet for this version. A short program, \lean{paper/figures.py}, draws the figures. It also checks the round table for $n\le12$, Proposition~6 for $m\le7$ and three cases of Proposition~3.
+\textbf{How to reproduce it.} The repository \mbox{\href{https://github.com/Sinity/local-lemma-one-half}{github.com/Sinity/local-lemma-one-half}} contains the Lean files and this paper. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. A short program, \lean{paper/figures.py}, draws the figures. It also checks the round table for $n\le12$, Proposition~6 for $m\le7$ and three cases of Proposition~3.
 
 \textbf{Sources.} We read \cite{3,4,7,8,9,14,16} for the statements quoted from them. We know \cite{5} and \cite{11} from~\cite{3}, \cite{6} from \cite[Theorem~21]{7}, \cite{10} from~\cite{8}, \cite{13} from~\cite{14} and \cite{15} from~\cite{3}. The conjecture of~\cite{12} is quoted in the form of~\cite{9}.
 

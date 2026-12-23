@@ -15,7 +15,10 @@ project:
     there are at least (d/20)^n proper colourings from the lists; and in a
     multigraph of maximum degree at most D >= 2 with n colours, each on at
     least 4(D-1) edges, there are at least ((D-1)/10)^n matchings with one edge
-    of each colour. The proof fills a table with independent samples, leaves a
+    of each colour. Loops are allowed: a loop counts once in the degree of its
+    vertex, and it may belong to a matching if no other edge of the matching
+    contains this vertex; without loops this is the usual notion of a matching.
+    The proof fills a table with independent samples, leaves a
     few positions of each row empty, and applies the counting theorem for
     independent transversals.
   authors: ["Sinity"]
@@ -38,9 +41,9 @@ sources:
   - title: "Counting independent transversals at twice the maximum degree"
     authors: ["Sinity"]
     type: paper
-    relationship: background
+    relationship: adapts
     id: "https://hexagonmath.org/2612.05701"
-    note: "Theorem 3.1 is the counting theorem for uniform distributions."
+    note: "Theorem 3.1 is the bound for uniform distributions. The proof here carries it over to all distributions and uses its Lean version, Transversals.uniform_count, directly."
   - title: "A note on vertex list colouring"
     authors: ["Penny E. Haxell"]
     type: paper
