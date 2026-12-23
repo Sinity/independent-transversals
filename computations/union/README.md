@@ -26,6 +26,7 @@ These commands check Theorem 3.2 and the examples of Proposition 3.4, which are 
 | `python3 five_rows_short_check.py five_rows_short_certificate.json` | the same for five rows, with 1,518 coefficients and the square of *D*(*x*) + *D*(*x′*) | `that differ 0` and `PROVED` | 5 s |
 | `python3 proposition_3_4.py` | Proposition 3.4: the analogue of (3.2) is false for *n* = 10 to 16 | `all inequalities are false` | 1 s |
 | `python3 route_example.py` | the example with 59,960 rows in Section 2, for which inequality (2.1) is false; this is not in Lean | `OK: p < 0.201` | 1 s |
+| `python3 hd3_check.py` | Theorem 3.6 for three rows: the 62 terms of [`hd3_certificate.json`](hd3_certificate.json), all coefficients, and the rank 94 for the case of equality; this is not in Lean | `RESULT: certificate verified` | 9 s |
 
 ## Who checked what
 
@@ -46,6 +47,7 @@ The programs in `tests` are not part of any proof. They run the steps of the wri
 | `python3 theorem_2_1.py` | Theorem 2.1 and the capacity step in its proof | exact | `no violation` | 1 s |
 | `python3 three_rows.py 1` | Section 3.1 | exact | `all assertions hold` | 40 s |
 | `python3 theorem_3_5.py` | Theorem 3.5, all identities and bounds in the proof | exact | `no violation` | 45 s |
+| `python3 test_steps.py` | Theorems 2.2 and 3.6 | floating point for 2.2, exact for 3.6 | no error; all printed quotients at least 1 | 6 s |
 | `python3 search_stop.py 1` | Section 4, the search | exact | `no violation` | 50 s |
 | `python3 search_stop_fixed_labels.py 1 30` | Section 4, the search as it is used in Section 5 | exact | `all assertions held` | 30 s |
 | `python3 section_6.py` | Theorems 6.1 and 6.2(b) | exact | `no violation` | 65 s |

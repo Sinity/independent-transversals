@@ -163,13 +163,14 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 10}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 11}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:9]{What is open}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\IT}{\operatorname{IT}}
 \newcommand{\PP}{\mathbf P}
 \newcommand{\SL}{\textcolor{jade}{\sffamily\bfseries Lean}}
+\newcommand{\SW}{\textcolor{clay}{\sffamily\bfseries Written}}
 \newcommand{\SC}{\textcolor{lacquer}{\sffamily\bfseries Computer}}
 \usetikzlibrary{patterns}
 \newcommand{\hand}{\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}}
@@ -178,7 +179,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $r$ labels, with conflicts between some labels of different rows, and choose one label from every row without a conflict. Haxell's theorem gives such a choice if every label has at most $r/2$ conflicts. We assume less: any two
-labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows, and from $13$ rows on with any constant. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too. So is the sharp bound for the mean number of rows without a conflict.\par}
+labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Sharper steps from two to three rows ($n\ge3$) and from three to four ($n\ge6$) have written proofs. So has the bound for disjoint cliques of any smaller weight, which is a case of a more general conjecture. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows, and from $13$ rows on with any constant. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too. So is the sharp bound for the mean number of rows without a conflict.\par}
 
 \stitle{1}{The conjecture}
 
@@ -219,7 +220,16 @@ Such classes give equality for every $n$: they satisfy the union condition, and 
 It is often convenient to give weights to the labels. Let every row be a finite set with positive weights of sum~$1$, and write $m(A)$ for the total weight of a set $A$ of labels, over all rows. The union condition becomes $m(N(x)\cup N(y))\le1$ for all $x,y$ in conflict. Choose one label from each row at random with these
 probabilities, independently. The conjecture then says that there is no conflict with probability at least $n!/n^n$. Equal weights $1/r$ give the first form. Conversely, the first form implies the second: for rational weights replace each label by several copies, and note that rational weights are dense among those allowed for a given graph.
 
-\subsection*{1.1\quad Results and their status}
+\subsection*{1.1\quad How strong is the condition?}
+
+If every label has at most $r/2$ conflicts, the union condition holds. It also holds if $|N(x)|+|N(y)|\le r$ for all conflicts. By itself it allows labels with up to $r-1$ conflicts, but no more: if $x$ and $y$ are in conflict, then $x$ lies in $N(y)$ and not in $N(x)$, so $|N(x)|\le r-1$.
+
+For at most $r/2$ conflicts per label, Buys, Kang and Ozeki conjectured $2(r/2)^n$ independent transversals (\cite{BKO}; in this form \cite[Conjecture~4]{CHKW}). Conjecture~1.1 does not imply this, since $n!/n^n<2^{1-n}$ for $n\ge3$. It has the weaker conclusion under the weaker hypothesis: a factor of about $r/e$ for each row in place of $r/2$. Its conjectured
+extreme case is a permanent, and for permanents strong tools exist. This is one reason to study it. For rows of $r=2d$ labels with at most $d$ conflicts at each label, the sharp bound $2d^n$ is proved for $n\le7$: in \cite{CHKW} for $n\le3$, in notes by BeiningWu \cite{BW} for $n=4,5$, and with a computer in \cite[Theorem~9.1]{AD} for $4\le n\le7$. There Theorem~1.2 gives less, for example $\frac32d^4$ for four rows.
+
+One case of the conjecture is easy. If every label has at most $r/n$ conflicts \emph{in each other row}, choose the labels row by row. After $i$ choices at least $r-ir/n$ labels of the next row are free, and the product of these numbers is $r^nn!/n^n$. The difficulty is the uneven case, as in van der Waerden's theorem.
+
+\subsection*{1.2\quad Results and their status}
 
 \begin{center}
 \small
@@ -232,13 +242,16 @@ at least $r^n\,n!/n^n$ independent transversals & Conj.~1.1 & open\\
 the same for $n=2$, with the case of equality & Section~2 & \SL\\
 the same for $n=3,4,5$, with the case of equality & Thm.~1.2 & \SL\\
 the same if all conflicts lie inside pieces of at most $r$ labels; a corollary of Gurvits's theorem & Thm.~2.1 & \SL\\
+$\prod_{j<n}(1-jD/n)$ if all conflicts lie inside pieces of weight at most $D$, for every $D\le1$ & Thm.~2.2 & \SW\\
 the analogous bound for sets of three and of four rows out of $n$, for every $n$, with the case of equality & Thm.~3.5 & \SL\\
+stronger: a sharp step from $k-1$ to $k$ rows, for $k=3$ and for $k=4$, $n\ge6$ & Thm.~3.6 & \SW\\
 a stronger inequality for $n=4,5$, for all conflict graphs & Thm.~3.2 & \SL\\
 the analogue of this inequality is false for $n\ge10$, and for $n\ge13$ with any factor $\kappa\ge0$ & Prop.~3.4 & \SL\\
 at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
 at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
 at least $(c'r)^n$ if at most about $nr/\log n$ labels, in any rows, have more than $(1-c)r$ conflicts & Thm.~5.5 & \SL\\
 $(c'(\varepsilon)\,r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows & Thm.~5.4 & \SL\\
+the cheapest independent transversal for random costs, if all conflicts lie inside pieces of at most $r$ labels & Thm.~5.6 & \SW\\
 a random independent transversal that is uniform in every row & Thm.~6.1 & \SL\\
 rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & 6.2, 6.3 & \SL\\
 an entropy form (Question~9.5) for equal rows and for $n=2$ & 7.1, 7.2 & \SL\\
@@ -250,16 +263,7 @@ at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Sectio
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~A). \SC: the last step is a computation with a program, not in Lean.}
-
-\subsection*{1.2\quad How strong is the condition?}
-
-If every label has at most $r/2$ conflicts, the union condition holds. It also holds if $|N(x)|+|N(y)|\le r$ for all conflicts. By itself it allows labels with up to $r-1$ conflicts, but no more: if $x$ and $y$ are in conflict, then $x$ lies in $N(y)$ and not in $N(x)$, so $|N(x)|\le r-1$.
-
-For at most $r/2$ conflicts per label, Buys, Kang and Ozeki conjectured $2(r/2)^n$ independent transversals (\cite{BKO}; in this form \cite[Conjecture~4]{CHKW}). Conjecture~1.1 does not imply this, since $n!/n^n<2^{1-n}$ for $n\ge3$. It has the weaker conclusion under the weaker hypothesis: a factor of about $r/e$ for each row in place of $r/2$. Its conjectured
-extreme case is a permanent, and for permanents strong tools exist. This is one reason to study it. For rows of $r=2d$ labels with at most $d$ conflicts at each label, the sharp bound $2d^n$ is proved for $n\le7$: in \cite{CHKW} for $n\le3$, in notes by BeiningWu \cite{BW} for $n=4,5$, and with a computer in \cite[Theorem~9.1]{AD} for $4\le n\le7$. There Theorem~1.2 gives less, for example $\frac32d^4$ for four rows.
-
-One case of the conjecture is easy. If every label has at most $r/n$ conflicts \emph{in each other row}, choose the labels row by row. After $i$ choices at least $r-ir/n$ labels of the next row are free, and the product of these numbers is $r^nn!/n^n$. The difficulty is the uneven case, as in van der Waerden's theorem.
+\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~A). \SW: written proof, not in Lean; for three rows it uses a certificate that a program checks. \SC: the last step is a computation with a program, not in Lean.}
 
 \stitle{2}{First cases and evidence}
 
@@ -278,6 +282,43 @@ Hence the probability $1-e$ of no conflict is at least $\frac12$, and it is $\fr
 \emph{Stability.} The polynomial $\prod_j(t+L_j(x))$ has no zero at which all variables have positive imaginary part. Such a polynomial is called stable, and its coefficients with respect to $t$ are again stable or zero. One of them is~$Q$. Gurvits \cite[Corollary~2.5]{GuS} proved that in a stable homogeneous polynomial of degree $n$ in $x_1,\dots,x_n$, with nonnegative coefficients and with $Q(x)\ge x_1\cdots x_n$ for all $x>0$, the coefficient of $x_1\cdots x_n$ is at least $n!/n^n$.\pmark
 
 If there are exactly $n$ pieces, the matrix $(a_{ij})$ is doubly stochastic and $p$ is its permanent. The theorem is then van der Waerden's conjecture, proved by Egorychev and Falikman (see \cite{GuS}). So Conjecture~1.1 contains it.
+
+\lead{Smaller pieces.} If the pieces have weight at most $D<1$, the bound improves, for every real~$D$.
+
+\stmt[clay]{THEOREM 2.2} \emph{Let $0<D\le1$, and let the labels be divided into pieces of weight at most~$D$, such that conflicts occur only inside pieces. Then the probability of no conflict is at least $\prod_{j=1}^{n-1}\bigl(1-\frac{jD}n\bigr)$. If $n/D$ is an integer, $n/D$ cliques with weight $\frac Dn$ in every row give equality.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+
+\pf Let $a_{ij}$, $L_j$ and $Q$ be as before; now the column sums are at most~$D$. Put $N=n/D$, $K=\lfloor N\rfloor$ and $f=N-K$, so that $K\ge n$ and $0\le f<1$. We show
+\begin{equation}\tag{$*$}
+Q(x)\ \ge\ D^n\binom Nn\,x_1\cdots x_n\qquad(x>0),\qquad\text{where }\binom Nn=\frac{N(N-1)\cdots(N-n+1)}{n!} .
+\end{equation}
+Since $Q$ is stable, Gurvits's theorem then bounds the coefficient by $\frac{n!}{n^n}D^n\binom Nn=\prod_{j<n}\bigl(1-\frac jN\bigr)$, as claimed.
+
+\emph{The worst matrix.} Let $x_1\ge\dots\ge x_n$ and $x_1\cdots x_n=1$. Let $h$ be the step function on $(0,N]$ with the value $x_i$ on the $i$-th interval of length $\frac1D$. Let $y_j=\int_{j-1}^jh$ for $j\le K$ and, if $f>0$, $y_{K+1}=\int_K^Nh$. A sum of $m$ of the numbers $L_j(x)/D$ has the form $\sum_i\theta_ix_i$ with $0\le\theta_i\le\frac1D$ and $\sum\theta_i\le m$. So it is at most $y_1+\dots+y_m$ for $m\le K$, and the sum of all is $\frac1D\sum x_i=\sum_jy_j$. In other words, $(L_j(x)/D)_j$ is majorized by $y$. The function $e_n$ is Schur-concave for nonnegative arguments: in two of them, $s$ and $t$, it has the form $Ast+B(s+t)+C$ with $A,B,C\ge0$, and $st$ grows if $s$ and $t$ move towards each other with $s+t$ fixed. So $Q(x)\ge D^ne_n(y)$. It remains to show $e_n(y)\ge\binom Nn$.
+
+\emph{Two means.} Let $u$ be the mean of $\log y_j$ over $j\le K$. By the inequality of the means $e_m(y_1,\dots,y_K)\ge\binom Kme^{mu}$. If $f=0$, then $Ku\ge\int_0^N\log h=\frac1D\sum\log x_i=0$ by Jensen's inequality, and we are done. Let $f>0$ and $y_{K+1}=fe^v$. Then $Ku+fv\ge0$ in the same way, and with $\beta=\frac Kf-n+1>0$
+\[
+e_n(y)=e_n(y_1,\dots,y_K)+y_{K+1}\,e_{n-1}(y_1,\dots,y_K)\ \ge\ \binom Kne^{nu}+f\binom K{n-1}e^{-\beta u}.
+\]
+Put $a=K-n+1\ge1$, $g=1-f$ and $y^*=K-(n-1)f=a+g(K-a)$. By the inequality of the means with the weights $\frac{y^*}N$ and $\frac{nf}N$, which removes~$u$, the right side is at least
+\[
+\frac Nn\binom K{n-1}\Bigl(\frac a{y^*}\Bigr)^{y^*/N}.
+\]
+And $\binom Nn=\frac Nn\binom{N-1}{n-1}=\frac Nn\binom K{n-1}\prod_{b=a+1}^K\bigl(1-\frac gb\bigr)$, since $N-1=K-g$. So we have to show
+\begin{equation}\tag{${*}{*}$}
+\Phi(K)=(K+1-g)\sum_{b=a+1}^K\ell_b-y^*\log\frac{y^*}a\ \ge\ 0,\qquad \ell_b=-\log\Bigl(1-\frac gb\Bigr).
+\end{equation}
+
+\emph{Induction on $K$, with $a$ and $g$ fixed.} We have $\Phi(a)=0$. For $K>a$ let $w(z)=-(z-g)\log(1-\frac gz)$. When $K$ grows from $K-1$, $y^*$ grows by~$g$, and one computes
+\[
+\Phi(K)-\Phi(K-1)=\Bigl[\,\sum_{b=a+1}^K\ell_b-g\log\frac{y^*}a\Bigr]+w(K)-w(y^*).
+\]
+Since $w'(z)=-\log(1-\frac gz)-\frac gz\ge0$ and $y^*\le K$, the last difference is not negative. For the bracket let $z_j=a+gj$, so that $z_{K-a}=y^*$. It is the sum over $b=a+j$, $1\le j\le K-a$, of $\ell_b-g\log\frac{z_j}{z_j-g}$. By Bernoulli's inequality
+\[
+\Bigl(1+\frac g{z_j-g}\Bigr)^g\ \le\ 1+\frac{g^2}{z_j-g}\ \le\ 1+\frac g{b-g}=e^{\ell_b},
+\]
+where the second step says $g(a+j-g)\le a+gj-g$, that is, $g(a-g)\le a-g$.\pmark
+
+For $D=1$ this is a second proof of the capacity step in Theorem~2.1. For disjoint cliques Theorem~2.2 answers Question~9.6 in the positive. (A label without conflicts may be divided into several labels of weight at most~$D$.) If $n/D$ is not an integer, we do not know the best bound.
 
 \emph{What is missing for other conflicts.} Let $Q(x)$ be the sum of $\prod_{v\in S}m(v)x_{i(v)}$ over all sets $S$ of $n$ labels without conflicts, where $i(v)$ is the row of $v$; several labels of $S$ may lie in one row. The coefficient of $x_1\cdots x_n$ is again the probability of no conflict. Under the union condition a label together with its conflicts has weight at most~$1$, so Theorem~7.1 below gives $Q(x)\ge x_1\cdots x_n$ in every case. But $Q$ need not be stable, not even for disjoint cliques, since labels of one clique in the same row do not exclude each other here, as they do in the proof above. For example, two rows of four labels and two classes, each with two labels in every row, give $Q=\frac18(3x_1^2+4x_1x_2+3x_2^2)$. If only the weight of a label together with its conflicts is bounded by $1$, the bound is false: take a cycle of six labels of weight $\frac13$, alternately in two rows. Then $Q=\frac13(x_1^2+x_1x_2+x_2^2)$, and the probability is $\frac13<\frac12$.
 
@@ -540,6 +581,63 @@ So $F_4\ge F^*$. All these comparisons are strict. If $F_4=F^*$ and $t<4$, then 
 
 The Lean proof has the same plan. But it does not derive the identity step by step: Lean's kernel compares the coefficients of all patterns of four labels.
 
+\subsection*{3.4\quad From $k-1$ to $k$ rows}
+
+The quotients of the bounds in (3.4) are the numbers $1-\frac{k-1}n$. For three and four rows we can prove the single steps, which is stronger than Theorem~3.5.
+
+\stmt[clay]{THEOREM 3.6} \emph{Under the union condition}
+\begin{align*}
+q_3&\ge\bigl(1-\tfrac2n\bigr)\,q_2\quad\text{\emph{for} }n\ge3,&
+q_4&\ge\bigl(1-\tfrac3n\bigr)\,q_3\quad\text{\emph{for} }n\ge6 .
+\end{align*}
+\emph{For $n\ge4$ there is equality only for the $n$ classes of Theorem~3.5. For $n=3$ the first inequality says}
+\begin{equation}\tag{3.10}
+p\ \ge\ \tfrac13-\tfrac19\,e,
+\end{equation}
+\emph{where $e$ is the expected number of conflicts. Here equality holds exactly for the three classes, with $p=\frac29$ and $e=1$, and for the} cyclic system\emph{, with $p=\frac14$ and $e=\frac34$: every row $i$ is divided into two parts $X_{i,i+1}$ and $X_{i,i-1}$ of weight $\frac12$, indices modulo~$3$, and the conflicts are all pairs between $X_{i,i+1}$ and $X_{i+1,i}$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized; $n=3$ with a certificate checked by a program}]}
+
+For three rows of $r$ labels with $E$ conflicts in all, (3.10) says that there are at least $\frac13r^3-\frac19rE$ independent transversals. As $e\le1$, this contains the bound $\frac29r^3$.
+
+\lead{Matrices.} For $n$ classes of weight~$1$ let $A$ be the doubly stochastic matrix of their weights in the rows, and $\sigma_k$ the sum of the permanents of its $k\times k$ submatrices. Then $\sigma_k=\binom nkq_k$, and $q_k\ge(1-\frac{k-1}n)q_{k-1}$ is the inequality $\sigma_k\ge\frac{(n-k+1)^2}{nk}\,\sigma_{k-1}$, conjectured by Holens and by {\DJ}okovi\'c. {\DJ}okovi\'c proved it for $k\le3$~\cite{Dj}, and Wanless showed that it is false in general~\cite{Wa}; see \cite[Section~3.4]{Tr}. So the steps cannot all be true for our systems either. Theorem~3.6 extends known cases from matrices to arbitrary conflicts. The cyclic system is the matrix $\frac12(I+C)$ with the permutation matrix $C$ of a cycle of length~$3$. We did not find this case of equality in the literature.
+
+\lead{From two to three rows, $n\ge4$.} We have $n(n-1)q_2=n(n-1)-t$. By (3.7) and $I_2=\frac{t^2}n+V$,
+\[
+F_3-\frac{(n-2)^2}n\bigl(n(n-1)-t\bigr)=(n-1-t)\Bigl(2(n-2)-\frac{4t}n\Bigr)+4V+2U+3H .
+\]
+As $t\le n-1$, the second factor is at least $2n-8+\frac4n>0$. So the left side is not negative, and it is $0$ only if $t=n-1$ and $V=U=H=0$. The end of Section~3.3 gives the classes.
+
+\lead{From three to four rows.} Put $\lambda=\frac{(n-3)^2}n$. The claim is $F_4\ge\lambda F_3$. Take (3.9) for $F_4$ and (3.7) for $F_3$. The terms in $t$ alone have the value $0$ at $t=n-1$, and we get
+\begin{align*}
+F_4-\lambda F_3\ \ge\ {}&(n-1-t)\,\tilde q(t)+\bigl(c(t)-4\lambda\bigr)V+15E\\
+&+\bigl(6n-15-\tfrac{12}n\bigr)U+\bigl(6n-15-\tfrac{27}n\bigr)H,\\
+\tilde q(t)={}&q(t)-\lambda\Bigl(\frac{(n-2)(3n-2)}n-\frac{4t}n\Bigr).
+\end{align*}
+Here $c(t)-4\lambda\ge12n-63-\frac{36}n>0$. The function $\tilde q$ is convex, and $\tilde q'(n-1)=q'(n-1)+\frac{4\lambda}n<0$, since $\frac{4\lambda}n<4$. With $l=n-6$
+\[
+n^2\tilde q(n-1)=3l^4+42l^3+189l^2+234l-180 .
+\]
+For $n\ge7$ this is positive, so $\tilde q>0$ on $[0,n-1]$, and we are done, with equality only for the classes.
+
+\emph{The case $n=6$.} Here $\pi=-\tilde q=-\frac13t^2+\frac{148}{15}t-36$, which increases on $[0,5]$, with $\pi(4.25)<0$ and $\pi(5)=5$. For $t\le4.25$ the right side is positive. Let $t>4.25$. As for $n=5$ in Section~3.3, now with $e\le\frac45d^2$ if $d<\frac12$, we get
+\[
+E_0\ \le\ 2E+\frac4{135}\,\frac V{(\frac t6-\frac12)^2}\ \le\ 2E+0.69\,V .
+\]
+Also $\frac\pi t=\frac{148}{15}-\frac t3-\frac{36}t$ increases on $[0,5]$ to the value~$1$. By (3.6), where $\pi>0$,
+\[
+(5-t)\,\pi=\frac\pi t\,(6V+5U+5H+5E_0)\ \le\ 9.5\,V+10E+5U+5H .
+\]
+In the bound above the factors of $V$, $E$, $U$ and $H$ are $39.2-4t\ge19.2$, $15$, $19$ and $16.5$. They are larger. In a case of equality therefore $t=5$, or $V=E=U=H=0$ and with them $E_0=0$; then (3.6) gives $t=5$ again.\pmark
+
+\lead{Three rows: the inequality.} We use the notation of Section~3.1. The difference $p+\frac e9-\frac13$ is a sum of $62$ terms with positive rational factors. They are of the kinds in (3.3), with five labels at most: $11$ mean squares, with a root of one or three labels; two mean squares with a pair $x\sim y$ as root and with the factor $s(x,y)$ under the mean; $13$ means of $s(x,y)$ over patterns of four labels, where $x\sim y$ is a conflict of the pattern; and $36$ densities of patterns of five labels. By the union condition none is negative. The identity holds for all systems. It is a comparison of coefficients, which a program does with exact fractions (Appendix~A). The inequality of Section~3.1 for single labels is not enough here: it would have to hold with $8$ in place of~$19$, and it fails at $(a,b,c)=(\frac7{15},\frac8{15},0)$.
+
+\lead{Three rows: equality.} One checks (3.10) for the two systems. Conversely let equality hold. Then all $62$ terms are~$0$. In a square $\varphi^{\mathsf T}Y\varphi$ this gives a linear equation for every entry of~$\varphi$, since at almost every root the linear form in the square vanishes, or the factor~$s$. Together these are linear equations for the $96$ densities of patterns of five labels. Their rank is~$94$, by an exact computation, and the densities of the two systems satisfy them. So the densities are an affine combination of those of the two systems. Hence \emph{every linear function of the densities of patterns with at most five labels that vanishes for both systems vanishes here.} We use this five times. Let $b,c$ and $m(x)=b+c$ be as in Section~3.1, and let means over $x$ run over the labels of all three rows.
+\entry{(i)}{The means of $(m-\frac23)^2(m-\frac12)^2$ and of $bc\bigl((b-\frac13)^2+(c-\frac13)^2\bigr)$ are~$0$. So every label has $\{b,c\}=\{\frac13\}$ (type~A), $\{\frac12,0\}$ (type~B) or $\{\frac23,0\}$.}
+\entry{(ii)}{The mean of $(b-c)^2-1+\frac32m$ is~$0$. This function is $0$ for the types A and B and $\frac49$ for the third type, which therefore does not occur.}
+\entry{(iii)}{The sum $\sum_{xu}s(x,u)$ over the conflicts is~$0$. So $m(x)+m(u)=1+g(x,u)$ for every conflict. If $x$ has type B, its neighbours lie in one row, so it has no common neighbour with~$u$, and $m(u)=\frac12$. So neighbours have the same type. If both have type A, then $g(x,u)=\frac13$, and $x$ and $u$ have the same neighbours in the third row.}
+\entry{(iv)}{Let $\alpha_i$ be the weight of the labels of type A in row~$i$. The function $6m-3$ is $1$ for type A and $0$ for type~B, so $\alpha_1\alpha_2+\alpha_1\alpha_3+\alpha_2\alpha_3-\alpha_1-\alpha_2-\alpha_3$ is a linear function of densities of four labels. It vanishes for both systems, hence here. As $\alpha_i\alpha_j\le\frac12(\alpha_i+\alpha_j)$, with equality only for $\alpha_i=\alpha_j\in\{0,1\}$, all labels have type A, or all have type~B.}
+
+If all have type A, let $x\sim y$ and $y\sim z$ for labels of three rows. By (iii), $x$ and $y$ have the same neighbours in the row of $z$, so $x\sim z$. Lemma~3.1 gives the three classes. If all have type B, let $X_{ij}$ be the set of labels of row $i$ with neighbours in row~$j$. The conflicts between $X_{ij}$ and $X_{ji}$, counted from both sides, give $\frac12m(X_{ij})=\frac12m(X_{ji})$. Since $m(X_{ij})+m(X_{ik})=1$ in each row, all six weights are $\frac12$. A label of $X_{ij}$ has neighbours of weight $\frac12$ in $X_{ji}$, so it is in conflict with all of $X_{ji}$. This is the cyclic system.\pmark
+
 \stitle{4}{The search}
 
 The remaining results rest on one search procedure. It is a version of Haxell's argument \cite{H01}, in the form of alternating trees, and it is arranged so that the union condition enters only once, in Lemma~4.2.
@@ -692,6 +790,32 @@ rows have a label that is not in $P_j$. Later stages install only labels of cost
 By Markov's inequality the result is $F$ with probability at most $6^{2n+e_0J}\bigl(\frac{43}{42}\cdot\frac{7+2L}{cr}\bigr)^n$. The sum over all $F$ is at least $\frac34$, since $0.02+0.22<\frac14$. Moreover $36\cdot\frac{43}{42}<37\le\frac34\cdot50$, and $6^J\le6k\le10^5n^2(1+\log n)$. This gives the theorem.\pmark
 
 This leaves the case of more than about $nr/\log n$ labels with nearly $r$ conflicts, such as disjoint cliques, for which we have Theorem~2.1.
+
+\subsection*{5.6\quad Random costs}
+
+Let every label have a random cost, independent of the others and exponentially distributed with mean~$r$, and let $Z$ be the cost of the cheapest independent transversal, the sum of the costs of its labels. A bound for the mean of $Z$ gives a count: \emph{if $\mathbf E\,Z\le Cn$, there are at least $\frac12\bigl(r/(2eC)\bigr)^n$ independent transversals.} Indeed, with probability at least $\frac12$ one of them costs at most $2Cn$, and a given one does so with probability at most $\frac1{n!}\bigl(\frac{2Cn}r\bigr)^n\le\bigl(\frac{2eC}r\bigr)^n$.
+
+\stmt[clay]{THEOREM 5.6} \emph{Let the labels be divided into pieces of at most $r$ labels, each spread over the rows in any way, such that conflicts occur only inside pieces. Then $\mathbf E\,Z\le2n-1$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+
+\pf Let any two labels of a piece in different rows be in conflict. Let $c_v$ be the costs, and let $Z'$ be the minimum of $\sum_vc_vx_v$ over all $x\ge0$ with sum $1$ in every row and sum at most $1$ in every piece. Such $x$ exist, for instance $x_v=\frac1r$. The constraints are those of a transport problem, so the minimum is attained at a vector of zeros and ones, that is, at an independent transversal. So $Z=Z'$. By duality $Z'$ is the maximum of $\sum_iy_i-\sum_Qz_Q$ over real $y_i$ for the rows and $z_Q\ge0$ for the pieces with
+\[
+l_v:=y_{i(v)}-z_{Q(v)}\le c_v\quad\text{for every label }v .
+\]
+The optimal pairs $(y,z)$ form a closed convex set; take the one of least Euclidean norm. Let $S$ be the set of labels with $l_v=c_v$, and $u_v=\max(l_v,0)$.
+
+\emph{Step 1.} $\sum_vu_v\ge\sum_vl_v\ge r\sum_iy_i-r\sum_Qz_Q=rZ'$, since a row has $r$ labels and a piece at most~$r$.
+
+\emph{Step 2: the choice depends only on $S$ and the costs on $S$.} Change the costs outside $S$ to any positive $c'_v>l_v$. An optimal $x$ is $0$ outside $S$, by complementary slackness. So $x$ and $(y,z)$ have the same value for the new costs, and both stay optimal. If another optimal pair for the new costs had smaller norm, a small step from $(y,z)$ towards it would lead to an optimal pair for the old costs with smaller norm. So $(y,z)$ and $S$ do not change. Hence, given $S$ and the costs on~$S$, the other costs are independent exponential variables under the conditions $c_v>u_v$. Their means are $u_v+r$.
+
+\emph{Step 3.} As $u=c$ on $S$, the mean of the sum of all $nr$ costs is
+\[
+r\cdot nr=\mathbf E\sum_vu_v+r\,\mathbf E\,(nr-|S|),\qquad\text{so}\quad\mathbf E\sum_vu_v=r\,\mathbf E|S| .
+\]
+With Step~1, $\mathbf E\,Z'\le\mathbf E|S|$.
+
+\emph{Step 4: $|S|\le2n-1$ with probability~$1$.} If $z_Q>0$, an optimal $x$ has sum $1$ in~$Q$. As the sum of all $x_v$ is $n$, there are at most $n$ such pieces. There are not exactly $n$: otherwise lower all $y_i$ and these $z_Q$ by the same small amount. The pair stays feasible with the same value, so it stays optimal, and its norm falls, since $\sum_iy_i\ge Z\ge0$ and the $z_Q$ are positive. This contradicts the choice of $(y,z)$. On $S$ the costs are $c_v=y_{i(v)}-z_{Q(v)}$, so they are a linear image of at most $2n-1$ numbers. If $|S|\ge2n$, the costs on $S$ lie in a proper subspace that depends only on $S$ and on the set of the $Q$ with $z_Q>0$. There are finitely many such subspaces, and each has probability~$0$.\pmark
+
+The idea that random costs make the value of a linear program small, by way of the size of a basis, is that of Dyer, Frieze and McDiarmid~\cite{DFM}. For $r=n$ and $n$ classes $Z$ is the value of the random assignment problem, whose mean is $(\zeta(2)+o(1))\,n$ by a theorem of Aldous~\cite{Al}.
 
 \stitle{6}{Prescribed probabilities}
 
@@ -889,6 +1013,8 @@ Conjecture~1.1 would give this with $c'=1/e$. Theorems~5.2 and~5.5 leave open on
 
 \lead{Question 9.2.} \emph{Is Conjecture~1.1 true for $n=6$, where it claims $\frac5{324}r^6$? Is there an argument like that of Section~3 for all $n$ at once? Is \textup{(3.4)} true for $5\le k<n$?}
 
+The step from $q_{k-1}$ to $q_k$ is the subject of Question~9.7.
+
 \lead{Question 9.3.} \emph{For given $n$ and $r$, is the minimum always attained by a disjoint union of cliques?}
 
 \lead{Question 9.4.} \emph{Let the rows have different sizes, and assume (6.1). Is there a random independent transversal that is uniform in every row?}
@@ -903,18 +1029,30 @@ The relative entropy is taken with respect to independent choices with the proba
 
 \lead{Question 9.6.} \emph{Let $0<D\le1$, let the rows have weight $1$, and let $m(N(x)\cup N(y))\le D$ for all $x,y$ in conflict. Is there no conflict with probability at least $\prod_{j=1}^{n-1}(1-jD/n)$?}
 
-For $D=1$ this is Conjecture~1.1, and for $n=2$ the proof in Section~2 gives it. If $n/D$ is an integer, $n/D$ disjoint cliques of equal weights give equality. Otherwise we have only tests: no violation in about $555{,}000$ random graphs with $n\le5$ and equal weights.
+For $D=1$ this is Conjecture~1.1, and for $n=2$ the proof in Section~2 gives it. For disjoint cliques the answer is yes for every~$D$, by Theorem~2.2 (a label without conflicts may be divided into several labels of weight at most~$D$), and if $n/D$ is an integer, there is equality for $n/D$ cliques of equal weights. For other conflicts we have only tests: no violation in about $555{,}000$ random graphs with $n\le5$ and equal weights.
+
+\lead{Question 9.7.} \emph{For which $k$ and $n$ does the union condition imply $q_k\ge\bigl(1-\frac{k-1}n\bigr)q_{k-1}$?}
+
+It does for $k=2$, for $k=3$, and for $k=4$, $n\ge6$ (Theorem~3.6). The first open cases are $k=4$ and $n=4,5$. For $n=4$ the claim is $p\ge\frac14q_3$, a sharper form of the theorem on four rows. Some cases with large $k$ and $n$ are false, already for matrices~\cite{Wa}.
+
+\lead{Question 9.8.} \emph{Is $\mathbf E\,Z\le Cn$ for the random costs of Section~5.6, with an absolute constant~$C$, whenever the union condition holds?}
+
+This would answer Question~9.1. By Theorem~5.6 it is true with $C=2$ if the conflicts lie inside pieces of at most $r$ labels.
+
+\lead{Question 9.9.} \emph{Let the union condition hold, and let every label have at most $sr$ conflicts, $\frac12\le s\le1$. What is the best lower bound for the number of independent transversals?}
+
+For $s=\frac12$ the conjecture of Section~1.1 is $2(r/2)^n$, and for $s=1$ Conjecture~1.1 is $r^nn!/n^n$. We do not know how the base passes from $\frac12$ to~$\frac1e$. If rows have $(1+\delta)r$ labels and $|N(x)\cup N(y)|\le r$ for all conflicts, there is slack, and by Section~5.4 there are at least $(c(\delta)r)^n$ independent transversals. How does the best $c(\delta)$ behave for $\delta\to0$?
 
 \stitle{10}{Earlier work}
 
 \lead{Existence.} Haxell \cite{H01} proved that rows of $r\ge2d$ labels have an independent transversal if every label has at most $d$ conflicts. For the union condition see the end of Section~4. Haxell and Wdowinski \cite{HW} determine which pairs of bounds on the maximum degree and on the average degree in the rows are sufficient. For degree sums $|N(x)|+|N(y)|\le2(1-\varepsilon)r$ on conflicts, Zhang \cite{Zh} divides all labels into $r$ disjoint independent transversals,
 if $r$ is large and every label has few conflicts in each single row.
 
-\lead{Counting.} For at most $d$ conflicts at each label and rows of $2d$ labels, Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} proved at least $(2d)^{n(1/2-1/(4d-2))}$, and \cite{AD} at least $(d/20)^n$, with a better constant than Theorem~5.2 gives in this case. Wanless and Wood \cite[Corollary~10]{WW} proved at least $(r/2)^n$ if the average number of conflicts in every row is at most $r/4$; for $c\ge\frac34$ this is better than Theorem~5.2. For at most $(1-c)r$ conflicts at each label, and few in each single row, \cite{LS} gives a bound $(c'r)^n$ by halving (Section~5.4).
+\lead{Counting.} For at most $d$ conflicts at each label and rows of $2d$ labels, Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} proved at least $(2d)^{n(1/2-1/(4d-2))}$, and \cite{AD} at least $(d/10)^n$, with a better constant than Theorem~5.2 gives in this case. Wanless and Wood \cite[Corollary~10]{WW} proved at least $(r/2)^n$ if the average number of conflicts in every row is at most $r/4$; for $c\ge\frac34$ this is better than Theorem~5.2. For at most $(1-c)r$ conflicts at each label, and few in each single row, \cite{LS} gives a bound $(c'r)^n$ by halving (Section~5.4).
 
 \lead{Three rows.} If every label has conflicts of weight at most $\frac12$, the probability is at least $\frac14$ \cite[Proposition~1.5]{CHL}, with the case of equality in \cite[Theorem~19]{CHKW}.
 
-We found no source for Conjecture~1.1 or for Theorems~1.2, 3.5, 5.2 and~6.1. The last extends~\cite{ABZ}.
+We found no source for Conjecture~1.1 or for Theorems~1.2, 2.2, 3.5, 3.6, 5.2 and~6.1. For Theorem~3.6 the case of matrices is older, see Section~3.4. Theorem~6.1 extends~\cite{ABZ}.
 
 \parttitle{A}{Checks by computer}
 
@@ -930,11 +1068,14 @@ For Theorem~7.3 Lean has a longer but self-contained and elementary proof. It us
 
 All these theorems use only the three standard axioms and are checked by Lean's own kernel. The README files of the two projects list which outside checkers have accepted which statements. In Lean the coefficients $c_i$ in Lemma~3.3 may have any sign.
 
+\lead{Not in Lean.} Theorems~2.2, 3.6 and~5.6 have written proofs. For $n=3$ Theorem~3.6 rests on a certificate with $62$ terms, \lean{hd3_certificate.json}, and the program \lean{hd3_check.py}. With exact fractions the program expands every term into the densities of patterns of five labels and compares the coefficients. It also computes the rank that is used in the case of equality, and tests every term on $22$ systems.
+
 \lead{Exact programs.} Theorem~3.2, for all conflict graphs, is also checked by exact programs outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and checks all signs, in a few seconds. Another program checks the examples in Proposition~3.4 for $10\le n\le16$. The program \lean{route_example.py} proves the bound for the example after (2.1). It evaluates logarithms with $60$ digits, and the bound has a margin of more than $10^{-4}$ in the logarithm. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
 
 \references
 \bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}, Combinatorica \textbf{27} (2007), 253--267; \href{http://math.haifa.ac.il/berger/weightedisrs.ps}{authors' preprint}, whose numbering we use.}
-\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, version~12, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{Al}{D.~J.~Aldous, \href{https://doi.org/10.1002/rsa.1015}{\emph{The $\zeta(2)$ limit in the random assignment problem}}, Random Structures Algorithms \textbf{18} (2001), 381--418.}
 \bibentry{BH}{P.~Br\"and\'en and J.~Huh, \emph{Lorentzian polynomials}, \href{https://arxiv.org/abs/1902.03719}{arXiv:1902.03719}, version 8, 2024, whose numbering we use.}
 \bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
 \bibentry{BSTT}{A.~Bondy, J.~Shen, S.~Thomass\'e and C.~Thomassen, \href{https://doi.org/10.1007/s00493-006-0009-y}{\emph{Density conditions for triangles in multipartite graphs}}, Combinatorica \textbf{26} (2006), 121--131.}
@@ -942,6 +1083,8 @@ All these theorems use only the three standard axioms and are checked by Lean's 
 \bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
 \bibentry{CHL}{Y.~Chen, J.~He, A.~Lo, C.~Luo, J.~Ma and Y.~Zhao, \emph{Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree}, \href{https://arxiv.org/abs/2411.19773}{arXiv:2411.19773}, version 3, 2026.}
 \bibentry{DDSWY}{X.~Dai, W.~Deng, Y.~Shi, T.~Wu and Y.~Yang, \emph{A proof of the Dittert conjecture via boundary rigidity}, \href{https://arxiv.org/abs/2610.10545}{arXiv:2610.10545}, 2026.}
+\bibentry{DFM}{M.~E.~Dyer, A.~M.~Frieze and C.~J.~H.~McDiarmid, \href{https://doi.org/10.1007/BF01589437}{\emph{On linear programs with random costs}}, Math.\ Programming \textbf{35} (1986), 3--16.}
+\bibentry{Dj}{D.~\v Z.~{\DJ}okovi\'c, \emph{On a conjecture by van der Waerden}, Mat.\ Vesnik \textbf{4} (19) (1967), 272--276. Cited after \cite{Tr}.}
 \bibentry{EM}{P.~J.~Eberlein and G.~S.~Mudholkar, \href{https://doi.org/10.1016/S0021-9800(68)80015-8}{\emph{Some remarks on the van der Waerden conjecture}}, J.\ Combin.\ Theory \textbf{5} (1968), 386--396. Cited after J.~Dubois, \href{https://www.cambridge.org/core/journals/canadian-journal-of-mathematics/article/note-on-the-van-der-waerden-permanent-conjecture/085073F15054FB624A4AA010C0F7DC18}{Canad.\ J.\ Math.\ \textbf{26} (1974), 352--354}.}
 \bibentry{En}{A.~Engstr\"om, \href{https://web.archive.org/web/20170816162514/http://www.emis.de/journals/JIPAM/images/186_07_JIPAM/186_07.pdf}{\emph{Inequalities on well-distributed point sets on circles}}, J.\ Inequal.\ Pure Appl.\ Math.\ \textbf{8} (2007), no.~2, Art.~34.}
 \bibentry{FG}{S.~Friedland and L.~Gurvits, \emph{Generalized Friedland--Tverberg inequality: applications and extensions}, \href{https://arxiv.org/abs/math/0603410}{arXiv:math/0603410}, version 2, 2006.}
@@ -964,7 +1107,9 @@ All these theorems use only the three standard axioms and are checked by Lean's 
 \bibentry{Raz}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}
 \bibentry{Su1}{L.~Su, \emph{Sharp product bounds for correspondence edge colorings with prescribed marginals}, preprint, version 2, 2026, \href{https://doi.org/10.5281/zenodo.25398185}{doi:10.5281/zenodo.25398185}.}
 \bibentry{Su2}{L.~Su, \emph{Two stars determine the optimal product bound for small weights}, preprint, 2026, \href{https://doi.org/10.5281/zenodo.25460062}{doi:10.5281/zenodo.25460062}.}
+\bibentry{Tr}{L.~I.~Troanca, \emph{Permanents of doubly stochastic matrices}, M.Sc.\ thesis, University of Manitoba, 2008.}
 \bibentry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{\emph{Number of independent transversals in multipartite graphs}}, Forum Math.\ Sigma \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
+\bibentry{Wa}{I.~M.~Wanless, \href{https://doi.org/10.1016/S0024-3795(98)10177-5}{\emph{The Holens--{\DJ}okovi\'c conjecture on permanents fails!}}, Linear Algebra Appl.\ \textbf{286} (1999), 273--285. Cited after \cite{Tr}.}
 \bibentry{WW}{I.~M.~Wanless and D.~R.~Wood, \emph{A general framework for hypergraph colouring}, \href{https://arxiv.org/abs/2008.00775}{arXiv:2008.00775v3}.}
 \bibentry{Zh}{X.~Zhang, \emph{An Ore-type degree condition for packing independent transversals}, \href{https://arxiv.org/abs/2612.00775}{arXiv:2612.00775}.}
 \provenance{Sinity directed the project. Coordinated AI agents (Claude Opus~5.6, Anthropic) found the arguments, wrote the programs, the Lean proofs and this paper, and read each other's proofs. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
