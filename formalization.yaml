@@ -3,31 +3,70 @@ version: "v0.4"
 project:
   name: "Counting independent transversals at twice the maximum degree"
   description: >-
-    Partition the vertices of a graph of maximum degree d into n parts of size
-    2d. The formalization proves that there are at least (d/20)^n independent
-    transversals, also inside every component of the reconfiguration graph
-    under single-part changes; that the conjectured 2 d^n holds when every
-    vertex has at most delta d neighbours in each other part, for an absolute
-    delta > 0, and when every part contains d vertices independent across
-    parts; that it also holds when the conflicts lie in pieces of 2d vertices,
-    each contained in a d-regular graph, when the groups of parts joined by
-    dense links form a forest, when every part is linked to at most two
-    others, when all parts but one contract to trees and groups of at most
-    three parts, when neighbours of a vertex in different parts are
-    adjacent, when the parts without a twin half form at most two groups
-    joined by dense links, and when all but seven parts split into halves
-    with nested neighbourhoods; counts for parts with fewer than 2d vertices
-    and for the transversals through one vertex; a weighted count for parts of
-    two vertices, and two solutions of a 2-CNF formula with at most as many
-    clauses as variables inside every set of variables; the asymptotic base of
-    the count under conditions on the average degrees and on the degrees
-    between two parts, which is best possible; a lower bound by entropies for
-    blocks of parts with weak links between them, and from it 2 d^n for more than k parts in groups of at most
-    k parts, if the links between different groups are weak and the links
-    inside each group that are not weak form a forest after contracting the
-    dense ones; a coin inequality and a weighted elimination step; and, for d = 2,
-    the sharp bound 2^(n+1) for every n, with equality for n >= 3 exactly for
-    the rings.
+    The vertices of a graph of maximum degree d are divided into n parts of
+    size 2d. An independent transversal has one vertex from each part and no
+    edge. Buys, Kang and Ozeki, and in this counting form Cames van
+    Batenburg, Haxell, Kang and Wdowinski, conjectured that there are always
+    at least 2 d^n of them. The conjecture for all d and n is open. It is
+    proved here for d = 2 and every n, and in the cases listed below.
+
+    Degree two. For d = 2 and every n >= 1 there are at least 2^(n+1). For
+    n >= 3 equality holds exactly for the rings, in which the parts stand in
+    a circle and halves of neighbouring parts are completely joined. A
+    consequence for list colourings: if every vertex of a graph with n
+    vertices has a list of four colours, and each of its colours is in the
+    lists of at most two of its neighbours, then there are at least 2^(n+1)
+    proper colourings from the lists, and more than that for n >= 3.
+
+    All graphs. For every d >= 1 and n >= 1 there are at least (d/20)^n, and
+    as many in every component of the graph in which one step changes the
+    vertex in a single part. Every vertex lies in at least (d/14000)^(n-1)
+    independent transversals. There is also a bound for parts with fewer than
+    2d vertices, if few vertices are missing in total.
+
+    The bound 2 d^n holds in each of the following cases.
+    (1) Every vertex has at most delta d neighbours in each other part, for an
+    absolute delta > 0.
+    (2) Every part contains d vertices such that no two of these vertices in
+    different parts are adjacent.
+    (3) The edges between parts stay inside pieces of 2d vertices, and each
+    piece lies in a d-regular graph on it, or has no triangle with vertices
+    in three parts, or meets at most three parts.
+    (4) The groups of parts joined by dense links form a forest, or there are
+    at most two groups. A link between two parts is dense if the least number
+    of neighbours of a vertex of one part in the other, plus the same number
+    with the parts exchanged, is at least d.
+    (5) One part is arbitrary, and contracting complete links between d and d
+    vertices turns the others into parts whose components are trees or have
+    at most three parts.
+    (6) Every part is linked to at most two others. An average degree of at
+    most d in every part is enough here, and there is a form with weights.
+    (7) Some parts have a twin half, that is d vertices with the same
+    neighbours in the other parts; no two of these halves are completely
+    joined; and the remaining parts form at most two groups joined by dense
+    links.
+    (8) All but at most seven parts split into two halves of d vertices with
+    nested neighbourhoods.
+    (9) Any two neighbours of a vertex in two different other parts are
+    adjacent.
+    (10) There are more than k parts, in groups of at most k parts; links
+    between different groups are weak, by a bound that depends on k; and
+    inside the groups the links that are not weak form a forest after the
+    parts joined by dense links are merged.
+
+    Further results. For parts of about c d vertices, c > 1, with average
+    degree at most d and few neighbours in each single part, the asymptotic
+    base of the count is found, and it is best possible. If n <= 4, the
+    numbers of independent transversals through two vertices in different
+    parts have a product of at least d^(2n-2) and a sum of at least
+    2 d^(n-1). An example with n = 3 and d = 2 has a vertex that lies in only
+    three of them, fewer than d^(n-1).
+    For parts of two vertices a weighted count is at least 2 if the conflicts
+    inside every set of parts sum to at most its size; so a 2-CNF formula with
+    at most as many clauses as variables inside every set of variables has at
+    least two solutions. Tools that are stated separately: two densities on a
+    pair of related probability spaces, an entropy bound for blocks of parts
+    with weak links between them, and a coin inequality.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -40,6 +79,18 @@ classification:
   arxiv: ["math.CO"]
   msc2020: ["05C69", "05C35", "05C30", "05D40", "68V15", "68V05"]
 sources:
+  - title: "Counting independent transversals at twice the maximum degree"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.05701"
+    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 8."
+  - title: "Independent transversals at maximum degree two"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06326"
+    note: "Called \"degree-two paper\" in the alignment below; also paper/degree-two-transversals.pdf."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -68,17 +119,27 @@ sources:
       on a trial selection. The small-order counting at maximum degree two
       builds on this idea. Theorem 9.1, for four to seven parts and every d,
       is proved by another method.
+  - title: "Contributions to the Left to Solve problem board"
+    authors: ["science-prince", "BeiningWu", "hjamet"]
+    type: other
+    relationship: background
+    id: "https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree"
+    note: >-
+      Earlier written proofs of special cases: by science-prince of case (4)
+      without dense links, of most of case (5) if the other parts form a
+      forest, and of case (6) for maximum degree d; by BeiningWu of case (9)
+      if every vertex has neighbours in at most one other part. The example
+      with n = 3 and d = 2 is due to hjamet.
 status:
   scope: >-
-    The theorems listed in comparator.json, stated in Challenge.lean, together
-    with the further theorems whose axioms IndependentTransversals.lean
-    reports (deletion inequalities, certificate soundness, the finite
-    inequalities of the entropy proof, elimination, batch moment bounds,
-    switch product bounds). For d = 2 the bound for every n and the equality
-    classification are proved, with finite checks evaluated in the kernel.
-    Not formalized: the second proof for n <= 8 at d = 2. Theorem 9.1, with the
-    case of equality, is proved in lean-few-rows, a package that the main
-    project requires.
+    The 36 theorems listed in comparator.json and stated in Challenge.lean.
+    The conjecture for all d and n is open; nothing here proves it.
+    Not formalized: Theorem 6.6 of the paper, with Lemmas 6.5 and 6.7 (merging
+    parts along dense links if one part is arbitrary), which has a written
+    proof only, and the second proof for n <= 8 at d = 2. Theorem 9.1 of the
+    paper, for four to seven parts and every d, is proved in the package
+    lean-few-rows, which this project requires, and is not among the 36
+    theorems.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -133,10 +194,6 @@ alignment:
       lean: "Transversals.coins"
       module: "Transversals.Coins"
       status: proved
-    - source: "paper, Lemma 8.3"
-      lean: "Transversals.Elimination.eliminate"
-      module: "Transversals.Elimination"
-      status: proved
     - source: "degree-two paper, Theorem 1.1"
       lean: "DegreeTwo.bound"
       module: "DegreeTwo.Theorems"
@@ -160,14 +217,6 @@ alignment:
     - source: "degree-two paper, Theorem 1.1"
       lean: "DegreeTwo.ring_sharp"
       module: "DegreeTwo.Ring"
-      status: proved
-    - source: "degree-two paper, Lemma 4.1"
-      lean: "DegreeTwo.Delete.deletion"
-      module: "DegreeTwo.Delete"
-      status: proved
-    - source: "degree-two paper, Lemma 4.2"
-      lean: "DegreeTwo.one_row_restriction"
-      module: "DegreeTwo.OneRow"
       status: proved
     - source: "paper, Theorem 4.1"
       lean: "RegularPieces.regular_version"

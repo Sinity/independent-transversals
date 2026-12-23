@@ -1,0 +1,233 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Rows without conflicts"
+  description: >-
+    There are n rows of labels with a probability distribution on each row,
+    and some labels of different rows are in conflict. One label is chosen
+    from each row, independently. The load of a label is the total weight of
+    its conflicts in the other rows, and unless a theorem says otherwise it is
+    at most 1/2. A row is clear if its chosen label is in conflict with no
+    other chosen label. The paper conjectures that for 1 <= m < n the mean
+    number of sets of m clear rows is at least C(n, m)/2^m. The case m = n - 1
+    is a weighted form of the conjecture that a graph of maximum degree d with
+    n parts of size 2d has at least 2 d^n independent transversals. Proved
+    here: the bound for m = 2 and, for n >= 4, for m = 3; for every m, if each
+    row is simple (each label has conflicts in at most one other row), if
+    every connected component has at most five rows, if the probabilities of a
+    conflict between two rows satisfy a condition (Theorem 3.1) or sum to at
+    most 1/4 for each row (Theorem 3.2), both without the condition on the
+    loads, or near the ring; the probability at least 2/2^n of no conflict in
+    further cases with one or two arbitrary rows and with few conflicts
+    outside the ring; and the probability at least 2/4^N of no conflict for N
+    >= 1 simple rows and any number of arbitrary rows, without conflicts
+    inside these two groups, if N <= 3 or if every arbitrary row, with at most
+    one exception, is in conflict with at most two simple rows. A stronger
+    inequality (D) is proved for components of at most five rows and refuted
+    in general.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C69", "05D40", "05C31", "60C05", "68V05", "68V20"]
+sources:
+  - title: "Rows without conflicts: partial results on counting independent transversals"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/rows-without-conflicts.pdf"
+    note: "Every numbered theorem and lemma of the paper."
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: "Conjecture 4 states the count 2 d^n; proved there for n <= 3."
+  - title: "Reconfiguration of independent transversals"
+    authors: ["Pjotr Buys", "Ross J. Kang", "Kenta Ozeki"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2407.04367"
+    note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
+status:
+  scope: >-
+    Theorems 2.1 to 8.3 and Lemma 5.2 of the paper, and the statements on
+    unions (Section 1) and on the variance (Section 8). The 38 theorems are
+    listed in comparator.json and stated in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Coordinated agents found the arguments and the certificates and wrote
+        the programs, the Lean proofs and the paper. Lean checked the proofs.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    All rows take their labels from one common finite set, so a label may occur
+    in several rows. Labels of weight 0 are allowed, and the conditions ignore
+    them. The systems of the paper are a special case.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "RowsWithoutConflicts"
+  statements:
+    - source: "paper, Theorem 2.1"
+      lean: "RowsWithoutConflicts.choose_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 2.1"
+      lean: "RowsWithoutConflicts.two_div_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 2.1"
+      lean: "RowsWithoutConflicts.coeff_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 3.1"
+      lean: "RowsWithoutConflicts.coeff_le_of_pairCondition"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 3.1"
+      lean: "RowsWithoutConflicts.choose_le_of_pairCondition"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 3.1"
+      lean: "RowsWithoutConflicts.pairCondition_of_sqrt"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 3.2"
+      lean: "RowsWithoutConflicts.coeff_le_of_average_load"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 3.2"
+      lean: "RowsWithoutConflicts.choose_le_of_average_load"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 4.1"
+      lean: "RowsWithoutConflicts.choose_two_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 4.2"
+      lean: "RowsWithoutConflicts.choose_le_of_components"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 4.3"
+      lean: "RowsWithoutConflicts.choose_three_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Section 1, unions"
+      lean: "RowsWithoutConflicts.choose_le_union"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 5.1"
+      lean: "RowsWithoutConflicts.label_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 5.1"
+      lean: "RowsWithoutConflicts.two_div_le_of_one_arbitrary"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Lemma 5.2"
+      lean: "RowsWithoutConflicts.field_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.1"
+      lean: "RowsWithoutConflicts.two_div_le_of_light"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "RowsWithoutConflicts.link_mul_le"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "RowsWithoutConflicts.two_div_le_of_quarter"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.3"
+      lean: "RowsWithoutConflicts.two_div_le_of_groups"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.3"
+      lean: "RowsWithoutConflicts.two_div_le_of_three_simple"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 6.4"
+      lean: "RowsWithoutConflicts.two_div_le_of_groups_except_one"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.1"
+      lean: "RowsWithoutConflicts.loss_le_gain"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "RowsWithoutConflicts.coeff_le_of_nearRing"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "RowsWithoutConflicts.choose_le_of_nearRing"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "RowsWithoutConflicts.two_div_le_of_nearRing"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "RowsWithoutConflicts.adj_iff_of_nearRing"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.3"
+      lean: "RowsWithoutConflicts.two_div_le_of_fewAdded"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.3"
+      lean: "RowsWithoutConflicts.add_div_le_of_fewAdded"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 7.3"
+      lean: "RowsWithoutConflicts.adj_iff_of_fewAdded"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.1"
+      lean: "RowsWithoutConflicts.ineqD_iff"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.1"
+      lean: "RowsWithoutConflicts.two_div_le_of_ineqD"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.1"
+      lean: "RowsWithoutConflicts.ineqD_union"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Section 8"
+      lean: "RowsWithoutConflicts.le_variance"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.2"
+      lean: "RowsWithoutConflicts.ineqD_of_components"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.2"
+      lean: "RowsWithoutConflicts.two_div_le_of_components"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.3"
+      lean: "RowsWithoutConflicts.exists_trees"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.3"
+      lean: "RowsWithoutConflicts.not_ineqD"
+      module: "RowsWithoutConflicts"
+      status: proved
+    - source: "paper, Theorem 8.3"
+      lean: "RowsWithoutConflicts.no_polynomial"
+      module: "RowsWithoutConflicts"
+      status: proved

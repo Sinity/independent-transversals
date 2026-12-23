@@ -1,11 +1,12 @@
 Counting independent transversals at twice the maximum degree
 Author: Sinity
 
-Code (Lean sources, lean-few-rows/, lean-free-rows/, lean-three-rows/, lean-union/, computations/, observations/, scripts/) is licensed under
+Code (Lean sources, lean-clear-sets/, lean-few-rows/, lean-free-rows/, lean-three-rows/, lean-union/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
 The papers (paper/independent-transversals.tex, paper/degree-two-transversals.tex,
-paper/union-transversals.tex, paper/rows-without-conflicts.tex and their PDF files),
+paper/union-transversals.tex, paper/rows-without-conflicts.tex, paper/sets-of-rows.tex
+and their PDF files),
 the note (paper/up-to-seven-rows.tex, paper/up-to-seven-rows.pdf),
 the figure paper/ring.svg and the prose in computations/*/README.md and other
 Markdown files outside lean-union/ are licensed under the Creative Commons Attribution 4.0

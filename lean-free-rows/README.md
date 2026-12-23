@@ -27,15 +27,17 @@ There are *n* rows of labels, and a probability distribution on the labels of ev
 | Theorem 6.2 | `link_mul_le`, `two_div_le_of_quarter` | Two arbitrary rows that are in conflict with probability *c*, *n* ≥ 5: at least 4*c* · 2/2<sup>*n*</sup>, and so 2/2<sup>*n*</sup> for *c* ≥ 1/4. |
 | Theorem 6.3 | `two_div_le_of_groups` | *N* ≥ 1 simple rows and any number of arbitrary rows, no conflicts inside the two groups: there is no conflict with probability at least 2/4<sup>*N*</sup>, if each arbitrary row is in conflict with at most two simple rows. |
 | | `two_div_le_of_three_simple` | The same bound for *N* ≤ 3, without this condition. |
+| Theorem 6.4 | `two_div_le_of_groups_except_one` | Theorem 6.3 also holds if one arbitrary row is in conflict with any number of simple rows. |
 | Theorem 7.1 | `loss_le_gain` | In the ring, *n* ≥ 3: the loss from one added conflict between two rows is at most 3/4 of the gain when one conflict of the ring is removed, in every coefficient. |
 | Theorem 7.2 | `coeff_le_of_nearRing`, `choose_le_of_nearRing`, `two_div_le_of_nearRing` | The bounds of Theorem 2.1 for systems near the ring: each label is in conflict with at least the part 1 − ε of the half that belongs to it in the ring, for ε ≤ 4/(7*n*(*n* − 1)). Other conflicts are arbitrary. |
 | | `adj_iff_of_nearRing` | If one of these coefficients, for 1 ≤ *m* ≤ *n*, attains the bound, the conflicts between labels of positive weight are those of the ring. |
+| Theorem 7.3 | `two_div_le_of_fewAdded` | Each row consists of two halves of weight 1/2, and *n* ≥ 3. If for every label the conflicts that are not in the ring have weight at most 1/1000, there is no conflict with probability at least 2/2<sup>*n*</sup>. Any number of conflicts of the ring may be missing. |
+| | `add_div_le_of_fewAdded` | The stronger bound (2 + *r*/3)/2<sup>*n*</sup>. Here *r* is the sum over the *n* pairs of halves in conflict in the ring of min(1/500, four times the weight of the missing conflicts). |
+| | `adj_iff_of_fewAdded` | If the bound 2/2<sup>*n*</sup> is attained, the conflicts between labels of positive weight are those of the ring. |
 | Theorem 8.1 | `ineqD_iff`, `two_div_le_of_ineqD`, `ineqD_union` | The two forms of the inequality (D), the bound 2/2<sup>*n*</sup> that follows from it, and unions. |
 | Section 8 | `le_variance` | If all loads are exactly 1/2, the number of conflicts has variance at least *n*/16. |
 | Theorem 8.2 | `ineqD_of_components`, `two_div_le_of_components` | (D) and the bound, if every connected component has at most five rows. |
 | Theorem 8.3 | `exists_trees`, `not_ineqD`, `no_polynomial` | Systems with (106 · 4<sup>*k*</sup> + 5)/3 rows in which exactly one conflict is at least 9 · 2<sup>2<sup>*k*</sup></sup> times as likely as none. So (D) is false, also with any polynomial in *n* in place of *n*². |
-
-Theorems 4.4 and 7.3 and Lemma 7.4 are not in Lean.
 
 ## How it works
 
@@ -44,8 +46,9 @@ Theorems 4.4 and 7.3 and Lemma 7.4 are not in Lean.
 | `Systems` | What all parts share: means, loads, conflicts between two rows, connected components, sums over matchings. |
 | `Links` | The lower bound for the matching polynomial of the conflict probabilities, and Theorems 3.1 and 3.2. Theorem 2.1 is a case of Theorem 3.1. |
 | `Blocked`, `Light` | Lemma 5.2 with Theorems 5.1 and 6.2, and Theorem 6.1. |
-| `Groups` | Theorem 6.3: a sum over matchings of the simple rows, compared with the one in Theorem 3.1. For at most three simple rows, the label of one arbitrary row is fixed. |
+| `Groups` | Theorem 6.3: a sum over matchings of the simple rows, compared with the one in Theorem 3.1. For at most three simple rows, and for Theorem 6.4, the label of one arbitrary row is fixed; Theorem 6.4 then uses the bound behind Lemma 5.2. |
 | `NearRing` | Theorems 7.1 and 7.2: a transfer matrix for the places between neighbouring rows. |
+| `RingBlocks` | Theorem 7.3: the rows are divided into blocks of four to seven rows, and a recursion over the blocks counts choices without conflicts that follow the ring in each block with at most one defect. |
 | `Certificates` | The checker for certificates and its meaning. |
 | `Sets`, `Pairs` | Theorem 4.2 and unions, and Theorem 4.1. |
 | `Triples` | Theorem 4.3, with a checker of its own. |
@@ -61,6 +64,6 @@ Theorem 4.3 has four certificates of the same kind, `triples_4.json` to `triples
     lake build
     lake comparator --config comparator.json
 
-With Mathlib already compiled, the build took two and a half minutes on our computer, with up to 12 GB of memory in use when several certificates were checked at once. It ends with the axiom report of `RowsWithoutConflicts.lean`. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. [`Challenge.lean`](Challenge.lean) has the same definitions and statements with `sorry`, as the input for Comparator.
+With Mathlib already compiled, the build took four and a half minutes on our computer with `LEAN_NUM_THREADS=2` and up to 7 GB of memory. Without this setting several certificates are checked at once, and up to 12 GB were in use. It ends with the axiom report of `RowsWithoutConflicts.lean`. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. [`Challenge.lean`](Challenge.lean) has the same definitions and statements with `sorry`, as the input for Comparator.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 34 theorems listed in [`comparator.json`](comparator.json), with everything they depend on, and so did Comparator with Lean's own kernel. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 38 theorems listed in [`comparator.json`](comparator.json), with everything they depend on, and so did Comparator with Lean's own kernel. The proofs were written by AI agents, and no person has reviewed them.

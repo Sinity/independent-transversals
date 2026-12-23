@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Clear sets of rows"
+  description: >-
+    There are n rows of labels with a probability distribution on each row,
+    and some labels of different rows are in conflict. For every label the
+    conflicting labels in the other rows have total weight at most 1/2. One
+    label is chosen from each row, independently, and a row is clear if its
+    label is in conflict with no other chosen label. Proved here: for n >=
+    6000 m the mean number of sets of m clear rows is at least C(n, m)/2^m.
+    For m >= 2 equality holds exactly for the unions of rings with more than m
+    rows each; in a ring the rows stand in a circle, each has two halves of
+    weight 1/2, and one half of each row is in conflict with one half of the
+    next. For n >= 28 the bound also holds for m = 4. For every n, if the mean
+    number of clear rows is n/2 + X, then after labels have been split into
+    two parts one can remove conflicts of total weight at most 192 X so that
+    some rows are matched in pairs with conflicts only inside their pair, and
+    every other row consists of two halves of weight 1/2, each in conflict
+    with at most one half of another row.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C69", "05D40", "05C35", "60C05", "68V05", "68V20"]
+sources:
+  - title: "Clear sets of rows: a counting inequality for independent transversals"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/sets-of-rows.pdf"
+    note: "Theorems 1.1, 1.2 and 8.2 of the paper."
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: "Conjecture 4 states the count 2 d^n; proved there for n <= 3."
+  - title: "Reconfiguration of independent transversals"
+    authors: ["Pjotr Buys", "Ross J. Kang", "Kenta Ozeki"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2407.04367"
+    note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
+status:
+  scope: >-
+    Theorems 1.1, 1.2 and 8.2 of the paper. The four statements are listed in
+    comparator.json and stated in ClearSetsChallenge.lean. Not formalized:
+    Theorem 8.3 (four rows for 6 <= n <= 27, with certificates that two
+    programs check), and the other results of the paper.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Coordinated agents found the arguments and the certificates and wrote
+        the programs, the Lean proofs and the paper. Lean checked the proofs.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Labels of weight 0 are allowed. In choose_le and choose_eq_iff each row
+    has its own set of labels, conflicts within a row do not count, and only
+    labels of positive weight have to satisfy the condition on the weight of
+    the conflicts. In the other two theorems all rows take their labels from
+    one common finite set, and the condition also holds for labels of weight
+    0. This is no restriction, because the conflicts of such labels can be
+    removed first.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "ClearSetsOfRows"
+  statements:
+    - source: "paper, Theorem 1.1, equality"
+      lean: "ClearSetsOfRows.choose_eq_iff"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 1.1, the bound"
+      lean: "ClearSetsOfRows.choose_le"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 1.2"
+      lean: "ClearSetsOfRows.pairs_and_rings"
+      module: "ClearSetsOfRows"
+      status: proved
+    - source: "paper, Theorem 8.2"
+      lean: "ClearSetsOfRows.choose_four_le"
+      module: "ClearSetsOfRows"
+      status: proved

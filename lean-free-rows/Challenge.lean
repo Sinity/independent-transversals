@@ -126,6 +126,30 @@ structure IsNearRing [DecidableEq V] {n : ℕ} (G : SimpleGraph V) [DecidableRel
   left : ∀ i v, P (i + 1) v ≠ 0 → v ∈ A (i + 1) →
     (1 - ε) / 2 ≤ ∑ u ∈ (A i)ᶜ with G.Adj u v, P i u
 
+/-- The label `u` of row `i` and the label `v` of row `k` are in the halves `B j` and `A (j + 1)`
+for some `j`, where `B j` consists of the labels of row `j` that are not in `A j`. In the ring
+these are the pairs in conflict. -/
+def IsRingPair [DecidableEq V] {n : ℕ} (A : ZMod n → Finset V) (i k : ZMod n) (u v : V) : Prop :=
+  (k = i + 1 ∧ u ∉ A i ∧ v ∈ A k) ∨ (i = k + 1 ∧ v ∉ A k ∧ u ∈ A i)
+
+instance [DecidableEq V] {n : ℕ} (A : ZMod n → Finset V) (i k : ZMod n) (u v : V) :
+    Decidable (IsRingPair A i k u v) := inferInstanceAs (Decidable (_ ∨ _))
+
+/-- **A system with few added conflicts.** The half `A i` of row `i` has the weight `1 / 2`. For
+each label the conflicts that are not in the ring have weight at most `1 / 1000`. Any number of
+conflicts of the ring may be missing. -/
+structure HasFewAdded [DecidableEq V] {n : ℕ} [NeZero n] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : ZMod n → V → ℝ) (A : ZMod n → Finset V) : Prop where
+  half : ∀ i, ∑ u ∈ A i, P i u = 1 / 2
+  added : ∀ i u, P i u ≠ 0 →
+    ∑ k ∈ univ.erase i, ∑ v with G.Adj u v ∧ ¬ IsRingPair A i k u v, P k v ≤ 1 / 1000
+
+/-- Four times the weight of the pairs of labels in `B i` and `A (i + 1)` that are not in conflict.
+It is `1` if there are no conflicts between these halves. -/
+def missing [DecidableEq V] {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj] (P : ZMod n → V → ℝ)
+    (A : ZMod n → Finset V) (i : ZMod n) : ℝ :=
+  4 * ∑ u ∈ (A i)ᶜ, ∑ v ∈ A (i + 1) with ¬ G.Adj u v, P i u * P (i + 1) v
+
 end Definitions
 
 variable {I J V : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Fintype V]
@@ -267,7 +291,7 @@ theorem two_div_le_of_quarter {P : I → V → ℝ} (rows : IsRows P) (half : Lo
     (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i) (five : 5 ≤ Fintype.card I)
     (quarter : 1 / 4 ≤ link G P o o') : 2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Any number of arbitrary rows (Theorem 6.3) -/
+/-! ### Any number of arbitrary rows (Theorems 6.3 and 6.4) -/
 
 /-- **Any number of arbitrary rows.** The rows `I` are simple, the rows `J` are arbitrary, and there
 are no conflicts inside these two groups. If each arbitrary row has conflicts with at most two of
@@ -288,7 +312,16 @@ theorem two_div_le_of_three_simple [Nonempty I] {P : I ⊕ J → V → ℝ} (row
     (right : ∀ j j', ¬ (rowGraph G P).Adj (.inr j) (.inr j')) (three : Fintype.card I ≤ 3) :
     2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Near the ring (Theorems 7.1 and 7.2) -/
+/-- **Theorem 6.4.** Theorem 6.3 holds also if one arbitrary row `o` has conflicts with any number
+of simple rows. -/
+theorem two_div_le_of_groups_except_one [Nonempty I] {P : I ⊕ J → V → ℝ} (rows : IsRows P)
+    (half : LoadLeHalf G P) (simple : ∀ i, IsSimple G P (.inl i))
+    (left : ∀ i i', ¬ (rowGraph G P).Adj (.inl i) (.inl i'))
+    (right : ∀ j j', ¬ (rowGraph G P).Adj (.inr j) (.inr j')) (o : J)
+    (two : ∀ j ≠ o, {i | (rowGraph G P).Adj (.inl i) (.inr j)}.ncard ≤ 2) :
+    2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
+
+/-! ### Near the ring (Theorems 7.1 to 7.3) -/
 
 /-- **One conflict in the ring.** Let `x` and `y` be labels of different rows of the ring. When the
 conflict of `x` and `y` is added, the loss in every coefficient is at most `3 / 4` of the gain when
@@ -332,6 +365,26 @@ theorem adj_iff_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n →
       ((1 + C (1 / 2) * X : ℝ[X]) ^ n + (C (1 / 2) * X) ^ n).coeff m)
     {i j : ZMod n} (hij : i ≠ j) {u v : V} (hu : P i u ≠ 0) (hv : P j v ≠ 0) :
     G.Adj u v ↔ (j = i + 1 ∧ u ∉ A i ∧ v ∈ A j) ∨ (i = j + 1 ∧ v ∉ A j ∧ u ∈ A i) := sorry
+
+/-- **Theorem 7.3.** With few added conflicts, there is no conflict with probability at least
+`2 / 2 ^ n`. The distance `1 / 1000` from the ring does not depend on `n`. -/
+theorem two_div_le_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
+    (h : HasFewAdded G P A) : 2 / 2 ^ n ≤ noConflict G P := sorry
+
+/-- **Theorem 7.3**, the stronger bound. Each `i` contributes the measure of the missing conflicts
+between `B i` and `A (i + 1)`, but at most `1 / 500`. -/
+theorem add_div_le_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
+    (h : HasFewAdded G P A) :
+    (2 + (∑ i, min (1 / 500) (missing G P A i)) / 3) / 2 ^ n ≤ noConflict G P := sorry
+
+/-- **Theorem 7.3**, the case of equality: the conflicts between labels of positive weight are those
+of the ring. -/
+theorem adj_iff_of_fewAdded [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    (rows : IsRows P) (half : LoadLeHalf G P) (hn : 3 ≤ n) {A : ZMod n → Finset V}
+    (h : HasFewAdded G P A) (heq : noConflict G P = 2 / 2 ^ n) {i k : ZMod n} (hik : i ≠ k)
+    {u v : V} (hu : P i u ≠ 0) (hv : P k v ≠ 0) : G.Adj u v ↔ IsRingPair A i k u v := sorry
 
 /-! ### The inequality (D) (Theorems 8.1 and 8.2) -/
 

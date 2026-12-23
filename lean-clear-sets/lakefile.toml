@@ -1,0 +1,22 @@
+name = "ClearSets"
+version = "0.1.0"
+defaultTargets = ["ClearSetsOfRows"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[require]]
+name = "ClearRows"
+path = "../lean-free-rows"
+
+[[lean_lib]]
+name = "ClearSets"
+globs = ["ClearSets.+"]
+
+[[lean_lib]]
+name = "ClearSetsOfRows"
+
+[[lean_lib]]
+name = "ClearSetsChallenge"

@@ -191,21 +191,28 @@ lemma loadIn_eq_zero {k : K} {j : J}
     · rw [hu, zero_mul]
     · rw [ite_eq_right fun huv ↦ hk ⟨u, v, hu, hv, huv⟩, mul_zero]
 
+omit [Fintype K] h in
+/-- An arbitrary row that has conflicts with at most two of the simple rows. -/
+lemma loadIn_eq_zero_of_two {k : K}
+    (two : {j | ∃ u v, P (.inl j) u ≠ 0 ∧ P (.inr k) v ≠ 0 ∧ G.Adj u v}.ncard ≤ 2) (i j l : J)
+    (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
+    loadIn G P k i = 0 ∨ loadIn G P k j = 0 ∨ loadIn G P k l = 0 := by
+  by_contra! hk
+  have mem {j : J} (h0 : loadIn G P k j ≠ 0) :
+      j ∈ {j | ∃ u v, P (.inl j) u ≠ 0 ∧ P (.inr k) v ≠ 0 ∧ G.Adj u v} :=
+    by_contra fun h' ↦ h0 (loadIn_eq_zero h')
+  have h3 := (Set.ncard_le_ncard (Set.insert_subset (mem hk.1) (Set.insert_subset (mem hk.2.1)
+    (Set.singleton_subset_iff.mpr (mem hk.2.2)))) (Set.toFinite _)).trans two
+  rw [Set.ncard_eq_three.mpr ⟨i, j, l, hij, hil, hjl, rfl⟩] at h3
+  omega
+
 /-- **Theorem 6.3.** Each arbitrary row has conflicts with at most two of the simple rows. -/
 theorem two_div_le [DecidableEq J] [DecidableEq K] [Nonempty J]
     (two : ∀ k, {j | ∃ u v, P (.inl j) u ≠ 0 ∧ P (.inr k) v ≠ 0 ∧ G.Adj u v}.ncard ≤ 2) :
     2 / 4 ^ Fintype.card J ≤
       ∑ x : J ⊕ K → V with ∀ i j, ¬ G.Adj (x i) (x j), ∏ i, P i (x i) := by
   rw [prob_eq h]
-  refine (columns h).le_value_of_two fun k i j l hij hil hjl ↦ ?_
-  by_contra! hk
-  have mem {j : J} (h0 : loadIn G P k j ≠ 0) :
-      j ∈ {j | ∃ u v, P (.inl j) u ≠ 0 ∧ P (.inr k) v ≠ 0 ∧ G.Adj u v} :=
-    by_contra fun h' ↦ h0 (loadIn_eq_zero h')
-  have h3 := (Set.ncard_le_ncard (Set.insert_subset (mem hk.1) (Set.insert_subset (mem hk.2.1)
-    (Set.singleton_subset_iff.mpr (mem hk.2.2)))) (Set.toFinite _)).trans (two k)
-  rw [Set.ncard_eq_three.mpr ⟨i, j, l, hij, hil, hjl, rfl⟩] at h3
-  omega
+  exact (columns h).le_value_of_two fun k ↦ loadIn_eq_zero_of_two (two k)
 
 /-- **At most three simple rows** and any number of arbitrary rows. -/
 theorem two_div_le_of_card_le [DecidableEq J] [DecidableEq K] [Nonempty J]

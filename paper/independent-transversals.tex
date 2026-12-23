@@ -163,12 +163,13 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 7}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 8}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
 \newcommand{\IT}{\operatorname{IT}}
 \newcommand{\SL}{\textcolor{jade}{\sffamily\bfseries Lean}}
+\newcommand{\SH}{\textcolor{clay}{\sffamily\bfseries Hand}}
 \newcommand{\RP}{4}\newcommand{\densefig}{5.1}\newcommand{\FR}{6}\newcommand{\FRA}{A}\newcommand{\FRfig}{6.1}
 \begin{document}
 \papertitle[25]{Counting independent transversals\\at twice the maximum degree}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
@@ -232,7 +233,7 @@ This paper proves a weaker bound for all graphs, and the conjectured bound under
 
 \subsection*{1.1\quad Results and their status}
 
-Every result in Table~1.1 is proved in Lean, and so is Theorem~E.1: the Lean kernel has verified them, with an axiom report (Appendix~D).
+Every result in Table~1.1 marked \SL, and also Theorem~E.1, is proved in Lean: the Lean kernel has verified them, with an axiom report (Appendix~D). Theorem~6.6, marked \SH, has only the written proof given here.
 
 \begin{center}
 \small
@@ -251,6 +252,7 @@ the conflicts lie in $n$ pieces of $2d$ labels, each contained in a $d$-regular 
 the groups of rows joined by dense links form a forest & Thm.~5.1 & \SL\\
 all rows but two have $d$ labels with the same neighbours, and no two of these halves are completely joined & Thm.~5.4 & \SL\\
 one row is arbitrary, and the others contract to trees and groups of at most three rows & Thm.~6.2 & \SL\\
+the same, if rows may also be merged along dense links, under conditions on the link or on the arbitrary row (Table~6.1) & Thm.~6.6 & \SH\\
 every label has at most $\delta d$ neighbours in each other row & Thm.~7.1 & \SL\\
 the same between groups of at most $k<n$ rows, each with the forest structure of Theorem~5.1; $\delta$ depends on $k$ & Thm.~7.3 & \SL\\
 every row has $d$ labels such that these are independent & Thm.~8.1 & \SL\\
@@ -265,7 +267,7 @@ a label that extends in fewer than $d^{n-1}$ ways & Thm.~10.1 & \SL\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1.1}{The results. The Lean proofs for $d=2$ and of Theorems~4.1, 6.2, 6.4, 8.4 and~9.1 contain numbers or certificates that were found by computer; the kernel of Lean checks them.}
+\tabcap{1.1}{The results. The Lean proofs for $d=2$ and of Theorems~4.1, 6.2, 6.4, 8.4 and~9.1 contain numbers or certificates that were found by computer; the kernel of Lean checks them. The written proof of Theorem~6.6 also uses the computer identity of Lemma~6.3.}
 
 The general bound has the right exponent $n$ with an absolute constant; for rows of $2d$ labels, earlier bounds that hold for all $n$ and $d$ have an exponent of about $n/2$. For rows of $4d$ labels a bound with exponent $n$ was known (Section~3). If no label has more than $\lambda d$ neighbours in any single row, for a small absolute constant $\lambda>0$, a bound $(c'd)^n$ with an unspecified $c'>0$ follows from known tools: random halving of the rows, the Lov\'asz local lemma and a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}. Theorem~3.1 needs no such condition, and its constant is explicit. The base $d/20$ is far from $d$.
 
@@ -967,7 +969,7 @@ We found no earlier version of Theorems~5.1 and~5.2 in a limited search. Three r
 
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}\providecommand{\FRfig}{\FR.1}
-\parttitle{\FR}{One free row}
+\parttitle{\FR}{One arbitrary row}
 
 Suppose that one row may conflict with all other rows in any way, while the other rows are linked in a
 simple pattern. Then the conjectured bound holds. The pattern may be a forest, or it may
@@ -985,7 +987,7 @@ $\mu(x)\mu(y)$ over the conflicting pairs in different rows. Conflicts inside a 
 A \emph{complete link} consists of sets $L$, $L'$ of mass $1$ in two different rows such that every label of $L$ conflicts with
 every label of $L'$. By the degree bound the labels of $L$ and $L'$ have no other conflicts. Let $P$ and $Q$ be the other halves
 of the two rows, $P$ in the row of $L$. To \emph{contract} the link means to replace the two rows by the single row $P\cup Q$ (Figure~\FRfig).
-Conflicts between $P$ and $Q$ now lie inside a row and are ignored. The ring with $n$ rows becomes the ring with $n-1$ rows.
+Conflicts between $P$ and $Q$ now lie inside a row and are ignored. This step is known (Section~\FR.5). The ring with $n$ rows becomes the ring with $n-1$ rows.
 
 \fig{\FRfig}{\begin{tikzpicture}[x=1cm,y=1cm]
 \tikzset{half/.style={minimum width=17mm,minimum height=7mm,inner sep=0pt,font=\small}}
@@ -1056,14 +1058,122 @@ The Lean proof takes the same steps.
 If the inequality $N_x+N_y\ge2d^{n-1}$ holds for some $n$, then so does the conjecture: match the labels of two rows one to one and add the $2d$ inequalities, which gives $2\IT(G)\ge4d^n$. For $n\le4$ this
 is a new proof of a known case (\cite{CHKW} for $n\le3$, BeiningWu \cite{BW} for $n=4$). We do not know whether Theorem~\FR.4 holds for more rows. Heuristic searches with exact counts, in several families of graphs with small $d$ and up to nine rows, found no exception. For two labels of the same row it is false.
 
-\subsection*{\FR.4\quad Earlier work}
+\subsection*{\FR.4\quad Merging along dense links}
+
+Complete links are not the only ones that can be removed in this way. We use the units and the notation of this section. For two rows $M,Q$ let $N'(v)$ be the set of neighbours of $v$ outside $M\cup Q$. A pair $(m,q)\in M\times Q$ is \emph{admissible} if $m$ and $q$ are not in conflict and $N'(m)\cup N'(q)$ has mass at most~$1$.
+
+\stmt[clay]{LEMMA \FR.5}Let $\tau\ge0$ be a function on the admissible pairs with
+\[
+\sum_q\tau(m,q)=\mu(m),\qquad\sum_m\tau(m,q)=\mu(q),\qquad \tau(m,q)\le\mu(m)\mu(q) .
+\]
+Replace $M$ and $Q$ by one row, whose labels are the pairs $(m,q)$ with $\tau(m,q)>0$, with mass $\tau(m,q)$ and neighbours $N'(m)\cup N'(q)$. The new graph $G'$ has one row less, its rows have mass $2$, the neighbours of a label have mass at most $1$, and $Z(G)\ge Z(G')$.\upr
+
+\pf The new row has mass $\sum_m\mu(m)=2$. A label outside $M\cup Q$ loses its neighbours in $M$ and $Q$, and gains pairs of at most the same total mass, since the pairs that contain $m$ have mass $\mu(m)$, and those that contain $q$ have mass~$\mu(q)$. Now fix an independent choice of labels in the other rows. In $G$ it can be completed by every pair $(m,q)$ without conflict such that $m$ and $q$ have no neighbour among the chosen labels. The mass of these pairs is the sum of $\mu(m)\mu(q)$. In $G'$ it is the sum of $\tau(m,q)\le\mu(m)\mu(q)$ over the admissible ones among them.\pmark
+
+For a complete link between $L$ and $L'$ the function $\tau=\mu\times\mu$ on $P\times L'$ and on $L\times Q$ gives Lemma~\FR.1. In Theorem~5.2 the law $\tau$ may have a larger density, as long as its information is at most $\log2$. But there one needs the bound for $G'$ with all weights $w$, and we do not know this bound for graphs with an arbitrary row. Here $w=1$ is enough.
+
+By the theorem of maximal flow and minimal cut, $\tau$ exists if and only if for all $S\subseteq M$ and $T\subseteq Q$ of masses $s$ and~$t$ the admissible pairs in $S\times T$ have mass at least $s+t-2$. In the units of this section a link is dense if the labels of $M$ have neighbours of mass at least $x$ in $Q$, those of $Q$ have neighbours of mass at least $y$ in~$M$, and $x+y\ge1$. Then $N'(m)$ and $N'(q)$ have masses at most $1-x$ and $1-y$. So all pairs without conflict are admissible.
+
+For a dense link between $M$ and $Q$ let $E$ be the mass of its conflicts, and for $S\subseteq M$, $T\subseteq Q$ of masses $s,t$ let $f(S,T)$ be the mass of the pairs in $S\times T$ without conflict. Put
+\[
+\varphi=\max_{S,T}\bigl(s+t-2-f(S,T)\bigr),\qquad \gamma=\max\Bigl(1,\ \max_{s+t>2}\frac{s+t-2}{f(S,T)}\Bigr).
+\]
+For $S=M$ and $T=\emptyset$ the first bracket is $0$, so $\varphi\ge0$. We call $\varphi$ the \emph{loss} of the link. If $\varphi=0$, then $\tau$ exists. Otherwise we can delete labels of mass $\varphi$, or let $\tau$ have density up to~$\gamma$.
+
+\stmt[clay]{THEOREM \FR.6}Suppose some row $R$ of $G$ can be removed such that the remaining graph, after merging pairs of rows any number of times, each time along a link that is dense or complete at that moment, falls into components each of which has at most three rows or is a tree of rows. Give each merge a cost by Table~6.1, and let $\Phi_c$ be the sum of the costs in the component~$c$. If every label of $R$ has neighbours of mass at most $1-\Phi_c$ in~$c$, for every~$c$, then $\IT(G)\ge2d^n$.\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright}p{0.58\linewidth}>{\raggedright}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textsf{\textbf{Link at the moment of the merge}} & \textsf{\textbf{Component ends as}} & \textsf{\textbf{Cost}}\\
+\midrule
+complete & any & $0$\\
+regular: all degrees are equal, and at least $\frac12$ & any & $0$\\
+dense, and all degrees are at most $\kappa=2\sqrt2-2=0.828\ldots$ & any & $0$\\
+dense with $\gamma\le2^{E-1}$; for $d\le3$ every dense link between two rows of $G$ & at most three rows & $0$\\
+any other dense link & any & $\varphi\le\frac14$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{6.1}{The cost of a merge. Degrees are masses of neighbours in the other row of the link.}
+
+If all costs are $0$, there is no condition on~$R$. For rows of $2d$ labels it is also enough that each component needs at most $k\le3$ merges of positive cost and that no label of $R$ has more than $(1-\frac k4)d$ neighbours in it. A merge changes the other links of $M$ and~$Q$. A dense link stays dense, as in the proof of Theorem~5.1, but its largest degree can grow, a regular link can lose its regularity, and the labels of the new row have other masses. So the cost is to be found again before each merge. If the merged pairs are disjoint, the links of $G$ decide.
+
+For $d\le2$ the conjecture is known for all graphs. So in the second half of the fourth line only $d=3$ is new, and there the third line already covers the dense links in which no label has three neighbours in the other row.
+
+\stmt[clay]{LEMMA \FR.7}For every dense link the following holds.\\
+\textup{(a)} $f(S,T)\ge s+t-2$ if $s\le1$ or $t\le1$.\\
+\textup{(b)} $\varphi\le\frac14$ and $\varphi\le E-1$, and $\gamma$ is finite.\\
+\textup{(c)} If the link is regular, or all its degrees are at most~$\kappa$, then $\varphi=0$ and $\gamma=1$.\\
+\textup{(d)} If all labels have mass $\frac1d$ with $d\le3$, then $\gamma\le2^{E-1}$.\upr
+
+\pf Every degree in the link is at most~$1$.
+
+(a) We have $f\ge s(t-1)$, and $s(t-1)-(s+t-2)=(1-s)(2-t)\ge0$ for $s\le1$. The case $t\le1$ is the same.
+
+From now on let $s=1+a$ and $t=1+b$ with $0<a\le b\le1$, by (a) and by symmetry. Let $C$ be the mass of the conflicts in $S\times T$, so $f=(1+a)(1+b)-C$, with $C\le s$ and $C\le E$.
+
+(b) From $C\le s$ we get $f\ge(1+a)b>0$, so $\gamma$ is finite, and $s+t-2-f\le a+b-(1+a)b=a(1-b)\le a(1-a)\le\frac14$. From $C\le E$ we get $s+t-2-f\le a+b-(1+a)(1+b)+E\le E-1$. If $x$ and $y$ are the least degrees in $M$ and~$Q$, then $E\ge2\max(x,y)\ge1$, so both bounds hold for $\varphi=0$ too.
+
+(c) Let all degrees be at most~$\kappa$. Then $f\ge s(t-\kappa)$. The difference $s(t-\kappa)-(s+t-2)$ does not decrease in $t$, and for $t=s$ it is $s^2-(2+\kappa)s+2\ge0$, because $(2+\kappa)^2=8$.
+Now let all degrees be equal to $x\ge\frac12$. The link has conflicts of mass $2x$. Those that meet $M\setminus S$ or $Q\setminus T$ have mass at least $x(1-a)+x(1-b)-(1-a)(1-b)$. So $C\le x(a+b)+(1-a)(1-b)$, and
+\[
+f\ \ge\ (1+a)(1+b)-(1-a)(1-b)-x(a+b)=(2-x)(a+b)\ \ge\ a+b=s+t-2 .
+\]
+
+(d) Let $\gamma>1$, and let $S,T$ attain it. With $x$, $y$ as in (b), $x+y\ge1$, and the conflicts outside $S\times T$ have mass at least
+\[
+\max\bigl(x(1-a),\,y(1-b)\bigr)\ \ge\ O:=\frac{(1-a)(1-b)}{2-a-b}\qquad(O=0\text{ for }a=b=1).
+\]
+So $E\ge C+O$, and it is enough that $\log_2\frac{a+b}{(1+a)(1+b)-C}\le C-1+O$. The left side minus the right side is convex in~$C$. We have $1+ab<C\le1+a$, because $\gamma>1$. For $C=1+ab$ the left side is $0$ and the inequality holds. So it is enough to have it for $C=1+a$:
+\begin{equation}\tag{\FR.1}
+\frac{a+b}{(1+a)\,b}\ \le\ 2^{\,a+O}.
+\end{equation}
+The numbers $a,b$ are multiples of $\frac1d$. For $b=1$ the left side is~$1$. For $d\le3$ the other cases are $a=b=\frac12$, with $\frac43\le2^{3/4}$; $a=b=\frac13$, with $\frac32\le2^{2/3}$; $a=\frac13$, $b=\frac23$, with $\frac98\le2^{5/9}$; and $a=b=\frac23$, with $\frac65\le2^{5/6}$.\pmark
+
+\lead{Proof of Theorem \FR.6.} \emph{One merge.} Let $M$ and $Q$ be merged, and let $D$ be any set of labels. Here $G$ may be the graph after earlier merges, or only its component that contains $M$ and~$Q$: leaving out the other rows only removes conflicts, so the same $\tau$ can be used. We find a graph $G'$ with one row less, in which the rows have mass $2$ and the neighbours of a label mass at most~$1$, and a set $D'$ of its labels such that
+\begin{equation}\tag{\FR.2}
+\begin{aligned}
+Z(G-D)&\ \ge\ Z(G'-D'),&|D'|&\le|D|+\varphi&&\text{for a merge of cost }\varphi\ge0,\\
+Z(G-D)&\ \ge\ 2^{1-E}Z(G'-D'),&|D'|&\le|D|&&\text{for the fourth line of the table}.
+\end{aligned}
+\end{equation}
+Let first the cost be~$0$. In the first three lines, and in the last line if $\varphi=0$, there is a function $\tau$ as in Lemma~\FR.5, for a complete link the one given after that lemma. In the fourth line, by maximal flow and minimal cut, there is a function $\tau$ on the pairs without conflict with the same sums and with $\tau(m,q)\le\gamma\,\mu(m)\mu(q)$. Merge $M$ and $Q$ with~$\tau$. Let $D'$ consist of the labels of $D$ in other rows and of the pairs that contain a label of~$D$. By the sums of $\tau$, $|D'|\le|D|$. The argument for Lemma~\FR.5, applied to choices in the other rows that avoid $D$, gives (\FR.2), with the factor $\frac1\gamma\ge2^{1-E}$ in the fourth line.
+
+Now let the cost be $\varphi>0$. There is a function $\tau_0$ on the pairs without conflict with $\tau_0(m,q)\le\mu(m)\mu(q)$, with sums at most $\mu(m)$ and $\mu(q)$, and of total mass $2-\varphi$. In both rows a mass $\varphi$ is left over. Pair these two parts in any way, also in pairs with a conflict; this gives a function $\tau_1$ of mass~$\varphi$. The labels of the new row are the pairs with their masses under $\tau_0$ and, separately, under~$\tau_1$, all with the neighbours $N'(m)\cup N'(q)$. The link is dense, so these have mass at most~$1$ for every pair. The sums of $\tau_0+\tau_1$ are $\mu(m)$ and $\mu(q)$. Take $D'$ as before, and add to it all labels from~$\tau_1$. The argument for Lemma~\FR.5, applied to $\tau_0$, gives (\FR.2).
+
+In all cases the mass of the conflicts falls by at least~$E$: those between $M$ and $Q$ disappear, and those with other rows do not grow, by the sums. Here $E\ge1$, also for a complete link. The neighbours of a label in the merged rows do not gain mass. Every label of $M$ and $Q$ occurs in a pair, so linked rows stay linked, and a component stays one component.
+
+\emph{All merges.} The merges do not involve $R$ and are chosen before a label of~$R$. Let $c$ be a component of $G-R$ with $n_c$ rows and conflicts of mass $e_c$ before the merges, and let $m_c$ and $t_c(x)$ be as in the proof of Theorem~\FR.2, also before the merges. Let a label $x$ of $R$ be chosen. We apply (\FR.2) to all merges in~$c$, beginning with the set $D$ of the neighbours of $x$ in~$c$. At the end the deleted labels have mass at most $t_c(x)+\Phi_c\le1$, and Lemma~\FR.3 applies. We show that $c$ still has transversals of mass at least $2^{g_c-t_c(x)}$ with $g_c\ge\frac12m_c$. The rest is the proof of Theorem~\FR.2.
+
+If $c$ ends with at most three rows, we use Lemma~\FR.3(a). In each merge the number of rows minus the mass of the conflicts grows by at least $E-1$. This pays for the factor $2^{1-E}$ in the fourth line, and for the loss in the last line, because $\varphi\le E-1$. So we may take $g_c=n_c-e_c$, and $2e_c+m_c\le2n_c$.
+
+If $c$ ends as a tree with more rows, no factor occurs, and Lemma~\FR.3(b) gives $g_c=1-\Phi_c$. By the condition on~$R$, $m_c=\sum_x\mu(x)t_c(x)\le2(1-\Phi_c)$.\pmark
+
+One can also first merge pairs of rows by Lemma~\FR.5, along any links that have a function $\tau$, and then apply the theorem to the graph~$G'$: we have $Z(G)\ge Z(G')$, and the proof holds for all positive masses. Only the statement for $d\le3$ in Table~6.1 needs labels of equal mass.
+
+\lead{An example.} Let $d=4$. We take a row $R$ and four copies of a component with the seven rows $A_1,A_2,A_3,B_1,B_2,C_1,C_2$. All rows have the labels $0,\dots,7$, taken mod~$8$. In each copy the label $i$ is in conflict with $i$ and $i+1$ in the links $A_1A_2$, $A_2A_3$, $B_1B_2$, $C_1C_2$, and with $i+k$ in the link number $k$ of the list
+\[
+A_1B_1,\ B_1C_1,\ C_1A_3,\ A_3B_2,\ B_2C_2,\ C_2A_1\qquad(k=0,\dots,5),
+\]
+where for $A_1B_1$ only $i=4,\dots,7$ are used. In each copy the label $x\le3$ of $R$ is in conflict with the label $x$ of $A_1$, and the label $4+x$ of $R$ with the label $x$ of~$B_1$. So every label has exactly four conflicts. The links of the first kind are regular of degree $\frac d2$. The rows $A_1$ and $A_3$ are not linked. So after $A_1$ and $A_2$ are merged, a new label $(m,q)$ has the neighbours of $q$ in $A_3$, and every label of $A_3$ keeps neighbours of mass $\frac12$ in the new row. The link is still regular, and the second line of the table applies again. Without $R$, each copy is merged in this way to three rows $A,B,C$, which are linked in a triangle, and Theorem~\FR.6 applies.
+
+Theorem~5.1 does not apply, because the groups of dense links do not form a forest. Theorem~\FR.2 does not apply either: there is no complete link, and whichever row is removed, a component with a cycle and more than three rows remains. After the merges there are still $13$ rows, so Theorem~9.1 does not help. The number of independent transversals is $8\cdot276608^4$, about $81\,000$ times the bound $2\cdot4^{29}$. So the example shows which graphs the theorem reaches, not a case in which the bound is nearly sharp.
+
+\lead{Dense links of positive cost.} Let $0<a\le\frac12$. Let $S$ and $T$ have mass $1+a$, with a regular link of degree $1$ between them, and let the other labels, of mass $1-a\ge\frac12$ in each row, have neighbours of mass $\frac12$ among themselves. This link is dense. The pairs without conflict in $S\times T$ have mass $(1+a)a$, and $s+t-2=2a$. So $\varphi\ge a(1-a)$, and for $a=\frac12$ the bound $\frac14$ is attained. For $d=4$ and $a=\frac14$ we have $\gamma\ge\frac85$ and $E=1+a+\frac12(1-a)=\frac{13}8$, but $2^{5/8}<1.55$. So the fourth line does not cover all dense links for $d=4$. For larger trees its proof does not work, because the bound in Lemma~\FR.3(b) does not contain~$e$.
+
+\subsection*{\FR.5\quad Earlier work}
 
 The case in which the other rows form a forest was also treated by science-prince \cite{SPc}. They prove it when the forest has at least two components or a row with at least three neighbours in the forest. Their argument counts leaves and is shorter than ours. What remains is mainly one row together with a single path. The same note contains the case of a graph of rows with one cycle. For patterns without
-a free row, science-prince's theorem on cactus graphs \cite{SPa} contains all forests.
+an arbitrary row, science-prince's theorem on cactus graphs \cite{SPa} contains all forests.
 
-Theorem~\FR.2 and Theorem~5.1 on dense links do not contain each other: here links must be complete to be contracted, and there no row is free.
-We found no earlier version of Theorem~\FR.2 for components with a triangle, or of Theorem~\FR.4. We searched the web and the public notes of science-prince, and read the statement of the
-counting results in \cite{CHKW}, on 22~December 2026. We claim no priority beyond that search.
+In the companion paper \cite[Theorem~5.1]{R} one row is arbitrary and the others may form cycles of any length, but every label in them has neighbours in at most one other row.
+
+Theorem~\FR.2 and Theorem~5.1 on dense links do not contain each other: here links must be complete to be contracted, and there no row is arbitrary. Theorem~\FR.6 contains Theorem~\FR.2, and allows all dense links of Theorem~5.1, but some of them only with a condition on the removed row.
+We found no earlier version of Theorem~\FR.2 for components with a triangle, or of Theorem~\FR.4. Contracting a complete link is known. Buys, Kang and Ozeki \cite[Section~2.1]{BKO} use a more general step for reconfiguration, with the same way to complete a transversal, and Haxell and Wdowinski \cite[proof of Theorem~19]{HWc} use it for existence. In a search on 23~December 2026 we found no earlier step that merges two rows along a link that is not complete and keeps a lower bound for the number of transversals. Before, on 22~December, we searched the web and the public notes of science-prince, and read the statement of the
+counting results in \cite{CHKW}. We claim no priority beyond that search.
 
 
 \stitle{7}{Weak links}
@@ -1546,12 +1656,14 @@ existence results for related structures but no exponential counts.
 
 BeiningWu \cite{BW} proved the conjectured bound for all $n$ if every label has neighbours in at most one other row. science-prince \cite{SPa,SPb,SPc} proved it for several patterns, among them cactus graphs of rows, one row together with most forests, pairs of rows with many conflicts, and small conflict components. Sections~4 to~8 compare these results with ours.
 
+Two companion papers choose the labels at random and count the rows whose label has no chosen neighbour. In \cite{R} we conjecture that the expected number of sets of $m$ such rows is at least $\binom nm/2^m$ for $1\le m\le n-1$. For $m=n-1$ this is the conjecture here, for labels with weights. It is proved there in several cases, among them graphs close to the ring. In \cite{CR} it is proved for $n\ge6000m$, and for $m=4$.
+
 The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 7}
+\subsection*{Changes in version 8}
 
-Theorem~E.1 is now verified in Lean and has a shorter proof. The independent checkers have accepted all starred theorems. The changes in earlier versions are listed in versions~5 and~6.
+Section~6.4 is new: two rows can be merged along dense links, under conditions, also if one row is arbitrary (Theorem~6.6, Lemmas~6.5 and~6.7, with written proofs). The earlier work of Section~6 is now in Section~6.5. What was called a free row is now called an arbitrary row. Two companion papers are cited \cite{CR,R}. The changes in earlier versions are listed there.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -1573,7 +1685,7 @@ $\int_W\rho\le2-a$ because every label of $V$ has neighbours of mass at most $1$
 In general $\rho(w)$ is at most the mass of the neighbours of $w$ in rows that have been removed. So $\rho(w)$ and the mass of the neighbours of $w$ in the remaining rows add up to at most $1$, and we always require this. The \emph{total deficit} of a row
 is $a+b$. For a plain row we put $a=0$ and $\rho=0$ in this rule and in the total deficit; this is only a convention, since (\FRA.1) does not hold for $g=1$, $a=0$, $\rho=0$. A \emph{part} of a row arises by lowering the masses of its labels; $|W'|$ is the mass of a part $W'$. Labels of mass $0$ are allowed, and the tree stays as it was at the start, even if conflicts disappear.
 
-\lead{(a) Two loads combine.} Let $W$ have weights $g_1$, $g_2$ with loads $a_1$, $a_2$ and functions $\rho_1$, $\rho_2$, where $\rho_1+\rho_2\le1$ and $s:=a_1+a_2\le1$. \emph{Then $g_1g_2$ is a load $s$ with a function $\rho\le\rho_1+\rho_2$. Moreover}
+\lead{(a) Two loads combine.} Let $W$ have weights $g_1$, $g_2$ with loads $a_1$, $a_2$ and functions $\rho_1$, $\rho_2$, where $\rho_1+\rho_2\le1$ and $s:=a_1+a_2\le1$. (Below, the two loads come from different removed rows, so the first condition holds.) \emph{Then $g_1g_2$ is a load $s$ with a function $\rho\le\rho_1+\rho_2$. Moreover}
 \begin{equation}
 \int_{W'}g_1g_2\ \ge\ |W'|-s\qquad\text{\emph{for every part $W'$ of $W$ with $|W'|\ge1$}}.\tag{\FRA.2}
 \end{equation}
@@ -1651,7 +1763,7 @@ Z\ \ge\ 2^{\,n-e-A}\qquad\text{for }n\le3 .\tag{\FRA.5}
 An additional row of mass $2$ without conflicts doubles both sides, so let $n=3$. (For $n\le2$ the added row has $c_i=2$ below, so $u\le-\frac12$, and the computer step is not needed.) Let $c_i$ be the integral of $1-\text{degree}$ over row $i$, and $C=\sum_ic_i$. Then $2e=6-A-C$.
 
 \lead{We may assume $A=1$.} If some $c_i\le1$, multiply all masses in row $i$ by $1-t$ with $t=(1-A)/m_i$. Then $A$ becomes $1$, the exponent decreases by $tc_i$, and $Z$ is multiplied by $1-t\le2^{-tc_i}$. So the bound for the new masses implies the old one.
-If all $c_i>1$, add the rows one at a time. By the union bound, adding row $i$ multiplies the count by at least $u$, the mass $m_i$ minus the conflict mass between row $i$ and the earlier rows. (One uses here that adding a row never decreases the count, which follows in the same way.) As $c_i>1$,
+If all $c_i>1$, add the rows one at a time. For a set $J$ of rows and a further row $i$ let $u$ be $m_i$ minus the conflict mass between row $i$ and~$J$. Then adding row $i$ multiplies the count by at least~$u$. We show this by induction on~$|J|$. The union bound subtracts, for each label $x$ in~$J$, the mass of its neighbours in row $i$ times the count for $J$ without the row of~$x$. That count is at most the one for~$J$, by the statement for $|J|-1$, whose factor is at least some $c_k>1$. As $c_i>1$,
 we have $1\le u\le2$ and so $u\ge2^{u-1}$, and $u-1$ is the increase of the exponent.
 
 \lead{Notation.} Let $A=1$ and $u=e-2=\frac12(1-C)$. The conflict mass between the two rows other than $i$ is $p_i=u+a_i+c_i$. Let $w_i$ be the integral over row $i$ of the product of the two degrees into the other rows, let $\Delta$ be the mass of the triples in which all three pairs conflict, and
@@ -1659,7 +1771,7 @@ $K=w_1+w_2+w_3-\Delta$. As $\Delta\le w_i$ for each $i$, we have $K\ge w_j+w_k\g
 \begin{equation}
 Z=1-u-a_1a_2a_3+\sum_ia_ic_i+K .\tag{\FRA.6}
 \end{equation}
-If $-1\le u\le0$, then $C\ge1$ and $\sum a_ic_i\ge a_1a_2a_3$, so $Z\ge1-u\ge2^{-u}$. If $-2\le u\le-1$, the product of the masses is at least $4$, so $Z\ge4-2e=-2u\ge2^{-u}$. Now let $0\le u\le\frac12$.
+If $-1\le u\le0$, then $C\ge1$ and $\sum a_ic_i\ge C\min a_i\ge a_1a_2a_3$, so $Z\ge1-u\ge2^{-u}$. If $-2\le u\le-1$, the product of the masses is at least $4$, so $Z\ge4-2e=-2u\ge2^{-u}$. Now let $0\le u\le\frac12$.
 
 \lead{Three estimates.} Put $h_i=c_i-\frac12c_i^2$ and $b_i=a_i+c_i$. Then for $\{i,j,k\}=\{1,2,3\}$
 \begin{gather}
@@ -1949,7 +2061,7 @@ New in version~5 are the following theorems, again with the same three axioms. T
 \lean{four_weighted_rows}, \lean{four_weighted_rows_eq_iff}; also \lean{five}, \lean{six} & the same, weights\\
 \end{leantable}
 
-The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The independent proof checkers NanoDa and con-ron accepted all $36$ starred theorems with their present proofs, and so did the tool Comparator with the Lean kernel. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
+The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The README of the repository says which outside checkers have been run. Theorem~6.6 and Lemmas~6.5 and~6.7 are not in Lean. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
 
 \textbf{Added in versions~6 and~7.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
 
@@ -1968,7 +2080,7 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 
 The Lean proof of Theorem~7.4 follows Appendix~B. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
 
-All results in Table~1.1 and Theorem~E.1 are in Lean.
+All results in Table~1.1 except Theorem~6.6, and Theorem~E.1, are in Lean.
 
 \noindent\begin{minipage}{\linewidth}\small
 \begin{verbatim}
@@ -2063,6 +2175,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{CN}{P.~Csikv\'ari and Z.~L.~Nagy, \emph{The density Tur\'an problem}, \href{https://arxiv.org/abs/1407.7873}{arXiv:1407.7873}; Combin.\ Probab.\ Comput. \textbf{21} (2012), 531--553.}
 \bibentry{Cs}{P.~Csikv\'ari, \emph{Matchings in vertex-transitive bipartite graphs}, \href{https://arxiv.org/abs/1407.5409}{arXiv:1407.5409}, 2014.}
 \bibentry{CSV}{R.~Cominetti, J.~A.~Soto and J.~Vaisman, \emph{On the rate of convergence of Krasnosel'ski\u{\i}--Mann iterations and their connection with sums of Bernoullis}, \href{https://arxiv.org/abs/1206.4195}{arXiv:1206.4195}; Israel J.\ Math.\ \textbf{199} (2014), 757--772.}
+\bibentry{CR}{Sinity, \emph{Clear sets of rows: a counting inequality for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/sets-of-rows.pdf}{paper and code}.}
 \bibentry{DT}{Sinity, \emph{Independent transversals at maximum degree two}, companion paper, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-transversals.pdf}{paper and code}.}
 \bibentry{FS}{H.~Fleischner and M.~Stiebitz, \href{https://doi.org/10.1016/0012-365X(92)90588-7}{\emph{A solution to a colouring problem of P.~Erd\H{o}s}}, Discrete Math. \textbf{101} (1992), 39--48.}
 \bibentry{GH}{A.~Graf and P.~Haxell, \emph{Finding independent transversals efficiently}, \href{https://arxiv.org/abs/1811.02687}{arXiv:1811.02687}, 2020.}
@@ -2070,6 +2183,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
 \bibentry{Gu}{L.~Gurvits, \emph{Unleashing the power of Schrijver's permanental inequality with the help of the Bethe approximation}, \href{https://arxiv.org/abs/1106.2844}{arXiv:1106.2844}, 2011.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{HWc}{P.~Haxell and R.~Wdowinski, \emph{Constructing graphs with no independent transversals}, \href{https://arxiv.org/abs/2309.12150}{arXiv:2309.12150v2}, 2026.}
 \bibentry{He}{K.~He, L.~Li, X.~Liu, Y.~Wang and M.~Xia, \emph{Variable version Lov\'asz local lemma: beyond Shearer's bound}, \href{https://arxiv.org/abs/1709.05143}{arXiv:1709.05143}, 2017.}
 \bibentry{Hj}{hjamet, note 2885512 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
 \bibentry{HL}{O.~J.~Heilmann and E.~H.~Lieb, \href{https://doi.org/10.1007/BF01877590}{\emph{Theory of monomer-dimer systems}}, Comm.\ Math.\ Phys.\ \textbf{25} (1972), 190--232. Cited after \cite{Cs,Go}.}
@@ -2080,6 +2194,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, problem statement and Lean formalization, 2026.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
 \bibentry{OAI}{OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Integral-and-fractional-expectation-thresholds-are-equivalent-September-23-2026}{\emph{Integral and fractional expectation thresholds are equivalent}}, preprint, 2026, §1.2.}
+\bibentry{R}{Sinity, \emph{Rows without conflicts: partial results on counting independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/rows-without-conflicts.pdf}{paper and code}.}
 \bibentry{Ra}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}
 \bibentry{Sch}{A.~Schrijver, \href{https://doi.org/10.1006/jctb.1997.1798}{\emph{Counting 1-factors in regular bipartite graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{72} (1998), 122--135. Cited after \cite{Gu}.}
 \bibentry{SPa}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{pull request \#275} (merged; \lean{PROGRESS.md}, \lean{DENSE_CLUSTER.md} and \lean{all-cactus}), 2026.}

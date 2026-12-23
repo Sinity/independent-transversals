@@ -18,11 +18,12 @@ All these results are proved in Lean.
 
 | Paper | What it proves | Links | Status |
 |---|---|---|---|
-| [*Counting independent transversals at twice the maximum degree*](paper/independent-transversals.pdf) | Every *d*: at least (*d*/20)<sup>*n*</sup> for all graphs, and 2*d*<sup>*n*</sup> for several classes of graphs. | Hexagon [2612.05701](https://hexagonmath.org/2612.05701), Diderot [page](https://projectdiderot.com/papers/2c862ec2-9ccb-47ee-849e-5ec50322390b) | Every theorem in Table 1.1 of the paper is proved in Lean: this project and [`lean-few-rows`](lean-few-rows/). |
+| [*Counting independent transversals at twice the maximum degree*](paper/independent-transversals.pdf) | Every *d*: at least (*d*/20)<sup>*n*</sup> for all graphs, and 2*d*<sup>*n*</sup> for several classes of graphs. | Hexagon [2612.05701](https://hexagonmath.org/2612.05701), Diderot [page](https://projectdiderot.com/papers/2c862ec2-9ccb-47ee-849e-5ec50322390b) | Every theorem in Table 1.1 of the paper except Theorem 6.6 is proved in Lean: this project and [`lean-few-rows`](lean-few-rows/). Theorem 6.6 (merging rows along dense links) has a written proof. |
 | [*Independent transversals at maximum degree two*](paper/degree-two-transversals.pdf) | *d* = 2: at least 2<sup>*n*+1</sup> for every *n*; for *n* ≥ 3 equality only for the ring. | Hexagon [2612.06326](https://hexagonmath.org/2612.06326), Diderot [page](https://projectdiderot.com/papers/9c9ea057-7c50-4a7f-8a72-565e2088a906) | The bound and the case of equality are proved in Lean: this project, `DegreeTwo`. |
 | [*Counting independent transversals of up to seven rows*](paper/up-to-seven-rows.pdf) | *n* = 4, 5, 6, 7 and every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring. | Hexagon [2612.06302](https://hexagonmath.org/2612.06302), Diderot [page](https://projectdiderot.com/papers/9077af57-d428-44a6-be70-cfa71cfd37e8) | The bound and the case of equality are proved in Lean: [`lean-few-rows`](lean-few-rows/). |
 | [*Independent transversals under a union condition*](paper/union-transversals.pdf) | Another hypothesis: two adjacent vertices together have at most as many neighbours as a part has vertices. The sharp bound for *n* ≤ 5, weaker bounds for every *n*. | Hexagon [2612.06339](https://hexagonmath.org/2612.06339), Diderot [page](https://projectdiderot.com/papers/e1200212-ad99-4eb8-91fb-69713844a97b) | Proved in Lean: [`lean-union`](lean-union/), [`lean-three-rows`](lean-three-rows/). |
-| [*Rows without conflicts*](paper/rows-without-conflicts.pdf) | A stronger conjecture, on the number of parts whose chosen vertex has no conflict. Partial results, and a natural stronger inequality that is false. | Diderot [page](https://projectdiderot.com/papers/3dbe5139-9762-495f-a7aa-fbfd00fc7c07) | Proved in Lean, in [`lean-free-rows`](lean-free-rows/), except Theorems 4.4 and 7.3 and Lemma 7.4. |
+| [*Rows without conflicts*](paper/rows-without-conflicts.pdf) | A stronger conjecture, on the number of parts whose chosen vertex has no conflict. Partial results, and a natural stronger inequality that is false. | Diderot [page](https://projectdiderot.com/papers/3dbe5139-9762-495f-a7aa-fbfd00fc7c07) | Every theorem is proved in Lean, in [`lean-free-rows`](lean-free-rows/). Results quoted from *Clear sets of rows* have the status given there. |
+| [*Clear sets of rows*](paper/sets-of-rows.pdf) | The same conjecture for sets of *m* parts: true for *n* ≥ 6000*m*, with the case of equality, and for *m* = 4 and every *n* ≥ 5. A structure theorem for systems with few clear rows. | — | Theorems 1.1 and 1.2 and the case *m* = 4, *n* ≥ 28 (8.2) are proved in Lean, in [`lean-clear-sets`](lean-clear-sets/). For *m* = 4 and 6 ≤ *n* ≤ 27 the proof uses certificates that two programs check ([`computations/sets-of-rows`](computations/sets-of-rows/)); this part is not in Lean. The other results have proofs by hand. |
 
 Also here: [statements](Challenge.lean) and [axiom report](IndependentTransversals.lean) of the main Lean project, [provenance](formalization.yaml), [computations](computations/).
 
@@ -68,7 +69,7 @@ The independent checkers NanoDa and con-ron, and Comparator with Lean's own kern
 
 Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`.
 
-Four smaller Lake projects stand beside the main one. [`lean-few-rows`](lean-few-rows/) proves at least 2*d*<sup>*n*</sup> for *n* = 4, 5, 6, 7 and every *d*, with equality only for the ring (Theorem 9.1). The main project requires it as a package, because `nested_halves` uses its bounds. [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/) belong to the paper on the union condition (see below), and [`lean-free-rows`](lean-free-rows/) to *Rows without conflicts*. All use only the three standard axioms and are checked by Lean's own kernel. The README files say what independent checkers have accepted there.
+Five smaller Lake projects stand beside the main one. [`lean-few-rows`](lean-few-rows/) proves at least 2*d*<sup>*n*</sup> for *n* = 4, 5, 6, 7 and every *d*, with equality only for the ring (Theorem 9.1). The main project requires it as a package, because `nested_halves` uses its bounds. [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/) belong to the paper on the union condition (see below), [`lean-free-rows`](lean-free-rows/) to *Rows without conflicts*, and [`lean-clear-sets`](lean-clear-sets/) to *Clear sets of rows*. All use only the three standard axioms and are checked by Lean's own kernel. The README files say what independent checkers have accepted there.
 
 [*Avoiding conflicts up to load one half*](https://github.com/Sinity/local-lemma-one-half) ([Hexagon 2612.06371](https://hexagonmath.org/2612.06371)) carries the bound (*d*/20)<sup>*n*</sup> over to independent random variables with any distributions, also in Lean.
 
@@ -84,7 +85,7 @@ Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finit
 
 ## Independent programs
 
-The first, fourth and fifth of these results are also proved in Lean, without the programs; the second and third are not. Each program rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
+The first, fourth and fifth of these results are also proved in Lean, without the programs; the second, third and sixth are not. Each program rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
 
 | Result | Command |
 |---|---|
@@ -93,6 +94,7 @@ The first, fourth and fifth of these results are also proved in Lean, without th
 | A graph with *d* = 3 and seven parts in which one part cannot be deleted in an induction (Section 11) | `python3 computations/deleting-a-row/graphb.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
 | Union condition, four and five parts: a stronger inequality for all graphs ([paper](paper/union-transversals.pdf), Theorem 3.2). It gives at least 3*r*<sup>4</sup>/32 and 24*r*<sup>5</sup>/625. All of this is also proved in Lean, without these programs, in [`lean-union`](lean-union/) | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
+| Sets of four clear rows, 6 ≤ *n* ≤ 27: the mean number is at least C(*n*, 4)/16 ([paper](paper/sets-of-rows.pdf), Theorem 8.3) | in `computations/sets-of-rows/certificates`: `python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json`; independently `check_quadruples_second.py` with the same files |
 
 Each finishes within a few minutes. [`observations/`](observations/) holds the scripts behind Section 11 of the paper for every *d* (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), due to Cameron-Lyons, note 2918993, second-smallest counts); they are observations, not proofs.
 

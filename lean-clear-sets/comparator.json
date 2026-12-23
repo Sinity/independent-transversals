@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ClearSetsChallenge",
+  "solution_module": "ClearSetsOfRows",
+  "theorem_names": [
+    "ClearSetsOfRows.choose_le",
+    "ClearSetsOfRows.choose_eq_iff",
+    "ClearSetsOfRows.pairs_and_rings",
+    "ClearSetsOfRows.choose_four_le"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

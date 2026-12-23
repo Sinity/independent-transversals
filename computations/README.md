@@ -3,9 +3,9 @@
 The result of `degree-two/` is also proved in Lean, without these programs, and so is
 the result of `few-rows/` (in `lean-few-rows/`), the bounds of `union/` for four
 and five rows (in `lean-union/`) and Theorem 6.2, the main use of `three-rows/`. The other
-results are not verified in Lean. The checks are exact. The
-written argument for each is in the `README.md` of its directory or, for `three-rows/`,
-`deleting-a-row/`, `exactly-one-conflict/` and `union/`, in the papers.
+results are not verified in Lean. The checks are exact; only the
+programs for Section 9 in `sets-of-rows/notes/` use floating-point numbers. The written argument for each is in the `README.md` of its directory or, for `three-rows/`,
+`deleting-a-row/`, `exactly-one-conflict/`, `union/` and `sets-of-rows/`, in the papers.
 
 | Directory | Result | Command (from the repository root) |
 |---|---|---|
@@ -16,8 +16,10 @@ written argument for each is in the `README.md` of its directory or, for `three-
 | `deleting-a-row/` | A graph with *d* = 3, *n* = 7 whose seventh row cannot be deleted (Section 11 of the paper) | `python3 computations/deleting-a-row/graphb.py` |
 | `exactly-one-conflict/` | Two trees of rows, with 1002 and 360 rows, in which exactly one conflict is too likely (Section 8 of `paper/rows-without-conflicts.tex`); the first refutes the inequality (D) there | `python3 computations/exactly-one-conflict/check.py` |
 | `union/` | Union condition, four and five rows: a stronger inequality for all conflict graphs (Theorem 3.2 of `paper/union-transversals.pdf`; the bounds in Theorem 1.2 are also proved in Lean, in `lean-union/`), and tests of the written proofs of that paper | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
+| `sets-of-rows/` | Four clear rows (Section 8 of `paper/sets-of-rows.pdf`): the certificates for 6 ≤ *n* ≤ 27 (Theorem 8.3), checked by two separate programs, and the one for *n* ≥ 28 (Theorem 8.2, also proved in Lean, in `lean-clear-sets/`); in `notes/` a written proof for large *n*, tests, and the numerical computations of Section 9 | in `computations/sets-of-rows/certificates`: `python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json`, the same with `check_quadruples_second.py`, and `python3 check_quadruples.py quadruples_28.json` |
 
-`degree-two/`, `three-rows/`, `exactly-one-conflict/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
+`degree-two/`, `three-rows/`, `exactly-one-conflict/`, `sets-of-rows/certificates/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
 and `few-rows/` also NumPy, and `eight-rows/` a C++20 compiler. The search for the certificates in
 `few-rows/search/` needs NumPy and SciPy. Some tests in `union/tests/` need NumPy, SciPy, a C++20
-compiler or the SAT solver CaDiCaL.
+compiler or the SAT solver CaDiCaL. The two C++ programs in `sets-of-rows/notes/` need GCC or Clang with
+libstdc++.
