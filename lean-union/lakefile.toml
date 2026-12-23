@@ -1,6 +1,9 @@
 name = "UnionCondition"
-version = "0.2.0"
-defaultTargets = ["FourRows", "EqualRows", "ShortRows", "Prescribed", "Gurvits", "Pieces", "Check"]
+version = "0.3.0"
+defaultTargets = [
+  "TwoRows", "FourRows", "FiveRows", "RowClasses", "EqualRows", "ShortRows", "Prescribed",
+  "Gurvits", "Pieces", "Check",
+]
 moreLeanArgs = ["-j2"]
 
 [[require]]
@@ -8,11 +11,27 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.37.1"
 
+[[require]]
+name = "ThreeRows"
+path = "../lean-three-rows"
+
 [[lean_lib]]
 name = "Conflicts"
 
 [[lean_lib]]
+name = "TwoRows"
+
+[[lean_lib]]
+name = "Rows"
+
+[[lean_lib]]
 name = "FourRows"
+
+[[lean_lib]]
+name = "FiveRows"
+
+[[lean_lib]]
+name = "RowClasses"
 
 [[lean_lib]]
 name = "EqualRows"
@@ -32,5 +51,6 @@ name = "Pieces"
 [[lean_lib]]
 name = "Check"
 roots = [
-  "CheckPieces", "CheckFourRows", "CheckShortRows", "CheckPrescribed", "CheckEqualRows",
+  "CheckPieces", "CheckTwoRows", "CheckFourRows", "CheckFiveRows", "CheckRowClasses",
+  "CheckShortRows", "CheckPrescribed", "CheckEqualRows",
 ]

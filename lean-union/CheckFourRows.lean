@@ -6,7 +6,7 @@ import FourRows
 There are four rows of labels, `L 0`, ..., `L 3`, and a graph `G` on all labels. Two labels of
 different rows are in conflict if they are adjacent; edges inside a row play no role. The assumption
 `union` says: for every conflict `u v`, the labels in conflict with `u` or with `v` have total mass
-at most `1` (in the second theorem: there are at most `r` of them).
+at most `1` (in the third and fourth theorem: there are at most `r` of them).
 
 * `four_weighted_rows`: if one label is chosen from each row, independently and with the
   probabilities `w`, then with probability at least `3 / 32 = 4! / 4 ^ 4` there is no conflict.

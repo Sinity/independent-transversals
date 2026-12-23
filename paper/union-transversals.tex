@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 4}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 5}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:8]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -179,7 +179,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $r$ labels, with conflicts between some labels of different rows, and choose one label from every row without a conflict. Haxell's theorem gives such a choice if every label has at most $r/2$ conflicts. We assume less: any two
-labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for three, four and five rows, and determine the cases of equality. Three and four rows are verified in Lean, five rows by exact computation. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too.\par}
+labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too.\par}
 
 \stitle{1}{The conjecture}
 
@@ -212,9 +212,10 @@ is the whole class of $x$ and $y$ whenever these are in conflict.
 
 \thmbox{CONJECTURE 1.1}{Under the union condition there are at least $r^n\,\dfrac{n!}{n^n}$ independent transversals.}
 
-\thmbox{THEOREM 1.2}{The conjecture holds for $n=3,4,5$: under the union condition there are at least $\frac29r^3$, $\frac3{32}r^4$ and $\frac{24}{625}r^5$ independent transversals. Equality holds if and only if the labels fall into $n$ classes, each with $r/n$ labels in every row, and two labels of different rows conflict exactly if they are in the same class.\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean for $n=3$ and $n=4$, computer-assisted for $n=5$}]}}
+\pagebreak
+\thmbox{THEOREM 1.2}{The conjecture holds for $n=3,4,5$: under the union condition there are at least $\frac29r^3$, $\frac3{32}r^4$ and $\frac{24}{625}r^5$ independent transversals. Equality holds if and only if the labels fall into $n$ classes, each with $r/n$ labels in every row, and two labels of different rows conflict exactly if they are in the same class.\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean}]}}
 
-Such classes give equality for every $n$: they satisfy the union condition, and an independent transversal takes its labels from $n$ different classes, which leaves $n!\,(r/n)^n$ choices. The work is in the bound and in the other direction. For $n=3$ and $n=4$ Lean has the case of equality in this form: every label is in conflict with exactly $r/n$ labels of each other row, and conflict is transitive between different rows. The short step from there to the classes is written in Section~3.
+Such classes give equality for every $n$: they satisfy the union condition, and an independent transversal takes its labels from $n$ different classes, which leaves $n!\,(r/n)^n$ choices. The work is in the bound and in the other direction.
 
 It is often convenient to give weights to the labels. Let every row be a finite set with positive weights of sum~$1$, and write $m(A)$ for the total weight of a set $A$ of labels, over all rows. The union condition becomes $m(N(x)\cup N(y))\le1$ for all $x,y$ in conflict. Choose one label from each row at random with these
 probabilities, independently. The conjecture then says that there is no conflict with probability at least $n!/n^n$. Equal weights $1/r$ give the first form. Conversely, the first form implies the second: for rational weights replace each label by several copies, and note that rational weights are dense among those allowed for a given graph.
@@ -229,10 +230,11 @@ probabilities, independently. The conjecture then says that there is no conflict
 \textsf{\textbf{Statement (under the union condition)}} & \textsf{\textbf{Where}} & \textsf{\textbf{Status}}\\
 \midrule
 at least $r^n\,n!/n^n$ independent transversals & Conj.~1.1 & open\\
-the same for $n=2$ & Section~2 & \SH\\
-the same for $n=3$ and $n=4$, with the case of equality & Thm.~1.2 & \SL\\
-the same for $n=5$, with the case of equality & Thm.~1.2 & \SC\\
+the same for $n=2$, with the case of equality & Section~2 & \SL\\
+the same for $n=3,4,5$, with the case of equality & Thm.~1.2 & \SL\\
 the same if all conflicts lie inside pieces of at most $r$ labels; a corollary of Gurvits's theorem & Thm.~2.1 & \SL\\
+a stronger inequality for $n=4,5$, for all conflict graphs & Thm.~3.2 & \SC\\
+the analogue of this inequality is false for $n\ge10$ & Prop.~3.4 & \SC\\
 at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
 at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
 $(c'r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows, with $c'$ depending on $\varepsilon$ & Thm.~5.4 & \SL\\
@@ -257,8 +259,11 @@ One case of the conjecture is easy. If every label has at most $r/n$ conflicts \
 
 \stitle{2}{First cases and evidence}
 
-\lead{Two rows.} Here the bound is $\frac12$. Let $e$ be the probability of a conflict. For $x,y$ in conflict, $N(x)$ and $N(y)$ lie in different rows, so $m(N(x))+m(N(y))\le1$. The average of $m(N(x))+m(N(y))$ over the conflicts, weighted by probability, is $\frac1e\sum_x m(\{x\})\,m(N(x))^2$, summed over both rows. By Cauchy--Schwarz the
-sum is at least $2e^2$. So $2e\le1$.
+\lead{Two rows.} Here the bound is $\frac12$. Let $f(x)=m(N(x))$, and let $e$ be the probability of a conflict. For $x,y$ in conflict, $N(x)$ and $N(y)$ lie in different rows, so $f(x)+f(y)\le1$. The average of $f(x)+f(y)$ over the conflicts, weighted by probability, is $\frac1e\sum_xm(\{x\})f(x)^2$, summed over both rows. So this sum is at most~$e$. As $\sum_xm(\{x\})f(x)=2e$ and $\sum_xm(\{x\})=2$, we get
+\[
+\sum_xm(\{x\})\bigl(f(x)-\tfrac12\bigr)^2\le\tfrac12-e .
+\]
+Hence the probability $1-e$ of no conflict is at least $\frac12$, and it is $\frac12$ exactly if every label has conflicts of weight~$\frac12$. There need not be two classes then: take a cycle of eight labels of weight $\frac14$, alternately in the two rows. The bound and the case of equality are in Lean too, for weights and for counts; the example is not.
 
 \thm{2.1}{factorial_div_pow_le_sum_no_conflict} Let the labels be divided into pieces of weight at most~$1$, each spread over the rows in any way, such that conflicts occur only inside pieces. Then the probability of no conflict is at least $n!/n^n$.\upr
 
@@ -278,7 +283,11 @@ If there are exactly $n$ pieces, the matrix $(a_{ij})$ is doubly stochastic and 
 
 \stitle{3}{Three, four and five rows}
 
-We prove Theorem~1.2 in the weighted form. Let $p$ be the probability of no conflict.
+We prove Theorem~1.2 in the weighted form. Let $p$ be the probability of no conflict. In the case of equality we shall find two properties of the conflicts. They give the classes, for every number of rows:
+
+\lem{3.1}{weighted_iff} \emph{Let $n\ge3$. Suppose that every label has neighbours of weight $\frac1n$ in each other row, and that $x\sim y$ and $y\sim z$ imply $x\sim z$ for labels $x,y,z$ of three different rows, where $\sim$ means conflict. Then the labels fall into $n$ classes, each with weight $\frac1n$ in every row, and two labels of different rows are in conflict exactly if they are in the same class.}\upr
+
+\pf Let $x,x'$ be labels of one row with a common neighbour $y$. In every row without $x$ and $y$ the sets $N(x)$ and $N(x')$ lie in $N(y)$, by the second property, and all three have weight $\frac1n$ there. So $N(x)$ and $N(x')$ agree in these rows. They have a common neighbour in one of them, and by the same argument they agree in the row of $y$ too. Hence two labels of one row have the same neighbours or no common one. Let the class of $x$ consist of $N(x)$ and the labels of the row of $x$ with the same neighbours as~$x$. For $y\in N(x)$ these labels are the neighbours of $y$ in the row of $x$, so their weight is $\frac1n$, and every label of $N(x)$ has the same class as $x$. So the classes are disjoint, and there are $n$ of them.\pmark
 
 \subsection*{3.1\quad Three rows}
 
@@ -324,75 +333,82 @@ S\ \ge\ (b-c)^2\bigl(bc+\tfrac14(b-c)^2\bigr)=\tfrac14(b-c)^2(b+c)^2 .
 \]
 If $b+c\ge\frac12$, this is at least $\frac1{16}(b-c)^2$. If $b+c<\frac12$, then $a>\frac12$ and $S\ge a(a-\frac13)^2>\frac1{72}$, while $\frac1{19}(b-c)^2<\frac1{76}$. This proves Step~3. Summing over $x$ gives $R\le21Q+20\sigma+32P_2$, and $p\ge\frac29$ by (3.1).
 
-\lead{Equality.} Let $p=\frac29$. Then $19S=(b-c)^2$ for every label. Step~3 is strict unless $b+c\ge\frac12$, $b=c$ and $S=0$. Now $S=0$ forces $a,b,c\in\{0,\frac13\}$, so $a=b=c=\frac13$. Hence every label has neighbours of weight $\frac13$ in each other row, and $Q=R=0$. By (3.1) also $P_2=0$: any two labels of $N(x)$ in different rows are in conflict.
-
-Let $x,x'$ be labels of one row with a common neighbour $y$, and let $z\in N(x)$ lie in the third row. Then $y,z\in N(x)$, so $y$ and $z$ are in conflict. Hence $x',z\in N(y)$, and they are in conflict too. So $N(x)$ and $N(x')$ agree in the third row, and then, by the same argument with a common neighbour $z$, in the second.
-The conflict graph is therefore a disjoint union of complete tripartite graphs with weight $\frac13$ in every row, and there are three of them. For equal weights $1/r$ this is the statement of Theorem~1.2.\pmark
+\lead{Equality.} Let $p=\frac29$. Then $19S=(b-c)^2$ for every label. Step~3 is strict unless $b+c\ge\frac12$, $b=c$ and $S=0$. Now $S=0$ forces $a,b,c\in\{0,\frac13\}$, so $a=b=c=\frac13$. Hence every label has neighbours of weight $\frac13$ in each other row, and $Q=R=0$. By (3.1) also $P_2=0$: any two labels of $N(x)$ in different rows are in conflict. Lemma~3.1 gives the three classes. For equal weights $1/r$ this is the statement of Theorem~1.2.\pmark
 
 \lead{Relation to triangle densities.} In the complementary graph, $p$ is the density of triangles in a tripartite graph. If $b=c$ for every label, the theorem is close to a result of Bondy, Shen, Thomass\'e and Thomassen \cite[Theorem~4]{BSTT}: a tripartite graph in which every vertex has equally many neighbours in the two other parts has a triangle if two of its densities add up to more than~$1$. A small change in their proof then gives $p\ge\frac29$. What Steps~2 and~3 add is the control of the term $R$, that is, of labels with $b\ne c$. A bound $\frac23$ on the degrees alone, as in the extreme case, does not give $\frac29$: there are three rows of three labels with at most two conflicts at each label and only three independent transversals.
 
 \subsection*{3.2\quad Four and five rows}
 
-Let $n$ be $4$ or $5$. As for three rows, we write $p-n!/n^n$ as a sum of terms that are not negative under the union condition. This time a computer found the terms, by semidefinite programming. The coefficients are rational and checked exactly. This is the method of Razborov's flag algebras \cite{Raz} for a fixed number of rows, as in \cite[Section~9]{AD}.
+For $n=4$ and $n=5$ there is an inequality for all weighted conflict graphs in which the union condition enters through one simple term. Let $m_j(x)$ be the weight of $N(x)$ in row $j$, and let $D(x)=\sum_j\bigl(m_j(x)-\frac1n\bigr)^2$, summed over the other rows. Take a random order of the rows. Let $x$ and $x'$ be independent random labels of the first row, and $y$ a random label of the second.
 
-\lead{The terms.} A \emph{pattern} consists of some labels, each assigned to one of the $n$ rows, and a set of conflicts between labels of different rows. Take a random order of the rows and independent random labels from the rows that the pattern prescribes. The \emph{density} of the pattern is the probability that these labels have exactly the prescribed conflicts. The same label may be drawn twice.
-For every weighted conflict graph on $n$ rows, with or without the union condition,
+\stmt{THEOREM 3.2} \emph{Let $n=4$, $\kappa=\frac{13}2$ and $\varepsilon=\frac{64}{66825}$, or $n=5$, $\kappa=\frac{154}{25}$ and $\varepsilon=\frac{65536}{256111875}$. For every weighted conflict graph on $n$ rows, with or without the union condition,}
 \begin{equation}\tag{3.2}
+p\ \ge\ \frac{n!}{n^n}+\kappa\,\mathbf E\bigl[\mathbf 1[x\sim y,\ x'\sim y]\,\bigl(1-m(N(x)\cup N(y))\bigr)\bigr]+\varepsilon\,\mathbf E\,D(x)^2.
+\end{equation}
+\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily computer-assisted}]}
+
+Under the union condition the last two terms are not negative, and $p\ge n!/n^n$.
+
+\lead{Equality.} Let the union condition hold and let $p=n!/n^n$. Then $D(x)=0$, so every label has neighbours of weight $\frac1n$ in each other row. Let $x\sim y$ and $y\sim z$ for labels of three different rows, and suppose that $x$ and $z$ are not in conflict. Then $N(x)$ has weight $\frac{n-1}n$ and contains neither $z$ nor a label from the row of~$x$. In that row $N(y)$ has weight $\frac1n$, and $z\in N(y)$. So $m(N(x)\cup N(y))\ge\frac{n-1}n+\frac1n+m(\{z\})>1$, against the union condition. Hence $x\sim z$, and Lemma~3.1 gives the $n$ classes. This proves Theorem~1.2.\pmark
+
+\lead{The certificates.} We prove (3.2) by writing the difference of its two sides as a sum of terms that are not negative. A computer found the terms, by semidefinite programming. This is the method of Razborov's flag algebras \cite{Raz} for a fixed number of rows, as in \cite[Section~9]{AD}.
+
+A \emph{pattern} consists of some labels, each assigned to one of the $n$ rows, and prescribes for some or all pairs of labels of different rows whether they are in conflict. Take a random order of the rows and independent random labels from the rows that the pattern prescribes. The \emph{density} of the pattern is the probability that these labels have the prescribed conflicts and non-conflicts. The same label may be drawn twice. Both certificates have the form
+\begin{equation}\tag{3.3}
 p-\frac{n!}{n^n}=\sum_s\mathbf E\bigl[\mathbf 1_{F_s}\,\varphi_s^{\mathsf T}Y_s\,\varphi_s\bigr]
 +\sum_ic_i\,\mathbf E\bigl[\mathbf 1_{H_i}\bigl(1-m(N(x_i)\cup N(y_i))\bigr)\bigr]+\sum_jc'_j\,\mathbf P(H'_j).
 \end{equation}
-\entry{1.}{$F_s$ is a pattern of a few labels, the \emph{root}. The vector $\varphi_s$ lists the conditional probabilities, given the root and the order of the rows, of the patterns that one or two further random labels can form with it. Patterns that differ by exchanging two further labels count once.}
-\entry{2.}{The $H_i$ are patterns of $n$ labels, and $x_i,y_i$ are two of these labels that are in conflict.}
-\entry{3.}{The $H'_j$ are patterns of $n+1$ labels.}
+\entry{1.}{$F_s$ is a pattern of a few labels, the \emph{root}. The entries of the vector $\varphi_s$ are linear combinations of conditional probabilities, given the root and the order of the rows, of patterns that one or two further random labels form with it. The matrices $Y_s$ are positive semidefinite.}
+\entry{2.}{The $H_i$ are patterns, and $x_i,y_i$ are two of their labels that are in conflict. In (3.2) there is only one such term: $H_1$ is $x\sim y$, $x'\sim y$, and $c_1=\kappa$.}
+\entry{3.}{The $H'_j$ are patterns, and $c'_j>0$.}
 
-All terms involve at most $n+1$ labels, since the quadratic forms multiply two conditional probabilities. For $n=4$ there are two roots and $86+119$ terms with patterns $H_i$ and $H'_j$; for $n=5$ there are three roots and $847+1{,}837$ terms.
+All terms involve at most $n+1$ labels, since the quadratic forms multiply two conditional probabilities.
 
-The $Y_s$ are positive semidefinite, and $c_i,c'_j>0$. So the union condition gives $p\ge n!/n^n$.
+\emph{Four rows.} The roots have one, three and three labels, and the matrices have orders $8$, $11$ and $6$. There are $32$ patterns $H'_j$. The root of the first form is one label~$x$, and $D(x)$ is a combination of its functions. The matrix stays positive definite if $\varepsilon D(x)^2$ is taken out.
 
-\lead{How (3.2) is checked.} Expand every term into products of conflict indicators, average over the orders of the rows and compare the coefficients. There is one coefficient for each graph without isolated labels on at most $n+1$ labels in at most $n$ rows, up to renaming labels and rows and with the empty graph included: $116$ for $n=4$ and $1{,}518$ for $n=5$. The two sides of (3.2) agree at each of them. For $n=4$ a second program, written separately, evaluates both sides on random weighted graphs that span the space in which both sides are linear. For $n=5$ the comparison was written without the code that made the certificate. The signs are checked exactly too.
+\emph{Five rows.} The roots are two labels: $x,x'$ in one row; two labels of different rows without conflict, twice; and two labels in conflict. The matrices have orders $19$, $34$, $22$ and $34$. There are $2{,}567$ patterns $H'_j$. Here $\frac\varepsilon2\bigl(D(x)+D(x')\bigr)^2$ can be taken out of the first form, and its mean is at least $\varepsilon\,\mathbf E\,D(x)^2$.
 
-\lead{Equality.} The following argument works for $n=4$ and $n=5$. For $n=4$ there is a shorter one below, which is verified in Lean up to the last step, the classes. Let $p=n!/n^n$. Then every term of (3.2) vanishes. Two finite facts about the certificates are checked by computer. First, up to renaming labels and rows, the $H'_j$ are exactly the patterns of $n+1$ labels that do not occur in a disjoint union of cliques. A graph that is not such a union shows this on at most four labels, which we can repeat to get $n+1$. So the conflict graph is a disjoint union of cliques. Second, one of the $H_i$ consists of $n-1$ labels of one row, all in conflict with a label of another row. For $x,y$ in conflict this pattern occurs with $x$ drawn $n-1$ times.
-So $m(N(x)\cup N(y))=1$, and every clique that meets at least two rows has weight~$1$.
+\lead{How they are checked.} Expand every term into products of conflict indicators, average over the orders of the rows and compare the coefficients. There is one coefficient for each graph without isolated labels on at most $n+1$ labels in at most $n$ rows, up to renaming labels and rows and with the empty graph included: $116$ for $n=4$ and $1{,}518$ for $n=5$. The two sides of (3.3) agree at each of them. All numbers are rational, and the signs are checked exactly too. Lean's kernel does this, and separate programs do it again.
 
-Let there be $k$ such cliques, and let $u_i$ be the weight of the labels without conflicts in row $i$. The $u_i$ add up to $n-k$. The weights of these $k$ cliques in the rows and, if $k<n$, $n-k$ further columns $u_i/(n-k)$ form a doubly stochastic matrix $A$. Let a chosen label without conflicts pick one of the further columns at random. Then $\operatorname{per}A$ is the probability that the $n$ columns are different, and in that case there is no conflict. So $p\ge\operatorname{per}A\ge n!/n^n$. Hence $\operatorname{per}A=n!/n^n$, and all entries of $A$ are $\frac1n$ by the uniqueness in van der Waerden's theorem, due to Egorychev (see \cite[Section~1]{Gu}). If $k<n$, all $u_i$ are positive. The event that all chosen labels are without conflicts counts fully in $p$, but not in $\operatorname{per}A$, so $p>\operatorname{per}A$, a contradiction. So $k=n$, and every clique has weight $\frac1n$ in every row.\pmark
-
-\lead{A stronger inequality for four rows.} A smaller certificate of the same kind needs the union condition in only one term. For every weighted conflict graph on four rows,
-\begin{equation}\tag{3.3}
-p\ \ge\ \tfrac3{32}+\tfrac{13}2\,\mathbf E\bigl[\mathbf 1[x\sim y,\ x'\sim y]\,\bigl(1-m(N(x)\cup N(y))\bigr)\bigr],
-\end{equation}
-where $x,x'$ are independent random labels of one row, $y$ is a random label of another, $\sim$ means conflict, and the order of the rows is random. The difference of the two sides consists of three quadratic forms with positive definite matrices of orders $8$, $11$ and $6$, and of $32$ terms $c\,\mathbf P(H)$ with $c>0$. Here $H$ prescribes conflicts and non-conflicts between some pairs of at most five labels. The Lean proof for $n=4$ uses this certificate.
-
-\lead{Equality for four rows.} For a label $x$ let $m_j(x)$ be the weight of $N(x)$ in row $j$, and let $D(x)=\sum_j\bigl(m_j(x)-\frac14\bigr)^2$, summed over the three other rows. $D(x)$ is a combination of the functions in the first quadratic form of (3.3), and the matrix of this form stays positive definite if a small multiple of the square of $D(x)$ is taken out. So we may add $\frac{64}{66825}\,\mathbf E\,D(x)^2$ to the right side of (3.3), where $x$ is a random label of a random row.
-
-Let $p=\frac3{32}$. Then $D(x)=0$, so every label has neighbours of weight $\frac14$ in each other row. Let $x,y$ be in conflict, let $z\in N(y)$ lie in a third row, and suppose that $x$ and $z$ are not in conflict. Then $N(x)$ has weight $\frac34$ and contains neither $z$ nor a label from the row of $x$. In that row $N(y)$ has weight $\frac14$, and $z\in N(y)$. So $m(N(x)\cup N(y))\ge\frac34+\frac14+m(\{z\})>1$, against the union condition. Hence $x$ and $z$ are in conflict.
-
-The classes follow as for three rows. Let $x,x'$ be labels of one row with a common neighbour $y$. In each of the two rows without $x$ and $y$, the sets $N(x)$ and $N(x')$ lie in $N(y)$, and all three have weight $\frac14$ there. So $N(x)$ and $N(x')$ agree in these rows and then, by the same argument with a common neighbour in one of them, in the row of~$y$. This gives four classes, each with weight $\frac14$ in every row.\pmark
+Version~4 of this paper also has other certificates of the form (3.3), with $86$ union terms for $n=4$ and $847$ for $n=5$. They are correct, but they are longer, and equality was harder to read off from them.
 
 \lead{Degrees are not enough.} In the extreme case for $n=4$ every label has conflicts of weight $\frac34$. Such a bound on the degrees alone does not even give one independent transversal. Take four rows with labels $a,b,c$, and let both labels of each pair on the left be in conflict with both labels on the right:
 $\{1c,4c\}$ and $\{2b,3b\}$; $\{2a,2c\}$ and $\{3a,3c\}$; $\{1a,1b\}$ and $\{4a,4b\}$. Every label has conflicts of weight only $\frac23$. By the second pair of sets, a transversal without conflicts contains $2b$ or $3b$. So it contains neither $1c$ nor $4c$, which contradicts the third. For all $n\ge4$ there are such examples with degrees below $(n-1)r/n$ \cite[Theorem~1.1]{TZ}.
 
-\lead{The weight of the union terms.} The terms with $c_i$ use the union condition. Their total weight in the extreme case is forced, for every $n$.
+\lead{The weight of the union terms.} The terms with $c_i$ in (3.3) use the union condition. Their total weight in the extreme case is forced, for every $n$.
 
-\stmt{LEMMA 3.1} \emph{Suppose that (3.2) holds for all weighted conflict graphs on $n$ rows, with $Y_s$ positive semidefinite, $c_i,c'_j\ge0$ and at most $n+1$ labels in every term. Let $\mathbf P_n$ be the density for $n$ disjoint cliques with weight $\frac1n$ in every row. Then, with $h_n=1+\frac12+\dots+\frac1n$,}
+\stmt{LEMMA 3.3} \emph{Suppose that (3.3) holds for all weighted conflict graphs on $n$ rows, with $Y_s$ positive semidefinite, $c_i,c'_j\ge0$ and at most $n+1$ labels in every term. Let $\mathbf P_n$ be the density for $n$ disjoint cliques with weight $\frac1n$ in every row. Then, with $h_n=1+\frac12+\dots+\frac1n$,}
 \[
 \sum_ic_i\,\mathbf P_n(H_i)=n(h_n-1)\,\frac{n!}{n^n}.
 \]
 
-\pf Take $k$ disjoint cliques with weight $t=\frac1k$ in every row. Both sides of (3.2) are then polynomials in $t$. They agree at $t=\frac1k$ for every $k\ge1$, so they are equal, and we compare their derivatives at $t=\frac1n$. The left side is $\prod_{j<n}(1-jt)-n!/n^n$, with derivative
+\pf Take $k$ disjoint cliques with weight $t=\frac1k$ in every row. Both sides of (3.3) are then polynomials in $t$. They agree at $t=\frac1k$ for every $k\ge1$, so they are equal, and we compare their derivatives at $t=\frac1n$. The left side is $\prod_{j<n}(1-jt)-n!/n^n$, with derivative
 \[
 -\frac{n!}{n^n}\sum_{j<n}\frac{j}{1-j/n}=-n^2(h_n-1)\,\frac{n!}{n^n}.
 \]
 At $t=\frac1n$ the left side is $0$ and no term on the right is negative, so all of them are $0$.
 
-\emph{Densities.} If a pattern has positive density for some $k$, its labels lie in at most $n+1$ cliques. If they lie in $n+1$ different ones, the pattern has no conflicts. Two of its labels share a row, and with these two in one clique the same pattern occurs with $n$ cliques. So a term $c'_j\,\mathbf P(H'_j)$ with $c'_j>0$, which is $0$ for $k=n$, is $0$ for every $k$.
+\emph{Densities.} A pattern that leaves pairs open is a sum of patterns that do not, so let every pair be prescribed. If a pattern has positive density for some $k$, its labels lie in at most $n+1$ cliques. If they lie in $n+1$ different ones, the pattern has no conflicts. Two of its labels share a row, and with these two in one clique the same pattern occurs with $n$ cliques. So a term $c'_j\,\mathbf P(H'_j)$ with $c'_j>0$, which is $0$ for $k=n$, is $0$ for every $k$.
 
 \emph{Squares.} Split the term according to the partition of the root labels into cliques. For each partition its probability and the vector $\varphi_s$ are polynomials in $t$. A root has at most $n-1$ labels, since each $\varphi_s$ needs a further label. So each partition that occurs has positive probability for $k=n$. Hence $Y_s\varphi_s=0$ at $t=\frac1n$, and $\varphi_s^{\mathsf T}Y_s\,\varphi_s$ vanishes there to second order.
 
 \emph{Union terms.} For $x_i,y_i$ in one clique, $N(x_i)\cup N(y_i)$ is the whole clique, of weight $nt$. So the term is $c_i\,\mathbf P(H_i)(1-nt)$, with derivative $-n\,c_i\,\mathbf P_n(H_i)$ at $t=\frac1n$. Comparing the two sides gives the claim.\pmark
 
-The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$, as in both certificates. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~8.6.
+The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$. In (3.2) the pattern of the union term has $\mathbf P_n(H_1)=n^{-2}$. So in a proof of (3.2) by a certificate (3.3) with at most $n+1$ labels in every term, $\kappa$ has to be $n^3(h_n-1)\,n!/n^n$. These are the two factors in Theorem~3.2. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~8.6.
 
-\lead{More rows.} For disjoint cliques (3.2) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, which they verified in Lean; a proof of Dittert's conjecture for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$.
+\lead{More rows.} For disjoint cliques (3.3) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, which they verified in Lean; a proof of Dittert's conjecture for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$. But the single union term of (3.2) is not enough for $n\ge10$.
+
+\stmt{PROPOSITION 3.4} \emph{Let $n\ge10$ and $\varepsilon=0$. If $\kappa=n^3(h_n-1)\,n!/n^n$, there is a weighted conflict graph on $n$ rows for which (3.2) is false. For $n\ge13$ there is one for every $\kappa\ge0$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof; $n=10,11$ by an exact computation}]}
+
+\pf In all examples the labels fall into classes, and labels are in conflict if they are in the same class and in different rows. First let $n\ge12$. Take $k+1$ rows with $k$ classes of weight $\frac1k$ in each, and $q$ pairs of rows with three classes of weight $\frac13$ in each. Let $k=7$ and $n=8+2q$, or $k=8$ and $n=9+2q$, with $q\ge2$. Two of the first $k+1$ rows always share a class, so $p=0$. In a class of $k+1$ rows $m(N(x)\cup N(y))=\frac{k+1}k$, and in a pair of rows it is $\frac23$. So the expectation in (3.2) is
+\[
+\frac1{n(n-1)}\Bigl(-\frac{k+1}{k^2}+\frac{2q}{27}\Bigr).
+\]
+For $n\ge13$ this is positive, so the right side of (3.2) is at least $n!/n^n$. For $n=12$ it is negative, but with the given $\kappa$ the right side is still more than $\frac12\cdot12!/12^{12}$.
+
+For $n=10$ take nine classes that meet all rows and one more class. Three rows have weight $\frac3{10}$ in the extra class and $\frac7{90}$ in each of the nine, and seven rows have weight $\frac19$ in each of the nine. For $n=11$ take nine such classes and two more. Four rows have weight $\frac9{40}$ in the first extra class, four others have weight $\frac9{40}$ in the second, and all eight have $\frac{31}{360}$ in each of the nine; three rows have $\frac19$ in each of the nine. A computation in fractions shows that $p$ is smaller than the right side of (3.2), by more than $0.005\,n!/n^n$ and $0.05\,n!/n^n$.\pmark
+
+For $6\le n\le9$ we do not know whether (3.2) holds with this $\kappa$ and $\varepsilon=0$.
 
 \stitle{4}{The search}
 
@@ -680,15 +696,17 @@ We found no source for Conjecture~1.1 or for Theorems~1.2, 5.2 and~6.1. The last
 
 \parttitle{A}{Checks by computer}
 
-\lead{In Lean.} The \href{https://github.com/Sinity/independent-transversals}{repository} contains two projects for this paper, with Lean and Mathlib~4.37.1 \cite{ML}. In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-three-rows}{\lean{lean-three-rows}} the theorems \lean{three_rows} and \lean{three_weighted_rows} are the two forms of the bound for $n=3$, for rows of $r$ labels and for weights. The theorems \lean{three_rows_equality} and \lean{three_weighted_rows_equality} are the two forms of the case of equality. The first says that for $r\ge1$ there are exactly $\frac29r^3$ independent transversals if and only if every label is in conflict with exactly $r/3$ labels of each other row, and conflict is transitive between different rows. The three classes follow as in Section~3.1; this last step is not in Lean. In the form with weights, labels of weight $0$ are allowed, and the two properties are stated for the labels of positive weight.
+\lead{In Lean.} The \href{https://github.com/Sinity/independent-transversals}{repository} contains two projects for this paper, with Lean and Mathlib~4.37.1 \cite{ML}. In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-three-rows}{\lean{lean-three-rows}} the theorems \lean{three_rows} and \lean{three_weighted_rows} are the two forms of the bound for $n=3$, for rows of $r$ labels and for weights. In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-union}{\lean{lean-union}} the names for $n=4$ and $n=5$ are the same with \lean{four} and \lean{five}. There Lean's kernel multiplies out the certificates behind (3.2) and compares the coefficients.
 
-In \href{https://github.com/Sinity/independent-transversals/tree/master/lean-union}{\lean{lean-union}} the theorems \lean{four_rows}, \lean{four_weighted_rows}, \lean{four_rows_equality} and \lean{four_weighted_rows_equality} say the same for $n=4$, with $\frac3{32}r^4$ and $r/4$. Lean's kernel multiplies out the certificate behind (3.3), with the square of $D(x)$ taken out, and compares the coefficients. The other theorems with the tag ``Lean'' are in the same project, under the names printed with them; Corollary~6.4 is \lean{few_conflicts}, and \lean{equal_rows_entropy} is the entropy form for $n$ equal rows.
+The case of equality in Theorem~1.2 is \lean{three_rows_classes}, \lean{four_rows_classes} and \lean{five_rows_classes}, all in \lean{lean-union}, and with \lean{weighted_rows} in place of \lean{rows} for weights. In the form with weights, labels of weight $0$ are allowed. They are put into some class, but nothing is said about their conflicts. The theorems use Lemma~3.1, which is \lean{weighted_iff} for weights and \lean{count_iff} for rows of $r$ labels; both also contain its converse. The case of equality by the two properties in Lemma~3.1 has names that end in \lean{_equality}.
+
+For $n=2$ the theorems are \lean{two_rows_count}, \lean{two_weighted_rows}, \lean{two_rows_count_equality} and \lean{two_weighted_rows_equality}. The other theorems with the tag ``Lean'' are in the same project, under the names printed with them; Corollary~6.4 is \lean{few_conflicts}, and \lean{equal_rows_entropy} is the entropy form for $n$ equal rows.
 
 The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
 
-All these theorems use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run. Not in Lean are five rows, (3.2) and (3.3) for all graphs, Lemma~3.1 and Theorem~7.3.
+All these theorems use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run. Not in Lean are Lemma~3.3, Proposition~3.4 and Theorem~7.3. Of Theorem~3.2 Lean checks the certificates, but it states only the bound and the case of equality under the union condition.
 
-\lead{Exact programs.} The case $n=5$, and (3.2) and (3.3) for all graphs, rest on exact computations outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and the signs. For (3.2) a second program evaluates both sides on random graphs, and the two facts for the case of equality are checked separately. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
+\lead{Exact programs.} Theorem~3.2, for all conflict graphs, is also checked by exact programs outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and checks all signs, in a few seconds. Another program checks the examples for $n=10,11$ in Proposition~3.4. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
 
 \references
 \bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}, Combinatorica \textbf{27} (2007), 253--267; \href{http://math.haifa.ac.il/berger/weightedisrs.ps}{authors' preprint}, whose numbering we use.}
@@ -703,7 +721,6 @@ All these theorems use only the three standard axioms and are checked by Lean's 
 \bibentry{En}{A.~Engstr\"om, \href{https://web.archive.org/web/20170816162514/http://www.emis.de/journals/JIPAM/images/186_07_JIPAM/186_07.pdf}{\emph{Inequalities on well-distributed point sets on circles}}, J.\ Inequal.\ Pure Appl.\ Math.\ \textbf{8} (2007), no.~2, Art.~34.}
 \bibentry{GHH}{A.~Graf, D.~G.~Harris and P.~Haxell, \emph{Algorithms for weighted independent transversals and strong colouring}, \href{https://arxiv.org/abs/1907.00033}{arXiv:1907.00033}, version 8, 2021.}
 \bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
-\bibentry{Gu}{L.~Gurvits, \emph{Van der Waerden conjecture for mixed discriminants}, \href{https://arxiv.org/abs/math/0406420}{arXiv:math/0406420}, 2004.}
 \bibentry{GuL}{L.~Gurvits, \emph{On multivariate Newton-like inequalities}, \href{https://arxiv.org/abs/0812.3687}{arXiv:0812.3687}, version 3, 2009.}
 \bibentry{GuS}{L.~Gurvits, \href{https://doi.org/10.37236/790}{\emph{Van der Waerden/Schrijver--Valiant like conjectures and stable (aka hyperbolic) homogeneous polynomials: one theorem for all}}, Electron.\ J.\ Combin.\ \textbf{15} (2008), R66; \href{https://arxiv.org/abs/0711.3496}{arXiv:0711.3496}.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}

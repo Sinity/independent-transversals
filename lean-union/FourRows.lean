@@ -1,1 +1,1 @@
-import FourRows.Equality
+import FourRows.Theorems

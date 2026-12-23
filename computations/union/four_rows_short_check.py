@@ -7,10 +7,10 @@ Claim, for EVERY weighted conflict graph on four rows of mass 1, means over the 
 Both sides are expanded into products of conflict indicators. After averaging over the orders of the rows such a product
 depends only on its graph without isolated labels, with the partition of the labels into rows. Equal coefficients prove
 the identity. Exact arithmetic, standard library only.
-This is inequality (3.3) of the paper.
+This is inequality (3.2) of the paper.
 For the case of equality let D(x) = sum of (m_j(x) - 1/4)^2 over the three rows j without x. In the first family D is the
 second function minus half the first. The first matrix stays positive definite without 64/66825 D^2, so this square may be
-added to the right side of (3.3).
+added to the right side.
 Usage: python3 four_rows_short_check.py four_rows_short_certificate.json
 """
 import itertools as I, json, sys

@@ -1,48 +1,39 @@
 # Independent transversals under a union condition
 
-Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The case *n* = 3 has a written proof and a proof in Lean ([`lean-three-rows`](../../lean-three-rows/)). The case *n* = 4 is also proved in Lean, with the case of equality, from `four_rows_short_certificate.json` ([`lean-union`](../../lean-union/)). **The case *n* = 5 rests on `five_rows_certificate.json`**, which is not verified in Lean. Most of the results for all *n* are also proved in `lean-union`; its README lists them.
+Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The cases *n* = 3, 4, 5 are proved in Lean, with the case of equality ([`lean-three-rows`](../../lean-three-rows/) and [`lean-union`](../../lean-union/)). The programs here check the certificates for *n* = 4 and 5 without Lean. They prove Theorem 3.2, a stronger inequality for all conflict graphs. Most of the results for all *n* are also proved in `lean-union`; its README lists them.
 
 ## The certificates
 
-The files contain the terms of identity (3.2) of the paper. Every row has weight 1, and m(A) is the weight of a set A of labels. Then the probability of no conflict minus *n*!/*n*<sup>*n*</sup> is a sum of three kinds of terms. Each is a mean over all orders of the rows:
+Every row has weight 1, and m(A) is the weight of a set A of labels. Then the probability of no conflict minus *n*!/*n*<sup>*n*</sup> is a sum of three kinds of terms, identity (3.3) of the paper. Each is a mean over all orders of the rows:
 
-| `four_rows_certificate.json` | `five_rows_certificate.json` | Term |
-|---|---|---|
-| `squares` (2) | `squares` (3) | E[1(root) φᵀYφ], with Y positive semidefinite. The entries of φ are the conditional probabilities of the patterns listed under `flags`. |
-| `union` (86) | `slack` (847) | *c* · E[1(pattern) (1 − m(N(*x*) ∪ N(*y*)))], with *c* > 0 |
-| `rest` (119) | `densities` (1,837) | *c* · P(pattern), with *c* > 0 |
+| Name in the files | Four rows | Five rows | Term |
+|---|---|---|---|
+| `slack` | 1 | 1 | *κ* · E[1(*x* ~ *y*, *x′* ~ *y*) (1 − m(N(*x*) ∪ N(*y*)))], with *κ* = 13/2 and 154/25; *x*, *x′* are labels of one row |
+| `squares` | 3 | 4 | E[1(root) φᵀYφ], with Y positive definite. The entries of φ are the functions listed. In each function a term lists a coefficient, the rows of the further labels, and their conflicts. |
+| `densities` | 32 | 2,567 | *c* · P(pattern), with *c* > 0 |
 
-A pattern is written `[rows, conflicts]`: the row of each label, and the pairs of labels in conflict. Labels are numbered from 0. All other pairs of labels in different rows are not in conflict. In `union` and `slack` the pattern is followed by the pair *x*, *y* and the coefficient *c*, in `rest` and `densities` by *c*. In `squares`, `rows` and `conflicts` describe the root. A flag lists the rows of the further labels and their conflicts with the root and with each other.
+Labels are numbered from 0, first the root. `conflicts` and `free_of_conflict` list the pairs that are prescribed; other pairs in different rows are left open. [`four_rows_short_certificate.json`](four_rows_short_certificate.json) contains fractions. In [`five_rows_short_certificate.json`](five_rows_short_certificate.json) all numbers are integers, to be divided by `scale`; `form` is the lower triangle of Y with doubled entries off the diagonal, and a density is a list of its coefficient, rows, conflicts and pairs without conflict.
 
-For four rows the matrix Y is given in fractions. For five rows Y = KᵀZK / `scale` with integer matrices K and Z, and `R` is a factor that proves Z positive definite: the lower triangles of Z and R are listed, and Z / `scale` − RRᵀ / 2<sup>80</sup> is diagonally dominant with a positive diagonal.
-
-`four_rows_short_certificate.json` is a smaller certificate. It proves the stronger inequality (3.3) and is used for the case of equality for four rows. Here `slack` is the only term with the union condition, `squares` contains three positive definite matrices `Y` with their functions, and `densities` contains 32 patterns on at most five labels. In this file `conflicts` and `free_of_conflict` list the pairs that are prescribed; other pairs in different rows are left open. In a function, each term lists a coefficient, the rows of the further labels, and their conflicts.
+Version 4 of the paper used two other certificates, with 86 and 847 terms for the union condition. They are correct, but the short ones replace them. They are still available with their programs in [the repository at version 4](https://github.com/Sinity/independent-transversals/tree/4293f894ff01bb1988d4497ebbb50a1d91a897fc/computations/union).
 
 ## Checks
 
-These commands check everything in the proofs of Theorem 1.2 for *n* = 4, 5 and of (3.3) that is not written out in the paper. They use exact arithmetic. Run them in this folder with Python 3; the programs for five rows and `equality_check.py` need NumPy. The times are for one processor.
+These commands check Theorem 3.2 and two cases of Proposition 3.4. They use exact arithmetic and need only the standard library of Python 3. Run them in this folder.
 
 | Command | What it checks | The output must contain | Time |
 |---|---|---|---|
-| `python3 symbolic_check.py four_rows_certificate.json` | four rows: the matrices are positive semidefinite, and all 116 coefficients of (3.2) agree | `coefficients that differ 0`; `None` only in the words `None = not PSD` | 2 s |
-| `python3 four_rows_short_check.py four_rows_short_certificate.json` | inequality (3.3): the matrices are positive definite, all signs, and all 116 coefficients agree; for equality, that the square of *D*(*x*) can be taken out | `that differ 0` and `PROVED` | 1 s |
-| `python3 four_rows_check.py four_rows_certificate.json` | four rows, second program: all signs, and both sides of (3.2) on random graphs until these span the space in which both sides are linear | `identity: proved` | 2 minutes |
-| `python3 symbolic5.py five_rows_certificate.json` | five rows: all signs, and all coefficients of (3.2) agree | `coefficients that differ 0` and `IDENTITY PROVED` | 20 s |
-| `python3 five_rows_check.py five_rows_certificate.json` | five rows, second program: all signs, and both sides of (3.2) on 3 random graphs modulo 2<sup>31</sup> − 1 (a test only) | `equal` for every graph | 20 s |
-| `python3 equality_check.py four_rows_certificate.json five_rows_certificate.json` | the two facts used in the first proof of the case of equality, for four and five rows | `outside clique unions: True` twice, each with a nonempty list of star terms | 3 s |
-| `python3 equality5.py five_rows_certificate.json` | the same facts for five rows, second program | `same set True`, a nonempty list of star terms, `no exception` | 2 s |
-
-`symbolic5.py` meets 1,506 classes of graphs. There are 1,518; at the other 12 neither side has a contribution.
+| `python3 four_rows_short_check.py four_rows_short_certificate.json` | four rows: the matrices are positive definite, all signs, and all 116 coefficients agree; for equality, that the square of *D*(*x*) can be taken out | `that differ 0` and `PROVED` | 1 s |
+| `python3 five_rows_short_check.py five_rows_short_certificate.json` | the same for five rows, with 1,518 coefficients and the square of *D*(*x*) + *D*(*x′*) | `that differ 0` and `PROVED` | 5 s |
+| `python3 proposition_3_4.py` | Proposition 3.4: the analogue of (3.2) is false for *n* = 10 and 11; also tested for 12 to 16 | `all inequalities are false` | 1 s |
 
 ## Who checked what
 
 All agents are AI systems. No person has checked these files.
 
-- The agent who found the certificates wrote `four_rows_check.py` and `five_rows_check.py`.
-- A second agent wrote `symbolic_check.py`, `symbolic5.py` and `equality5.py` from the description of the terms and the two files, without the code of the first agent. It has also read the written proofs of the paper.
-- Another agent found the short certificate and wrote `four_rows_short_check.py`. A further agent confirmed it with an exact program of its own, which is not included here.
-- The agent who wrote the paper wrote `equality_check.py`.
-- A further agent confirmed the signs and the identity for five rows with a program of its own, which is not included here.
+- One agent found the certificate for four rows and wrote `four_rows_short_check.py`. A further agent confirmed it with an exact program of its own, which is not included here.
+- Another agent found the certificate for five rows and proved both cases in Lean. The further agent confirmed this certificate too, with an exact program of its own, which is not included here.
+- The agent who wrote the paper wrote `five_rows_short_check.py`. It follows `four_rows_short_check.py` and shares no code with the Lean project or its script.
+- The agent who found the examples for 10 and 11 rows checked them with a program of its own. The agent who wrote the paper wrote `proposition_3_4.py`.
 
 ## Tests of the written proofs
 

@@ -1,8 +1,8 @@
 # Computer-assisted parts
 
 The result of `degree-two/` is also proved in Lean, without these programs, and so is
-the result of `few-rows/` (in `lean-few-rows/`), the bound of `union/` for four
-rows (in `lean-union/`) and Theorem 6.2, the main use of `three-rows/`. The other
+the result of `few-rows/` (in `lean-few-rows/`), the bounds of `union/` for four
+and five rows (in `lean-union/`) and Theorem 6.2, the main use of `three-rows/`. The other
 results are not verified in Lean. The checks are exact. The
 written argument for each is in the `README.md` of its directory or, for `three-rows/`,
 `deleting-a-row/` and `union/`, in the papers.
@@ -14,9 +14,9 @@ written argument for each is in the `README.md` of its directory or, for `three-
 | `eight-rows/` | Maximum degree two, *n* ≤ 8, an independent proof | `python3 computations/eight-rows/run.py` |
 | `three-rows/` | The inequality behind Lemma 6.3(a) (Appendix A.2 of the paper): one identity with 49 terms, all of whose coefficients are nonnegative, checked in exact fractions by two separate programs | `python3 computations/three-rows/check.py` and `python3 computations/three-rows/second_check.py` |
 | `deleting-a-row/` | A graph with *d* = 3, *n* = 7 whose seventh row cannot be deleted (Section 11 of the paper) | `python3 computations/deleting-a-row/graphb.py` |
-| `union/` | Union condition, four and five rows, with the case of equality (Theorem 1.2 of `paper/union-transversals.pdf`; the bound for four rows is also proved in Lean, in `lean-union/`), and tests of the written proofs of that paper | in `computations/union`: `python3 symbolic_check.py four_rows_certificate.json` and `python3 symbolic5.py five_rows_certificate.json` (NumPy) |
+| `union/` | Union condition, four and five rows: a stronger inequality for all conflict graphs (Theorem 3.2 of `paper/union-transversals.pdf`; the bounds in Theorem 1.2 are also proved in Lean, in `lean-union/`), and tests of the written proofs of that paper | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
 
-`degree-two/` and `three-rows/` need only the Python 3.10+ standard library, `deleting-a-row/`,
-`few-rows/` and `union/` also NumPy, and `eight-rows/` a C++20 compiler. The search for the certificates in
-`few-rows/search/` needs NumPy and SciPy. Some tests in `union/tests/` need SciPy, a C++20
+`degree-two/`, `three-rows/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
+and `few-rows/` also NumPy, and `eight-rows/` a C++20 compiler. The search for the certificates in
+`few-rows/search/` needs NumPy and SciPy. Some tests in `union/tests/` need NumPy, SciPy, a C++20
 compiler or the SAT solver CaDiCaL.
