@@ -18,3 +18,9 @@ Two files are modified copies from https://github.com/cslib-community/cslib-fron
 The lemma permanent_submatrix_equiv in Gurvits/Permanent.lean is from
 CslibFrontier/Foundations/Data/Matrix/Permanent/Blocks.lean in the same repository.
 Copyright (c) 2026 Kenny Lau, Chris Hughes, Anne Baanen, Samuel Schlesinger.
+
+Gurvits/Equality.lean is an adaptation of the part "Uniqueness" of FormalBook/Chapter_24.lean from
+https://github.com/mo271/FormalBook, commit 7e17c86e14262ac4895bb79da1047a0bf201d604, licensed under
+the Apache License, Version 2.0. Copyright 2022 Moritz Firsching.
+Changes: based on Gurvits/Capacity.lean; matrices with zero entries need no separate argument; any
+finite index type; the lemma coeff_one_prod_linear is nearly unchanged.

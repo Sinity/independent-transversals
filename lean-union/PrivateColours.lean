@@ -2,9 +2,9 @@ module
 
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.Data.Finset.Powerset
-import Gurvits.Permanent
+public import Mathlib.LinearAlgebra.Matrix.Permanent
+import Gurvits.Equality
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.Tactic.FieldSimp
@@ -23,8 +23,15 @@ independent. A colour is private if exactly one row chooses it.
 * `private_rows_le`: if `a` is doubly stochastic and `u` is the number of rows whose colour no other
   row has, then the mean of `u.choose m` is at least `n.choose m` times this number.
 
-These are the values for the matrix with all entries `1 / n`. The proof uses van der Waerden's bound
-for permanents, the theorem of Egorychev and Falikman.
+These are the values for the matrix with all entries `1 / n`, and only for it: equality holds in the
+first bound if and only if `a i c = 1 / n` for all `i` and all colours `c` of the set
+(`private_set_eq_iff`), and in the second for `1 ≤ m ≤ n` if and only if all entries are `1 / n`
+(`private_rows_eq_iff`).
+
+The probability in the first bound is a multiple of the permanent of a doubly stochastic matrix `B`
+(`exists_matrix`). Its columns are those of the `m` colours and `n - m` equal columns for all other
+colours together. So the bounds follow from van der Waerden's bound for permanents, the theorem of
+Egorychev and Falikman, and the cases of equality from its case of equality.
 -/
 
 @[expose] public section
@@ -38,66 +45,76 @@ variable {I V : Type*} [Fintype I] [Fintype V] [DecidableEq V]
 /-- The value for the matrix with all entries `1 / n`. -/
 noncomputable def flat (n m : ℕ) : ℝ := (n.descFactorial m : ℝ) * (n - m : ℕ) ^ (n - m) / n ^ n
 
-open scoped Classical in
-/-- At most `k !` ways to give the rows outside the colours of `C` the `k` additional columns. -/
-lemma card_equiv_le {k : ℕ} (C : Finset V) (x : I → V) :
-    #{τ : C ⊕ Fin k ≃ I | (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C} ≤
-      if ∀ c ∈ C, ∃! i, x i = c then k.factorial else 0 := by
-  rcases (univ.filter fun τ : C ⊕ Fin k ≃ I ↦
-    (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C).eq_empty_or_nonempty with h | ⟨τ₀, h⟩
-  · rw [h, card_empty]
-    exact Nat.zero_le _
-  have old {τ : C ⊕ Fin k ≃ I} (hτ : τ ∈ univ.filter fun τ : C ⊕ Fin k ≃ I ↦
-      (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C) (c : C) (i : I) (hi : x i = c) :
-      i = τ (.inl c) := by
-    have hτ := (mem_filter.mp hτ).2
-    obtain ⟨j, rfl⟩ := τ.surjective i
-    rcases j with d | l
-    · rw [show d = c from Subtype.ext ((hτ.1 d).symm.trans hi)]
-    · exact absurd (hi ▸ c.2) (hτ.2 l)
-  have h0 := (mem_filter.mp h).2
-  rw [ite_eq_left fun c hc ↦ ⟨τ₀ (.inl ⟨c, hc⟩), h0.1 ⟨c, hc⟩, fun i hi ↦ old h ⟨c, hc⟩ i hi⟩]
-  calc _ ≤ #(univ : Finset (Fin k ↪ Fin k)) := ?_
-    _ = k.factorial := by rw [card_univ, Fintype.card_embedding_eq]; simp [Nat.descFactorial_self]
-  have right {τ : C ⊕ Fin k ≃ I} (hτ : τ ∈ univ.filter fun τ : C ⊕ Fin k ≃ I ↦
-      (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C) (l : Fin k) :
-      ∃ l', τ₀ (.inr l') = τ (.inr l) := by
-    obtain ⟨j, hj⟩ := τ₀.surjective (τ (.inr l))
-    rcases j with d | l'
-    · refine absurd ?_ ((mem_filter.mp hτ).2.2 l)
-      rw [← hj, h0.1 d]
-      exact d.2
-    · exact ⟨l', hj⟩
-  choose! g hg using fun (τ : C ⊕ Fin k ≃ I) (hτ : τ ∈ univ.filter fun τ : C ⊕ Fin k ≃ I ↦
-      (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C) ↦ right hτ
-  let G (τ : C ⊕ Fin k ≃ I) : Fin k ↪ Fin k :=
-    if hτ : Injective (g τ) then ⟨g τ, hτ⟩ else .refl _
-  have hG {τ : C ⊕ Fin k ≃ I} (hτ : τ ∈ univ.filter fun τ : C ⊕ Fin k ≃ I ↦
-      (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C) (l : Fin k) :
-      τ₀ (.inr (G τ l)) = τ (.inr l) := by
-    have : Injective (g τ) := fun l l' hl ↦ by
-      have h1 := (hg τ hτ l).symm.trans ((congrArg (fun a ↦ τ₀ (.inr a)) hl).trans (hg τ hτ l'))
-      exact Sum.inr_injective (τ.injective h1)
-    simp only [G, this, dite_true]
-    exact hg τ hτ l
-  refine card_le_card_of_injOn G (fun _ _ ↦ mem_coe.mpr (mem_univ _)) fun τ hτ τ' hτ' h1 ↦ ?_
-  refine Equiv.ext fun j ↦ ?_
-  rcases j with c | l
-  · exact old hτ' c _ ((mem_filter.mp hτ).2.1 c)
-  · rw [← hG hτ, ← hG hτ', h1]
+lemma pow_self_pos (n : ℕ) : (0 : ℝ) < (n : ℝ) ^ n := by
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp
+  · positivity
+
+lemma flat_pos {n m : ℕ} (h : m ≤ n) : 0 < flat n m :=
+  div_pos (mul_pos (by exact_mod_cast Nat.descFactorial_pos.mpr h) (pow_self_pos _))
+    (pow_self_pos _)
+
+lemma factorial_div_pow_pos (n : ℕ) : (0 : ℝ) < n.factorial / (n : ℝ) ^ n :=
+  div_pos (by exact_mod_cast n.factorial_pos) (pow_self_pos n)
 
 open scoped Classical in
-/-- **A set of private colours.** -/
-theorem private_set_le (a : I → V → ℝ) (nonneg : ∀ i v, 0 ≤ a i v)
+/-- If the colours of `C` are private, there are `k !` ways to give the other rows the `k`
+additional columns. -/
+lemma card_equiv {k : ℕ} {C : Finset V} (hk : Fintype.card I = #C + k) (x : I → V) :
+    #{τ : C ⊕ Fin k ≃ I | (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C} =
+      if ∀ c ∈ C, ∃! i, x i = c then k.factorial else 0 := by
+  split_ifs with h
+  swap
+  · refine card_eq_zero.mpr (filter_eq_empty_iff.mpr fun τ _ hτ ↦
+      h fun c hc ↦ ⟨τ (.inl ⟨c, hc⟩), hτ.1 ⟨c, hc⟩, fun i hi ↦ ?_⟩)
+    obtain ⟨j, rfl⟩ := τ.surjective i
+    rcases j with d | l
+    · rw [show d = ⟨c, hc⟩ from Subtype.ext ((hτ.1 d).symm.trans hi)]
+    · exact absurd (hi ▸ hc) (hτ.2 l)
+  choose f hf hf' using h
+  let e : C ≃ {i // x i ∈ C} :=
+    { toFun c := ⟨f c c.2, (hf c c.2).symm ▸ c.2⟩
+      invFun i := ⟨x i, i.2⟩
+      left_inv c := Subtype.ext (hf c c.2)
+      right_inv i := Subtype.ext (hf' _ i.2 i rfl).symm }
+  have hS : Fintype.card {i // x i ∉ C} = k := by
+    have h1 := Fintype.card_congr e
+    rw [Fintype.card_coe] at h1
+    rw [Fintype.card_subtype_compl, ← h1, hk, Nat.add_sub_cancel_left]
+  calc _ = #(univ : Finset (Fin k ≃ {i // x i ∉ C})) := (card_bij
+        (fun σ _ ↦ (e.sumCongr σ).trans (Equiv.sumCompl fun i ↦ x i ∈ C)) ?_ ?_ ?_).symm
+    _ = k.factorial := by
+        rw [card_univ, Fintype.card_equiv (Fintype.equivFinOfCardEq hS).symm, Fintype.card_fin]
+  · exact fun σ _ ↦ mem_filter.mpr ⟨mem_univ _, fun c ↦ hf c c.2, fun l ↦ (σ l).2⟩
+  · exact fun σ _ σ' _ h ↦ Equiv.ext fun l ↦
+      Subtype.ext (congrArg (fun τ : C ⊕ Fin k ≃ I ↦ τ (.inr l)) h)
+  · intro τ hτ
+    have hτ := (mem_filter.mp hτ).2
+    let g (l : Fin k) : {i // x i ∉ C} := ⟨τ (.inr l), hτ.2 l⟩
+    have hg : Injective g := fun l l' h ↦ Sum.inr_injective (τ.injective (congrArg (·.1) h))
+    refine ⟨.ofBijective g ((Fintype.bijective_iff_injective_and_card g).mpr
+      ⟨hg, by rw [hS, Fintype.card_fin]⟩), mem_univ _, Equiv.ext fun j ↦ ?_⟩
+    rcases j with c | l
+    · exact (hf' c c.2 _ (hτ.1 c)).symm
+    · rfl
+
+open scoped Classical in
+/-- The matrix `B` with the columns of the colours of `C` and equal columns for all other colours
+together. The probability that all colours of `C` are private is a multiple of its permanent. -/
+theorem exists_matrix (a : I → V → ℝ) (nonneg : ∀ i v, 0 ≤ a i v)
     (row : ∀ i, ∑ v, a i v = 1) (C : Finset V) (column : ∀ c ∈ C, ∑ i, a i c = 1) :
-    flat (Fintype.card I) #C ≤
-      ∑ x : I → V with ∀ c ∈ C, ∃! i, x i = c, ∏ i, a i (x i) := by
+    #C ≤ Fintype.card I ∧ ∃ B : Matrix I I ℝ, B ∈ doublyStochastic ℝ I ∧
+      (∑ x : I → V with ∀ c ∈ C, ∃! i, x i = c, ∏ i, a i (x i)) *
+          ((Fintype.card I).factorial / (Fintype.card I : ℝ) ^ Fintype.card I) =
+        flat (Fintype.card I) #C * B.permanent ∧
+      ((∀ i j, B i j = 1 / Fintype.card I) ↔ ∀ i, ∀ c ∈ C, a i c = 1 / Fintype.card I) := by
   have hC : (#C : ℝ) ≤ Fintype.card I := by
     have h1 : ∑ c ∈ C, ∑ i, a i c = #C := by rw [sum_congr rfl column]; simp
     have h2 : ∑ i : I, ∑ v, a i v = Fintype.card I := by simp [row]
     rw [← h1, ← h2, sum_comm]
     exact sum_le_sum fun i _ ↦ sum_le_univ_sum_of_nonneg (nonneg i)
   have hC : #C ≤ Fintype.card I := by exact_mod_cast hC
+  refine ⟨hC, ?_⟩
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card I = #C + k := ⟨_, (Nat.add_sub_of_le hC).symm⟩
   let r (i : I) : ℝ := ∑ v with v ∉ C, a i v
   have hr (i : I) : ∑ c ∈ C, a i c + r i = 1 := by
@@ -139,7 +156,6 @@ theorem private_set_le (a : I → V → ℝ) (nonneg : ∀ i v, 0 ≤ a i v)
         rw [sum_add_distrib, sum_comm, sum_congr rfl column, hk] at h2
         rw [← sum_div, div_eq_one_iff_eq h0]
         simpa using h2
-  have h1 := Gurvits.factorial_div_pow_le_permanent hB
   have h2 : (k : ℝ) ^ k * B.permanent =
       ∑ τ : C ⊕ Fin k ≃ I, (∏ c : C, a (τ (.inl c)) c) * ∏ l, r (τ (.inr l)) := by
     rw [Matrix.permanent, mul_sum, ← (Equiv.equivCongr e (Equiv.refl I)).sum_comp]
@@ -166,27 +182,55 @@ theorem private_set_le (a : I → V → ℝ) (nonneg : ∀ i v, 0 ≤ a i v)
     ext x
     rw [Fintype.mem_piFinset, ← τ.forall_congr_right]
     simp [s, Sum.forall]
-  have h5 : (k : ℝ) ^ k * B.permanent ≤ k.factorial *
+  have h5 : (k : ℝ) ^ k * B.permanent = k.factorial *
       ∑ x : I → V with ∀ c ∈ C, ∃! i, x i = c, ∏ i, a i (x i) := by
     rw [h2]
     simp only [h3]
     rw [sum_comm, sum_filter, mul_sum]
-    refine sum_le_sum fun x _ ↦ ?_
-    rw [← mul_sum, sum_boole]
-    have h6 : (#{τ : C ⊕ Fin k ≃ I | (∀ c : C, x (τ (.inl c)) = c) ∧ ∀ l, x (τ (.inr l)) ∉ C} : ℝ)
-        ≤ if ∀ c ∈ C, ∃! i, x i = c then k.factorial else 0 := by
-      exact_mod_cast card_equiv_le C x
-    refine (mul_le_mul_of_nonneg_left h6 (prod_nonneg fun i _ ↦ nonneg i _)).trans (le_of_eq ?_)
-    split_ifs <;> ring
-  have h6 : (0 : ℝ) < k.factorial := by exact_mod_cast k.factorial_pos
-  refine le_of_mul_le_mul_left (le_trans (le_of_eq ?_)
-    ((mul_le_mul_of_nonneg_left h1 (by positivity)).trans h5)) h6
-  have h7 : ((#C + k).factorial : ℝ) = k.factorial * (#C + k).descFactorial #C := by
-    have := Nat.factorial_mul_descFactorial (Nat.le_add_right #C k)
-    rw [Nat.add_sub_cancel_left] at this
-    exact_mod_cast this.symm
-  rw [flat, hk, Nat.add_sub_cancel_left, h7]
-  ring
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [← mul_sum, sum_boole, card_equiv hk x]
+    split_ifs <;> simp [mul_comm]
+  refine ⟨B, hB, ?_, fun h i c hc ↦ ?_, fun h i j ↦ ?_⟩
+  · have h7 : ((#C + k).factorial : ℝ) = k.factorial * (#C + k).descFactorial #C := by
+      have := Nat.factorial_mul_descFactorial (Nat.le_add_right #C k)
+      rw [Nat.add_sub_cancel_left] at this
+      exact_mod_cast this.symm
+    rw [flat, hk, Nat.add_sub_cancel_left, h7]
+    linear_combination -((#C + k).descFactorial #C / ((#C + k : ℕ) : ℝ) ^ (#C + k)) * h5
+  · simpa [B, b] using h i (e (.inl ⟨c, hc⟩))
+  · change b i (e.symm j) = _
+    rcases e.symm j with c | l
+    · exact h i c c.2
+    · have h0 : (k : ℝ) ≠ 0 := by exact_mod_cast l.pos.ne'
+      have h1 := hr i
+      rw [sum_congr rfl (h i), sum_const, nsmul_eq_mul, hk] at h1
+      change r i / k = _
+      rw [hk]
+      push_cast at h1 ⊢
+      field_simp at h1 ⊢
+      linarith
+
+variable {a : I → V → ℝ} {C : Finset V}
+
+open scoped Classical in
+/-- **A set of private colours.** -/
+theorem private_set_le (a : I → V → ℝ) (nonneg : ∀ i v, 0 ≤ a i v)
+    (row : ∀ i, ∑ v, a i v = 1) (C : Finset V) (column : ∀ c ∈ C, ∑ i, a i c = 1) :
+    flat (Fintype.card I) #C ≤
+      ∑ x : I → V with ∀ c ∈ C, ∃! i, x i = c, ∏ i, a i (x i) := by
+  obtain ⟨hC, B, hB, h, -⟩ := exists_matrix a nonneg row C column
+  refine le_of_mul_le_mul_right (h ▸ mul_le_mul_of_nonneg_left
+    (Gurvits.factorial_div_pow_le_permanent hB) (flat_pos hC).le) (factorial_div_pow_pos _)
+
+open scoped Classical in
+/-- **Equality for a set of private colours.** -/
+theorem private_set_eq_iff (nonneg : ∀ i v, 0 ≤ a i v) (row : ∀ i, ∑ v, a i v = 1)
+    (column : ∀ c ∈ C, ∑ i, a i c = 1) :
+    ∑ x : I → V with ∀ c ∈ C, ∃! i, x i = c, ∏ i, a i (x i) = flat (Fintype.card I) #C ↔
+      ∀ i, ∀ c ∈ C, a i c = 1 / Fintype.card I := by
+  obtain ⟨hC, B, hB, h, hB'⟩ := exists_matrix a nonneg row C column
+  rw [← hB', ← Gurvits.permanent_eq_iff hB, ← mul_left_inj' (factorial_div_pow_pos _).ne', h,
+    mul_right_inj' (flat_pos hC).ne']
 
 open scoped Classical in
 /-- The number of private colours is the number of private rows. -/
@@ -200,23 +244,54 @@ lemma card_private (x : I → V) :
     exact ⟨i, mem_filter.mpr ⟨mem_univ _, hi⟩, rfl⟩
 
 open scoped Classical in
-/-- **Private rows.** -/
-theorem private_rows_le {A : Matrix I I ℝ} (hA : A ∈ doublyStochastic ℝ I) (m : ℕ) :
-    ((Fintype.card I).choose m : ℝ) * flat (Fintype.card I) m ≤ ∑ x : I → I, (∏ i, A i (x i)) *
-      ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) := by
-  obtain ⟨h1, h2, h3⟩ := mem_doublyStochastic_iff_sum.mp hA
-  have h4 (x : I → I) : ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) =
+/-- The mean number of sets of `m` private rows, as a sum over the sets of `m` colours. -/
+lemma sum_choose_private (A : Matrix I I ℝ) (m : ℕ) :
+    ∑ x : I → I, (∏ i, A i (x i)) * ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) =
+      ∑ C ∈ powersetCard m univ, ∑ x : I → I with ∀ c ∈ C, ∃! i, x i = c, ∏ i, A i (x i) := by
+  have h (x : I → I) : ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) =
       ∑ C ∈ powersetCard m univ, if ∀ c ∈ C, ∃! i, x i = c then 1 else 0 := by
     rw [← card_private, ← card_powersetCard, sum_boole]
     congr 2
     ext C
     simp only [mem_powersetCard, mem_filter, true_and, subset_iff, mem_univ]
     tauto
-  simp only [h4, mul_sum]
-  rw [sum_comm, ← card_univ, ← card_powersetCard, ← nsmul_eq_mul, ← sum_const]
-  refine sum_le_sum fun C hC ↦ ?_
-  have h5 := private_set_le A h1 h2 C fun c _ ↦ h3 c
-  rw [(mem_powersetCard.mp hC).2, sum_filter] at h5
-  simpa using h5
+  simp only [h, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun C _ ↦ ?_
+  rw [sum_filter]
+  simp
+
+/-- The bound for private rows as a sum over the sets of `m` colours. -/
+lemma sum_flat (I : Type*) [Fintype I] (m : ℕ) :
+    ∑ C ∈ powersetCard m (univ : Finset I), flat (Fintype.card I) #C =
+      ((Fintype.card I).choose m : ℝ) * flat (Fintype.card I) m := by
+  rw [sum_congr rfl fun C hC ↦ by rw [(mem_powersetCard.mp hC).2], sum_const, card_powersetCard,
+    card_univ, nsmul_eq_mul]
+
+open scoped Classical in
+/-- **Private rows.** -/
+theorem private_rows_le {A : Matrix I I ℝ} (hA : A ∈ doublyStochastic ℝ I) (m : ℕ) :
+    ((Fintype.card I).choose m : ℝ) * flat (Fintype.card I) m ≤ ∑ x : I → I, (∏ i, A i (x i)) *
+      ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) := by
+  obtain ⟨h1, h2, h3⟩ := mem_doublyStochastic_iff_sum.mp hA
+  rw [sum_choose_private, ← sum_flat]
+  exact sum_le_sum fun C _ ↦ private_set_le A h1 h2 C fun c _ ↦ h3 c
+
+open scoped Classical in
+/-- **Equality for private rows.** -/
+theorem private_rows_eq_iff {A : Matrix I I ℝ} (hA : A ∈ doublyStochastic ℝ I) {m : ℕ}
+    (h0 : 1 ≤ m) (hm : m ≤ Fintype.card I) :
+    ∑ x : I → I, (∏ i, A i (x i)) * ((#{i : I | ∀ j, x j = x i → j = i}).choose m : ℝ) =
+        ((Fintype.card I).choose m : ℝ) * flat (Fintype.card I) m ↔
+      ∀ i j, A i j = 1 / Fintype.card I := by
+  obtain ⟨h1, h2, h3⟩ := mem_doublyStochastic_iff_sum.mp hA
+  rw [sum_choose_private, ← sum_flat, eq_comm,
+    sum_eq_sum_iff_of_le fun C _ ↦ private_set_le A h1 h2 C fun c _ ↦ h3 c]
+  have h (C : Finset I) := private_set_eq_iff (C := C) h1 h2 fun c _ ↦ h3 c
+  refine ⟨fun h4 i j ↦ ?_, fun h4 C _ ↦ ((h C).mpr fun i c _ ↦ h4 i c).symm⟩
+  obtain ⟨C, hj, -, hC⟩ := exists_subsuperset_card_eq (n := m)
+    (singleton_subset_iff.mpr (mem_univ j))
+    (by rwa [card_singleton]) (by rwa [card_univ])
+  exact (h C).mp (h4 C (mem_powersetCard_univ.mpr hC)).symm i j (singleton_subset_iff.mp hj)
 
 end PrivateColours

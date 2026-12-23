@@ -1,5 +1,5 @@
 name = "UnionCondition"
-version = "0.7.0"
+version = "0.8.0"
 defaultTargets = [
   "TwoRows", "FourRows", "FiveRows", "RowClasses", "EqualRows", "ShortRows", "Prescribed",
   "Gurvits", "Pieces", "ClawFree", "OneTerm", "UnionWeight", "FreeSets",

@@ -17,4 +17,5 @@ statement of the problem "Independent transversals: count at twice the
 maximum degree" (https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree).
 
 lean-union/Gurvits/ contains shortened copies of two files of cslib-frontier
-(https://github.com/cslib-community/cslib-frontier), Apache License 2.0; see lean-union/NOTICE.
+(https://github.com/cslib-community/cslib-frontier) and an adaptation of a part of FormalBook
+(https://github.com/mo271/FormalBook), both Apache License 2.0; see lean-union/NOTICE.
