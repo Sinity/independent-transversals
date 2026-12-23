@@ -3,6 +3,7 @@ module
 public import FewRows.Checker
 public import FewRows.Sample
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -13,6 +14,7 @@ import Mathlib.Tactic.Ring
 * `Certificate.Proves`: all conditions on a certificate. They can be checked in pieces, with
   `Certificate.total_drop` and `Certificate.forall_lt_add`.
 * `Certificate.Proves.le_mean`: the resulting lower bound for the probability of no conflict.
+* `Certificate.Proves.mean_eq_zero`: in the case of equality all terms vanish.
 -/
 
 @[expose] public section
@@ -241,7 +243,7 @@ lemma leaf_represents (hC : ∀ j < C.numPerms, C.permValid n j = true) {L : Lis
   have value :
       G.placeMean (maskValue G (C.reps (Nat.mod w 4096))) = G.placeMean (pairProd G L) := by
     change _ = G.mean Prod.fst (pairProd G L)
-    rw [← hm, ← G.mean_comp σ τ hτ (pairProd G L)]
+    rw [← hm, ← G.mean_comp (ρ := Prod.fst) (ρ' := Prod.fst) σ τ hτ (pairProd G L)]
     exact congrArg _ (funext fun y ↦ maskValue_maskOf G hσ hL y)
   set i := Nat.mod w 4096
   let k := cond neg (Nat.add C.numReps i) i
@@ -476,16 +478,12 @@ lemma mean_nonneg {t : Term} (hp : placesValid n t = true) (h : termValid n t = 
   · refine List.map_congr_left fun s _ ↦ ?_
     simp [factorValue, ConflictGraph.slackValue, Function.comp_def]
 
-lemma sum_nonneg_of_valid {l : List Term} (hp : ∀ t ∈ l, placesValid n t = true)
-    (hl : ∀ t ∈ l, termValid n t = true) :
-    0 ≤ (l.map fun t ↦ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G).sum := by
-  refine List.sum_nonneg fun a ha ↦ ?_
-  obtain ⟨t, ht, rfl⟩ := List.mem_map.mp ha
+lemma value_nonneg {t : Term} (hp : placesValid n t = true) (h : termValid n t = true) :
+    0 ≤ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G := by
   have pos : t.neg = false := by
-    have := hl t ht
-    simp only [termValid, Bool.and_eq_true, Bool.not_eq_true'] at this
-    exact this.1
-  have := mean_nonneg G (hp t ht) (hl t ht)
+    simp only [termValid, Bool.and_eq_true, Bool.not_eq_true'] at h
+    exact h.1
+  have := mean_nonneg G hp h
   rw [pos, Bool.cond_false, one_mul]
   positivity
 
@@ -532,29 +530,59 @@ structure Proves (C : Certificate) (n D g k : ℕ) (w : ℕ → ℕ) (w' : ℕ) 
   total_eq : C.total n (allTerms n D g k w w' l) = some s
   halves : s % 2 ^ (C.digitBits * C.numReps) = s / 2 ^ (C.digitBits * C.numReps)
 
-theorem Proves.le_mean {C : Certificate} {D g k w' s : ℕ} {w : ℕ → ℕ} {l : List Term}
-    (h : C.Proves n D g k w w' l s) :
-    2 / 2 ^ n * G.placeMean (fun _ ↦ 1) ≤ goalMean G := by
-  have places := List.all_eq_true.mp h.places
-  have rest := sum_nonneg_of_valid G (l := l)
-    (fun t ht ↦ places t (List.mem_append_right _ (.tail _ ht))) (List.all_eq_true.mp h.terms)
-  have sum := Certificate.sum_eq_zero G h.perms places h.size_lt h.total_eq h.halves
+namespace Proves
+
+variable {C : Certificate} {D g k w' s : ℕ} {w : ℕ → ℕ} {l : List Term}
+
+lemma value_nonneg (h : C.Proves n D g k w w' l s) {t : Term} (ht : t ∈ l) :
+    0 ≤ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G :=
+  Certificate.value_nonneg G
+    (List.all_eq_true.mp h.places t (List.mem_append_right _ (.tail _ ht)))
+    (List.all_eq_true.mp h.terms t ht)
+
+/-- The probability of no conflict is `2 / 2 ^ n` plus the terms of the certificate. -/
+theorem mean_eq (h : C.Proves n D g k w w' l s) :
+    D * goalMean G = D * (2 / 2 ^ n * G.placeMean fun _ ↦ 1) +
+      (l.map fun t ↦ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G).sum := by
+  have sum := Certificate.sum_eq_zero G h.perms (List.all_eq_true.mp h.places) h.size_lt
+    h.total_eq h.halves
   rw [allTerms, List.map_append, List.sum_append, sum_splitTerms, List.take_append_drop,
     List.map_cons, List.sum_cons, mean_const, Bool.cond_true, Bool.cond_false] at sum
   have goal : (G.placeMean fun y ↦ pairProd G [] y *
       ((pairs n).map fun e ↦ 1 - pairValue G e y).prod) = goalMean G :=
     congrArg G.placeMean (funext fun y ↦ by simp [pairProd, pairValue])
   rw [goal] at sum
-  have hD : (0 : ℝ) < D := by exact_mod_cast h.pos
   have hg : (g : ℝ) * 2 ^ n = 2 * D := by exact_mod_cast h.ratio
-  have e : (2 : ℝ) / 2 ^ n = g / D := by
-    rw [div_eq_div_iff (by positivity) hD.ne', hg]
-  rw [e, div_mul_eq_mul_div, div_le_iff₀ hD]
-  revert rest sum
-  generalize goalMean G = a, G.placeMean (fun _ ↦ 1) = b,
-    (l.map fun t ↦ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G).sum = c
-  intro rest sum
-  linarith
+  have e : (D : ℝ) * (2 / 2 ^ n) = g := by
+    rw [mul_div_assoc', div_eq_iff (by positivity), hg, mul_comm]
+  rw [← mul_assoc, e]
+  linear_combination -sum
+
+theorem le_mean (h : C.Proves n D g k w w' l s) :
+    2 / 2 ^ n * G.placeMean (fun _ ↦ 1) ≤ goalMean G := by
+  have hD : (0 : ℝ) < D := by exact_mod_cast h.pos
+  refine le_of_mul_le_mul_left ?_ hD
+  rw [h.mean_eq G]
+  refine le_add_of_nonneg_right (List.sum_nonneg fun a ha ↦ ?_)
+  obtain ⟨t, ht, rfl⟩ := List.mem_map.mp ha
+  exact h.value_nonneg G ht
+
+/-- In the case of equality all terms of the certificate vanish. -/
+theorem mean_eq_zero (h : C.Proves n D g k w w' l s)
+    (eq : goalMean G = 2 / 2 ^ n * G.placeMean fun _ ↦ 1) {t : Term} (ht : t ∈ l)
+    (hm : 0 < t.mult) : t.mean G = 0 := by
+  have sum := h.mean_eq G
+  rw [eq, left_eq_add] at sum
+  have key := List.single_le_sum (fun a ha ↦ by
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp ha
+    exact h.value_nonneg G ht) _ (List.mem_map_of_mem
+      (f := fun t ↦ (bif t.neg then -1 else 1 : ℝ) * t.mult * t.mean G) ht)
+  rw [sum] at key
+  have hm' : (0 : ℝ) < t.mult := by exact_mod_cast hm
+  refine (mul_eq_zero.mp (le_antisymm key (h.value_nonneg G ht))).resolve_left ?_
+  cases t.neg <;> simp [hm'.ne']
+
+end Proves
 
 end Certificate
 

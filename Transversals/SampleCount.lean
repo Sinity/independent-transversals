@@ -35,12 +35,7 @@ private theorem assignment_prob (hd : 1 ≤ d) (f : Fin n → Fin (2*D)) (g : Fi
       rw [prod_image inj.injOn]
       simp only [h,e,Fintype.prod_boole,funext_iff]
       split_ifs <;> rfl
-    _ = ∏ v ∈ univ.image e, avg (h v) := by
-      have hp := avg_product (univ.image e) h
-      have eq : (fun a b : V n D => Classical.propDecidable (a = b)) =
-          (inferInstance : DecidableEq (V n D)) := Subsingleton.elim _ _
-      rw [eq] at hp
-      exact hp
+    _ = ∏ v ∈ univ.image e, avg (h v) := avg_product _ h
     _ = _ := by
       simp only [av,prod_const,card_image_of_injective _ inj,
       card_univ,Fintype.card_fin]

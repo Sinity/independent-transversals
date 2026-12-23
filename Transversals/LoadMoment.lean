@@ -23,7 +23,7 @@ open Finset Real
 open scoped Classical
 noncomputable section
 
-variable {ι α κ : Type} [Fintype ι] [Fintype α]
+variable {ι α κ : Type} [Fintype ι] [DecidableEq ι] [Fintype α]
 
 theorem avg_product_all (f : ι → α → ℝ) :
     avg (fun u : ι → α => ∏ i, f i (u i)) = ∏ i, avg (f i) := by

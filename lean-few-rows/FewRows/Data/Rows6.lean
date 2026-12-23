@@ -1,6 +1,6 @@
 module
 
-public import FewRows.Soundness
+public import FewRows.Equality
 public import FewRows.Data.Rows6.Total0
 public import FewRows.Data.Rows6.Total1
 public import FewRows.Data.Rows6.Total2
@@ -44,5 +44,9 @@ theorem rows6_proves : rows6.Proves 6 200308696096422405826537617689108064 62596
       (by decide +kernel : rows6.total 6 (rows6All.drop 315) = some 0)))))))))))))).trans
       (by decide +kernel)
   halves := by decide +kernel
+
+theorem rows6_hasEqualityTerms : HasEqualityTerms 6 rows6Terms :=
+  ⟨_, _, _, _, _, _, _, _, by decide, by decide, by decide, rfl,
+    fun _ ↦ ⟨_, _, _, by decide, rfl⟩⟩
 
 end FewRows

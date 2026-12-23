@@ -3,6 +3,7 @@
 Input: {"rows": n, "terms": [...]}. P(no conflict) - 2 / 2^n is the sum over the terms of weight
 times the mean of [the pairs in conflict are conflicts, those in free_of_conflict are not] times
 the product over x in slack of (1/2 - conflict mass of x). Label i of a term lies in row rows[i].
+The first terms are those of `HasEqualityTerms` in `FewRows/Equality.lean`.
 
 Output: DIR/Rows<n>.lean and DIR/Rows<n>/*.lean with the same terms for `FewRows.Checker`, and a
 representative and a permutation for every product. The check is cut into pieces of at most PIECE
@@ -302,7 +303,7 @@ order = "fun _ h ↦ absurd h (Nat.not_lt_zero _)"
 for i, (a, k) in enumerate(perm_pieces):
     order = (f"Certificate.forall_lt_add (f := {name}.permValid {n}) (a := {a}) (b := {k}) "
              f"({order})\n      {name}_perms_{i}")
-write(f"{Name}.lean", ["FewRows.Soundness"] + modules, f"The certificate for {n} rows is valid.",
+write(f"{Name}.lean", ["FewRows.Equality"] + modules, f"The certificate for {n} rows is valid.",
 f"""/-- The certificate for {n} rows proves the bound `2 / 2 ^ {n}`. -/
 theorem {name}_proves : {name}.Proves {args}
     {hex(total)} where
@@ -315,4 +316,8 @@ theorem {name}_proves : {name}.Proves {args}
   total_eq := {sums}.trans
       (by decide +kernel)
   halves := by decide +kernel
+
+theorem {name}_hasEqualityTerms : HasEqualityTerms {n} {name}Terms :=
+  ⟨_, _, _, _, _, _, _, _, by decide, by decide, by decide, rfl,
+    {"fun _ ↦ ⟨_, _, _, by decide, rfl⟩" if n >= 6 else "fun h ↦ absurd h (by decide)"}⟩
 """)

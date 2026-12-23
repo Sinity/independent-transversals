@@ -9,7 +9,7 @@ namespace Transversals.Sparse.Sample
 open Finset Transversals.Batch
 open scoped Classical
 noncomputable section
-variable {ι α : Type} [Fintype ι] [Fintype α]
+variable {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α]
 
 theorem restricted (P : (ι → α) → Prop) (f : (ι → α) → ℝ) :
     restrictAvg P f = avg (fun u => if P u then f u else 0) := by

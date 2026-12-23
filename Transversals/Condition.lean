@@ -11,7 +11,7 @@ open Finset
 open scoped Classical
 noncomputable section
 
-variable {Ω ι α κ : Type} [Fintype Ω] [Fintype ι] [Fintype α]
+variable {Ω ι α κ : Type} [Fintype Ω] [Fintype ι] [DecidableEq ι] [Fintype α]
 
 /-- Uniform expectation. -/
 def avg (f : Ω → ℝ) : ℝ := (∑ w, f w) / Fintype.card Ω

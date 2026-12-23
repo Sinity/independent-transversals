@@ -59,6 +59,7 @@ theorem free_symm (j : K) (k l : R) : free G pc j k l = free G pc j l k := by
   · obtain ⟨-, h1, h2, h3⟩ := mem_filter.mp hc
     exact ⟨(c.2, c.1), mem_filter.mpr ⟨mem_univ _, h2, h1, fun h => h3 h.symm⟩, rfl⟩
 
+omit [Fintype K] in
 /-- **A table from the cut condition.** -/
 theorem table {j : K} (hP : (piece pc j).card = 2 * d)
     (cut : ∀ S T : Finset R, d * ((piece pc j).filter fun v => v.1 ∈ S).card +

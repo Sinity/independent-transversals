@@ -1,6 +1,6 @@
 module
 
-public import FewRows.Soundness
+public import FewRows.Equality
 public import FewRows.Data.Rows4.Total0
 public import FewRows.Data.Rows4.Perms0
 
@@ -24,5 +24,9 @@ theorem rows4_proves : rows4.Proves 4 40 5 0 rows4Witness 0x0 rows4Terms
       (by decide +kernel : rows4.total 4 (rows4All.drop 18) = some 0)).trans
       (by decide +kernel)
   halves := by decide +kernel
+
+theorem rows4_hasEqualityTerms : HasEqualityTerms 4 rows4Terms :=
+  ⟨_, _, _, _, _, _, _, _, by decide, by decide, by decide, rfl,
+    fun h ↦ absurd h (by decide)⟩
 
 end FewRows

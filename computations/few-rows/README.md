@@ -1,6 +1,6 @@
 # Four to seven rows
 
-Certificates for Theorem 1 of the note *Counting independent transversals of up to seven rows* ([PDF](../../paper/up-to-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302), [Diderot](https://projectdiderot.com/papers/9093a4c7-969a-47ef-838d-e8c1ab5a1db7)): at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. Version 4 of the main paper contains the same result as Theorem 9.1.
+Certificates for Theorem 1 of the note *Counting independent transversals of up to seven rows* ([PDF](../../paper/up-to-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302), [Diderot](https://projectdiderot.com/papers/9093a4c7-969a-47ef-838d-e8c1ab5a1db7)): at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. The main paper contains the same result as Theorem 9.1.
 
 `full_4.json` to `full_7.json` contain the terms of the identity (2) of the note, which is (9.1) in the main paper. `full_7.json` is compressed; unpack it first:
 
@@ -31,7 +31,7 @@ The programs also work for the other numbers of rows. `symbolic.py` prints a bou
 
 ## Who checked what
 
-All agents are AI systems. No person has checked these files. The bound for four, five and six rows is verified in Lean, from the certificates in `lean-few-rows`. The files of this folder, and with them the case of equality and seven rows, are not.
+All agents are AI systems. No person has checked these files. For four, five and six rows the bound and the case of equality are verified in Lean, from the certificates in `lean-few-rows`. The files of this folder, and with them the case of seven rows, are not.
 
 - The author of the certificates wrote `symbolic.py`, `check_full.py` and `check.py`.
 - A second agent wrote the three `second_check` programs from the definitions and the file format only. The three share part of their code. They confirm `full_4.json` to `full_7.json` and `linear_4.json` to `linear_6.json`.

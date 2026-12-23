@@ -16,7 +16,7 @@ private theorem avgSum {ι α : Type} [Fintype ι] [Fintype α] (f : ι → α �
   simp only [div_eq_mul_inv,sum_mul]
 
 section Pair
-variable {ι α : Type} [Fintype ι] [Fintype α] [Nonempty α]
+variable {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α] [Nonempty α]
 
 private theorem avgEval (i : ι) (f : α → ℝ) :
     avg (fun u : ι → α => f (u i)) = avg f := by
@@ -81,12 +81,6 @@ theorem risk_sum (hd : 1 ≤ d) (hG : Bounded G) (a : V n D) :
     _ ≤ avg (fun _ : Fin (2*d) => (D:ℝ)) := avg_mono fun _ => totalFraction hd hG _
     _ = _ := avg_const _
 
-private theorem avgLoad {ι α : Type} [Fintype ι] [Fintype α] [Nonempty α]
-    (inst : Fintype (ι → α)) (w : ι → α → ℝ) :
-    @avg _ inst (load w) = ∑ i, avg (w i) := by
-  refine Eq.trans ?_ (avg_load w)
-  exact congrArg (fun I => @avg _ I (load w)) (Subsingleton.elim _ _)
-
 private theorem probeBound (G : SimpleGraph (V n d)) (a b : V n D) (v : V n d)
     (r : Option (Fin n)) (i : V n D) :
     avg (probe G a b v r i) ≤ if within r i then fraction G v i.1 else 0 := by
@@ -105,7 +99,7 @@ theorem probe_mean (hd : 1 ≤ d) (hD : 1 ≤ D) (hG : Bounded G)
     (hl : Local G (L*d/(2*D))) (a b : V n D) (v : V n d) (r : Option (Fin n)) :
     avg (load (probe G a b v r)) ≤ (match r with | none => (D:ℝ) | some _ => L/2) := by
   have : Nonempty (Fin (2*d)) := ⟨⟨0,by omega⟩⟩
-  rw [avgLoad]
+  rw [avg_load]
   refine (sum_le_sum fun i _ => probeBound G a b v r i).trans ?_
   cases r with
   | none => simpa [within] using totalFraction (D := D) hd hG v

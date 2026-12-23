@@ -12,6 +12,9 @@ public import RingExamples
 public import RegularPieces
 public import RingLinks
 public import DenseLinks
+public import OneFreeRow
+public import AverageDegree
+public import NoOverlap
 
 @[expose] public section
 
@@ -32,6 +35,10 @@ their definitions, in `Challenge.lean`.
 * `RingLinks`: the count `2 * d ^ n` if every row is linked to at most two others.
 * `DenseLinks`: at least `2 * d ^ n` when dense links join the rows into components that form a
   forest; a density on two related probability spaces.
+* `OneFreeRow`: the count `2 * d ^ n` if all rows but one form, after contractions, trees or
+  components of at most three rows.
+* `AverageDegree`: the asymptotic base under a condition on average degrees, which is best possible.
+* `NoOverlap`: the count `2 * d ^ n` if neighbours of a label in different rows are adjacent.
 * `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
   ways.
 -/
@@ -103,5 +110,10 @@ their definitions, in `Challenge.lean`.
 #print axioms DenseLinks.dense_links_of_subgraph
 #print axioms DenseLinks.two_rows
 #print axioms DenseLinks.MeasuredGraph.GoodUpTo.of_merge
+-- One free row, average degrees, adjacent neighbours
+#print axioms OneFreeRow.one_free_row
+#print axioms AverageDegree.average_degree_count
+#print axioms AverageDegree.average_degree_sharp
+#print axioms NoOverlap.no_overlap
 -- A prescribed label need not extend
 #print axioms PinExample.counterexample

@@ -28,9 +28,6 @@ private theorem fit (hd : 1 ≤ d) (sz : Size D L) (hDL : (D:ℝ) ≤ L^2)
     hw ht (bound D L r - 1)
   have hD : 1 ≤ D := le_trans (by decide : 1 ≤ 4096) sz.large
   have he := probe_rate sz hDL r (probe_mean hd hD hG hl a b v r)
-  have eq : (fun a b : V n D => Classical.propDecidable (a = b)) =
-      (inferInstance : DecidableEq (V n D)) := Subsingleton.elim _ _
-  rw [eq] at hh
   exact hh.trans (mul_le_mul_of_nonneg_right he (mass_nonneg P))
 
 private theorem risk_symm (G : SimpleGraph (V n d)) (i j : V n D) :
@@ -78,9 +75,6 @@ theorem sample_mass (hd : 1 ≤ d) (sz : Size D L) (hDL : (D:ℝ) ≤ L^2)
   refine hereditary (Good G L) (toll D) (by unfold toll; positivity)
     (by simp [Good]) good_mono good_supp ?_
   intro S i hi hc hm
-  have eq : (fun a b : V n D => Classical.propDecidable (a = b)) =
-      (inferInstance : DecidableEq (V n D)) := Subsingleton.elim _ _
-  rw [eq] at hm ⊢
   let M := mass (Good G L S)
   have hM : 0 ≤ M := mass_nonneg _
   let A := 4 * (1/(D:ℝ)^4) * Real.exp (toll D) * M

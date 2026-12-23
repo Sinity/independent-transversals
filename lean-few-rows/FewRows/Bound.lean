@@ -70,31 +70,43 @@ lemma placeMean_first (g : (Fin n → V) → ℝ) (hg : ∀ z (π : Equiv.Perm (
 
 end ConflictGraph
 
+section
+
+variable {L : Fin n → Type*} [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ}
+
 open scoped Classical in
-/-- **A certificate implies the bound**, for rows with weights. -/
-theorem two_div_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ}
-    {l : List Term} (h : C.Proves n D g k b a l s) {L : Fin n → Type*} [∀ i, Fintype (L i)]
-    (w : (Σ i, L i) → ℝ) (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1)
-    (H : SimpleGraph (Σ i, L i))
-    (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) :
-    2 / 2 ^ n ≤ ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
-  let G : ConflictGraph (Σ i, L i) (Fin n) :=
-    { row := Sigma.fst
-      weight := w
-      c := fun u v ↦ if v.1 ≠ u.1 ∧ H.Adj u v then 1 else 0
-      weight_nonneg := nonneg
-      sum_row := fun r ↦ by
-        rw [Fintype.sum_sigma, Fintype.sum_eq_single r fun i hi ↦ by simp [hi]]
-        simpa using total r
-      c_eq := fun u v ↦ by split_ifs <;> simp
-      c_symm := fun u v ↦ if_congr (by rw [H.adj_comm, ne_comm]) rfl rfl
-      sum_c_le := fun u ↦ by simpa [sum_filter] using conflicts u }
+/-- The conflict graph of a simple graph. Edges inside a row are left out. -/
+noncomputable def ofSimpleGraph (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1)
+    (H : SimpleGraph (Σ i, L i)) (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) :
+    ConflictGraph (Σ i, L i) (Fin n) where
+  row := Sigma.fst
+  weight := w
+  c := fun u v ↦ if v.1 ≠ u.1 ∧ H.Adj u v then 1 else 0
+  weight_nonneg := nonneg
+  sum_row := fun r ↦ by
+    rw [Fintype.sum_sigma, Fintype.sum_eq_single r fun i hi ↦ by simp [hi]]
+    simpa using total r
+  c_eq := fun u v ↦ by split_ifs <;> simp
+  c_symm := fun u v ↦ if_congr (by rw [H.adj_comm, ne_comm]) rfl rfl
+  sum_c_le := fun u ↦ by simpa [sum_filter] using conflicts u
+
+lemma placeMean_one (G : ConflictGraph V (Fin n)) : G.placeMean (fun _ ↦ 1) = n.factorial := by
+  rw [G.placeMean_first (fun _ ↦ 1) fun _ _ ↦ rfl]
+  have := prod_univ_sum (fun _ : Fin n ↦ (univ : Finset V)) fun r v ↦ G.prob r v
+  simp only [G.sum_prob, prod_const_one, Fintype.piFinset_univ] at this
+  simp [← this]
+
+open scoped Classical in
+lemma goalMean_ofSimpleGraph (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1)
+    (H : SimpleGraph (Σ i, L i)) (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) :
+    Certificate.goalMean (ofSimpleGraph nonneg total H conflicts) = n.factorial *
+      ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
+  let G := ofSimpleGraph nonneg total H conflicts
   let f (z : Fin n → Σ i, L i) : ℝ := if ∀ i j, i ≠ j → G.c (z i) (z j) = 0 then 1 else 0
   have hf z (π : Equiv.Perm (Fin n)) : f (z ∘ π) = f z := by
     refine if_congr ⟨fun h i j hij ↦ ?_, fun h i j hij ↦ h _ _ (π.injective.ne hij)⟩ rfl rfl
     simpa using h (π.symm i) (π.symm j) (π.symm.injective.ne hij)
-  have bound := h.le_mean G
-  unfold Certificate.goalMean at bound
+  unfold Certificate.goalMean
   have e1 : (fun y : Fin n × Fin n → Σ i, L i ↦
       ((pairs n).map fun e ↦ 1 - G.c (y (place n e.1)) (y (place n e.2))).prod) =
       fun y ↦ f fun r ↦ y (r, 0) := by
@@ -123,11 +135,6 @@ theorem two_div_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → �
       · exact ⟨_, (mem _).mpr ⟨i, j, hlt, rfl⟩, by simp only [hplace, hc, sub_self]⟩
       · exact ⟨_, (mem _).mpr ⟨j, i, hlt, rfl⟩, by
           simp only [hplace, G.c_symm (y (j, 0)), hc, sub_self]⟩
-  rw [e1, G.placeMean_first f hf, G.placeMean_first (fun _ ↦ 1) fun _ _ ↦ rfl] at bound
-  have e2 : ∑ z : Fin n → Σ i, L i, (∏ r, G.prob r (z r)) * 1 = 1 := by
-    have := prod_univ_sum (fun _ : Fin n ↦ (univ : Finset (Σ i, L i))) fun r v ↦ G.prob r v
-    simp only [G.sum_prob, prod_const_one, Fintype.piFinset_univ] at this
-    simpa using this.symm
   have e3 : ∑ z : Fin n → Σ i, L i, (∏ r, G.prob r (z r)) * f z =
       ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
     rw [sum_filter]
@@ -145,12 +152,58 @@ theorem two_div_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → �
     · have : f (fun i ↦ ⟨i, x i⟩) =
           if ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩ then 1 else 0 := by
         refine if_congr (forall₃_congr fun i j hij ↦ ?_) rfl rfl
-        simp [G, hij.symm]
+        simp [G, ofSimpleGraph, hij.symm]
       rw [this, mul_ite, mul_one, mul_zero]
       refine if_congr Iff.rfl (prod_congr rfl fun i _ ↦ ?_) rfl
-      simp [ConflictGraph.prob, G]
-  rw [e2, e3, mul_one, mul_comm] at bound
+      simp [ConflictGraph.prob, G, ofSimpleGraph]
+  change G.placeMean _ = _
+  rw [e1, G.placeMean_first f hf, e3]
+
+end
+
+open scoped Classical in
+/-- **A certificate implies the bound**, for rows with weights. -/
+theorem two_div_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ}
+    {l : List Term} (h : C.Proves n D g k b a l s) {L : Fin n → Type*} [∀ i, Fintype (L i)]
+    (w : (Σ i, L i) → ℝ) (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1)
+    (H : SimpleGraph (Σ i, L i))
+    (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) :
+    2 / 2 ^ n ≤ ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
+  have bound := h.le_mean (ofSimpleGraph nonneg total H conflicts)
+  rw [goalMean_ofSimpleGraph, placeMean_one, mul_comm] at bound
   exact le_of_mul_le_mul_left bound (by positivity)
+
+section
+
+variable {L : Fin n → Type*} [∀ i, Fintype (L i)] {d : ℕ}
+
+omit [NeZero n] in
+lemma sum_uniform (hd : 0 < d) (size : ∀ r, Nat.card (L r) = 2 * d) (r : Fin n) :
+    ∑ _x : L r, 1 / (2 * d : ℝ) = 1 := by
+  rw [sum_const, card_univ, ← Nat.card_eq_fintype_card, size, nsmul_eq_mul]
+  have : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+  push_cast
+  field_simp
+
+open scoped Classical in
+omit [NeZero n] in
+lemma conflicts_uniform (hd : 0 < d) (H : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ H.Adj v u}.ncard ≤ d) (u : Σ r, L r) :
+    ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, 1 / (2 * d : ℝ) ≤ 1 / 2 := by
+  have := degree u
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred] at this
+  rw [sum_const, nsmul_eq_mul, mul_one_div, div_le_div_iff₀ (by positivity) two_pos]
+  have : ((#{v | v.1 ≠ u.1 ∧ H.Adj u v} : ℕ) : ℝ) ≤ d := by exact_mod_cast this
+  linarith
+
+omit [NeZero n] in
+lemma sum_prod_uniform (p : (∀ r, L r) → Prop) [DecidablePred p] :
+    ∑ x with p x, ∏ _r : Fin n, 1 / (2 * d : ℝ) = {x | p x}.ncard / (2 * d) ^ n := by
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
+  simp only [prod_const, card_univ, Fintype.card_fin, sum_const, nsmul_eq_mul]
+  rw [one_div_pow, mul_one_div]
+
+end
 
 /-- **A certificate implies the bound**, for rows of `2 * d` labels. -/
 theorem two_mul_pow_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ}
@@ -165,19 +218,10 @@ theorem two_mul_pow_le_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ �
   have (r : Fin n) : Fintype (L r) := Fintype.ofFinite _
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have := two_div_le_of_proves h (fun _ : Σ r, L r ↦ 1 / (2 * d : ℝ)) (fun _ ↦ by positivity)
-    (fun r ↦ by
-      rw [sum_const, card_univ, ← Nat.card_eq_fintype_card, size, nsmul_eq_mul]
-      push_cast; field_simp) H fun u ↦ by
-      have := degree u
-      rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred] at this
-      rw [sum_const, nsmul_eq_mul, mul_one_div, div_le_div_iff₀ (by positivity) two_pos]
-      have : ((#{v | v.1 ≠ u.1 ∧ H.Adj u v} : ℕ) : ℝ) ≤ d := by exact_mod_cast this
-      linarith
-  rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
-  simp only [prod_const, card_univ, Fintype.card_fin, sum_const, nsmul_eq_mul] at this
-  rw [one_div_pow, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity), mul_pow] at this
+    (sum_uniform hd size) H (conflicts_uniform hd H degree)
+  rw [sum_prod_uniform, div_le_div_iff₀ (by positivity) (by positivity), mul_pow] at this
   have h2 : (0 : ℝ) < 2 ^ n := by positivity
-  have : (2 * d ^ n : ℝ) ≤ #{x : ∀ r, L r | ∀ r s, r ≠ s → ¬ H.Adj ⟨r, x r⟩ ⟨s, x s⟩} := by
+  have : (2 * d ^ n : ℝ) ≤ {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ H.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
     refine le_of_mul_le_mul_right ?_ h2
     linarith
   exact_mod_cast this

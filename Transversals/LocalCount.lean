@@ -12,8 +12,8 @@ open Finset Batch Sample OMA.S_independent_transversals_count_at_twice_maximum_d
 open scoped Classical
 noncomputable section
 
-private theorem restrict_bound {ι α : Type} [Fintype ι] [Fintype α] (P : (ι → α) → Prop)
-    (f : (ι → α) → ℝ) (b : ℝ) (hf : ∀ u, 0 ≤ f u)
+private theorem restrict_bound {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (P : (ι → α) → Prop) (f : (ι → α) → ℝ) (b : ℝ) (hf : ∀ u, 0 ≤ f u)
     (hb : ∀ u, P u → b ≤ f u) : b * Sample.mass P ≤ avg f := by
   rw [Sample.mass_eq,Sample.prob,← avg_mul_left]
   refine avg_mono ?_
@@ -35,9 +35,7 @@ theorem at_scale {n d D : ℕ} {L : ℝ} {G : SimpleGraph (V n d)}
     exact batch_count sz.toScale hb hl'
   have ha := restrict_bound (Sample.Good G L (univ : State n D))
     (fun u => (transversalCount n D (induced G u) : ℝ)) _ (fun _ => Nat.cast_nonneg _) hgood
-  have eq : (fun a b : V n D => Classical.propDecidable (a = b)) =
-      (inferInstance : DecidableEq (V n D)) := Subsingleton.elim _ _
-  rw [eq, sample_count hd G] at ha
+  rw [sample_count hd G] at ha
   have h := hz.trans ((mul_le_mul_of_nonneg_left hmain (Real.exp_pos _).le).trans ha)
   rw [mul_comm (((D:ℝ)/d)^n)] at h
   have hp : 0 < (D:ℝ) := by exact_mod_cast lt_of_lt_of_le (by decide : 0 < 4096) sz.large

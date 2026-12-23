@@ -11,7 +11,7 @@ open Finset Transversals.Batch
 open scoped Classical
 noncomputable section
 
-variable {ι α : Type} [Fintype ι] [Fintype α]
+variable {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α]
 def avoid (P : (ι → α) → Prop) (_ : Unit) (u : ι → α) : Prop := ¬P u
 def restrictAvg (P : (ι → α) → Prop) (f : (ι → α) → ℝ) :=
   safeAvg (avoid P) univ f

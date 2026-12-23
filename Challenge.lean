@@ -37,8 +37,11 @@ definition below is copied verbatim from the development.
   and when every row contains `d` labels forming an independent set across rows.
 * **Sharp count for further graphs.** `2 d^n` also holds when the conflicts lie in
   pieces of `2d` labels, each contained in a `d`-regular graph; when the groups of
-  rows joined by dense links form a forest; and when every row is linked to at most
-  two others.
+  rows joined by dense links form a forest; when every row is linked to at most two
+  others; when all rows but one form trees or components of at most three rows after
+  contractions; and when neighbours of a label in different rows are adjacent.
+* **Average degrees.** For rows of about `c d` labels with average degree at most `d` and
+  small local degrees, the asymptotic base of the count, which is best possible.
 * **Coin inequality** behind the binary elimination step.
 * **Degree two.** For `d = 2` the conjecture holds for every `n ≥ 1`, and for
   `n ≥ 3` equality holds exactly for the rings; the consequence for list
@@ -411,6 +414,97 @@ theorem two_rows {I J : Type*} [Fintype I] [Fintype J] (μ : I → ℝ) (ν : J 
   sorry
 
 end DenseLinks
+
+/-! ## One free row, after contractions of the others -/
+
+namespace OneFreeRow
+
+variable {X : Type*}
+
+/-- `𝒮'` arises from `𝒮` by contracting a complete link between two of its sets. -/
+def Contracts (E : X → X → Prop) (d : ℕ) (𝒮 𝒮' : Set (Set X)) : Prop :=
+  ∃ A ∈ 𝒮, ∃ B ∈ 𝒮, A ≠ B ∧ ∃ L ⊆ A, ∃ L' ⊆ B, L.ncard = d ∧ L'.ncard = d ∧
+    (∀ x ∈ L, ∀ y ∈ L', E x y) ∧ 𝒮' = insert ((A \ L) ∪ (B \ L')) (𝒮 \ {A, B})
+
+/-- The graph of the current rows. Two rows are joined if there is an edge between them. -/
+def rowGraph {X : Type*} (E : X → X → Prop) (𝒮 : Set (Set X)) : SimpleGraph 𝒮 :=
+  SimpleGraph.fromRel fun A B ↦ ∃ x ∈ A.1, ∃ y ∈ B.1, E x y
+
+/-- The labels `u` and `v` are adjacent and lie in different rows. -/
+def Linked {R : Type*} {L : R → Type*} (G : SimpleGraph (Σ r, L r)) (u v : Σ r, L r) : Prop :=
+  u.1 ≠ v.1 ∧ G.Adj u v
+
+/-- **One free row.** Every row has `2 * d` labels, and every label has at most `d` neighbours in
+the other rows. The row `r₀` may be linked to all others in any way. If contracting complete links
+between the other rows leads to rows whose graph has only components that have at most three rows or
+are trees, then there are at least `2 * d ^ n` independent transversals. -/
+theorem one_free_row {R : Type*} [Fintype R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | Linked G v u}.ncard ≤ d) (r₀ : R)
+    (𝒮 : Set (Set (Σ r, L r)))
+    (contractions : Relation.ReflTransGen (Contracts (Linked G) d)
+      {A | ∃ r ≠ r₀, A = {v : Σ r, L r | v.1 = r}} 𝒮)
+    (components : ∀ C : (rowGraph (Linked G) 𝒮).ConnectedComponent,
+      C.supp.ncard ≤ 3 ∨ ((rowGraph (Linked G) 𝒮).induce C.supp).IsAcyclic) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end OneFreeRow
+
+/-! ## Average degrees -/
+
+namespace AverageDegree
+
+/-- **Average degree.** Fix `c > 1` and `ε > 0`. If `r ≥ (c - δ) d`, the degrees in every row have
+average at most `d`, and no label has more than `δ d` neighbours in one other row, then there are at
+least `(d exp (I(c) - ε)) ^ n` independent transversals, where
+`I(c) = c log c - (c - 1) log (c - 1) - 1`. Here `δ > 0` depends only on `c` and `ε`. -/
+theorem average_degree_count (c ε : ℝ) (hc : 1 < c) (hε : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (n r : ℕ) (d : ℝ) (G : SimpleGraph (Fin n × Fin r)),
+      0 < d → (c - δ) * d ≤ r →
+      (∀ i, ∑ x, ({u | u.1 ≠ i ∧ G.Adj (i, x) u}.ncard : ℝ) ≤ d * r) →
+      (∀ v j, j ≠ v.1 → ({y | G.Adj v (j, y)}.ncard : ℝ) ≤ δ * d) →
+      (d * Real.exp (c * Real.log c - (c - 1) * Real.log (c - 1) - 1 - ε)) ^ n ≤
+        {f : Fin n → Fin r | ∀ i j, i ≠ j → ¬ G.Adj (i, f i) (j, f j)}.ncard := by
+  sorry
+
+/-- **The base is best possible.** For all large `d` and `r = ⌈c d⌉` there are graphs with all
+degrees equal to `d` and at most one neighbour in each row, for `n = k (d + 1)` rows and every `k`,
+with at most `(d exp (I(c) + ε)) ^ n` independent transversals. -/
+theorem average_degree_sharp (c ε : ℝ) (hc : 1 < c) (hε : 0 < ε) :
+    ∃ d₀ : ℕ, ∀ d ≥ d₀, ∀ k : ℕ,
+      ∃ G : SimpleGraph ((Fin k × Fin (d + 1)) × Fin ⌈c * d⌉₊),
+        (∀ u v, G.Adj u v → u.1 ≠ v.1) ∧ (∀ v, {u | G.Adj v u}.ncard = d) ∧
+        (∀ v j, {y | G.Adj v (j, y)}.ncard ≤ 1) ∧
+        ({f : Fin k × Fin (d + 1) → Fin ⌈c * d⌉₊ |
+            ∀ i j, i ≠ j → ¬ G.Adj (i, f i) (j, f j)}.ncard : ℝ) ≤
+          (d * Real.exp (c * Real.log c - (c - 1) * Real.log (c - 1) - 1 + ε)) ^
+            (k * (d + 1)) := by
+  sorry
+
+end AverageDegree
+
+/-! ## Neighbours in different rows are adjacent -/
+
+namespace NoOverlap
+open Classical
+
+/-- **Neighbours in different rows are adjacent.** Every row has `2 * d` labels, and every label has
+at most `d` neighbours in other rows. If any two neighbours of a label that lie in different rows,
+and not in the row of that label, are adjacent, then there are at least `2 * d ^ n` independent
+transversals. -/
+theorem no_overlap {R : Type} [Fintype R] [Nonempty R] {L : R → Type} [∀ r, Fintype (L r)]
+    (G : SimpleGraph (Σ r, L r)) (d : ℕ)
+    (rows : ∀ r, Fintype.card (L r) = 2 * d)
+    (degree : ∀ v : Σ r, L r, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (closed : ∀ u v w : Σ r, L r, u.1 ≠ v.1 → w.1 ≠ v.1 → u.1 ≠ w.1 → G.Adj v u → G.Adj v w →
+      G.Adj u w) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end NoOverlap
 
 /-! ## A prescribed label need not extend `d^(n-1)` ways -/
 

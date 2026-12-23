@@ -78,12 +78,12 @@ lemma mean_mul_left (a : ℝ) (f : (P → V) → ℝ) :
   simp only [mean, mul_sum, mul_left_comm]
 
 variable {ρ} in
-lemma mean_comp (σ : Equiv.Perm P) (τ : Equiv.Perm R) (h : ∀ p, ρ (σ p) = τ (ρ p))
-    (f : (P → V) → ℝ) : G.mean ρ (fun y ↦ f (y ∘ σ)) = G.mean ρ f := by
+lemma mean_comp {ρ' : P → R} (σ : Equiv.Perm P) (τ : Equiv.Perm R) (h : ∀ p, ρ' (σ p) = τ (ρ p))
+    (f : (P → V) → ℝ) : G.mean ρ' (fun y ↦ f (y ∘ σ)) = G.mean ρ f := by
   unfold mean
   rw [← Equiv.sum_comp (Equiv.mulRight τ) fun π ↦ ∑ y, G.drawProb ρ π y * f y]
   refine sum_congr rfl fun π _ ↦ ?_
-  rw [← (σ.arrowCongr (Equiv.refl V)).sum_comp (fun y ↦ G.drawProb ρ π y * f (y ∘ σ))]
+  rw [← (σ.arrowCongr (Equiv.refl V)).sum_comp (fun y ↦ G.drawProb ρ' π y * f (y ∘ σ))]
   refine sum_congr rfl fun y _ ↦ ?_
   congr 1
   · unfold drawProb
@@ -152,7 +152,7 @@ lemma sum_drawProb_mul_slackValue (π : Equiv.Perm R) {x : P} {l : List P} (hx :
 
 omit [Fintype R] [Fintype P] [DecidableEq P] in
 lemma sum_map_prob_le (π : Equiv.Perm R) {l : List P} (hl : (l.map ρ).Nodup) (u : V) :
-    (l.map fun z ↦ ∑ v, G.prob (π (ρ z)) v * G.c u v).sum ≤ 1 / 2 := by
+    (l.map fun z ↦ ∑ v, G.prob (π (ρ z)) v * G.c u v).sum ≤ ∑ v, G.weight v * G.c u v := by
   have hc v : 0 ≤ G.c u v := by rcases G.c_eq u v with h | h <;> simp [h]
   calc _ = ∑ r ∈ (l.map ρ).toFinset, ∑ v, G.prob (π r) v * G.c u v := by
         rw [List.sum_toFinset _ hl, List.map_map, Function.comp_def]
@@ -164,7 +164,6 @@ lemma sum_map_prob_le (π : Equiv.Perm R) {l : List P} (hl : (l.map ρ).Nodup) (
           unfold prob; exact if_congr (by rw [Equiv.eq_symm_apply, eq_comm]) rfl rfl
         simp only [this, sum_ite_eq']
         split_ifs; exacts [le_rfl, G.weight_nonneg v]
-    _ ≤ 1 / 2 := G.sum_c_le u
 
 /-- The slacks are usable one after the other: the fresh places of a slack lie in different rows,
 are not its own place, and occur in no later slack; and its place is not fresh in a later slack. -/
@@ -185,7 +184,8 @@ lemma mean_slack_nonneg {S : List (Slack P)} (hS : SlacksValid ρ S) {f : (P →
     obtain ⟨nodup, hx, sep, hS⟩ := hS
     let g y := f y * (1 - 2 * (l.map fun z ↦ ∑ v, G.prob (π (ρ z)) v * G.c (y x) v).sum)
     have hg := ih hS (f := g)
-      (fun y ↦ mul_nonneg (hf y) (by linarith [G.sum_map_prob_le ρ π nodup (y x)]))
+      (fun y ↦ mul_nonneg (hf y)
+        (by linarith [G.sum_map_prob_le ρ π nodup (y x), G.sum_c_le (y x)]))
       fun t ht z hz y v ↦ by
         have : x ≠ z := fun h ↦ (sep t ht).1 (h ▸ hz)
         simp only [g, fresh t (.tail _ ht) z hz, Function.update_of_ne this]

@@ -11,8 +11,11 @@ project:
     delta > 0, and when every part contains d vertices independent across
     parts; that it also holds when the conflicts lie in pieces of 2d vertices,
     each contained in a d-regular graph, when the groups of parts joined by
-    dense links form a forest, and when every part is linked to at most two
-    others; a coin inequality and a weighted elimination step; and, for d = 2,
+    dense links form a forest, when every part is linked to at most two
+    others, when all parts but one contract to trees and groups of at most
+    three parts, and when neighbours of a vertex in different parts are
+    adjacent; the asymptotic base of the count under a condition on average
+    degrees, which is best possible; a coin inequality and a weighted elimination step; and, for d = 2,
     the sharp bound 2^(n+1) for every n, with equality for n >= 3 exactly for
     the rings.
   authors: ["Sinity"]
@@ -60,8 +63,9 @@ status:
     switch product bounds). For d = 2 the bound for every n and the equality
     classification are proved, with finite checks evaluated in the kernel.
     Not formalized: everything that Table 1.1 of the paper marks "Computer"
-    or "Hand", among them Theorem 9.1 (four to seven rows), Theorem 6.2 and the asymptotic
-    average-degree theorem, and the second proof for n <= 8 at d = 2.
+    or "Hand", among them the case n = 7 of Theorem 9.1, and the second proof
+    for n <= 8 at d = 2. For n = 4, 5, 6 Theorem 9.1, with the case of
+    equality, is proved in the separate project lean-few-rows.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -187,6 +191,22 @@ alignment:
     - source: "paper, Theorem 8.7"
       lean: "RingLinks.weighted_version"
       module: "RingLinks"
+      status: proved
+    - source: "paper, Theorem 6.2"
+      lean: "OneFreeRow.one_free_row"
+      module: "OneFreeRow"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "AverageDegree.average_degree_count"
+      module: "AverageDegree"
+      status: proved
+    - source: "paper, Theorem 7.2"
+      lean: "AverageDegree.average_degree_sharp"
+      module: "AverageDegree"
+      status: proved
+    - source: "paper, Theorem 8.5"
+      lean: "NoOverlap.no_overlap"
+      module: "NoOverlap"
       status: proved
     - source: "paper, Theorem 10.1"
       lean: "PinExample.counterexample"

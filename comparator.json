@@ -22,6 +22,10 @@
     "DenseLinks.dense_links_two_components",
     "DenseLinks.dense_links_of_subgraph",
     "DenseLinks.two_rows",
+    "OneFreeRow.one_free_row",
+    "AverageDegree.average_degree_count",
+    "AverageDegree.average_degree_sharp",
+    "NoOverlap.no_overlap",
     "PinExample.counterexample"
   ],
   "definition_names": [],
