@@ -59,13 +59,13 @@ sources:
 status:
   scope: >-
     The four theorems in comparator.json, stated in LocalLemmaChallenge.lean.
-    Check.lean states and proves them again, together with five more: a version
-    for fixed d, two bounds under stronger assumptions, and the counts
-    2^(n+1) for d = 2 and D = 2. Not formalized: the examples showing that 1/4
-    (for averages) and 1/2 cannot be increased, the bound of Wanless and Wood
-    for averages, and the version of the colouring theorem for lists of
-    different sizes (Propositions 2, 3 and 6 and a remark in Section 5 of the
-    paper).
+    Check.lean states and proves them again, together with seven more: a version
+    for fixed d, two bounds under stronger assumptions, the counts 2^(n+1) for
+    d = 2 and D = 2, and the examples showing that 1/4 (for averages) and 1/2
+    cannot be increased (Propositions 3 and 6 of the paper). Not formalized:
+    the bound of Wanless and Wood for averages (Proposition 2) and the version
+    of the colouring theorem for lists of different sizes (a remark in
+    Section 5).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]

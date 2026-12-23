@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Avoiding conflicts up to load one half},pdfsubject={A lower bound for the probability that independent random variables have no pairwise conflict},pdfkeywords={local lemma, independent transversals, list colouring, rainbow matchings, counting, Lean}}
-\field{PROBABILITY AND COMBINATORICS}\version{Version 3}\paperdate{23 December 2026}
+\field{PROBABILITY AND COMBINATORICS}\version{Version 4}\paperdate{23 December 2026}
 \shorttitle{Avoiding conflicts up to load one half}
 \footlinks{\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:6]{Earlier results}\slashsep\hyperref[sec:7]{Lean}}
 \setlength{\bibwidth}{2.1em}
@@ -238,18 +238,16 @@ Q(S\cup\{i\})\ \ge\ Q(S)-\sum_{j\in S}p_{ij}\,Q(S\setminus\{j\})\ \ge\ Q(S)\Bigl
 \]
 The second step is the induction hypothesis $Q(S\setminus\{j\})\le2Q(S)$, and the third is $\sum_jp_{ij}=\mathbb E\,\ell_i(X_i)\le\frac14$. One variable has $Q=1$, so $n-1$ steps are enough.\pmark
 
-Could a better factor than $\frac12$ help? With a factor $\beta$ and average loads at most $s$, the induction needs $1-s/\beta\ge\beta$, that is, $s\le\beta(1-\beta)$. The right side is never larger than $\frac14$. This is not a weakness of the proof. Groenland, Kaiser, Treffers and Wales~\cite{4} found examples in which the same recursion runs down to zero. In our language they look like this.
+Could a better factor than $\frac12$ help? With a factor $\beta$ and average loads at most $s$, the induction needs $1-s/\beta\ge\beta$, that is, $s\le\beta(1-\beta)$. The right side is never larger than $\frac14$. This is not a weakness of the proof. Groenland, Kaiser, Treffers and Wales~\cite{4} found examples in which the same recursion runs down to zero. The following is a discrete form of their construction.
 
-\stmt[clay]{PROPOSITION 3} For every $s>\frac14$ there are finitely many independent variables with $\mathbb E\,\ell_i(X_i)\le s$ for every $i$ that always have a conflict.\upr
-\pf We may take $s<1$. Choose $r$ with $\frac14<r<s$, and put $t_0=1$ and $t_h=1-r/t_{h-1}$ as long as $t_{h-1}>r$. Since $t_{h-1}-t_h=t_{h-1}+r/t_{h-1}-1\ge2\sqrt r-1>0$, the sequence soon reaches a value $t_{H-1}\le r$. Put $t_H=0$.
+\stmt{PROPOSITION 3} For every $s>\frac14$ there are finitely many independent variables with $\mathbb E\,\ell_i(X_i)\le s$ for every $i$ that always have a conflict.\upr
+\pf Let $N=2m-1$. Every variable is uniform on $1,\dots,N$. We build systems with one variable called the \emph{root}. A system is \emph{$t$-bounded} if in every choice of values without conflict the root has a value at most~$t$. A single variable is $N$-bounded.
 
-Take a rooted tree of height $H$ in which every vertex of height $h\ge1$ has $k$ children, all of height $h-1$. Each vertex $v$ carries a variable $X_v$, uniform on $[0,1)$. Let $v$ have height $h\ge1$. Cut $[t_h,1)$ into $k$ equal intervals, one for each child. A value of $X_v$ in the interval of the child $w$ is in conflict with all values of $X_w$ below $t_{h-1}$. There are no other conflicts.
+Let $0\le t<N$. From a $(t+1)$-bounded system we get a $t$-bounded one: take a new root and one copy of the system for each $a=t+1,\dots,N$, and let the value $a$ of the new root be in conflict with the values $1,\dots,t+1$ of the root of copy~$a$. If there is no conflict and the new root has a value $a>t$, then the root of copy $a$ has a value at most $t+1$, a contradiction. After $N$ steps the system is $0$-bounded, so there is always a conflict.
 
-If there is no conflict, then $X_v<t_h$ for every vertex $v$, where $h$ is its height. This is clear for leaves. If it holds for the children of $v$ and $X_v\ge t_h$, then $X_v$ lies in the interval of a child $w$ with $X_w<t_{h-1}$, a conflict. At the root we get $X_v<0$, which is impossible.
+The new root has $(N-t)(t+1)\le m^2$ pairs of values in conflict, since the two factors have the sum~$2m$. Later its variable gets at most $N$ more, from the next root. So all average loads are at most $(m^2+N)/N^2$, which tends to $\frac14$ for $m\to\infty$.\pmark
 
-A vertex of height $h\ge1$ has average load $(1-t_h)\,t_{h-1}\le r$ from its children, and every vertex has at most $1/k$ from its parent. For large $k$ the sum is at most~$s$.\pmark
-
-In this tree a value in the interval of a child has load at least $t_{h-1}$, which is $1$ one level above the leaves, while the values below $t_h$ have almost no load. The average hides this. To get beyond $\frac14$, a proof must use the loads of all values.
+In this construction a value $a>t$ of the new root has load $(t+1)/N$, which is $1$ in the first step, while the values up to $t$ have load at most~$1/N$. The average hides this. To get beyond $\frac14$, a proof must use the loads of all values.
 
 \parttitle{3}{Every value: up to one half}
 Haxell's theorem~\cite{5} does use all of them. Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. The theorem says that one can choose a label in every row so that no two chosen labels are adjacent. Such a choice is an \emph{independent transversal}. If a random label is drawn from every row, all loads are at most $d/(2d)=\frac12$. We use the counting version.
@@ -379,7 +377,7 @@ Only the share in Theorem~4 matters in this proof, so any better share can be us
 Buys, Kang and Ozeki conjectured that there are always at least $2d^n$ independent transversals \cite[Conjecture~4]{9}. By Theorem~5 this says exactly that $\free\ge2^{1-n}$ in Theorem~1, the value at the round table. So the best base lies between $2$ and $40$.
 
 \parttitle{4}{One half is the end}
-\stmt[clay]{PROPOSITION 6} For every $m\ge1$ there are $2m$ independent variables, each uniform on $2m-1$ values, such that every value has load $\frac m{2m-1}$ and there is always a conflict.\upr
+\stmt{PROPOSITION 6} For every $m\ge1$ there are $2m$ independent variables, each uniform on $2m-1$ values, such that every value has load $\frac m{2m-1}$ and there is always a conflict.\upr
 These examples are due to Szab\'o and Tardos~\cite{10}; we follow the description in~\cite[Construction~2.1]{8}. As $m$ grows, the loads tend to $\frac12$.
 
 \fig{4}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\bfseries\small]
@@ -473,21 +471,23 @@ above $\frac12$ & can be $0$ & Szab\'o and Tardos~\cite{10}\\
 \textbf{What we do not know.} Is $2^{1-n}$ the right bound in Theorem~1? By Theorem~5 this is the conjecture of Buys, Kang and Ozeki. Is there a short proof of Theorem~1 with some constant in place of $40$ that does not pass through Theorem~4?
 
 \parttitle{7}{What is verified}
-Lean~4 with Mathlib has checked the following statements completely. Theorem~4 and the count for $d=2$ are proved in the repository of~\cite{1}, which the project uses.
+Lean~4 with Mathlib has checked these statements. Theorem~4 and the count for $d=2$ are proved in the repository of~\cite{1}, which the project uses.
 \begin{leantable}
 \lean{local_lemma}&Theorem 1\\
 \lean{Transversals.uniform_count} (repository of \cite{1})&Theorem 4\\
+\lean{LoadLimits.exists_averageLoad_le}&Proposition 3\\
 \lean{share_iff_prob}&Theorem 5\\
+\lean{LoadLimits.exists_load_eq}&Proposition 6\\
 \lean{listColourings_uniform}, \lean{listColourings_four}&Theorem 7\\
 \lean{rainbowMatchings_uniform}, \lean{rainbowMatchings_two}&Theorem 8\\
 \end{leantable}
-The others are stated in \lean{Check.lean} in the terms of Mathlib and use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}. The file contains three more statements that are not used here, among them a version of Theorem~1 for a fixed~$d$.
+The others are stated in \lean{Check.lean} in the terms of Mathlib and use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}.
 
-\textbf{Not in Lean.} Propositions 2, 3 and~6 have written proofs. So has the form of Theorem~7 with $\sum1/|L(w)|$. For finitely many values Proposition~2 is in Lean in the repository of~\cite{1} (\lean{lean-free-rows}, \lean{choose_le_of_average_load} with $m=n$). All results of others are quoted.
+\textbf{Not in Lean.} Proposition~2 and the form of Theorem~7 with $\sum1/|L(w)|$ have written proofs. For finitely many values Proposition~2 is in the repository of~\cite{1} (\lean{lean-free-rows}, \lean{choose_le_of_average_load} with $m=n$). All results of others are quoted.
 
-\textbf{Where the formal proof differs.} It follows Section~3, with a cruder bound for the variance.
+\textbf{Where the formal proof differs.} For Theorem~1 it follows Section~3, with a cruder bound for the variance.
 
-\textbf{How to reproduce it.} The repository \mbox{\href{https://github.com/Sinity/local-lemma-one-half}{github.com/Sinity/local-lemma-one-half}} contains the Lean files and this paper. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. A short program, \lean{paper/figures.py}, draws the figures. It also checks the round table for $n\le12$, Proposition~6 for $m\le7$ and three cases of Proposition~3.
+\textbf{How to reproduce it.} The repository \mbox{\href{https://github.com/Sinity/local-lemma-one-half}{github.com/Sinity/local-lemma-one-half}} contains the Lean files and this paper. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. The program \lean{paper/figures.py} draws the figures and checks the round table for $n\le12$ and Proposition~6 for $m\le7$.
 
 \textbf{Sources.} We read \cite{3,4,7,8,9,14,16} for the statements quoted from them. We know \cite{5} and \cite{11} from~\cite{3}, \cite{6} from \cite[Theorem~21]{7}, \cite{10} from~\cite{8}, \cite{13} from~\cite{14} and \cite{15} from~\cite{3}. The conjecture of~\cite{12} is quoted in the form of~\cite{9}.
 

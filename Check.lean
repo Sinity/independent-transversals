@@ -1,6 +1,10 @@
 module
 
 public import LocalLemma
+public import LoadLimits
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 @[expose] public section
 
@@ -128,6 +132,88 @@ theorem rainbowMatchings_two (hD : ∀ v, #{e | v ∈ ends e} ≤ 2)
 end Matchings
 end Check
 
+/-!
+## Two limits for the loads
+
+There are finitely many independent variables, one for each row in `I`, and each variable is uniform
+on the set `V`. The pair `(i, a)` is the label `a` of the row `i`, and labels are in conflict if
+they are adjacent in `G`. There are systems in which every choice of one label from each row has a
+conflict, so the probability of no conflict is `0`, although
+
+* every label has the load `m / (2 * m - 1)`, for any given `m ≥ 1`;
+* every row has average load at most `s`, for any given `s > 1 / 4`.
+-/
+
+namespace LoadLimits
+
+open Finset
+open scoped Classical
+
+variable {I V : Type} [Fintype I] [Fintype V]
+
+/-- The load of the label `a` of the row `i`: the expected number of conflicts with the random
+labels of the other rows. -/
+noncomputable def load (G : SimpleGraph (I × V)) (i : I) (a : V) : ℝ :=
+  ∑ j ∈ univ.erase i, (#{b | G.Adj (i, a) (j, b)} : ℝ) / Fintype.card V
+
+/-- The mean load of the random label of the row `i`. -/
+noncomputable def averageLoad (G : SimpleGraph (I × V)) (i : I) : ℝ :=
+  (∑ a, load G i a) / Fintype.card V
+
+theorem load_eq {G : SimpleGraph (I × V)} (row : ∀ i a b, ¬ G.Adj (i, a) (i, b)) (i : I) (a : V) :
+    load G i a = (∑ j, #{b | G.Adj (i, a) (j, b)} : ℕ) / Fintype.card V := by
+  rw [← add_sum_erase _ _ (mem_univ i), load, ← sum_div]
+  simp [row]
+
+/-- **Every load slightly above one half.** For `m ≥ 1` there are `2 * m` rows of `2 * m - 1` labels
+such that every label has the load `m / (2 * m - 1)` and every choice has a conflict. -/
+theorem exists_load_eq (m : ℕ) (hm : 1 ≤ m) :
+    ∃ (I V : Type) (_ : Fintype I) (_ : Fintype V) (G : SimpleGraph (I × V)),
+      Fintype.card I = 2 * m ∧ Fintype.card V = 2 * m - 1 ∧
+      (∀ i a, load G i a = m / (2 * m - 1)) ∧
+      ∀ x : I → V, ∃ i j, i ≠ j ∧ G.Adj (i, x i) (j, x j) := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
+  have hV : Fintype.card (Half.Label n) = 2 * (n + 1) - 1 := by simp; omega
+  refine ⟨Half.Row n, Half.Label n, inferInstance, inferInstance,
+    Half.graph n, by simp, hV, fun i a => ?_, fun x => ?_⟩
+  · rw [load_eq Half.not_adj_row, Half.card_conflicts, hV,
+      Nat.cast_sub (by omega)]
+    push_cast
+    rfl
+  · obtain ⟨i, j, h⟩ := Half.exists_adj x
+    refine ⟨i, j, ?_, h⟩
+    rintro rfl
+    exact Half.not_adj_row _ _ _ h
+
+/-- **Average loads slightly above one quarter.** For `s > 1 / 4` there are finitely many rows of
+`N` labels with average loads at most `s` such that every choice has a conflict. -/
+theorem exists_averageLoad_le (s : ℝ) (hs : 1 / 4 < s) :
+    ∃ (N : ℕ) (I : Type) (_ : Fintype I) (G : SimpleGraph (I × Fin N)), 0 < N ∧
+      (∀ i, averageLoad G i ≤ s) ∧
+      ∀ x : I → Fin N, ∃ i j, i ≠ j ∧ G.Adj (i, x i) (j, x j) := by
+  obtain ⟨k, hk⟩ := exists_nat_gt (3 / (s - 1 / 4))
+  rw [div_lt_iff₀ (by linarith)] at hk
+  -- rows of `N = 2 * m - 1` labels with `m = k + 1`
+  obtain ⟨I, _, G, hG, hx⟩ := Quarter.exists_system (N := 2 * k + 1) (m := k + 1) (by ring)
+  refine ⟨2 * k + 1, I, inferInstance, G, by omega, fun i => ?_, fun x => ?_⟩
+  · have h : ∑ a, ∑ j ∈ univ.erase i, (#{b | G.Adj (i, a) (j, b)} : ℝ) ≤
+        (k + 1) ^ 2 + (2 * k + 1) := by
+      have h := (Nat.cast_le (α := ℝ)).mpr (hG i)
+      push_cast at h
+      exact le_trans (sum_le_sum fun a _ => sum_le_sum_of_subset_of_nonneg (erase_subset _ _)
+        fun _ _ _ => Nat.cast_nonneg _) h
+    have hN : (0 : ℝ) < 2 * k + 1 := by positivity
+    simp only [averageLoad, load, ← sum_div, Fintype.card_fin]
+    push_cast
+    rw [div_div, div_le_iff₀ (by positivity)]
+    nlinarith
+  · obtain ⟨i, j, h⟩ := hx x
+    refine ⟨i, j, ?_, h⟩
+    rintro rfl
+    exact G.loopless.irrefl _ h
+
+end LoadLimits
+
 #print axioms Check.local_lemma
 #print axioms Check.exists_local_lemma_two_pow
 #print axioms Check.share_iff_prob
@@ -137,3 +223,5 @@ end Check
 #print axioms Check.listColourings_four
 #print axioms Check.rainbowMatchings_uniform
 #print axioms Check.rainbowMatchings_two
+#print axioms LoadLimits.exists_load_eq
+#print axioms LoadLimits.exists_averageLoad_le

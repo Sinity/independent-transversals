@@ -1,6 +1,5 @@
-"""Draws the figures of local-lemma.tex and checks the examples in exact arithmetic.
+"""Draws the figures of local-lemma.tex and checks the examples in small cases.
 Run: python3 -I figures.py"""
-from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
 import math, random
@@ -11,24 +10,6 @@ here = Path(__file__).resolve().parent
 def ring_count(n):
     return sum(all(not (c[i] == 1 and c[(i + 1) % n] == 0) for i in range(n)) for c in product((0, 1), repeat=n))
 assert all(ring_count(n) == 2 for n in range(3, 13))          # probability 2 / 2^n
-
-# Section 2: the thresholds t_0 = 1, t_h = 1 - r / t_(h-1) reach 0 exactly when r > 1/4.
-def heights(r, limit=10**4):
-    t, h = 1.0, 0
-    while t > r and h < limit: t, h = 1 - r / t, h + 1
-    return h + 1 if h < limit else None
-def tree_check(r, s, k):
-    """Exact loads in the tree: each vertex has k children, the average load of every variable is at most s."""
-    t = [F(1)]
-    while t[-1] > r: t.append(1 - r / t[-1])
-    t.append(F(0)); H = len(t) - 1
-    for h in range(H + 1):
-        down = (1 - t[h]) * t[h - 1] if h else F(0)
-        up = (1 - t[h + 1]) / k * t[h] if h < H else F(0)
-        assert down + up <= s
-    return H
-print("tree heights:", {s: tree_check(F(s) - F(1, 200), F(s), 100) for s in ("27/100", "3/10", "1/3")})
-assert heights(0.25) is None
 
 # Section 4: 2m rows of 2m - 1 labels, classes 1, ..., 2m - 1 with m dark and m light labels.
 def rows(m):

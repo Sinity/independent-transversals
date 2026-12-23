@@ -16,7 +16,7 @@ equivalent to lower bounds for the share of independent transversals in graphs o
 from lists and matchings with one edge of each colour.
 
 The statements use Mathlib only. The proofs are in `LocalLemmaSolution.lean`, which repeats the statements.
-`Check.lean` contains them too, with five more.
+`Check.lean` contains them too, with seven more.
 -/
 
 namespace Main
