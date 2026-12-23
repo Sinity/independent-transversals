@@ -6,8 +6,9 @@ project:
     Partition the vertices of a graph into n rows of 2d labels, such that every
     label has at most d neighbours in the other rows. For n = 4, 5, 6, 7 and
     every d the formalization proves that there are at least 2 d^n independent
-    transversals, the bound that Cames van Batenburg, Haxell, Kang and
-    Wdowinski conjectured for all n and proved for n <= 3. For d > 0 equality
+    transversals. Buys, Kang and Ozeki conjectured an equivalent bound for all n;
+    Cames van Batenburg, Haxell, Kang and Wdowinski stated this counting form
+    and proved it for n <= 3. For d > 0 equality
     holds only for the ring: the rows stand in a circle, each is split into
     halves of d labels, and complete bipartite graphs join halves of
     neighbouring rows. Both statements are also proved for labels with
@@ -15,6 +16,10 @@ project:
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers the
+    papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See ../NOTICE.
 classification:
   arxiv: ["math.CO"]
   msc2020: ["05C69", "05C35", "05C30", "05D15", "68V05", "68V20"]
@@ -31,6 +36,12 @@ sources:
     relationship: background
     id: "https://arxiv.org/abs/2611.21966"
     note: "Conjecture 4 states the count 2 d^n; proved there for n <= 3."
+  - title: "Reconfiguration of independent transversals"
+    authors: ["Pjotr Buys", "Ross J. Kang", "Kenta Ozeki"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2407.04367"
+    note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
   - title: "Notes on the Left to Solve problem board"
     authors: ["BeiningWu", "science-prince"]
     type: other
@@ -40,6 +51,14 @@ sources:
       BeiningWu first proved the bound for n = 4 and n = 5, science-prince the
       case of equality for both; for n = 4 there was an earlier Lean proof of
       the count by science-prince.
+related_formalizations:
+  - id: "https://github.com/science-prince/ai-math-research-2026/pull/288"
+    relationship: independent
+    note: >-
+      Earlier Lean proof by science-prince of the count for n = 4, in the
+      folder research/independent-transversals-count-at-twice-maximum-degree/four-parts-20261221/standalone-graph-lean.
+      The proof here checks certificates, also covers n = 5, 6, 7 and weights,
+      and has the case of equality.
 status:
   scope: >-
     Theorem 1 of the note for n = 4, 5, 6, 7 and every d: the bound and the

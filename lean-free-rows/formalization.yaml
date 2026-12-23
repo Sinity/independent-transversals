@@ -28,6 +28,10 @@ project:
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers the
+    papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See ../NOTICE.
 classification:
   arxiv: ["math.CO", "math.PR"]
   msc2020: ["05C69", "05D40", "05C31", "60C05", "68V05", "68V20"]

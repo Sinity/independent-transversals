@@ -24,6 +24,8 @@ label in every row so that no two picked labels are adjacent. Haxell's theorem
 says one exists. Cames van Batenburg, Haxell, Kang and Wdowinski (Conjecture 4
 of arXiv:2611.21966), following Buys, Kang and Ozeki, conjecture that there are
 always at least `2 d^n`; a ring of complete bipartite links attains this.
+Where a hypothesis says `Nat.card (L r) = 2 * d`, the case `d = 0` also allows infinite
+rows, and the bound is then trivial. For `0 < d` these rows are finite.
 
 This file states, with `sorry`, every theorem that `comparator.json` checks
 against the proofs in the module tree `IndependentTransversals`. Each

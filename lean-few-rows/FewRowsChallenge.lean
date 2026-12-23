@@ -17,7 +17,9 @@ transversal is a choice `x` of one label from each row with no edge between two 
 inside a row play no role.
 
 * `four_rows`, ..., `seven_rows`: if every row has `2 * d` labels and every label has at most `d`
-  neighbours in the other rows, then there are at least `2 * d ^ n` independent transversals.
+  neighbours in the other rows, then there are at least `2 * d ^ n` independent transversals. For
+  `d = 0` this is only the trivial inequality `0 ≤ N`, and a row may then also be infinite, because
+  `Nat.card` is `0` for infinite types. For `0 < d` all rows are finite.
 * `four_weighted_rows`, ..., `seven_weighted_rows`: if every row carries a probability `w` and the
   neighbours of every label in the other rows have total weight at most `1 / 2`, then labels chosen
   independently from the rows form an independent transversal with probability at least `2 / 2 ^ n`.
