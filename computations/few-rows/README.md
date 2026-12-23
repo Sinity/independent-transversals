@@ -8,11 +8,13 @@ Certificates for Theorem 1 of the note *Counting independent transversals of up 
 
 Each term is a list `[rows, adjacent pairs, slack labels, numerator]`. The coefficient is the numerator divided by `denominator`. Labels are numbered from 0 in the order of `rows`. All pairs in different rows that are not listed are not adjacent. Each entry of "slack labels" is a factor 1/2 - m(N(x)).
 
+`compact_7_equality.json` is a shorter certificate for seven rows, and the note uses it (end of Section 4). It gives the bound and the case of equality. It contains the 652 terms with slack labels and 6,978 multipliers for row equations, `[rows, adjacent pairs, row j, multiplier]`. The coefficients of the other terms are computed from these. `full_7.json` is the older, longer certificate for seven rows. It is kept because Table 9.1 of the main paper describes it.
+
 `linear_4.json` to `linear_6.json` are smaller certificates for the bound alone, with 13, 51 and 310 terms. The Lean proof in [`lean-few-rows`](../../lean-few-rows/) uses similar certificates, which are in that folder. Pairs in different rows that are listed neither under `conflict` nor under `free_of_conflict` are left open.
 
 ## Checks
 
-The first four programs need Python 3 and NumPy, the others only Python 3. Run them in this folder. The times are for seven rows on one processor.
+The programs `symbolic.py`, `equality.py`, `check_full.py`, `check.py` and `check_compact.py` need Python 3 and NumPy, the others only Python 3. Run them in this folder. The times are for seven rows on one processor.
 
 | Command | What it checks | The output must contain | Time |
 |---|---|---|---|
@@ -23,19 +25,29 @@ The first four programs need Python 3 and NumPy, the others only Python 3. Run t
 | `python3 second_check.py full_7.json` | all coefficients in exact integers, all signs, the two facts used for equality | `nonzero differences 0`, `without weight 0`, `present True` | 30 s |
 | `python3 second_check_small.py linear_6.json` | all coefficients of the small certificates, in exact integers | `nonzero differences 0` | 2 s |
 | `python3 second_check_direct.py full_7.json` | both sides from the definitions on random graphs and on the ring | `True` in every `direct` line | 1 minute |
+| `python3 check_compact.py compact_7_equality.json` | the shorter certificate, in integers | `zero 218 negative 0 VALID` | 5 s |
+| `python3 second_check_compact.py compact_7_equality.json` | the same, a separate program; also compares the written-out identity | `ring patterns 218 with weight 0`, `nonzero differences 0` | 30 s |
+| `python3 five_rows_graphs.py` | the inequality for graphs on five points in Section 2.2 of the note | `violations 0` | 1 s |
 | `python3 four_rows.py` | the 13 terms for four rows; prints the coefficients of Table 1 in version 1 of the note, before the factor 56 | no error | 1 s |
 
 The programs also work for the other numbers of rows. `symbolic.py` prints a bound for the numerators and the product of the primes, which is much larger.
 
-`second_check.py` prints a smaller number of coordinates (21,109 for seven rows). At the remaining ones neither side has a contribution.
+`python3 check_compact.py compact_7_equality.json OUT.json` writes the shorter certificate out in the format of `full_7.json`. The programs `symbolic.py`, `equality.py` and `second_check.py` also accept it. The proof of equality for seven rows in the note uses the output of the last two for this file. The first two read the file named `full_7.json`, so do this in a copy of the folder:
+
+    python3 check_compact.py compact_7_equality.json full_7.json
+    python3 symbolic.py 7
+    python3 equality.py 7
+    python3 second_check.py full_7.json
+
+`second_check.py` prints a smaller number of coordinates (21,109 for `full_7.json`, 21,108 for the shorter certificate written out). At the remaining ones neither side has a contribution.
 
 ## Who checked what
 
-All agents are AI systems. No person has checked these files. For four, five and six rows the bound and the case of equality are verified in Lean, from the certificates in `lean-few-rows`. The files of this folder, and with them the case of seven rows, are not.
+All agents are AI systems. No person has checked these files. The bound and the case of equality are verified in Lean, from the certificates in `lean-few-rows`. For seven rows this is the file `compact_7_equality.json`. The other files of this folder are not used there.
 
-- The author of the certificates wrote `symbolic.py`, `check_full.py` and `check.py`.
-- A second agent wrote the three `second_check` programs from the definitions and the file format only. The three share part of their code. They confirm `full_4.json` to `full_7.json` and `linear_4.json` to `linear_6.json`.
-- The agent who wrote the note wrote `equality.py` and `four_rows.py`.
+- The author of the certificates wrote `symbolic.py`, `check_full.py`, `check.py` and `check_compact.py`.
+- A second agent wrote the four `second_check` programs from the definitions and the file format only. They share part of their code. They confirm `compact_7_equality.json`, `full_4.json` to `full_7.json` and `linear_4.json` to `linear_6.json`.
+- The agent who wrote the note wrote `equality.py`, `four_rows.py` and `five_rows_graphs.py`.
 - A further agent checked the 13 terms and Table 1 in version 1 of the note by hand calculation.
 
 ## How the certificates were found
@@ -49,3 +61,5 @@ The folder `search` needs NumPy and SciPy. The programs `margin.py` and `cheap.p
     python3 explore/price.py 7 2 c51 2
     python3 margin.py 7 2 c51+500
     python3 round.py 7 2 c51+500 40
+
+`compact_7_equality.json` comes from the same linear programme, restricted to its 652 terms with slack labels. Its small denominator, 2^18, was found by lattice reduction of the equations that belong to the patterns of the ring. The programs for these steps are not in this folder; the checks above do not depend on them.

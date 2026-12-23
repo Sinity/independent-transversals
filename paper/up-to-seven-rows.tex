@@ -162,17 +162,17 @@
   \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
 \end{tikzpicture}}
 \makeatother
-\hypersetup{pdftitle={Counting independent transversals of up to seven rows},pdfsubject={The sharp lower bound for four to seven rows, verified in Lean for up to six rows, with a proof by hand for four rows},pdfkeywords={independent transversals, counting, maximum degree, linear programming certificate, computer-assisted proof, Lean}}
-\field{GRAPH THEORY}\version{Version 2}\paperdate{23 December 2026}
+\hypersetup{pdftitle={Counting independent transversals of up to seven rows},pdfsubject={The sharp lower bound for four to seven rows, verified in Lean, with a proof by hand for four and five rows},pdfkeywords={independent transversals, counting, maximum degree, linear programming certificate, computer-assisted proof, Lean}}
+\field{GRAPH THEORY}\version{Version 3}\paperdate{23 December 2026}
 \shorttitle{Independent transversals of up to seven rows}
-\footlinks{\hyperref[sec:1]{The result}\slashsep\hyperref[sec:2]{Four rows by hand}\slashsep\hyperref[sec:5]{The check in Lean}}
+\footlinks{\hyperref[sec:1]{The result}\slashsep\hyperref[sec:2]{Four and five rows by hand}\slashsep\hyperref[sec:5]{The check in Lean}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\IT}{\operatorname{IT}}
 \begin{document}
 \papertitle[25]{Counting independent transversals\\of up to seven rows}{Directed by Sinity. Proofs, computations and text by AI systems. No human mathematical review.}
 {\small
 \lead{Abstract.}
-Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that one label can be chosen from every row, with no two chosen labels adjacent, in at least $2d^n$ ways. We prove this for $n=4,5,6,7$ and show that only the ring attains the bound. For $n\le6$ the bound was known, and for $3\le n\le6$ also that only the ring attains it; for $n=7$ we know of no earlier proof. The bound for $n=4,5,6$ is verified in Lean, for every $d$. For $n=7$, two separate programs check an exact certificate. The proof writes the difference of the two sides as a sum of products whose factors are not negative. No sums of squares are needed, and this keeps the check short enough for the kernel of Lean. For four rows we print BeiningWu's proof, which needs no computer.\par}
+Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that one label can be chosen from every row, with no two chosen labels adjacent, in at least $2d^n$ ways. We prove this for $n=4,5,6,7$ and show that only the ring attains the bound. For $n\le6$ the bound was known, and for $3\le n\le6$ also that only the ring attains it; for $n=7$ we know of no earlier proof. Both statements are verified in Lean for all four values of $n$ and every $d$. The proof writes the difference of the two sides as a sum of products whose factors are not negative. No sums of squares are needed, and this keeps the check short enough for the kernel of Lean. For four and five rows we print BeiningWu's proofs; the first needs no computer, the second only a check of $1{,}024$ small graphs.\par}
 
 \stitle{1}{The result}
 
@@ -189,24 +189,29 @@ Let $n\in\{4,5,6,7\}$ and $d\ge1$. A graph of maximum degree at most $d$ with $n
 
 More generally, give the labels positive weights with sum $1$ in every row, such that the neighbours of every label have total weight at most~$\frac12$. Choose one label from every row, independently and with these probabilities. Then with probability at least $2/2^n$ no two chosen labels are adjacent. Equality holds only for the ring with weights, in which each half of a row has weight~$\frac12$.\upr
 
+Labels of weight $0$ may be allowed: the bound stays true, and in the case of equality the labels of positive weight form the ring.
+
 \begin{center}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}cll@{}}
 \toprule
 \textsf{\textbf{Rows}} & \textsf{\textbf{The bound}} & \textsf{\textbf{Only the ring attains it}}\\
 \midrule
-4 & Lean; also by hand, Section 2 & by hand, Section 6\\
-5, 6 & Lean; also two exact programs & two exact programs and Section 6\\
-7 & two exact programs & two exact programs and Section 6\\
+4 & Lean; also by hand, Section 2.1 & Lean; also by hand, Section 6\\
+5 & Lean; also by hand, Section 2.2 & Lean; also by hand, Section 6\\
+6 & Lean; also two exact programs & Lean; also two exact programs and Section 6\\
+7 & Lean; also two exact programs & Lean; also two exact programs and Section 6\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1}{How each part of Theorem 1 is proved. ``Lean'' covers both forms of the bound, for labels that are counted and for labels with weights.}
+\tabcap{1}{How each part of Theorem 1 is proved. ``Lean'' covers both forms of the theorem, for labels that are counted and for labels with weights. The proof by hand for five rows uses a check of all graphs on five points by a program.}
 
-\lead{Status.} The Lean proofs use only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. For $n=4$ ours is not the first: science-prince \cite{SPb} had a Lean proof of the count. The case $n=7$ and the case of equality are not verified in Lean. The two programs were written separately by different AI agents. No person has reviewed the text or the proofs. The Lean project is the folder \lean{lean-few-rows} of the \href{https://github.com/Sinity/independent-transversals}{repository}; the certificates and programs are in \lean{computations/few-rows}.
+\lead{Status.} The Lean proofs use only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. For $n=4$ ours is not the first: science-prince \cite{SPb} had a Lean proof of the count. The two programs in Table~1 were written separately by different AI agents. No person has reviewed the text or the proofs. The Lean project is the folder \lean{lean-few-rows} of the \href{https://github.com/Sinity/independent-transversals}{repository}; the certificates and programs are in \lean{computations/few-rows}.
 
-\stitle{2}{Four rows by hand}
+\stitle{2}{Four and five rows by hand}
 
 Let $p$ be the probability in Theorem~1. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part of the theorem contains the first.
+
+\subsection*{2.1\quad Four rows}
 
 The following proof is BeiningWu's \cite{BW}, written here for labels with weights and with a first step that needs no table. It gives more than $p\ge\frac18$. Choose labels $x_1,\dots,x_4$ from the four rows as in Theorem~1, and let $Q$ be the expected number of adjacent pairs among them. Then $Q\le1$ and
 \begin{equation}\tag{1}
@@ -242,6 +247,41 @@ p\ \ge\ 1-\tfrac98Q+\tfrac12Q^2-\tfrac12\sum_i\mu_i^2+\tfrac14\sum_i\mathbf E\,m
 \]
 Since $\mathbf E\,m_i^2\ge\mu_i^2$ and $\mu_i^2\le\frac12\mu_i$, the last two sums together are at least $-\frac14\sum_i\mu_i^2\ge-\frac14Q$. What remains is $1-\frac{11}8Q+\frac12Q^2$, the right side of~(1).\pmark
 
+\subsection*{2.2\quad Five rows}
+
+The following proof is BeiningWu's \cite{BW}, written here for labels with weights and with its last part as one lemma. Choose $x_1,\dots,x_5$ as before, and let $Q$ again be the expected number of adjacent pairs, now $Q\le\frac54$. Then
+\begin{equation}\tag{1$'$}
+p\ \ge\ \tfrac1{16}+\tfrac1{16}(5-4Q)(3-2Q).
+\end{equation}
+
+\lead{Step 1.} For the graph of adjacent pairs among $x_1,\dots,x_5$ define $h$, $M$, $W$ and $L$ as for four rows. A \emph{wedge} is a pair of edges with a common end, so $W$ counts the wedges. Let $S$ be the number of triples of edges with a common end, and $J$ the number of wedges for which the two other points are joined by an edge. Then
+\[
+\mathbf 1[h=0]\ \ge\ 1-h+M+\tfrac23(W-J)-\tfrac12L-\tfrac13S .
+\]
+The program \lean{five_rows_graphs.py} checks this for all $1{,}024$ graphs on five points.
+
+\lead{Step 2.} The right side is $\bigl(1-h+M+\frac12W-\frac12L\bigr)+\frac16(W-4J-2S)$. For the first bracket, Steps~2 and~3 for four rows work in the same way. The expected number of paths with middle edge $x_ix_j$ is now $\mathbf E\,c_{ij}\sum r_{ik}r_{jl}$ over all $k\ne l$ different from $i,j$. If we add the terms with $k=l$, we get at most $\mathbf E\,c_{ij}(\frac12-r_{ij})(\frac12-r_{ji})$, as before. The sums in Step~3 run over all pairs of rows. We now keep the loss $C_{ij}=\mathbf E(1-c_{ij})r_{ij}r_{ji}\ge0$, for which $\mathbf E\,c_{ij}r_{ij}r_{ji}=q_{ij}^2-C_{ij}$. With $C=\sum_{i<j}C_{ij}$ we get
+\[
+\mathbf E\bigl(1-h+M+\tfrac12W-\tfrac12L\bigr)\ \ge\ 1-\tfrac{11}8Q+\tfrac12Q^2+\tfrac12C ,
+\]
+and $1-\frac{11}8Q+\frac12Q^2$ is the right side of (1$'$). So it remains to show the following.
+
+\lead{Lemma.} $4\,\mathbf E\,J+2\,\mathbf E\,S\ \le\ \mathbf E\,W+3C$.
+
+\pf Consider a wedge at row $i$ with ends in rows $j,k$, and let $l,m$ be the two other rows. The mean number of such wedges is $w=\mathbf E\,r_{ij}r_{ik}$. So $\mathbf E\,W$ is the sum of all $w$. The pair $x_l,x_m$ is independent of the wedge, so $\mathbf E\,J$ is the sum of all $w\,q_{lm}$.
+
+\emph{Three edges with a common end.} Let $s=\mathbf E\,r_{ij}r_{ik}r_{il}$ be the mean for an end in row $i$, let $m$ be the remaining row, and put $b_{lm}=\max(\frac14-q_{lm},0)$. Since $q_{jm}+q_{km}+q_{lm}\le\mu_m\le\frac12$, we have $b_{jm}+b_{km}+b_{lm}\ge\frac14$ and hence $2s\le8s\,(b_{jm}+b_{km}+b_{lm})$. Assign the part $8s\,b_{lm}$ to the wedge at $i$ with ends in $j,k$, and the two other parts likewise. This wedge receives a part from $s$ and one from the triple with $m$ in place of~$l$. Since $r_{il}+r_{im}\le\frac12$, they are together
+\[
+8\,b_{lm}\,\mathbf E\,r_{ij}r_{ik}(r_{il}+r_{im})\ \le\ 4\,b_{lm}\,w .
+\]
+So $2\,\mathbf E\,S$ is at most the sum of all $4\,b_{lm}w$.
+
+\emph{Pairs of rows with many adjacencies.} Since $4q_{lm}-1+4b_{lm}=4\max(q_{lm}-\frac14,0)$, it is enough to show for every pair $l,m$ with $q=q_{lm}>\frac14$ that
+\[
+4\bigl(q-\tfrac14\bigr)\sum w\ \le\ 3\,C_{lm},
+\]
+where the sum runs over the three wedges on the three other rows $i,j,k$. By $r_{ij}r_{ik}\le\frac14(r_{ij}+r_{ik})^2\le\frac18(r_{ij}+r_{ik})$ this sum is at most $\frac18(\mu_i+\mu_j+\mu_k)\le\frac3{16}$. On the other side $r_{lm}r_{ml}\le\frac14$ gives $C_{lm}=q^2-\mathbf E\,c_{lm}r_{lm}r_{ml}\ge q\,(q-\frac14)$. As $\frac34<3q$, the claim follows.\pmark
+
 \stitle{3}{A sum of terms that are not negative}
 
 For more rows we use a longer sum of the same kind. For a label $x$ with the set $N(x)$ of neighbours, let $s(x)=\frac12-m(N(x))$, where $m$ is the weight of a set of labels. By hypothesis $s(x)\ge0$. For two rows the bound is one line: if $x$ is a random label of the first row, then $p-\frac12=\mathbf E\,s(x)$. For more rows we also need patterns.
@@ -260,11 +300,11 @@ Here $H_j$, $H'_j$ and $H''_j$ are patterns of $n$, $n-1$ and $n-2$ labels; $x_j
 4 & 19 & 13 & 8 & 23 & 2 kB\\
 5 & 167 & 65 & 22 & 139 & 14 kB\\
 6 & 2,071 & 421 & 59 & 1,640 & 196 kB\\
-7 & 41,576 & 3,880 & 374 & 34,816 & 5.8 MB\\
+7 & 41,576 & 601 & 51 & 34,816 & 0.5 MB\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{2}{The size of the identity (2). The terms were found by linear programming in floating point, rounded, and corrected to an exact solution.}
+\tabcap{2}{The size of the identity (2). The terms were found by linear programming in floating point, rounded, and corrected to an exact solution. For seven rows the file contains only the terms with a factor $s$; the others follow from them, see Section~4. The number $34{,}816$ belongs to the identity written out in full; the short check there looks at $41{,}794$ numbers instead.}
 
 \stitle{4}{How the identity is checked}
 
@@ -282,30 +322,40 @@ a combination of eight products. Those with $e$ and with $f$ have the same mean,
 
 Every factor $s(x)$ adds at most one label to a product, so no $F$ has more than $n$ labels, and the comparison is finite. The program \lean{symbolic.py} makes it modulo nine primes whose product is far larger than any numerator that can occur; \lean{second_check.py}, written separately from the definitions, makes it in exact integers and checks all signs. For seven rows each takes less than a minute on one processor. Further programs evaluate both sides from the definitions on random graphs with weights.
 
+\lead{Seven rows.} Here the certificate has another form, which makes the check much shorter. Let $x_H$ be the probability that $7$ random labels form exactly the pattern $H$, averaged over the orders of the rows. Then $p=x_H$ for the pattern with one label in every row and no adjacency, and $x_H=1$ for the pattern of $7$ labels in one row. A pattern $H'$ of $6$ labels can be extended by a label in any row~$j$; the sum of $x_H$ over all these extensions is $\mathbf P(H')$, for every $j$. This has two consequences. The sums for two rows $j$ agree, which gives a linear equation between the numbers $x_H$, a \emph{row equation}. And $\mathbf E[\mathbf 1_{H'}s(x)]$ is a combination of the numbers $x_H$, since $s(x)$ is $\frac12$ minus the probability that a further label is adjacent to $x$, summed over the other rows; for a term with two factors this is done twice, starting from a pattern of $5$ labels. The file \lean{compact_7_equality.json} contains the $652$ terms with a factor $s$ and multipliers for $6{,}978$ row equations, with the common denominator $2^{18}$. Subtract all of them from $p-\frac2{2^7}$. What remains is a combination of the $41{,}794$ numbers $x_H$, and only the signs of its coefficients matter. In our file $218$ of them are $0$ and the other $41{,}576$ are positive; these are the $a_j$ in~(2).
+
+The program \lean{check_compact.py} makes this calculation with integers in $526{,}013$ steps, in a few seconds; \lean{second_check_compact.py} was written separately. The first program can also write out the identity~(2) in full, and then the programs named above apply to it too.
+
 \stitle{5}{The check in Lean}
 
-Fewer terms suffice if some pairs of labels in a pattern may be left open, adjacent or not. The Lean proof uses certificates of this kind, which are part of the Lean project.
+Fewer terms suffice if some pairs of labels in a pattern may be left open, adjacent or not. For four, five and six rows the Lean proof uses certificates of this kind, which are part of the Lean project. For seven rows it uses the certificate of Section~4; see the end of this section.
 
 \begin{center}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}cccccl@{}}
 \toprule
 \textsf{\textbf{Rows}} & \textsf{\textbf{Terms}} & \textsf{\textbf{Products}} & \textsf{\textbf{Graphs $F$}} & \textsf{\textbf{Permutations}} & \textsf{\textbf{Theorems in Lean}}\\
 \midrule
-4 & 16 & 176 & 17 & 36 & \lean{four_rows}, \lean{four_weighted_rows}\\
-5 & 56 & 1,581 & 57 & 187 & \lean{five_rows}, \lean{five_weighted_rows}\\
-6 & 306 & 47,828 & 313 & 1,118 & \lean{six_rows}, \lean{six_weighted_rows}\\
+4 & 16 & 176 & 17 & 36 & \lean{four_rows}, \lean{four_rows_eq_iff}\\
+5 & 56 & 1,581 & 57 & 187 & \lean{five_rows}, \lean{five_rows_eq_iff}\\
+6 & 306 & 47,828 & 313 & 1,118 & \lean{six_rows}, \lean{six_rows_eq_iff}\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{3}{The certificates checked in Lean. ``Products'' counts all products of values $c(x,y)$ after multiplying out both sides.}
+\tabcap{3}{The certificates checked in Lean for four, five and six rows. ``Products'' counts all products of values $c(x,y)$ after multiplying out both sides. The theorems for labels with weights have the same names with \lean{weighted_rows} in place of \lean{rows}.}
 
 The proof has two parts. The first is ordinary mathematics, proved once for every $n$: the mean of a product, averaged over the orders of the rows, does not change when its labels are permuted along a permutation of the rows; under the degree condition a term with a positive coefficient is not negative; and a bound for $p$ gives the bound for the number of independent transversals.
 
-The second part is a calculation, done by the kernel of Lean itself. All coefficients are multiplied by a common denominator, so that only integers occur. For every product the data name a graph $F$ from a list and a permutation of the labels. The kernel multiplies out the terms, applies the permutation, checks that the result is $F$, and adds the coefficient to an account kept for $F$. At the end the positive and the negative entries of every account must agree. Nothing in the data is trusted: whatever the data are, if the check succeeds, the identity holds. The programs that found the certificate and wrote the data play no role in the proof, and neither does the Lean compiler, since \lean{native_decide} is not used.
+The second part is a calculation, done by the kernel of Lean itself. For at most six rows it runs as follows. All coefficients are multiplied by a common denominator, so that only integers occur. For every product the data name a graph $F$ from a list and a permutation of the labels. The kernel multiplies out the terms, applies the permutation, checks that the result is $F$, and adds the coefficient to an account kept for $F$. At the end the positive and the negative entries of every account must agree. Nothing in the data is trusted: whatever the data are, if the check succeeds, the identity holds. The programs that found the certificate and wrote the data play no role in the proof, and neither does the Lean compiler, since \lean{native_decide} is not used.
 
-Two features keep this small. Identities of this kind usually contain sums of squares, and then a proof must also show that large matrices are positive semidefinite. Here the terms are products of factors that are not negative, so only the sign of each coefficient matters. And the calculation is cut into pieces of at most 4,200 products, which limits the memory. Of the products for six rows, $2^{15}=32{,}768$ come from $p$ itself, the mean of $\prod(1-c(x,y))$ over the $15$ pairs of rows. With Mathlib already compiled, building the whole project took $105$ seconds and at most $1.4$~GB of memory on our computer, when at most two of the pieces for six rows ran at the same time. So the check can be repeated on an ordinary laptop.
+Two features keep this small. Identities of this kind usually contain sums of squares, and then a proof must also show that large matrices are positive semidefinite. Here the terms are products of factors that are not negative, so only the sign of each coefficient matters. And the calculation is cut into pieces, for six rows of at most 4,200 products, which limits the memory. Of the products for six rows, $2^{15}=32{,}768$ come from $p$ itself, the mean of $\prod(1-c(x,y))$ over the $15$ pairs of rows.
 
-For seven rows we have no small certificate of this form. Multiplying out the terms of Table~2 gives more than $100$ million products, too many for this method. We also have a certificate in another form, whose check takes about half a million steps. It has passed two separate programs, but it has not been checked in Lean and is not in the repository yet.
+For the case of equality with at most six rows Lean needs only three terms of each certificate, and for six rows a fourth. In the case of equality every term with a positive coefficient has mean~$0$, and all weights are positive. So the terms show that the neighbours of every label have weight exactly $\frac12$, that no label has neighbours in two other rows, that the labels linked between two rows are completely joined, and, for six rows, that no three rows are linked in a triangle. The rest is the end of the proof in Section~6, except that Lean needs no count to exclude two rings: they need at least six rows, and with six or seven rows one of them would be a triangle.
+
+\lead{Seven rows.} Here multiplying out would give about $100$ million products. So Lean checks the certificate of Section~4 in the form described there, with the $652$ terms and the $6{,}978$ row equations of the file \lean{compact_7_equality.json}. The mathematical part shows that the numbers $x_H$ are not negative and do not change when labels are renumbered, that the row equations hold, and how the terms with a factor $s$ are combinations of the numbers~$x_H$. The kernel adds up the coefficients of every $x_H$ in integers, in $72$ pieces, and checks that none of them is negative at the end. As before, the data only name the renumberings, and the kernel checks each of them.
+
+For the case of equality one term gives that the neighbours of every label have weight exactly~$\frac12$, and five patterns $H$ with positive coefficients exclude the rest: two of them exclude a label with neighbours in two other rows, two exclude a link that is not complete, and one excludes a triangle of rows. The theorems are \lean{seven_rows} and \lean{seven_rows_eq_iff}, and for labels with weights \lean{seven_weighted_rows} and \lean{seven_weighted_rows_eq_iff}.
+
+With Mathlib already compiled, building the whole project for four to seven rows took $19$ minutes and at most $3.4$~GB of memory on our computer, with the pieces for seven rows built one after the other.
 
 \stitle{6}{Only the ring attains the bound}
 
@@ -316,15 +366,19 @@ Let $p=2/2^n$, with positive weights. We need three facts.
 
 \emph{Four rows, by hand.} This case was first proved by science-prince \cite{SPb}. By~(1) we have $Q=1$, so $\sum_i\mu_i=2$ and $m_i=\frac12$ for every choice of labels. This is~(a). In Step~1 equality holds for every choice of labels. If a label had neighbours in two different rows, a choice containing all three would have two edges with a common end, and the list of values in Step~1 shows that equality fails. This is~(b). In Step~2 we have $\mathbf E(1-c_{ij})r_{ij}r_{ji}=0$. So if a label of row $i$ has a neighbour in row $j$, and a label of row $j$ has a neighbour in row $i$, the two labels are adjacent. This gives~(c).
 
-\emph{Five to seven rows.} All terms of (2) vanish. The programs \lean{equality.py} and \lean{second_check.py} confirm two facts about the files: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row and no adjacencies. The second fact gives $\mathbf E\,s(x)=0$ for a random label $x$ of any row, hence (a). By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels. The ring satisfies (b) and (c), and each of them excludes a pattern of at most four labels. So $G$ satisfies them too.
+\emph{Five rows, by hand.} This case, too, was first proved by science-prince \cite{SPb}, and we follow that argument except for the last step. By~(1$'$) we have $Q=\frac54$, so $m_i=\frac12$ for every choice of labels. This is~(a). All estimates in Section~2.2 are equalities. In the estimate for the paths with middle edge $x_ix_j$ we had added the terms with $k=l$, that is $\mathbf E\,c_{ij}\sum_kr_{ik}r_{jk}$. So this is $0$, and no three labels are pairwise adjacent. In Step~1 equality holds for every choice of labels. The graphs on five points that contain a wedge and give equality are, by the same program, a wedge with a separate edge, and a triangle alone, with a pendant edge or with a separate edge. Only the first has no triangle. So if a label had neighbours in two different rows, then any two labels of the two remaining rows would be adjacent, and a label there would have neighbours of weight~$1$. This is impossible and gives~(b). Now there are no wedges, so $W$, $J$ and $S$ are $0$ and $C=0$. This gives~(c), as for four rows.
 
-\emph{The end of the proof.} By (a) and (b) every label has all its neighbours in one other row, and they have weight~$\frac12$. By (c) the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$. If there are such labels, both sets have weight~$\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows no two chosen labels are adjacent only if all of them lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $C$ rings $p=2^C/2^n$. Hence $C=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
+\emph{Six and seven rows.} All terms of (2) vanish. The programs \lean{equality.py} and \lean{second_check.py} confirm two facts about the files; for seven rows we apply them to the identity written out in full by \lean{check_compact.py}. The facts are: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row and no adjacencies. The second fact gives $\mathbf E\,s(x)=0$ for a random label $x$ of any row, hence (a). By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels. The ring satisfies (b) and (c), and each of them excludes a pattern of at most four labels. So $G$ satisfies them too.
+
+\emph{The end of the proof.} By (a) and (b) every label has all its neighbours in one other row, and they have weight~$\frac12$. So every label of row $i$ belongs to exactly one of the sets ``labels of row $i$ with neighbours in row $j$''. By (c) the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$. If there are such labels, both sets have weight~$\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows no two chosen labels are adjacent only if all of them lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $C$ rings $p=2^C/2^n$. Hence $C=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
 
 \stitle{7}{Remarks}
 
 Identities between densities of small patterns are the method of Razborov's flag algebras \cite{Ra}, usually with sums of squares found by semidefinite programming. Here the number of rows is fixed, the identity is exact for every graph, and linear programming is enough. The products $s(y)s(z)$ in~(2) are needed: without them the same linear programme for $n=4$ gives only about $\frac1{13}$ in place of $\frac18$ (in floating point).
 
-We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Version~1 of this note prints the $13$ terms for four rows, with a table that checks them by hand. Perhaps a reader sees the rule there.
+We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. For five rows there is also an exact identity that bounds $p-\frac1{16}$ from below by a sum of seven probabilities and of terms with factors $s$. It is longer than the proof in Section~2.2, and we have not published it. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Version~1 of this note prints the $13$ terms for four rows, with a table that checks them by hand. Perhaps a reader sees the rule there.
+
+\lead{Changes.} Version~2 had already added the Lean proof of the bound for four, five and six rows and BeiningWu's proof for four rows, although its page on Hexagon still showed the abstract of version~1. New in version~3 are the case of equality in Lean for four, five and six rows, BeiningWu's proof for five rows, a shorter certificate for seven rows, which gives both the bound and the case of equality, and its check in Lean. No theorem has changed.
 
 \references
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}

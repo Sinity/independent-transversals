@@ -141,6 +141,29 @@ lemma exists_row (r : Fin n) : ∃ v, G.row v = r := by
   have := G.sum_row r
   simp [h] at this
 
+omit [NeZero n] in
+/-- A label outside two given rows. -/
+lemma exists_row_ne (hn : 3 ≤ n) (i j : Fin n) : ∃ v, i ≠ G.row v ∧ j ≠ G.row v := by
+  obtain ⟨r, hr⟩ : ∃ r, r ∉ ({i, j} : Finset (Fin n)) := by
+    by_contra! hr
+    have := (card_le_card (fun r _ ↦ hr r : univ ⊆ ({i, j} : Finset (Fin n)))).trans card_le_two
+    rw [card_univ, Fintype.card_fin] at this
+    omega
+  obtain ⟨v, rfl⟩ := G.exists_row r
+  simp only [mem_insert, mem_singleton, not_or] at hr
+  exact ⟨v, Ne.symm hr.1, Ne.symm hr.2⟩
+
+open scoped Classical in
+/-- The conflicts form a ring: `pos` numbers the rows around a circle, and the labels in `A`, which
+have weight `1 / 2` in every row, are in conflict exactly with the labels outside `A` in the next
+row. -/
+def HasRing : Prop :=
+  ∃ (pos : Equiv.Perm (Fin n)) (A : Set V),
+    (∀ i, ∑ v, (if G.row v = i ∧ v ∈ A then G.weight v else 0) = 1 / 2) ∧
+    ∀ u v, G.c u v = 1 ↔
+      (pos (G.row v) = pos (G.row u) + 1 ∧ u ∈ A ∧ v ∉ A) ∨
+      (pos (G.row u) = pos (G.row v) + 1 ∧ v ∈ A ∧ u ∉ A)
+
 open scoped Classical in
 /-- Conflicts with mass `1 / 2` at every label form a ring, if every label has conflicts in only
 one other row, if two linked halves are joined completely, and if there are no three linked rows
@@ -151,12 +174,7 @@ theorem exists_ring (hn : 3 ≤ n) (hn' : n ≤ 7) (loop : ∀ u v, G.row u = G.
     (full : ∀ x x' y y', G.row x = G.row x' → G.row y = G.row y' →
       G.c x y = 1 → G.c x' y' = 1 → G.c x y' = 1)
     (triangle : 6 ≤ n → ∀ x x' y y' z z', G.row x = G.row x' → G.row y = G.row y' →
-      G.row z = G.row z' → G.c x y = 1 → G.c y' z = 1 → G.c x' z' ≠ 1) :
-    ∃ (pos : Equiv.Perm (Fin n)) (A : Set V),
-      (∀ i, ∑ v, (if G.row v = i ∧ v ∈ A then G.weight v else 0) = 1 / 2) ∧
-      ∀ u v, G.c u v = 1 ↔
-        (pos (G.row v) = pos (G.row u) + 1 ∧ u ∈ A ∧ v ∉ A) ∨
-        (pos (G.row u) = pos (G.row v) + 1 ∧ v ∈ A ∧ u ∉ A) := by
+      G.row z = G.row z' → G.c x y = 1 → G.c y' z = 1 → G.c x' z' ≠ 1) : G.HasRing := by
   have ex (u : V) : ∃ v, G.c u v = 1 := by
     by_contra! h
     have := half u

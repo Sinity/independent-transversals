@@ -61,3 +61,14 @@ jobs:
           done
       - name: Table for four rows
         run: python3 four_rows.py
+      - name: Shorter certificate for seven rows, two programs
+        run: |
+          python3 check_compact.py compact_7_equality.json | tee out.txt
+          grep -q "zero 218 negative 0 VALID" out.txt
+          python3 second_check_compact.py compact_7_equality.json | tee out.txt
+          grep -q "ring patterns 218 with weight 0" out.txt
+          grep -q "nonzero differences 0" out.txt
+      - name: Graphs on five points
+        run: |
+          python3 five_rows_graphs.py | tee out.txt
+          grep -q "violations 0" out.txt

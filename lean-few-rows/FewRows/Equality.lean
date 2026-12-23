@@ -17,8 +17,9 @@ excluded in `ConflictGraph.exists_ring` do not occur. So the conflicts form a ri
 
 * `IsRing`: the rows lie on a circle, and the half `A i` of every row is joined completely to the
   other half of the next row.
-* `eq_two_div_iff_of_proves`: equality in the bound for rows with positive weights.
-* `eq_two_mul_pow_iff_of_proves`: equality in the bound for rows of `2 * d` labels.
+* `eq_two_div_iff_of_hasRing`: equality in the bound for rows with positive weights.
+* `eq_two_mul_pow_iff_of_eq_two_div_iff`: equality in the bound for rows of `2 * d` labels.
+* `eq_two_div_iff_of_proves` and `eq_two_mul_pow_iff_of_proves`: both for a certificate.
 -/
 
 @[expose] public section
@@ -52,10 +53,11 @@ variable (G : ConflictGraph V (Fin n)) (pos : ∀ v, 0 < G.weight v)
 omit [NeZero n] in
 include pos in
 /-- A nonnegative function with mean zero vanishes at every draw from different rows. -/
-lemma apply_eq_zero {f : Equiv.Perm (Fin n) → (Fin n × Fin n → V) → ℝ} (hf : ∀ π y, 0 ≤ f π y)
-    (h : ∑ π, ∑ y, G.drawProb Prod.fst π y * f π y = 0) (π : Equiv.Perm (Fin n))
-    {y : Fin n × Fin n → V} (hy : ∀ p, G.row (y p) = π p.1) : f π y = 0 := by
-  have nonneg π y : 0 ≤ G.drawProb Prod.fst π y * f π y :=
+lemma apply_eq_zero {P : Type*} [Fintype P] [DecidableEq P] {ρ : P → Fin n}
+    {f : Equiv.Perm (Fin n) → (P → V) → ℝ} (hf : ∀ π y, 0 ≤ f π y)
+    (h : ∑ π, ∑ y, G.drawProb ρ π y * f π y = 0) (π : Equiv.Perm (Fin n))
+    {y : P → V} (hy : ∀ p, G.row (y p) = π (ρ p)) : f π y = 0 := by
+  have nonneg π y : 0 ≤ G.drawProb ρ π y * f π y :=
     mul_nonneg (G.drawProb_nonneg _ _ _) (hf _ _)
   have h1 := (sum_eq_zero_iff_of_nonneg fun π _ ↦ sum_nonneg fun y _ ↦ nonneg π y).mp h π
     (mem_univ _)
@@ -88,6 +90,28 @@ lemma sum_eq_half {x : Fin n × Fin n} {l : List (Fin n × Fin n)}
   simp only [ite_true] at key
   linarith [hs π u, G.sum_c_le u]
 
+omit [Fintype V] [NeZero n] in
+/-- A permutation that moves the first three rows to three given rows. -/
+lemma exists_perm {a₀ a₁ a₂ r₀ r₁ r₂ : Fin n} (h01 : a₁ ≠ a₀) (h02 : a₂ ≠ a₀) (h12 : a₂ ≠ a₁)
+    (hxy : r₀ ≠ r₁) (hxz : r₀ ≠ r₂) (hyz : r₁ ≠ r₂) :
+    ∃ π : Equiv.Perm (Fin n), π a₀ = r₀ ∧ π a₁ = r₁ ∧ π a₂ = r₂ := by
+  let σ := Equiv.swap a₀ (r₀)
+  let τ := Equiv.swap (σ a₁) (r₁)
+  let υ := Equiv.swap (τ (σ a₂)) (r₂)
+  have h0 : σ a₀ = r₀ := Equiv.swap_apply_left _ _
+  have h1 : τ (σ a₁) = r₁ := Equiv.swap_apply_left _ _
+  have h0' : τ (r₀) = r₀ :=
+    Equiv.swap_apply_of_ne_of_ne (h0 ▸ (σ.injective.ne h01).symm) hxy
+  refine ⟨(σ.trans τ).trans υ, ?_, ?_, Equiv.swap_apply_left _ _⟩
+  · change υ (τ (σ a₀)) = _
+    rw [h0, h0']
+    refine Equiv.swap_apply_of_ne_of_ne (fun h ↦ h02 ?_) hxz
+    exact σ.injective (τ.injective (by rw [← h, h0, h0']))
+  · change υ (τ (σ a₁)) = _
+    rw [h1]
+    refine Equiv.swap_apply_of_ne_of_ne (fun h ↦ h12 ?_) hyz
+    exact σ.injective (τ.injective (by rw [← h, h1]))
+
 /-- A draw with two given labels in each of three given rows. -/
 lemma exists_draw (hn : 3 ≤ n) {x x' y y' z z' : V} (hx : G.row x = G.row x')
     (hy : G.row y = G.row y') (hz : G.row z = G.row z') (hxy : G.row x ≠ G.row y)
@@ -103,24 +127,7 @@ lemma exists_draw (hn : 3 ≤ n) {x x' y y' z z' : V} (hx : G.row x = G.row x')
   have h01 : a₁ ≠ a₀ := by simp [a₀, a₁, a, Fin.ext_iff]
   have h02 : a₂ ≠ a₀ := by simp [a₀, a₂, a, Fin.ext_iff]
   have h12 : a₂ ≠ a₁ := by simp [a₁, a₂, a, Fin.ext_iff]
-  obtain ⟨π, hπ₀, hπ₁, hπ₂⟩ : ∃ π : Equiv.Perm (Fin n),
-      π a₀ = G.row x ∧ π a₁ = G.row y ∧ π a₂ = G.row z := by
-    let σ := Equiv.swap a₀ (G.row x)
-    let τ := Equiv.swap (σ a₁) (G.row y)
-    let υ := Equiv.swap (τ (σ a₂)) (G.row z)
-    have h0 : σ a₀ = G.row x := Equiv.swap_apply_left _ _
-    have h1 : τ (σ a₁) = G.row y := Equiv.swap_apply_left _ _
-    have h0' : τ (G.row x) = G.row x :=
-      Equiv.swap_apply_of_ne_of_ne (h0 ▸ (σ.injective.ne h01).symm) hxy
-    refine ⟨(σ.trans τ).trans υ, ?_, ?_, Equiv.swap_apply_left _ _⟩
-    · change υ (τ (σ a₀)) = _
-      rw [h0, h0']
-      refine Equiv.swap_apply_of_ne_of_ne (fun h ↦ h02 ?_) hxz
-      exact σ.injective (τ.injective (by rw [← h, h0, h0']))
-    · change υ (τ (σ a₁)) = _
-      rw [h1]
-      refine Equiv.swap_apply_of_ne_of_ne (fun h ↦ h12 ?_) hyz
-      exact σ.injective (τ.injective (by rw [← h, h1]))
+  obtain ⟨π, hπ₀, hπ₁, hπ₂⟩ := exists_perm h01 h02 h12 hxy hxz hyz
   choose d hd using G.exists_row
   have hplace (k : ℕ) (hk : k < 3) (b : ℕ) (hb : b < n) :
       place n (k * n + b) = (a k hk, ⟨b, hb⟩) := by
@@ -152,16 +159,12 @@ lemma exists_draw (hn : 3 ≤ n) {x x' y y' z z' : V} (hx : G.row x = G.row x')
 end ConflictGraph
 
 /-- **A certificate implies the case of equality**, for a conflict graph. -/
-theorem exists_ring_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ} {l : List Term}
+theorem hasRing_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ} {l : List Term}
     (h : C.Proves n D g k b a l s) (hl : HasEqualityTerms n l) (hn : 3 ≤ n) (hn' : n ≤ 7)
     (G : ConflictGraph V (Fin n)) (pos : ∀ v, 0 < G.weight v)
     (loop : ∀ u v, G.row u = G.row v → G.c u v = 0)
     (eq : Certificate.goalMean G = 2 / 2 ^ n * G.placeMean fun _ ↦ 1) :
-    ∃ (pos : Equiv.Perm (Fin n)) (A : Set V),
-      (∀ i, ∑ v, (open scoped Classical in if G.row v = i ∧ v ∈ A then G.weight v else 0) = 1 / 2) ∧
-      ∀ u v, G.c u v = 1 ↔
-        (pos (G.row v) = pos (G.row u) + 1 ∧ u ∈ A ∧ v ∉ A) ∨
-        (pos (G.row u) = pos (G.row v) + 1 ∧ v ∈ A ∧ u ∉ A) := by
+    G.HasRing := by
   obtain ⟨m₁, zs, w₁, m₂, w₂, m₃, w₃, l', hm₁, hm₂, hm₃, rfl, h₄⟩ := hl
   have valid := List.all_eq_true.mp h.terms _ List.mem_cons_self
   have t₁ := h.mean_eq_zero G eq List.mem_cons_self hm₁
@@ -172,15 +175,6 @@ theorem exists_ring_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → �
     exact zero_ne_one h
   have hc (u v : V) : 0 ≤ G.c u v := by rcases G.c_eq u v with h | h <;> simp [h]
   have hc' (u v : V) : 0 ≤ 1 - G.c u v := by rcases G.c_eq u v with h | h <;> simp [h]
-  have third {i j : Fin n} : ∃ v, i ≠ G.row v ∧ j ≠ G.row v := by
-    obtain ⟨r, hr⟩ : ∃ r, r ∉ ({i, j} : Finset (Fin n)) := by
-      by_contra! hr
-      have := (card_le_card (fun r _ ↦ hr r : univ ⊆ ({i, j} : Finset (Fin n)))).trans card_le_two
-      rw [card_univ, Fintype.card_fin] at this
-      omega
-    obtain ⟨v, rfl⟩ := G.exists_row r
-    simp only [mem_insert, mem_singleton, not_or] at hr
-    exact ⟨v, Ne.symm hr.1, Ne.symm hr.2⟩
   refine G.exists_ring hn hn' loop (fun u ↦ ?_) (fun u v w h1 h2 ↦ ?_)
     (fun x x' y y' hx hy h1 h2 ↦ ?_) fun h6 x x' y y' z z' hx hy hz h1 h2 h3 ↦ ?_
   · simp only [Certificate.termValid, Bool.and_eq_true] at valid
@@ -197,7 +191,7 @@ theorem exists_ring_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → �
       (Eq.trans (congrArg G.placeMean (funext fun y ↦ by
         simp [pairProd, Term.factors, pairValue])) t₂) π hd
     simp only [d0, d2, d4, h1, h2, mul_one, one_ne_zero] at this
-  · obtain ⟨z, hz, hz'⟩ := third (i := G.row x) (j := G.row y)
+  · obtain ⟨z, hz, hz'⟩ := G.exists_row_ne hn (G.row x) (G.row y)
     obtain ⟨π, d, hd, d0, d1, d2, d3, -, -⟩ := G.exists_draw hn hx hy (rfl : G.row z = G.row z)
       (ne h1) hz hz'
     have := G.apply_eq_zero pos (f := fun _ y ↦ G.c (y (place n 0)) (y (place n n)) *
@@ -294,42 +288,57 @@ lemma IsRing.sum_eq (h : IsRing H A) {w : (Σ i, L i) → ℝ} (total : ∀ i, �
 end
 
 open scoped Classical in
-/-- **A certificate implies the case of equality**, for rows with positive weights: the bound is
-attained exactly by the rings whose halves have weight `1 / 2`. -/
+/-- **The case of equality** for rows with positive weights: if the conflicts form a ring whenever
+the bound is attained, then it is attained exactly by the rings whose halves have weight `1 / 2`. -/
+theorem eq_two_div_iff_of_hasRing {L : Fin n → Type*} [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ}
+    (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1) (H : SimpleGraph (Σ i, L i))
+    (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2)
+    (hasRing : ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩,
+      ∏ i, w ⟨i, x i⟩ = 2 / 2 ^ n → (ofSimpleGraph nonneg total H conflicts).HasRing) :
+    ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ = 2 / 2 ^ n ↔
+      ∃ A : ∀ i, Set (L i), (∀ i, ∑ x with x ∈ A i, w ⟨i, x⟩ = 1 / 2) ∧ IsRing H A := by
+  refine ⟨fun eq ↦ ?_, fun ⟨A, half, ring⟩ ↦ ring.sum_eq total half⟩
+  obtain ⟨σ, A, half, hA⟩ := hasRing eq
+  refine ⟨fun i ↦ {x | ⟨i, x⟩ ∈ A}, fun i ↦ ?_, σ, fun i j x y hij ↦ ?_⟩
+  · rw [← half i, Fintype.sum_sigma, Fintype.sum_eq_single i, sum_filter]
+    · exact sum_congr rfl fun x _ ↦ if_congr (by simp [ofSimpleGraph]) rfl rfl
+    · exact fun j hj ↦ sum_eq_zero fun x _ ↦ ite_eq_right fun h ↦ hj h.1
+  · have : (ofSimpleGraph nonneg total H conflicts).c ⟨i, x⟩ ⟨j, y⟩ = 1 ↔ H.Adj ⟨i, x⟩ ⟨j, y⟩ := by
+      simp [ofSimpleGraph, hij.symm]
+    rw [← this, hA]
+    rfl
+
+open scoped Classical in
+/-- **A certificate implies the case of equality**, for rows with positive weights. -/
 theorem eq_two_div_iff_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ} {l : List Term}
     (h : C.Proves n D g k b a l s) (hl : HasEqualityTerms n l) (hn : 3 ≤ n) (hn' : n ≤ 7)
     {L : Fin n → Type*} [∀ i, Fintype (L i)] (w : (Σ i, L i) → ℝ) (pos : ∀ v, 0 < w v)
     (total : ∀ i, ∑ x, w ⟨i, x⟩ = 1) (H : SimpleGraph (Σ i, L i))
     (conflicts : ∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) :
     ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ = 2 / 2 ^ n ↔
-      ∃ A : ∀ i, Set (L i), (∀ i, ∑ x with x ∈ A i, w ⟨i, x⟩ = 1 / 2) ∧ IsRing H A := by
-  refine ⟨fun eq ↦ ?_, fun ⟨A, half, ring⟩ ↦ ring.sum_eq total half⟩
-  let G := ofSimpleGraph (fun v ↦ (pos v).le) total H conflicts
-  obtain ⟨σ, A, half, hA⟩ := exists_ring_of_proves h hl hn hn' G pos
-    (fun u v e ↦ ite_eq_right fun h ↦ h.1 e.symm)
-    (by rw [goalMean_ofSimpleGraph, placeMean_one, eq, mul_comm])
-  refine ⟨fun i ↦ {x | ⟨i, x⟩ ∈ A}, fun i ↦ ?_, σ, fun i j x y hij ↦ ?_⟩
-  · rw [← half i, Fintype.sum_sigma, Fintype.sum_eq_single i, sum_filter]
-    · exact sum_congr rfl fun x _ ↦ if_congr (by simp [G, ofSimpleGraph]) rfl rfl
-    · exact fun j hj ↦ sum_eq_zero fun x _ ↦ ite_eq_right fun h ↦ hj h.1
-  · have : G.c ⟨i, x⟩ ⟨j, y⟩ = 1 ↔ H.Adj ⟨i, x⟩ ⟨j, y⟩ := by simp [G, ofSimpleGraph, hij.symm]
-    rw [← this, hA]
-    rfl
+      ∃ A : ∀ i, Set (L i), (∀ i, ∑ x with x ∈ A i, w ⟨i, x⟩ = 1 / 2) ∧ IsRing H A :=
+  eq_two_div_iff_of_hasRing (fun v ↦ (pos v).le) total H conflicts fun eq ↦
+    hasRing_of_proves h hl hn hn' _ pos (fun u v e ↦ ite_eq_right fun h ↦ h.1 e.symm)
+      (by rw [goalMean_ofSimpleGraph, placeMean_one, eq, mul_comm])
 
-/-- **A certificate implies the case of equality**, for rows of `2 * d` labels: the bound is
-attained exactly by the rings whose halves have `d` labels. -/
-theorem eq_two_mul_pow_iff_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ}
-    {l : List Term} (h : C.Proves n D g k b a l s) (hl : HasEqualityTerms n l) (hn : 3 ≤ n)
-    (hn' : n ≤ 7) {L : Fin n → Type*} {d : ℕ} (hd : 0 < d) (size : ∀ r, Nat.card (L r) = 2 * d)
-    (H : SimpleGraph (Σ r, L r)) (degree : ∀ v, {u | u.1 ≠ v.1 ∧ H.Adj v u}.ncard ≤ d) :
+open scoped Classical in
+/-- **The case of equality** for rows of `2 * d` labels from the case of positive weights: the bound
+is attained exactly by the rings whose halves have `d` labels. -/
+theorem eq_two_mul_pow_iff_of_eq_two_div_iff {L : Fin n → Type*} {d : ℕ} (hd : 0 < d)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (H : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ H.Adj v u}.ncard ≤ d)
+    (weights : ∀ [∀ i, Fintype (L i)] (w : (Σ i, L i) → ℝ), (∀ v, 0 < w v) →
+      (∀ i, ∑ x, w ⟨i, x⟩ = 1) → (∀ u, ∑ v with v.1 ≠ u.1 ∧ H.Adj u v, w v ≤ 1 / 2) →
+      (∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩,
+        ∏ i, w ⟨i, x i⟩ = 2 / 2 ^ n ↔
+      ∃ A : ∀ i, Set (L i), (∀ i, ∑ x with x ∈ A i, w ⟨i, x⟩ = 1 / 2) ∧ IsRing H A)) :
     {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ H.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard = 2 * d ^ n ↔
       ∃ A : ∀ r, Set (L r), (∀ r, (A r).ncard = d) ∧ IsRing H A := by
-  classical
   have (r : Fin n) : Finite (L r) := Nat.finite_of_card_ne_zero (by rw [size]; omega)
   have (r : Fin n) : Fintype (L r) := Fintype.ofFinite _
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have key := eq_two_div_iff_of_proves h hl hn hn' (fun _ : Σ r, L r ↦ 1 / (2 * d : ℝ))
-    (fun _ ↦ by positivity) (sum_uniform hd size) H (conflicts_uniform hd H degree)
+  have key := weights (fun _ : Σ r, L r ↦ 1 / (2 * d : ℝ))
+    (fun _ ↦ by positivity) (sum_uniform hd size) (conflicts_uniform hd H degree)
   rw [sum_prod_uniform, div_eq_div_iff (by positivity) (by positivity), mul_pow] at key
   have left (N : ℕ) : (N : ℝ) * 2 ^ n = 2 * (2 ^ n * d ^ n) ↔ N = 2 * d ^ n := by
     rw [show (2 : ℝ) * (2 ^ n * d ^ n) = 2 * d ^ n * 2 ^ n by ring,
@@ -340,5 +349,15 @@ theorem eq_two_mul_pow_iff_of_proves {C : Certificate} {D g k a s : ℕ} {b : �
   rw [sum_const, nsmul_eq_mul, mul_one_div, div_eq_div_iff (by positivity) two_ne_zero, one_mul,
     mul_comm, mul_right_inj' two_ne_zero, Nat.cast_inj, Set.ncard_eq_toFinset_card']
   simp [Set.toFinset]
+
+/-- **A certificate implies the case of equality**, for rows of `2 * d` labels. -/
+theorem eq_two_mul_pow_iff_of_proves {C : Certificate} {D g k a s : ℕ} {b : ℕ → ℕ}
+    {l : List Term} (h : C.Proves n D g k b a l s) (hl : HasEqualityTerms n l) (hn : 3 ≤ n)
+    (hn' : n ≤ 7) {L : Fin n → Type*} {d : ℕ} (hd : 0 < d) (size : ∀ r, Nat.card (L r) = 2 * d)
+    (H : SimpleGraph (Σ r, L r)) (degree : ∀ v, {u | u.1 ≠ v.1 ∧ H.Adj v u}.ncard ≤ d) :
+    {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ H.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard = 2 * d ^ n ↔
+      ∃ A : ∀ r, Set (L r), (∀ r, (A r).ncard = d) ∧ IsRing H A :=
+  eq_two_mul_pow_iff_of_eq_two_div_iff hd size H degree fun w pos total conflicts ↦
+    eq_two_div_iff_of_proves h hl hn hn' w pos total H conflicts
 
 end FewRows
