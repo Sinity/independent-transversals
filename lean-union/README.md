@@ -97,7 +97,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. It also prints many warnings that some files import Mathlib without the module system. They have no effect on the proofs.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted 42 statements of this project as it was for version 5 of the paper: all in `Check….lean` then, except the two forms of Lemma 3.1 (`RowClasses.count_iff` and `RowClasses.weighted_iff`). They have not been run on the project for version 6, in which Theorems 3.2 and 7.3, Lemma 3.3 and Proposition 3.4 are new and the files in `Rows` have changed. Comparator has not been run. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they are for version 6 of the paper, with everything they depend on. Comparator has not been run. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 
