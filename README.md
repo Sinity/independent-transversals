@@ -4,7 +4,7 @@
 
 Published: the paper for every *d* at [Hexagon 2612.05701](https://hexagonmath.org/2612.05701) and [Diderot](https://projectdiderot.com/papers/e0dbe877-754d-4dd5-ad66-0c2bd3f6df7b), the paper for *d* = 2 at [Hexagon 2612.06326](https://hexagonmath.org/2612.06326) and [Diderot](https://projectdiderot.com/papers/9c9ea057-7c50-4a7f-8a72-565e2088a906), the note on four to seven rows at [Hexagon 2612.06302](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70), the paper on the union condition at [Hexagon 2612.06339](https://hexagonmath.org/2612.06339) and [Diderot](https://projectdiderot.com/papers/de782977-34fd-42c9-be80-6fe0e8bae948).
 
-Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality holds only for the ring (Lean-verified). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, with equality only for the ring (computer-assisted for *n* ≥ 5; not in Lean). The sharp bound also holds for several classes of graphs. Table 1.1 of the paper says for each theorem whether it is proved in Lean, uses a computation, or has a written proof only. Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
+Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality holds only for the ring (Lean-verified). For *n* = 4, 5, 6 and every *d* there are at least 2*d*<sup>*n*</sup> (Lean-verified, in the separate project [`lean-few-rows`](lean-few-rows/)). The same holds for *n* = 7, and for *n* = 4, 5, 6, 7 equality holds only for the ring (computer-assisted, except equality for *n* = 4, which has a proof by hand; not in Lean). The sharp bound also holds for several classes of graphs. Table 1.1 of the paper says for each theorem whether it is proved in Lean, uses a computation, or has a written proof only. Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
 
 ![The ring for n = 6, d = 2: six parts of four vertices in a cycle, facing halves joined completely, one independent transversal circled](paper/ring.svg)
 
@@ -39,6 +39,8 @@ The complete project, including the finite checks, compiles with Lean and Mathli
 
 Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`.
 
+Two smaller Lake projects stand beside the main one and are not part of its build. [`lean-few-rows`](lean-few-rows/) proves at least 2*d*<sup>*n*</sup> for *n* = 4, 5, 6 and every *d*. [`lean-three-rows`](lean-three-rows/) proves the case *n* = 3 under the union condition (see below). Both use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run on them.
+
 ## Checking it
 
 ```sh
@@ -51,11 +53,11 @@ Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finit
 
 ## Computer-assisted results
 
-These are **not** Lean-verified. Each rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
+These are **not** Lean-verified, except where the table says so. Each rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
 
 | Result | Command |
 |---|---|
-| Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring (Theorem 9.1; also in the [note](paper/up-to-seven-rows.pdf), on [Hexagon](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70), with a proof by hand for *n* = 4) | in `computations/few-rows`: `gunzip -k full_7.json.gz`, then `python3 symbolic.py 7` and `python3 equality.py 7` (NumPy); independently `python3 second_check.py full_7.json` |
+| Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring (Theorem 9.1; also in the [note](paper/up-to-seven-rows.pdf), on [Hexagon](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70), with a proof by hand for *n* = 4). The bound for four, five and six parts is also proved in Lean, in [`lean-few-rows`](lean-few-rows/) | in `computations/few-rows`: `gunzip -k full_7.json.gz`, then `python3 symbolic.py 7` and `python3 equality.py 7` (NumPy); independently `python3 second_check.py full_7.json` |
 | One arbitrary part, the others contracting to trees and groups of at most three parts (Theorem 6.2, through Lemma 6.3) | `python3 computations/three-rows/ed3cells.py`; independently `ed3check.py` |
 | A graph with *d* = 3 and seven parts in which one part cannot be deleted in an induction (Section 11) | `python3 computations/deleting-a-row/graphb.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
@@ -70,7 +72,7 @@ The paper [*Independent transversals under a union condition*](paper/union-trans
 ## Sources and contributions
 
 - The counting conjecture: Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966), Conjecture 4; Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367), Conjecture 3.1. The [Left to Solve problem](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree) supplies the formal statement used in `Catalogue.lean`.
-- The cases *n* = 4 and *n* = 5 are due to BeiningWu (Left to Solve notes 2903030 and 2903033, 19 December 2026), and the small-order counting here builds on these notes. science-prince ([#288](https://github.com/science-prince/ai-math-research-2026/pull/288)) gave another proof for *n* = 4 and the equality case for both.
+- The cases *n* = 4 and *n* = 5 are due to BeiningWu (Left to Solve notes 2903030 and 2903033, 19 December 2026), and the small-order counting here builds on these notes. science-prince ([#288](https://github.com/science-prince/ai-math-research-2026/pull/288)) gave another proof for *n* = 4, with a Lean proof of the count, and the equality case for both. The proof for *n* = 4 printed in the note is BeiningWu's.
 - The reduction of the conjecture to the weighted switching inequality H2 is due to Cameron-Lyons, with conditional Lean code (note 2918993). Note 2919008 also shows that H2 cannot be proved one power of *t* at a time: the coefficientwise version fails for two rings of three rows at *d* = 1. H2 itself is open.
 - The ring is Example 17 of Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966).
 - The example in `PinExample.lean` was described earlier by hjamet (note 2885512); the Lean proof is ours.

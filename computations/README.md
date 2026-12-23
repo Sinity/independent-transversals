@@ -1,6 +1,7 @@
 # Computer-assisted parts
 
-The result of `degree-two/` is also proved in Lean, without these programs. The
+The result of `degree-two/` is also proved in Lean, without these programs, and so
+is the bound of `few-rows/` for four, five and six rows (in `lean-few-rows/`). The
 other results are not verified in Lean. The checks are exact. The written
 argument for each is in the `README.md` of its directory or, for
 `three-rows/`, `deleting-a-row/` and `union/`, in the papers.

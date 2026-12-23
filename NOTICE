@@ -1,7 +1,7 @@
 Counting independent transversals at twice the maximum degree
 Author: Sinity
 
-Code (Lean sources, lean-three-rows/, computations/, observations/, scripts/) is licensed under
+Code (Lean sources, lean-few-rows/, lean-three-rows/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
 The papers (paper/independent-transversals.tex, paper/degree-two-transversals.tex,
