@@ -5,7 +5,10 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 public import Mathlib.Data.Set.Card
+public import Mathlib.Data.ZMod.Basic
 
 @[expose] public section
 
@@ -100,6 +103,29 @@ def IneqD (n : ℕ) (F : ℝ[X]) : Prop :=
   ∀ t : ℝ, 0 < t → t < 1 → 4 * t * (1 - t) * F.derivative.derivative.eval t +
     (2 * (1 - t) + 4 * (n - 1) * t) * F.derivative.eval t - n * (n - 1) * F.eval t ≤ 0
 
+/-- The ring with `n` rows. The label `(i, true)` stands for the half `A i` of row `i` and
+`(i, false)` for the half `B i`, and `B i` is in conflict with `A (i + 1)`. -/
+def ringGraph (n : ℕ) : SimpleGraph (ZMod n × Bool) :=
+  SimpleGraph.fromRel fun u v ↦ u.2 = false ∧ v = (u.1 + 1, true)
+
+open scoped Classical in
+/-- The sum of `(1 + z) ^ k` over all choices of one half from each row, where `k` is the number of
+clear rows. -/
+noncomputable def halvesPoly {n : ℕ} [NeZero n] (G : SimpleGraph (ZMod n × Bool)) : ℝ[X] :=
+  ∑ h : ZMod n → Bool, (1 + X) ^ clearRows G fun i ↦ (i, h i)
+
+/-- **A system near the ring.** The half `A i` of row `i` has the weight `1 / 2`, and the other
+labels form the half `B i`. Each label of `B i` has conflicts with labels of `A (i + 1)` of weight
+at least `(1 - ε) / 2`, and each label of `A (i + 1)` with labels of `B i` of this weight. There is
+no condition on other conflicts. -/
+structure IsNearRing [DecidableEq V] {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : ZMod n → V → ℝ) (A : ZMod n → Finset V) (ε : ℝ) : Prop where
+  half : ∀ i, ∑ u ∈ A i, P i u = 1 / 2
+  right : ∀ i u, P i u ≠ 0 → u ∉ A i →
+    (1 - ε) / 2 ≤ ∑ v ∈ A (i + 1) with G.Adj u v, P (i + 1) v
+  left : ∀ i v, P (i + 1) v ≠ 0 → v ∈ A (i + 1) →
+    (1 - ε) / 2 ≤ ∑ u ∈ (A i)ᶜ with G.Adj u v, P i u
+
 end Definitions
 
 variable {I J V : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Fintype V]
@@ -161,11 +187,17 @@ theorem coeff_le_of_average_load [Nonempty I] {P : I → V → ℝ} (rows : IsRo
     ((1 + X) * (1 + C (1 / 2) * X) ^ (Fintype.card I - 1) : ℝ[X]).coeff m ≤
       (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := sorry
 
-/-! ### Two rows, small components, and unions (Theorems 4.1 and 4.2, Section 1) -/
+/-! ### Two and three rows, small components, and unions (Theorems 4.1 to 4.3, Section 1) -/
 
 /-- **Two rows.** The mean number of sets of two clear rows is at least `n.choose 2 / 4`. -/
 theorem choose_two_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) :
     ((Fintype.card I).choose 2 : ℝ) / 2 ^ 2 ≤ mean P fun x ↦ ((clearRows G x).choose 2 : ℝ) := sorry
+
+/-- **Three rows.** The mean number of sets of three clear rows is at least `n.choose 3 / 8`, if
+there are at least four rows. -/
+theorem choose_three_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (four : 4 ≤ Fintype.card I) :
+    ((Fintype.card I).choose 3 : ℝ) / 2 ^ 3 ≤ mean P fun x ↦ ((clearRows G x).choose 3 : ℝ) := sorry
 
 /-- **Small components.** If every connected component of the graph of rows has at most five rows,
 then the mean number of sets of `m` clear rows is at least `n.choose m / 2 ^ m`, for every `m`. -/
@@ -198,7 +230,8 @@ theorem label_le [DecidableEq V] {P : I → V → ℝ} (rows : IsRows P) (half :
 /-- **One arbitrary row.** If all rows but one are simple, then the probability of no conflict is at
 least `2 / 2 ^ n`. -/
 theorem two_div_le_of_one_arbitrary {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
-    {o : I} (simple : ∀ i, i ≠ o → IsSimple G P i) : 2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
+    {o : I} (simple : ∀ i, i ≠ o → IsSimple G P i) : 2 / 2 ^ Fintype.card I ≤ noConflict G P :=
+  sorry
 
 /-- **Blocked labels.** Let all rows be simple and `n ≥ 3`. The labels `B i` of row `i` are blocked,
 and `s` is the sum of their probabilities over all rows. Then the probability of no conflict and no
@@ -233,6 +266,72 @@ theorem link_mul_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G
 theorem two_div_le_of_quarter {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) {o o' : I}
     (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i) (five : 5 ≤ Fintype.card I)
     (quarter : 1 / 4 ≤ link G P o o') : 2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
+
+/-! ### Any number of arbitrary rows (Theorem 6.3) -/
+
+/-- **Any number of arbitrary rows.** The rows `I` are simple, the rows `J` are arbitrary, and there
+are no conflicts inside these two groups. If each arbitrary row has conflicts with at most two of
+the `N ≥ 1` simple rows, then the probability of no conflict is at least `2 / 4 ^ N`. -/
+theorem two_div_le_of_groups [Nonempty I] {P : I ⊕ J → V → ℝ} (rows : IsRows P)
+    (half : LoadLeHalf G P) (simple : ∀ i, IsSimple G P (.inl i))
+    (left : ∀ i i', ¬ (rowGraph G P).Adj (.inl i) (.inl i'))
+    (right : ∀ j j', ¬ (rowGraph G P).Adj (.inr j) (.inr j'))
+    (two : ∀ j, {i | (rowGraph G P).Adj (.inl i) (.inr j)}.ncard ≤ 2) :
+    2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
+
+/-- **At most three simple rows.** The rows `I` are simple, the rows `J` are arbitrary, and there
+are no conflicts inside these two groups. If there are `N` simple rows with `1 ≤ N ≤ 3`, then the
+probability of no conflict is at least `2 / 4 ^ N`, for any number of arbitrary rows. -/
+theorem two_div_le_of_three_simple [Nonempty I] {P : I ⊕ J → V → ℝ} (rows : IsRows P)
+    (half : LoadLeHalf G P) (simple : ∀ i, IsSimple G P (.inl i))
+    (left : ∀ i i', ¬ (rowGraph G P).Adj (.inl i) (.inl i'))
+    (right : ∀ j j', ¬ (rowGraph G P).Adj (.inr j) (.inr j')) (three : Fintype.card I ≤ 3) :
+    2 / 4 ^ Fintype.card I ≤ noConflict G P := sorry
+
+/-! ### Near the ring (Theorems 7.1 and 7.2) -/
+
+/-- **One conflict in the ring.** Let `x` and `y` be labels of different rows of the ring. When the
+conflict of `x` and `y` is added, the loss in every coefficient is at most `3 / 4` of the gain when
+any one conflict of the ring is removed. If `x` and `y` are in conflict already, the loss is
+zero. -/
+theorem loss_le_gain {n : ℕ} [NeZero n] (hn : 3 ≤ n) {x y : ZMod n × Bool} (hxy : x.1 ≠ y.1)
+    (i : ZMod n) (m : ℕ) :
+    (halvesPoly (ringGraph n) - halvesPoly (ringGraph n ⊔ SimpleGraph.edge x y)).coeff m ≤
+      3 / 4 * (halvesPoly ((ringGraph n).deleteEdges {s((i, false), (i + 1, true))}) -
+        halvesPoly (ringGraph n)).coeff m := sorry
+
+/-- **All coefficients together,** for a system near the ring: the mean of `(1 + z) ^ k`, where `k`
+is the number of clear rows, is at least `(1 + z / 2) ^ n + (z / 2) ^ n` in every coefficient. -/
+theorem coeff_le_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    {A : ZMod n → Finset V} {ε : ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (near : IsNearRing G P A ε) (hn : 3 ≤ n) (h0 : 0 ≤ ε) (h1 : ε ≤ 4 / (7 * n * (n - 1)))
+    (m : ℕ) : ((1 + C (1 / 2) * X : ℝ[X]) ^ n + (C (1 / 2) * X) ^ n).coeff m ≤
+      (∑ x : ZMod n → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := sorry
+
+/-- **The coefficients,** for a system near the ring and `m < n`. -/
+theorem choose_le_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    {A : ZMod n → Finset V} {ε : ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (near : IsNearRing G P A ε) (hn : 3 ≤ n) (h0 : 0 ≤ ε) (h1 : ε ≤ 4 / (7 * n * (n - 1)))
+    {m : ℕ} (hm : m < n) :
+    (n.choose m : ℝ) / 2 ^ m ≤ mean P fun x ↦ ((clearRows G x).choose m : ℝ) := sorry
+
+/-- **The probability of no conflict** is at least `2 / 2 ^ n` for a system near the ring. -/
+theorem two_div_le_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    {A : ZMod n → Finset V} {ε : ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (near : IsNearRing G P A ε) (hn : 3 ≤ n) (h0 : 0 ≤ ε) (h1 : ε ≤ 4 / (7 * n * (n - 1))) :
+    2 / 2 ^ n ≤ noConflict G P := sorry
+
+/-- **Equality only for the ring.** If the bound for a system near the ring is attained in one
+coefficient `m` with `1 ≤ m ≤ n`, then the conflicts between labels of positive weight are exactly
+those of the ring. -/
+theorem adj_iff_of_nearRing [DecidableEq V] {n : ℕ} [NeZero n] {P : ZMod n → V → ℝ}
+    {A : ZMod n → Finset V} {ε : ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (near : IsNearRing G P A ε) (hn : 3 ≤ n) (h0 : 0 ≤ ε) (h1 : ε ≤ 4 / (7 * n * (n - 1)))
+    {m : ℕ} (hm : 1 ≤ m) (hm' : m ≤ n)
+    (heq : (∑ x : ZMod n → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m =
+      ((1 + C (1 / 2) * X : ℝ[X]) ^ n + (C (1 / 2) * X) ^ n).coeff m)
+    {i j : ZMod n} (hij : i ≠ j) {u v : V} (hu : P i u ≠ 0) (hv : P j v ≠ 0) :
+    G.Adj u v ↔ (j = i + 1 ∧ u ∉ A i ∧ v ∈ A j) ∨ (i = j + 1 ∧ v ∉ A j ∧ u ∈ A i) := sorry
 
 /-! ### The inequality (D) (Theorems 8.1 and 8.2) -/
 

@@ -1,7 +1,10 @@
-import FiveRows
-import FourRows
-import RowClasses
-import ThreeRows
+module
+
+public import FiveRows
+public import FourRows
+public import RowClasses
+public import ThreeRows
+import Mathlib.Tactic.NormNum
 
 /-!
 # The case of equality in the form of classes, from Mathlib definitions only
@@ -20,6 +23,8 @@ with `u` or with `v` (in the theorems with weights `w`: labels of total mass at 
   same for a random choice with the probabilities `w`. Every class has mass `1 / n` in every row,
   and the condition on conflicts is for labels of positive weight.
 -/
+
+public section
 
 open Finset
 

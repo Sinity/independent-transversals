@@ -1,2 +1,4 @@
-import ThreeRows.Basic
-import ThreeRows.Equality
+module
+
+public import ThreeRows.Basic
+public import ThreeRows.Equality

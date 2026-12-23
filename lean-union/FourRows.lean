@@ -1,1 +1,3 @@
-import FourRows.Theorems
+module
+
+public import FourRows.Theorems

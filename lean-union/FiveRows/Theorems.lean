@@ -1,4 +1,8 @@
-import FiveRows.Certificate
+module
+
+public import FiveRows.Certificate
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 # Five rows
@@ -10,6 +14,8 @@ import FiveRows.Certificate
 * `eq_twentyFour_div_iff`, `count_eq_iff`: the bound is attained exactly for five equal classes.
 * `add_terms_le`: the inequality with two more terms, for every graph.
 -/
+
+public section
 
 open Finset Rows
 

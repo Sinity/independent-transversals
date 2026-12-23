@@ -1,4 +1,6 @@
-import FourRows
+module
+
+public import FourRows
 
 /-!
 # What is proved, from Mathlib definitions only
@@ -19,6 +21,8 @@ at most `1` (in the third and fourth theorem: there are at most `r` of them).
   in conflict with exactly `r / 4` labels of each other row, and conflict is transitive between
   different rows.
 -/
+
+public section
 
 open Finset
 

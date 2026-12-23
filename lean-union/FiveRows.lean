@@ -1,1 +1,3 @@
-import FiveRows.Theorems
+module
+
+public import FiveRows.Theorems

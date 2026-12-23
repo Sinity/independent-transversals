@@ -1,3 +1,5 @@
+module
+
 /-!
 # The checker
 
@@ -11,6 +13,8 @@ must add up to zero.
 
 This file has only definitions. The meaning is proved in `Rows.Soundness`.
 -/
+
+@[expose] public section
 
 namespace Rows
 

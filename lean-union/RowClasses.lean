@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Set.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -23,6 +25,8 @@ The second form implies the first for every `n`. For `n = 2` the first form is w
 there are no three different rows: in a cycle of length `8` between two rows of `4` labels every
 label is in conflict with `2` labels of the other row, but there are no two classes.
 -/
+
+@[expose] public section
 
 open Finset
 

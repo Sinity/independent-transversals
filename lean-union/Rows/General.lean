@@ -1,5 +1,12 @@
-import Mathlib.GroupTheory.Perm.Fin
-import Rows.Equality
+module
+
+public import Mathlib.GroupTheory.Perm.Fin
+public import Rows.Equality
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The inequality for all graphs
@@ -14,6 +21,8 @@ labels.
 * `mean_slackPoly`, `sum_deviation`: the terms of the certificate are multiples of these two.
 * `add_terms_le`: the inequality, if the certificate holds.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,7 +1,13 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Set.Card
-import Rows.Classes
-import Rows.Soundness
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Set.Card
+public import Rows.Classes
+public import Rows.Soundness
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # From the certificate to independent transversals
@@ -14,6 +20,8 @@ import Rows.Soundness
 * `mul_pow_le_count`: the bound for the number of independent transversals, if every row has `r`
   labels and the neighbourhoods of two labels in conflict cover at most `r` labels.
 -/
+
+@[expose] public section
 
 open Finset
 

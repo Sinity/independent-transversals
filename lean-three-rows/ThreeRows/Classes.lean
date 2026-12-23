@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Set.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -21,6 +23,8 @@ row, and conflict is transitive between different rows.
   the next row, so they have weight `k / n` there.
 * `sum_uniform`, `mass_uniform_iff`: the same quantities for rows of `r` labels with weight `1 / r`.
 -/
+
+public section
 
 open Finset
 

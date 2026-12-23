@@ -1,9 +1,11 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Set.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -23,6 +25,8 @@ The rows are `A`, `B`, `C` with weights `α`, `β`, `γ`, and the conflicts are 
 with values `0` and `1` on `A × B`, `A × C`, `B × C`. The proof bounds, for every label, the
 difference of its two degrees by quantities that add up to the probability (`row_bound`).
 -/
+
+@[expose] public section
 
 namespace ThreeRows
 

@@ -1,4 +1,6 @@
-import FiveRows
+module
+
+public import FiveRows
 
 /-!
 # What is proved, from Mathlib definitions only
@@ -19,6 +21,8 @@ at most `1` (in the third and fourth theorem: there are at most `r` of them).
   is in conflict with exactly `r / 5` labels of each other row, and conflict is transitive between
   different rows.
 -/
+
+public section
 
 open Finset
 

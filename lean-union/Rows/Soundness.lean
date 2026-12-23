@@ -1,5 +1,13 @@
-import Rows.Checker
-import Rows.Sample
+module
+
+public import Rows.Checker
+public import Rows.Sample
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Soundness of the checker
@@ -8,6 +16,8 @@ import Rows.Sample
 * `Frame.collected`, `Collected.append`: the meaning of a checked part, and the union of two parts.
 * `Collected.eq_zero`: if the numbers of the parts add up to zero, the sum of the means is zero.
 -/
+
+@[expose] public section
 
 open Finset
 

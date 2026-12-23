@@ -1,0 +1,28 @@
+{
+  "challenge_module": "FewRowsChallenge",
+  "solution_module": "Check",
+  "theorem_names": [
+    "four_rows",
+    "five_rows",
+    "six_rows",
+    "four_weighted_rows",
+    "five_weighted_rows",
+    "six_weighted_rows",
+    "seven_weighted_rows",
+    "seven_rows",
+    "four_rows_eq_iff",
+    "five_rows_eq_iff",
+    "six_rows_eq_iff",
+    "four_weighted_rows_eq_iff",
+    "five_weighted_rows_eq_iff",
+    "six_weighted_rows_eq_iff",
+    "seven_weighted_rows_eq_iff",
+    "seven_rows_eq_iff"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

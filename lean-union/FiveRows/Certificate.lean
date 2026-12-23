@@ -1,5 +1,9 @@
-import FiveRows.Data.Part27
-import Rows.General
+module
+
+public import FiveRows.Data.Part27
+public import Rows.General
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # The certificate for five rows
@@ -12,6 +16,8 @@ memory: so Lake checks one part at a time.
 * `add_deviation_le`: a lower bound with two more terms, for every graph.
 * `mass_eq`: if the bound is attained, all conflict masses are `1 / 5`.
 -/
+
+public section
 
 open Rows
 

@@ -1,5 +1,7 @@
-import FourRows
-import FiveRows
+module
+
+public import FourRows
+public import FiveRows
 
 /-!
 # The verified statements, from Mathlib definitions only
@@ -19,6 +21,8 @@ There are `n` rows of labels, `L i` is the set of labels of the row `i`, with we
 `four_rows` and `five_rows` hold for all weights and all graphs. No union condition is assumed, so
 `unionTerm w G` can be negative. The numbers `3 / 32` and `24 / 625` are `n! / n ^ n`.
 -/
+
+@[expose] public section
 
 open Finset
 

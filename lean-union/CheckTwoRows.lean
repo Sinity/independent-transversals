@@ -1,4 +1,6 @@
-import TwoRows
+module
+
+public import TwoRows
 
 /-!
 # What is proved, from Mathlib definitions only
@@ -17,6 +19,8 @@ at most `1` (for counts: there are at most `r` of them).
 * `two_rows_count_equality`: there are exactly `r ^ 2 / 2` such choices if and only if every label
   is in conflict with exactly `r / 2` labels of the other row.
 -/
+
+public section
 
 open Finset
 

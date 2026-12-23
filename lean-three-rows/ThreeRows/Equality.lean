@@ -1,5 +1,13 @@
-import ThreeRows.Basic
-import ThreeRows.Classes
+module
+
+public import ThreeRows.Basic
+public import ThreeRows.Classes
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # When three rows attain the bound
@@ -10,6 +18,8 @@ of positive weight. So the labels form three classes of mass `1 / 3` in every ro
 
 * `eq_two_ninths_iff`, `count_eq_iff`: the bound is attained exactly for such classes.
 -/
+
+public section
 
 namespace ThreeRows
 

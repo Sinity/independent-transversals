@@ -1,4 +1,8 @@
-import FourRows.Certificate
+module
+
+public import FourRows.Certificate
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 # Four rows
@@ -10,6 +14,8 @@ import FourRows.Certificate
 * `eq_three_div_iff`, `count_eq_iff`: the bound is attained exactly for four equal classes.
 * `add_terms_le`: the inequality with two more terms, for every graph.
 -/
+
+public section
 
 open Finset Rows
 

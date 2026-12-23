@@ -1,4 +1,11 @@
-import Rows.Bound
+module
+
+public import Rows.Bound
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The case of equality
@@ -12,6 +19,8 @@ import Rows.Bound
 * `classes_of_eq`: the same for a graph on the labels, if the bound is attained.
 * `count_eq_iff`: the case of equality for counts, from the case of equality for weights.
 -/
+
+@[expose] public section
 
 open Finset
 

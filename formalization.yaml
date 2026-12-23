@@ -61,9 +61,13 @@ sources:
   - title: "Notes 2903030 and 2903033 on the Left to Solve problem board"
     authors: ["BeiningWu"]
     type: other
-    relationship: background
+    relationship: adapts
     id: "https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree"
-    note: "Counting subgraphs on a trial selection for four and five parts; used in the computer-assisted parts."
+    note: >-
+      First proofs of the bound for four and five parts, by counting subgraphs
+      on a trial selection. The small-order counting at maximum degree two
+      builds on this idea. Theorem 9.1, for four to seven parts and every d,
+      is proved by another method.
 status:
   scope: >-
     The theorems listed in comparator.json, stated in Challenge.lean, together

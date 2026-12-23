@@ -1,5 +1,9 @@
-import FourRows.Data.Part5
-import Rows.General
+module
+
+public import FourRows.Data.Part5
+public import Rows.General
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # The certificate for four rows
@@ -12,6 +16,8 @@ memory: so Lake checks one part at a time.
 * `add_deviation_le`: a lower bound with two more terms, for every graph.
 * `mass_eq`: if the bound is attained, all conflict masses are `1 / 4`.
 -/
+
+public section
 
 open Rows
 

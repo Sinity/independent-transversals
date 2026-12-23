@@ -1,4 +1,6 @@
-import ShortRows
+module
+
+public import ShortRows
 
 /-!
 # What is proved, from Mathlib definitions only
@@ -30,6 +32,8 @@ conflict, then at most `r` labels are in conflict with one of them or with both.
   are at least `0.98 (r / k) ^ ((1 - ε) n)` sets of labels without conflicts that have at most one
   label in every row and miss at most `ε n` rows.
 -/
+
+public section
 
 theorem short_rows {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} [∀ r, Finite (L r)]
     (d k : ℕ) (size : ∀ r, Nat.card (L r) ≤ 2 * d)
