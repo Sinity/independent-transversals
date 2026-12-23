@@ -1,0 +1,17 @@
+{
+  "challenge_module": "LocalLemmaChallenge",
+  "solution_module": "LocalLemmaSolution",
+  "theorem_names": [
+    "Main.local_lemma",
+    "Main.share_iff_prob",
+    "Main.listColourings_uniform",
+    "Main.rainbowMatchings_uniform"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

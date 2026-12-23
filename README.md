@@ -28,9 +28,11 @@ Propositions 2, 3 and 6 of the paper (the limits 1/4 and 1/2) have written proof
 ```sh
 lake exe cache get
 lake build          # prints the axiom report from Check.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin from the Lean toolchain
+lake comparator --config comparator.json        # LocalLemmaChallenge.lean against LocalLemmaSolution.lean
 ```
 
-Lean and Mathlib are pinned at 4.37.1. Lake downloads the project [Independent transversals](https://github.com/Sinity/independent-transversals), which supplies the counting theorems. Compiling that project is most of the work: some of its finite checks need up to about 8 GiB of memory. After that the files of this repository take less than a minute and 1.5 GB. We built them from a fresh clone on our own machine, with that project compiled beforehand from the pinned commit. Comparator and independent proof checkers other than Lean's own kernel have not been run yet for this project.
+Lean and Mathlib are pinned at 4.37.1. Lake downloads the project [Independent transversals](https://github.com/Sinity/independent-transversals), which supplies the counting theorems. Compiling that project is most of the work: some of its finite checks need up to about 8 GiB of memory. After that the files of this repository take less than a minute and 1.5 GB. We built them from a fresh clone on our own machine, with that project compiled beforehand from the pinned commit. Further checks accepted the four main theorems `local_lemma`, `share_iff_prob`, `listColourings_uniform` and `rainbowMatchings_uniform`, as stated in [`LocalLemmaChallenge.lean`](LocalLemmaChallenge.lean) and proved in [`LocalLemmaSolution.lean`](LocalLemmaSolution.lean). Comparator compared the statements with `LocalLemmaChallenge.lean` and checked the proofs with Lean's own kernel. The independent checkers NanoDa and con-ron checked the exported proofs. Only the three standard axioms occur. All of this ran on our own machine. The other five statements of `Check.lean` were checked by Lean's own kernel only.
 
 `python3 paper/figures.py` draws the figures and checks the examples of the paper in small cases. To build the paper, run `pdflatex local-lemma.tex` twice in `paper/`.
 

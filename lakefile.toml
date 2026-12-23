@@ -1,6 +1,6 @@
 name = "LocalLemma"
 version = "0.1.0"
-defaultTargets = ["LocalLemma", "Check"]
+defaultTargets = ["LocalLemmaChallenge", "LocalLemmaSolution", "LocalLemma", "Check"]
 moreLeanArgs = ["-j2"]
 
 [leanOptions]
@@ -23,3 +23,9 @@ roots = ["LocalLemma"]
 [[lean_lib]]
 name = "Check"
 roots = ["Check"]
+
+[[lean_lib]]
+name = "LocalLemmaChallenge"
+
+[[lean_lib]]
+name = "LocalLemmaSolution"
