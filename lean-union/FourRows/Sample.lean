@@ -22,8 +22,8 @@ part (`0`, `1` or `2`), a row and a position. The rows are permuted at random, a
 all permutations and all draws, so `mean 1 = 24`.
 
 * `ConflictGraph.mean_comp`: the mean does not change if the places are permuted along the rows.
-* `ConflictGraph.mean_square_nonneg`: a square of an expectation is a mean over two independent
-  copies (parts `1` and `2`) of the labels that are integrated out.
+* `ConflictGraph.mean_square`: a product of two expectations is a mean over two independent copies
+  (parts `1` and `2`) of the labels that are integrated out.
 * `ConflictGraph.mean_slack_nonneg`: the only use of the assumption `union_le`.
 -/
 
@@ -152,7 +152,7 @@ lemma sum_partProb_mul (π : Equiv.Perm (Fin 4)) (q : Part) (u : V → ℝ) :
 lemma sum_partProb (π : Equiv.Perm (Fin 4)) : ∑ a, G.partProb π a = 1 := by
   simpa [sum_prob] using G.sum_partProb_mul π (0, 0) fun _ ↦ 1
 
-/-! ### Two sources of nonnegative means -/
+/-! ### Squares and the slack term -/
 
 /-- Exchange the parts `1` and `2`. -/
 def swapParts (p : Place) : Place := (![0, 2, 1] p.1, p.2)
@@ -161,31 +161,35 @@ omit [Fintype V] in
 lemma join_comp_swapParts (a b c : Part → V) : join a b c ∘ swapParts = join a c b := by
   ext ⟨s, q⟩; fin_cases s <;> rfl
 
-/-- A nonnegative quadratic form in expectations over part `1`, given part `0`. -/
-lemma mean_square_nonneg {m : ℕ} {M : ℕ → ℕ → ℝ}
-    (hM : ∀ A : ℕ → ℝ, 0 ≤ ∑ i ∈ range m, ∑ j ∈ range (i + 1), M i j * (A i * A j))
-    {w : (Place → V) → ℝ} (nonneg : ∀ y, 0 ≤ w y)
+/-- The expectation of `φ` over part `1`, given part `0`. -/
+noncomputable def partMean (π : Equiv.Perm (Fin 4)) (a : Part → V) (φ : (Place → V) → ℝ) : ℝ :=
+  ∑ b, G.partProb π b * φ (join a b b)
+
+/-- A quadratic form in expectations over part `1`, given part `0`. -/
+lemma mean_square {m : ℕ} (M : ℕ → ℕ → ℝ) {w : (Place → V) → ℝ}
     (hw : ∀ a b c, w (join a b c) = w (join a a a)) {φ : ℕ → (Place → V) → ℝ}
     (hφ : ∀ i a b c, φ i (join a b c) = φ i (join a b b)) :
-    0 ≤ G.mean fun y ↦
-      w y * ∑ i ∈ range m, ∑ j ∈ range (i + 1), M i j * (φ i y * φ j (y ∘ swapParts)) := by
-  refine sum_nonneg fun π _ ↦ ?_
+    G.mean (fun y ↦
+      w y * ∑ i ∈ range m, ∑ j ∈ range (i + 1), M i j * (φ i y * φ j (y ∘ swapParts))) =
+    ∑ π, ∑ a, G.partProb π a * (w (join a a a) * ∑ i ∈ range m, ∑ j ∈ range (i + 1),
+      M i j * (G.partMean π a (φ i) * G.partMean π a (φ j))) := by
+  refine sum_congr rfl fun π _ ↦ ?_
   rw [sum_drawProb]
-  refine sum_nonneg fun a _ ↦ ?_
-  let A (i : ℕ) : ℝ := ∑ b, G.partProb π b * φ i (join a b b)
-  have step (i j : ℕ) : M i j * (A i * A j) = ∑ b, ∑ c, M i j *
-      (G.partProb π b * φ i (join a b b) * (G.partProb π c * φ j (join a c c))) := by
-    simp only [A]
+  refine sum_congr rfl fun a _ ↦ ?_
+  have step (i j : ℕ) : M i j * (G.partMean π a (φ i) * G.partMean π a (φ j)) =
+      ∑ b, ∑ c, M i j *
+        (G.partProb π b * φ i (join a b b) * (G.partProb π c * φ j (join a c c))) := by
+    unfold partMean
     rw [sum_mul_sum, mul_sum]
     exact sum_congr rfl fun b _ ↦ mul_sum _ _ _
-  have key : ∑ i ∈ range m, ∑ j ∈ range (i + 1), M i j * (A i * A j) =
+  have key : ∑ i ∈ range m, ∑ j ∈ range (i + 1),
+      M i j * (G.partMean π a (φ i) * G.partMean π a (φ j)) =
       ∑ b, ∑ c, ∑ i ∈ range m, ∑ j ∈ range (i + 1), M i j *
         (G.partProb π b * φ i (join a b b) * (G.partProb π c * φ j (join a c c))) :=
     (sum_congr rfl fun i _ ↦ (sum_congr rfl fun j _ ↦ step i j).trans (sum_swap _ _)).trans
       (sum_swap _ _)
-  have := mul_nonneg (mul_nonneg (G.partProb_nonneg π a) (nonneg (join a a a))) (hM A)
-  rw [key, mul_sum] at this
-  refine this.trans_eq (sum_congr rfl fun b _ ↦ ?_)
+  rw [key, ← mul_assoc, mul_sum]
+  refine sum_congr rfl fun b _ ↦ ?_
   rw [mul_sum]
   refine sum_congr rfl fun c _ ↦ ?_
   rw [join_comp_swapParts, hw a b c]

@@ -1,4 +1,5 @@
 import ThreeRows.Basic
+import ThreeRows.Classes
 
 /-!
 # When three rows attain the bound
@@ -6,6 +7,8 @@ import ThreeRows.Basic
 If the probability of no conflict is exactly `2 / 9`, then every label of positive weight is in
 conflict with mass `1 / 3` in each of the two other rows, and conflict is transitive between labels
 of positive weight. So the labels form three classes of mass `1 / 3` in every row.
+
+* `eq_two_ninths_iff`, `count_eq_iff`: the bound is attained exactly for such classes.
 -/
 
 namespace ThreeRows
@@ -192,5 +195,52 @@ theorem of_eq_two_ninths (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ l, w �
     | exact (c1 h2 h1).symm
     | exact c2 h1 h2
     | exact (c2 h2 h1).symm
+
+open scoped Classical in
+/-- **The bound is attained exactly for three equal classes.** -/
+theorem eq_two_ninths_iff (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1)
+    {H : SimpleGraph (Σ i, L i)} (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
+      ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
+    ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ = 2 / 9 ↔
+    (∀ i j, i ≠ j → ∀ a, 0 < w ⟨i, a⟩ → ∑ b with H.Adj ⟨i, a⟩ ⟨j, b⟩, w ⟨j, b⟩ = 1 / 3) ∧
+    ∀ x : ∀ i, L i, (∀ i, 0 < w ⟨i, x i⟩) → ∀ i j k, i ≠ j → i ≠ k → j ≠ k →
+      H.Adj ⟨i, x i⟩ ⟨j, x j⟩ → H.Adj ⟨i, x i⟩ ⟨k, x k⟩ → H.Adj ⟨j, x j⟩ ⟨k, x k⟩ := by
+  refine ⟨of_eq_two_ninths nonneg total union, fun h ↦ ?_⟩
+  rw [sum_eq_prod_of_classes nonneg total h.1 h.2]
+  norm_num [prod_range_succ]
+
+omit [∀ i, Fintype (L i)] in
+/-- **The case of equality for counts.** -/
+theorem count_eq_iff [∀ i, Finite (L i)] {r : ℕ} (hr : 0 < r) (size : ∀ i, Nat.card (L i) = r)
+    (H : SimpleGraph (Σ i, L i)) (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
+      {x | (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x)}.ncard ≤ r) :
+    9 * {x : ∀ i, L i | ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩}.ncard = 2 * r ^ 3 ↔
+    (∀ i j, i ≠ j → ∀ a, 3 * {b | H.Adj ⟨i, a⟩ ⟨j, b⟩}.ncard = r) ∧
+    ∀ x : ∀ i, L i, ∀ i j k, i ≠ j → i ≠ k → j ≠ k →
+      H.Adj ⟨i, x i⟩ ⟨j, x j⟩ → H.Adj ⟨i, x i⟩ ⟨k, x k⟩ → H.Adj ⟨j, x j⟩ ⟨k, x k⟩ := by
+  classical
+  have (i : Fin 3) : Fintype (L i) := Fintype.ofFinite _
+  have hr' : (0 : ℝ) < r := by exact_mod_cast hr
+  have hr'' : (0 : ℝ) < 1 / r := by positivity
+  have main := eq_two_ninths_iff (w := fun _ : Σ i, L i ↦ (1 / r : ℝ)) (fun _ ↦ hr''.le)
+    (fun i ↦ by
+      rw [sum_const, card_univ, ← Nat.card_eq_fintype_card, size, nsmul_eq_mul]
+      field_simp) (H := H) fun u v huv h ↦ by
+      have := union u v huv h
+      rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred] at this
+      rw [sum_const, nsmul_eq_mul, mul_one_div, div_le_one hr']
+      exact_mod_cast this
+  have hm := mass_uniform_iff (L := L) hr (n := 3) (by norm_num) H
+  rw [show ((3 : ℕ) : ℝ) = 3 by norm_num] at hm
+  rw [sum_uniform, hm, div_eq_div_iff (by positivity) (by norm_num)] at main
+  simp only [hr'', forall_const] at main
+  rw [← main]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have := congrArg (Nat.cast : ℕ → ℝ) h
+    push_cast at this
+    linarith
+  · have : (9 * {x : ∀ i, L i | ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩}.ncard : ℝ) =
+        2 * r ^ 3 := by linarith
+    exact_mod_cast this
 
 end ThreeRows

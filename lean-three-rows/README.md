@@ -12,17 +12,18 @@ There are three rows of labels and conflicts between labels of different rows. T
 |---|---|
 | `three_rows` | Theorem 1.2 for *n* = 3: at least 2*r*³/9 independent transversals. |
 | `three_weighted_rows` | The weighted form, proved in Section 3.1: independent choices have no conflict with probability at least 2/9. Labels of weight 0 are allowed. |
-| `three_weighted_rows_equality` | "Equality" in Section 3.1: if the probability is 2/9, every label of positive weight has conflicts of weight 1/3 in each other row, and conflict is transitive between labels of positive weight in different rows. |
+| `three_rows_equality` | The case of equality in Theorem 1.2 for *n* = 3. Let *r* ≥ 1. There are exactly 2*r*³/9 independent transversals if and only if every label is in conflict with exactly *r*/3 labels of each other row, and conflict is transitive between different rows. |
+| `three_weighted_rows_equality` | The weighted form, "Equality" in Section 3.1: the probability is exactly 2/9 if and only if every label of positive weight has conflicts of weight 1/3 in each other row, and conflict is transitive between labels of positive weight in different rows. |
 
-The third theorem does not mention the three classes of Theorem 1.2. They follow in one step, which is written here and not in Lean. Leave out the labels of weight 0. Let *u* and *u′* be labels of one row, both in conflict with *v*, and let R be the third row. By transitivity, N(*u*) ∩ R and N(*u′*) ∩ R lie in N(*v*) ∩ R. All three sets have weight 1/3, so they are equal. The same holds with R and the row of *v* exchanged. So two labels of a row with one common conflict have the same conflicts, and the labels fall into three classes of weight 1/3 in every row. With weights 1/*r* this gives the case of equality for *r* labels in each row.
+The two theorems on equality do not mention the three classes of Theorem 1.2. They follow in one step, which is written here and not in Lean. Leave out the labels of weight 0. Let *u* and *u′* be labels of one row, both in conflict with *v*, and let R be the third row. By transitivity, N(*u*) ∩ R and N(*u′*) ∩ R lie in N(*v*) ∩ R. All three sets have weight 1/3, so they are equal. The same holds with R and the row of *v* exchanged. So two labels of a row with one common conflict have the same conflicts, and the labels fall into three classes of weight 1/3 in every row. For *r* labels in each row, take the weights 1/*r*. Conversely, labels in three such classes have the two properties.
 
-The proof follows Section 3.1: `sum_no_conflict` is the counting of pairs and triples in Step 1, `bracket` and `label_bound` are Step 2, and `sq_sub_le` is Step 3.
+The proof follows Section 3.1: `sum_no_conflict` is the counting of pairs and triples in Step 1, `bracket` and `label_bound` are Step 2, and `sq_sub_le` is Step 3. `Classes` contains the converse: with the two properties, choose the labels one after the other; the conflicts of the labels chosen so far are disjoint in the next row, so the probability is 1 · 2/3 · 1/3.
 
 ## Checking it
 
     lake exe cache get
     lake build
 
-The build ends with the axiom report of `Check.lean`. Each of the three theorems uses only `propext`, `Classical.choice` and `Quot.sound`. Warnings that the files import Mathlib without the module system have no effect on the proof.
+The build ends with the axiom report of `Check.lean`. Each of the four theorems uses only `propext`, `Classical.choice` and `Quot.sound`. Warnings that the files import Mathlib without the module system have no effect on the proof.
 
 The proof is checked by Lean's own kernel. Independent checkers have not been run on it. It was written by an AI agent, and no person has reviewed it.

@@ -132,6 +132,12 @@ def slackPoly : Poly :=
     [(1, []), (-1, [(2, 8)]), (-1, [(0, 10)]), (-1, [(0, 12)]), (-1, [(2, 12)]),
       (1, [(0, 12), (2, 12)]), (-1, [(0, 14)]), (-1, [(2, 14)]), (1, [(0, 14), (2, 14)])]
 
+/-- For a label `x` in place `0` with conflict mass `m r` in row `r`, this polynomial stands for
+`16 * ∑ r, (m r - 1 / 4) ^ 2`, with the sum over the three other rows. -/
+def massPoly : Poly :=
+  [(16, [(0, 10), (0, 11)]), (-8, [(0, 10)]), (16, [(0, 12), (0, 13)]), (-8, [(0, 12)]),
+    (16, [(0, 14), (0, 15)]), (-8, [(0, 14)]), (3, [])]
+
 /-- The digit number `p` of `x` in base `32`. -/
 def digit (x p : Nat) : Nat := Nat.mod (Nat.shiftRight x (Nat.mul 5 p)) 32
 

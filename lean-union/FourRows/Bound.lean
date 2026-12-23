@@ -90,63 +90,85 @@ lemma mul_indicator_or (p q : Prop) [Decidable p] [Decidable q] [Decidable (p �
 variable {L : Fin 4 → Type*}
 
 open scoped Classical in
-/-- **Four rows with weights.** -/
-theorem three_div_le [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ} (nonneg : ∀ v, 0 ≤ w v)
+/-- The weighted conflict graph of a graph on the labels. Edges inside a row are left out. -/
+noncomputable def ofSimpleGraph [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ} (nonneg : ∀ v, 0 ≤ w v)
     (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1) {H : SimpleGraph (Σ i, L i)}
     (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
-    3 / 32 ≤ ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
-  let G : ConflictGraph (Σ i, L i) :=
-    { row := Sigma.fst
-      weight := w
-      c := fun u v ↦ if v.1 ≠ u.1 ∧ H.Adj u v then 1 else 0
-      weight_nonneg := nonneg
-      sum_row := fun r ↦ by
-        rw [Fintype.sum_sigma, Fintype.sum_eq_single r fun i hi ↦ by simp [hi]]
-        simpa using total r
-      c_eq := fun u v ↦ by split_ifs <;> simp
-      c_symm := fun u v ↦ if_congr (by rw [H.adj_comm, ne_comm]) rfl rfl
-      union_le := fun u v huv ↦ by
-        have huv : v.1 ≠ u.1 ∧ H.Adj u v := by
-          by_contra h
-          simp [h] at huv
-        refine le_of_eq_of_le ?_ (union u v huv.1.symm huv.2)
-        rw [sum_filter]
-        exact sum_congr rfl fun x _ ↦ mul_indicator_or _ _ _ }
+    ConflictGraph (Σ i, L i) where
+  row := Sigma.fst
+  weight := w
+  c := fun u v ↦ if v.1 ≠ u.1 ∧ H.Adj u v then 1 else 0
+  weight_nonneg := nonneg
+  sum_row := fun r ↦ by
+    rw [Fintype.sum_sigma, Fintype.sum_eq_single r fun i hi ↦ by simp [hi]]
+    simpa using total r
+  c_eq := fun u v ↦ by split_ifs <;> simp
+  c_symm := fun u v ↦ if_congr (by rw [H.adj_comm, ne_comm]) rfl rfl
+  union_le := fun u v huv ↦ by
+    have huv : v.1 ≠ u.1 ∧ H.Adj u v := by
+      by_contra h
+      simp [h] at huv
+    refine le_of_eq_of_le ?_ (union u v huv.1.symm huv.2)
+    rw [sum_filter]
+    exact sum_congr rfl fun x _ ↦ mul_indicator_or _ _ _
+
+section
+
+variable [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ} (nonneg : ∀ v, 0 ≤ w v)
+  (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1) {H : SimpleGraph (Σ i, L i)}
+
+lemma mean_one (G : ConflictGraph V) : G.mean (fun _ ↦ 1) = 24 := by
+  have h := prod_univ_sum (fun _ : Fin 4 ↦ (univ : Finset V)) fun r v ↦ G.prob r v
+  simp only [G.sum_prob, prod_const_one, Fintype.piFinset_univ] at h
+  rw [G.mean_first (fun _ ↦ 1) fun _ _ ↦ rfl]
+  simp only [mul_one]
+  rw [← h, mul_one]
+
+open scoped Classical in
+/-- The mean of the goal is `24` times the probability of no conflict. -/
+lemma mean_goalPoly (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
+      ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
+    (ofSimpleGraph nonneg total union).mean (eval (ofSimpleGraph nonneg total union) goalPoly) =
+      24 * ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
+  set G := ofSimpleGraph nonneg total union with hG
   let f (z : Fin 4 → Σ i, L i) : ℝ := if ∀ i j, i ≠ j → G.c (z i) (z j) = 0 then 1 else 0
   have hf z (π : Equiv.Perm (Fin 4)) : f (z ∘ π) = f z := by
     refine if_congr ⟨fun h i j hij ↦ ?_, fun h i j hij ↦ h _ _ (π.injective.ne hij)⟩ rfl rfl
     simpa using h (π.symm i) (π.symm j) (π.symm.injective.ne hij)
-  have bound := Certificate.le_mean G certificate_valid
   rw [show eval G goalPoly = fun y ↦ f fun r ↦ y (0, r, 0) from funext G.eval_goalPoly,
-    G.mean_first f hf, G.mean_first (fun _ ↦ 1) fun _ _ ↦ rfl] at bound
-  have e2 : ∑ z : Fin 4 → Σ i, L i, (∏ r, G.prob r (z r)) * 1 = 1 := by
-    have := prod_univ_sum (fun _ : Fin 4 ↦ (univ : Finset (Σ i, L i))) fun r v ↦ G.prob r v
-    simp only [G.sum_prob, prod_const_one, Fintype.piFinset_univ] at this
-    simpa using this.symm
-  have e3 : ∑ z : Fin 4 → Σ i, L i, (∏ r, G.prob r (z r)) * f z =
-      ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
-    rw [sum_filter]
-    symm
-    refine Fintype.sum_of_injective (fun x i ↦ (⟨i, x i⟩ : Σ i, L i)) (fun x x' h ↦ ?_) _ _
-      (fun z hz ↦ ?_) fun x ↦ ?_
-    · ext i
-      simpa using congrFun h i
-    · have : ∃ i, (z i).1 ≠ i := by
-        by_contra! hall
-        refine hz ⟨fun i ↦ hall i ▸ (z i).2, funext fun i ↦ ?_⟩
-        exact Sigma.ext (hall i).symm (by simp)
-      obtain ⟨i, hi⟩ := this
-      rw [prod_eq_zero (mem_univ i) (ite_eq_right hi), zero_mul]
-    · have : f (fun i ↦ ⟨i, x i⟩) =
-          if ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩ then 1 else 0 := by
-        refine if_congr (forall₃_congr fun i j hij ↦ ?_) rfl rfl
-        simp [G, hij.symm]
-      rw [this, mul_ite, mul_one, mul_zero]
-      refine if_congr Iff.rfl (prod_congr rfl fun i _ ↦ ?_) rfl
-      simp [ConflictGraph.prob, G]
-  rw [e2, e3] at bound
+    G.mean_first f hf, sum_filter]
+  congr 1
+  symm
+  refine Fintype.sum_of_injective (fun x i ↦ (⟨i, x i⟩ : Σ i, L i)) (fun x x' h ↦ ?_) _ _
+    (fun z hz ↦ ?_) fun x ↦ ?_
+  · ext i
+    simpa using congrFun h i
+  · have : ∃ i, (z i).1 ≠ i := by
+      by_contra! hall
+      refine hz ⟨fun i ↦ hall i ▸ (z i).2, funext fun i ↦ ?_⟩
+      exact Sigma.ext (hall i).symm (by simp)
+    obtain ⟨i, hi⟩ := this
+    rw [prod_eq_zero (mem_univ i) (ite_eq_right hi), zero_mul]
+  · have : f (fun i ↦ ⟨i, x i⟩) =
+        if ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩ then 1 else 0 := by
+      refine if_congr (forall₃_congr fun i j hij ↦ ?_) rfl rfl
+      simp [hG, ofSimpleGraph, hij.symm]
+    rw [this, mul_ite, mul_one, mul_zero]
+    refine if_congr Iff.rfl (prod_congr rfl fun i _ ↦ ?_) rfl
+    simp [ConflictGraph.prob, hG, ofSimpleGraph]
+
+open scoped Classical in
+include nonneg total in
+/-- **Four rows with weights.** -/
+theorem three_div_le (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
+      ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
+    3 / 32 ≤ ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
+  have bound := Certificate.le_mean (ofSimpleGraph nonneg total union) certificate_valid
+  rw [mean_goalPoly, mean_one] at bound
   linarith
+
+end
 
 /-- **Four rows with `r` labels each.** -/
 theorem three_mul_pow_le_count [∀ i, Finite (L i)] (r : ℕ) (size : ∀ i, Nat.card (L i) = r)

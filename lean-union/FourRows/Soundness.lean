@@ -6,6 +6,7 @@ import FourRows.Sample
 
 * `Certificate.mean_eval_poly`: if the collected coefficients agree, the polynomial has mean zero.
 * `Certificate.le_mean`: the resulting lower bound for the probability of no conflict.
+* `Certificate.mean_block_eq_zero`: in the case of equality every quadratic form vanishes.
 -/
 
 open Finset
@@ -151,41 +152,23 @@ lemma sq_sum_range (x : ℕ → ℝ) (n : ℕ) : (∑ i ∈ range n, x i) ^ 2 =
     rw [sum_range_succ, sum_range_succ, sum_range_succ _ n, this, ← ih, ite_eq_left rfl]
     ring
 
-lemma Block.mean_nonneg {b : Block} (h : b.valid = true) : 0 ≤ G.mean (eval G b.poly) := by
-  simp only [valid, Bool.and_eq_true, Nat.blt_eq, allBelow_iff, decide_eq_true_eq,
-    List.all_eq_true] at h
-  obtain ⟨hden, hroot, hfuns, hform⟩ := h
+namespace Block
+
+variable {b : Block}
+
+/-- The mean of a block as a quadratic form in expectations. -/
+lemma mean_eq (h : b.valid = true) : G.mean (eval G b.poly) =
+    ∑ π, ∑ a, G.partProb π a * (eval G (Poly.pattern b.base b.avoid) (join a a a) *
+      ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1), (entry b.form i j : ℝ) *
+        (G.partMean π a (eval G (b.fn i)) * G.partMean π a (eval G (b.fn j)))) := by
+  simp only [valid, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨-, hroot, hfuns, -⟩ := h
   have hfn (i : ℕ) : Poly.below 16 (b.fn i) = true := by
     unfold fn
     rw [List.getD_eq_getElem?_getD]
     cases hi : b.funs[i]? with
     | none => rfl
     | some p => exact hfuns p (List.mem_of_getElem? hi)
-  have form (A : ℕ → ℝ) : 0 ≤ ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1),
-      (entry b.form i j : ℝ) * (A i * A j) := by
-    refine nonneg_of_mul_nonneg_right (a := (b.den : ℝ)) ?_ (by exact_mod_cast hden)
-    have : (b.den : ℝ) * ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1),
-        (entry b.form i j : ℝ) * (A i * A j) =
-        ∑ k ∈ range b.funs.length, ((b.weights.getD k 0 : ℕ) : ℝ) *
-          (∑ i ∈ range b.funs.length, entry b.factors i k * A i) ^ 2 := by
-      simp only [sq_sum_range, mul_sum]
-      rw [sum_comm]
-      refine sum_congr rfl fun i hi ↦ ?_
-      rw [sum_comm]
-      refine sum_congr rfl fun j hj ↦ ?_
-      have := hform i (mem_range.mp hi) j (mem_range.mp hj)
-      rw [sumInt_eq] at this
-      have := congrArg (Int.cast : ℤ → ℝ) this
-      have e : ((bif Nat.beq j i then 1 else 2 : ℤ) : ℝ) = if j = i then 1 else 2 := by
-        by_cases hji : j = i
-        · simp [hji]
-        · have : Nat.beq j i = false := by rwa [← Bool.not_eq_true, Nat.beq_eq]
-          simp [this, hji]
-      push_cast [e] at this
-      rw [← mul_assoc, this, mul_sum, sum_mul]
-      exact sum_congr rfl fun k _ ↦ by ring
-    rw [this]
-    positivity
   have congr_root (a b' c : Part → V) :
       ∀ p < 8, join a b' c (place p) = join a a a (place p) := by
     intro p hp
@@ -196,13 +179,48 @@ lemma Block.mean_nonneg {b : Block} (h : b.valid = true) : 0 ≤ G.mean (eval G 
     intro p hp
     have : (place p).1 = 0 ∨ (place p).1 = 1 := by revert p; decide
     rcases this with h | h <;> simp [join, h]
-  have := G.mean_square_nonneg form
-    (fun y ↦ Poly.eval_pattern_nonneg G y b.base b.avoid)
+  rw [← G.mean_square (fun i j ↦ (entry b.form i j : ℝ))
     (fun a b' c ↦ Poly.eval_congr hroot (congr_root a b' c))
-    (φ := fun i ↦ eval G (b.fn i))
-    (fun i a b' c ↦ Poly.eval_congr (hfn i) (congr_fn a b' c))
-  refine this.trans_eq (congrArg _ (funext fun y ↦ ?_))
+    (fun i a b' c ↦ Poly.eval_congr (hfn i) (congr_fn a b' c))]
+  refine congrArg _ (funext fun y ↦ ?_)
   simp only [poly, Poly.eval_mul, Poly.eval_sumTo, Poly.eval_smul, Poly.eval_shift G y (hfn _)]
+
+/-- The form is a sum of squares. -/
+lemma form_nonneg (h : b.valid = true) (A : ℕ → ℝ) :
+    0 ≤ ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1),
+      (entry b.form i j : ℝ) * (A i * A j) := by
+  simp only [valid, Bool.and_eq_true, Nat.blt_eq, allBelow_iff, decide_eq_true_eq] at h
+  obtain ⟨hden, -, -, hform⟩ := h
+  refine nonneg_of_mul_nonneg_right (a := (b.den : ℝ)) ?_ (by exact_mod_cast hden)
+  have : (b.den : ℝ) * ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1),
+      (entry b.form i j : ℝ) * (A i * A j) =
+      ∑ k ∈ range b.funs.length, ((b.weights.getD k 0 : ℕ) : ℝ) *
+        (∑ i ∈ range b.funs.length, entry b.factors i k * A i) ^ 2 := by
+    simp only [sq_sum_range, mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun i hi ↦ ?_
+    rw [sum_comm]
+    refine sum_congr rfl fun j hj ↦ ?_
+    have := hform i (mem_range.mp hi) j (mem_range.mp hj)
+    rw [sumInt_eq] at this
+    have := congrArg (Int.cast : ℤ → ℝ) this
+    have e : ((bif Nat.beq j i then 1 else 2 : ℤ) : ℝ) = if j = i then 1 else 2 := by
+      by_cases hji : j = i
+      · simp [hji]
+      · have : Nat.beq j i = false := by rwa [← Bool.not_eq_true, Nat.beq_eq]
+        simp [this, hji]
+    push_cast [e] at this
+    rw [← mul_assoc, this, mul_sum, sum_mul]
+    exact sum_congr rfl fun k _ ↦ by ring
+  rw [this]
+  positivity
+
+lemma mean_nonneg (h : b.valid = true) : 0 ≤ G.mean (eval G b.poly) := by
+  rw [mean_eq G h]
+  exact sum_nonneg fun π _ ↦ sum_nonneg fun a _ ↦ mul_nonneg (G.partProb_nonneg π a)
+    (mul_nonneg (Poly.eval_pattern_nonneg G _ _ _) (form_nonneg h _))
+
+end Block
 
 lemma mean_slackPoly_nonneg : 0 ≤ G.mean (eval G slackPoly) := by
   refine G.mean_slack_nonneg.trans_eq (congrArg _ (funext fun y ↦ ?_))
@@ -387,14 +405,12 @@ lemma mean_flatMap_nonneg {ι : Type*} {l : List ι} {f : ι → Poly}
     rw [List.flatMap_cons, mean_eval_append]
     exact add_nonneg (h i List.mem_cons_self) (ih fun i hi ↦ h i (.tail _ hi))
 
-/-- **A valid certificate implies the bound.** -/
-theorem le_mean (h : C.valid = true) :
-    3 / 32 * G.mean (fun _ ↦ 1) ≤ G.mean (eval G goalPoly) := by
+/-- The mean of the blocks is at most the distance to the bound. -/
+lemma mean_blocks_le (h : C.valid = true) : G.mean (eval G (C.blocks.flatMap Block.poly)) ≤
+    C.scale * (G.mean (eval G goalPoly) - 3 / 32 * G.mean fun _ ↦ 1) := by
   have zero := mean_eval_poly G h
-  simp only [valid, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, List.all_eq_true] at h
-  obtain ⟨⟨hs, hs'⟩, hb, -⟩ := h
-  have h1 := mean_flatMap_nonneg G (l := C.blocks) (f := Block.poly) fun b hb' ↦
-    Block.mean_nonneg G (hb b hb')
+  simp only [valid, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  obtain ⟨⟨hs, hs'⟩, -⟩ := h
   have h2 := mean_flatMap_nonneg G (l := C.densities)
     (f := fun d ↦ Poly.smul (d.coeff : ℤ) (Poly.pattern d.base d.avoid)) fun d _ ↦ by
       rw [mean_eval_smul]
@@ -415,8 +431,35 @@ theorem le_mean (h : C.valid = true) :
   rw [poly, mean_eval_append, mean_eval_append, mean_eval_append, mean_eval_append,
     mean_eval_smul, mean_eval_smul, const, e] at zero
   push_cast at zero
-  have hs : (0 : ℝ) < C.scale := by exact_mod_cast hs
-  refine le_of_mul_le_mul_left ?_ hs
+  linarith
+
+lemma block_valid (h : C.valid = true) : ∀ b ∈ C.blocks, b.valid = true := by
+  simp only [valid, Bool.and_eq_true, List.all_eq_true] at h
+  exact h.2.1
+
+/-- **A valid certificate implies the bound.** -/
+theorem le_mean (h : C.valid = true) :
+    3 / 32 * G.mean (fun _ ↦ 1) ≤ G.mean (eval G goalPoly) := by
+  have h1 := (mean_flatMap_nonneg G fun b hb ↦
+    Block.mean_nonneg G (block_valid h b hb)).trans (mean_blocks_le G h)
+  simp only [valid, Bool.and_eq_true, Nat.blt_eq] at h
+  have hs : (0 : ℝ) < C.scale := by exact_mod_cast h.1.1
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right h1 hs)
+
+/-- If the bound is attained, all blocks have mean zero. -/
+theorem mean_block_eq_zero (h : C.valid = true)
+    (eq : G.mean (eval G goalPoly) = 3 / 32 * G.mean fun _ ↦ 1) {b : Block}
+    (hb : b ∈ C.blocks) : G.mean (eval G b.poly) = 0 := by
+  have h1 := mean_blocks_le G h
+  rw [eq, sub_self, mul_zero] at h1
+  refine le_antisymm ?_ (Block.mean_nonneg G (block_valid h b hb))
+  obtain ⟨l, l', e⟩ := List.append_of_mem hb
+  have nonneg := fun k (hk : k ⊆ C.blocks) ↦ mean_flatMap_nonneg G (l := k) (f := Block.poly)
+    fun b hb ↦ Block.mean_nonneg G (block_valid h b (hk hb))
+  have n1 := nonneg l (by rw [e]; exact List.subset_append_left _ _)
+  have n2 := nonneg l' (by
+    rw [e]; exact fun x hx ↦ List.mem_append_right _ (List.mem_cons_of_mem _ hx))
+  rw [e, List.flatMap_append, List.flatMap_cons, mean_eval_append, mean_eval_append] at h1
   linarith
 
 end Certificate

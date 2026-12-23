@@ -8,7 +8,7 @@ The papers (paper/independent-transversals.tex, paper/degree-two-transversals.te
 paper/union-transversals.tex and their PDF files),
 the note (paper/up-to-seven-rows.tex, paper/up-to-seven-rows.pdf),
 the figure paper/ring.svg and the prose in computations/*/README.md and other
-Markdown files are licensed under the Creative Commons Attribution 4.0
+Markdown files outside lean-union/ are licensed under the Creative Commons Attribution 4.0
 International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
 
 Catalogue.lean copies two definitions verbatim from the Left to Solve

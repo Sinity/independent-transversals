@@ -1,1 +1,1 @@
-import FourRows.Bound
+import FourRows.Equality

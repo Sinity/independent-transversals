@@ -14,6 +14,8 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 |---|---|---|---|
 | Theorem 1.2, *n* = 4, the bound | [`CheckFourRows`](CheckFourRows.lean) | `four_rows` | At least 3*r*⁴/32 independent transversals. |
 | the same, weighted | | `four_weighted_rows` | Independent choices have no conflict with probability at least 3/32. Labels of weight 0 are allowed. |
+| Theorem 1.2, *n* = 4, equality | | `four_rows_equality` | Let *r* ≥ 1. There are exactly 3*r*⁴/32 independent transversals if and only if every label is in conflict with exactly *r*/4 labels of each other row, and conflict is transitive between different rows. |
+| the same, weighted | | `four_weighted_rows_equality` | The probability is exactly 3/32 if and only if every label of positive weight has conflicts of weight 1/4 in each other row, and conflict is transitive between labels of positive weight in different rows. |
 | Theorem 2.1 | [`CheckPieces`](CheckPieces.lean) | `factorial_div_pow_le_sum_no_conflict` | If conflicts occur only inside pieces of weight at most 1, independent choices have no conflict with probability at least *n*!/*n*<sup>*n*</sup>. |
 | the same, counted | | `pow_mul_factorial_div_pow_le_card` | At least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals for pieces of at most *r* labels. |
 | the case of *n* pieces | | `factorial_div_pow_le_permanent` | Van der Waerden's bound for permanents. `factorial_div_pow_mul_prod_le_permanent` and `factorial_div_pow_mul_prod_le_sum_injective` are forms with weights. |
@@ -34,6 +36,8 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | Theorem 7.2 | | `two_rows` | For two rows with positive weights, under the union condition: a random independent transversal with the prescribed probabilities, density ρ with E ρ² ≤ 2, and relative entropy at most log 2. |
 | the constant in it | | `two_rows_sharp` | The constant log 2 is best possible: with two labels of weight 1/2 in each row and conflicts between equal labels, the relative entropy is always log 2. |
 
+The theorems on equality for four rows do not mention the four classes of Theorem 1.2. They follow in one step, which is written in Section 3.2 of the paper and not in Lean.
+
 Two more theorems in `CheckShortRows` are not in this paper. They use the same search and the same random marks, but bound the number of conflicts of each label by *d* in place of the union condition.
 
 | Lean name | Statement |
@@ -43,7 +47,7 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 
 ## Not proved here
 
-- Theorem 1.2 for five rows, and the case of equality for four and five rows. The paper proves them with exact computations. For three rows both parts are in `lean-three-rows`.
+- Theorem 1.2 for five rows. The paper proves it with exact computations. Three rows are in `lean-three-rows`.
 - Lemma 3.1, and the identities (3.2) and (3.3) for all graphs. The proof for four rows assumes the union condition from the start.
 - Theorem 7.3, on graphs with claw-free components. It has only a written proof.
 
@@ -53,7 +57,7 @@ The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….le
 
 `Conflicts` defines the conflicts of a graph on the labels: its edges between different rows. `ShortRows` and `Prescribed` use it.
 
-`FourRows` checks the certificate [`four_rows_short_certificate.json`](../computations/union/four_rows_short_certificate.json), which `scripts/generate.py` writes as Lean data. This is the certificate behind inequality (3.3) of the paper. Lean's kernel multiplies out all terms and compares the coefficients in integers. Neither the data nor the script is trusted, and `native_decide` is not used.
+`FourRows` checks the certificate [`four_rows_short_certificate.json`](../computations/union/four_rows_short_certificate.json), which `scripts/generate.py` writes as Lean data. This is the certificate behind inequality (3.3) of the paper; the script takes a small multiple of one more square out of its first quadratic form. That square vanishes only if every label has conflicts of weight 1/4 in each other row, and `Equality` derives the case of equality from it. `Classes` contains the converse. Lean's kernel multiplies out all terms and compares the coefficients in integers. Neither the data nor the script is trusted, and `native_decide` is not used.
 
 `Pieces` proves Theorem 2.1 as in the paper, with Gurvits's inequality for stable polynomials, from `Gurvits`. Only the capacity step is different: it uses the bound of `EqualRows` (Theorem 7.1) for the graph without edges, where the paper uses the concavity theorem of Marcus and Lopes. Two files in `Gurvits` are shortened copies from [cslib-frontier](https://github.com/cslib-community/cslib-frontier); see [`NOTICE`](NOTICE).
 
@@ -71,3 +75,7 @@ The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….le
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. It also prints many warnings that files of `FourRows` import Mathlib without the module system. They have no effect on the proofs.
 
 The proofs are checked by Lean's own kernel. Independent checkers have not been run on them. They were written by AI agents, and no person has reviewed them.
+
+## Licence
+
+The whole project, with this README, is under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
