@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 8}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 9}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:9]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -171,7 +171,6 @@
 \newcommand{\PP}{\mathbf P}
 \newcommand{\SL}{\textcolor{jade}{\sffamily\bfseries Lean}}
 \newcommand{\SC}{\textcolor{lacquer}{\sffamily\bfseries Computer}}
-\newcommand{\SH}{\textcolor{clay}{\sffamily\bfseries Hand}}
 \usetikzlibrary{patterns}
 \newcommand{\hand}{\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}}
 \begin{document}
@@ -179,7 +178,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $r$ labels, with conflicts between some labels of different rows, and choose one label from every row without a conflict. Haxell's theorem gives such a choice if every label has at most $r/2$ conflicts. We assume less: any two
-labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too. The sharp bound for the mean number of rows without a conflict has a written proof.\par}
+labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too. So is the sharp bound for the mean number of rows without a conflict.\par}
 
 \stitle{1}{The conjecture}
 
@@ -238,20 +237,20 @@ a stronger inequality for $n=4,5$, for all conflict graphs & Thm.~3.2 & \SL\\
 the analogue of this inequality is false for $n\ge10$ & Prop.~3.4 & \SL\\
 at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
 at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
-at least $(c'r)^n$ if at most about $nr/\log n$ labels, in any rows, have more than $(1-c)r$ conflicts & Thm.~5.5 & \SH\\
+at least $(c'r)^n$ if at most about $nr/\log n$ labels, in any rows, have more than $(1-c)r$ conflicts & Thm.~5.5 & \SL\\
 $(c'(\varepsilon)\,r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows & Thm.~5.4 & \SL\\
 a random independent transversal that is uniform in every row & Thm.~6.1 & \SL\\
 rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & 6.2, 6.3 & \SL\\
 an entropy form (Question~9.5) for equal rows and for $n=2$ & 7.1, 7.2 & \SL\\
 the bound $n!/n^n$ for random vertices of a graph with claw-free components, with one distribution inside each component & Thm.~7.3 & \SL\\
-the sharp bound for the mean number of rows without a conflict & Thm.~8.2 & \SH\\
+the sharp bound for the mean number of rows without a conflict & Thm.~8.2 & \SL\\
 the same for sets of $k$ rows, for $n$ classes of weight~$1$ (known) & Thm.~8.1 & \SL\\
 the inequality (2.1), a possible step to the conjecture, is false & Section~2 & \SC\\
 at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Section~9 & open\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~A). \SH: a written proof, not formalized. \SC: the last step is a computation with a program, not in Lean.}
+\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~A). \SC: the last step is a computation with a program, not in Lean.}
 
 \subsection*{1.2\quad How strong is the condition?}
 
@@ -657,44 +656,40 @@ Without slack, random fluctuations destroy the union condition. We did not find 
 
 In Theorem~5.2 labels with many conflicts may occur in a few rows only. Now we let them occur in every row, but there must be few of them altogether. For example, let every row contain one label that is in conflict with $r-1$ labels of the next row, cyclically. Then every row is exempt in Theorem~5.2 unless $c\le\frac1r$, but there are only $n$ such labels, few enough for Theorem~5.5 if $r$ is at least about $\log n$.
 
-\wthm{5.5} Assume the union condition. Let $0<c\le1$ and $L=\log(1/c)$. Call a label \emph{heavy} if it has more than $(1-c)r$ conflicts, and let there be $hr$ heavy labels. Then the number of independent transversals is at least
+\thm{5.5}{few_heavy, few_heavy_exponential} Assume the union condition. Let $0<c\le1$ and $L=\log(1/c)$. Call a label \emph{heavy} if it has more than $(1-c)r$ conflicts, and let there be at most $hr$ heavy labels. Then the number of independent transversals is at least
 \[
-\Bigl(\frac{c\,r}{1600\,(1+L)}\Bigr)^n\bigl(C\,n^3(1+\log n)\bigr)^{-(5h/c+3)}
+\Bigl(\frac{c\,r}{50\,(7+2L)}\Bigr)^n\bigl(10^5\,n^2(1+\log n)\bigr)^{-(5h/(2c)+2)} .
 \]
-with an absolute constant $C$. In particular, for fixed $c$ and $\eta$ there is a $c'>0$ such that there are at least $(c'r)^n$ of them if at most $\eta\,nr/(1+\log n)$ labels are heavy.\upr
+In particular, for fixed $c$ and $\eta$ there is a $c'>0$ such that there are at least $(c'r)^n$ of them if at most $\eta\,nr/(1+\log n)$ labels are heavy.\upr
 
-\pf The second claim follows from the first, since the logarithm of the second factor is then $O(n)$. The proof has the plan of Theorem~5.2. New is the start: an independent transversal in a palette, with at most about $h$ heavy labels.
+\pf The second claim follows from the first, since the logarithm of the second factor is then $O(n)$. For the first let $h\le n$, as there are only $nr$ labels. The proof has the plan of Theorem~5.2. New is the start: an independent transversal in a sparse random set, with few heavy labels. For it we use Theorem~6.1, whose proof needs only Section~4.
 
-\emph{Step 1: the start.} Let $k_0=Cn^3(1+\log n)\ge1$, and let the set $P_0$ contain every label with probability $\min(1,k_0/r)$, independently. We show: \emph{if $C$ is large, then with probability at least $0.99$ there is an independent transversal in $P_0$ with at most $h+\frac12$ heavy labels.}
+\emph{Step 1: the start.} Let $k=15552\,n^2(1+\log n)$, and let the set $P_0$ contain every label with probability $\min(1,k/r)$, independently. We show: \emph{with probability at least $0.98$ there is an independent transversal in $P_0$ with at most $\frac32h+1$ heavy labels.}
 
-Give the labels of $P_0$ the cost $c(v)=0$ if they are light and $c(v)=1$ if they are heavy, and all other labels the cost~$\infty$. We define integer functions $u_0=0,u_1,u_2,\dots$ on the labels. Suppose that $u=u_{\tau-1}$ is defined and $u\le c$. Mark the labels with $u(v)=c(v)$ and run the vacant search with all rows as roots. If it finds an independent transversal, the procedure ends. Otherwise it stops with a set $\mathcal R_\tau\ne\emptyset$ of roots. Let $T_i$ be the set of labels of $X$ in $B_i$, $Y_\tau=\bigcup_iT_i$, and
+Let first $k<r$, and put $\beta=1+\frac1{6n}$. With probability at least $0.98$ the set $P_0$ has the following properties.
+\entry{(i)}{It has at most $\beta k$ labels in every row, and at most $\beta k$ labels in $N(x)\cup N(y)$ for all $x,y\in P_0$ in conflict.}
+\entry{(ii)}{It has at most $(h+\frac1{12})k$ heavy labels, and at least $(n-\frac1{12})k$ labels in all.}
+For (i) take a pair $x,y$ in conflict. Given that both are in $P_0$, the number of further labels of $P_0$ in $N(x)\cup N(y)$ has a mean of at most~$k$. As $\frac k{12n}\ge2$, it has to exceed $(1+\frac1{12n})k$ if (i) fails for the pair. By Chernoff's bound this has probability at most $\exp(-\frac k{432n^2})=e^{-36(1+\log n)}$. The mean number of pairs in conflict in $P_0$ is at most $\frac12(nr)^2(\frac kr)^2=\frac12n^2k^2\le2\cdot10^8n^8$. So we sum only over pairs in $P_0$, and the bound does not depend on~$r$. For a row the probability is smaller still. In (ii) the two deviations are $\frac k{12}$ from means of at most $nk$, and each has probability at most $e^{-52n}$. All these probabilities together are below~$0.02$.
+
+If $k\ge r$, then $P_0$ contains all labels, and (i) and (ii) hold with $r$ in place of~$k$. We use this $k$ in the rest of Step~1.
+
+Give every label of $P_0$ the weight $\frac1{\beta k}$. By (i) and Theorem~6.1 there is a random partial transversal $M$ in $P_0$ that contains every label of $P_0$ with exactly this probability. By (ii) it has at least $(n-\frac1{12})/\beta\ge n-\frac14$ labels in the mean, and at most $h+\frac1{12}$ heavy ones. Let a row without a label of $M$ cost $2(h+1)$, and a heavy label in $M$ cost~$1$. The mean cost is at most $\frac{h+1}2+h+\frac1{12}<\frac32h+1$. So some value of $M$ costs less than that. This is less than $2(h+1)$, so no row is missing.
+
+\emph{Step 2: the stages.} Let $J\ge1$ be the integer with $6^{J-1}\le k<6^J$, now again with $k=15552\,n^2(1+\log n)$. Let $\delta_j$ and $k_j$ be as in the proof of Theorem~5.2. For $j=J,J-1,\dots,1$ take a new palette $P_j$ of density $k_j$, but \emph{mark only its light labels}, those that are not heavy. The roots are the rows whose present label is light and not in $P_j$. Run the occupied search as long as there are more than $\frac hc+\delta_jn$ roots.
+
+Suppose that it stops too early. The root labels are light, so by Lemma~4.2 at least $cr|\mathcal R|$ labels in the rows of $\mathcal S$ are not covered. At most $hr$ of them are heavy. So at least $c\,\delta_jn\,r$ light labels are not covered, and they are not in $P_j$. The proof of Lemma~5.1 applies to light labels as it stands. The estimate in the proof of Theorem~5.2 shows that all stages together fail with probability at most $\sum_{j\ge1}e^{-(j+1)}<0.22$.
+
+\emph{Cost.} For a label $v$ of $P_0\cup\dots\cup P_J$ let $c(v)$ be the least $j\ge1$ with $v\in P_j$, and $c(v)=J+1$ if $v$ is only in~$P_0$. Heavy labels are never installed. So after stage $j$ at most
 \[
-f_\tau(v)=\sum_i\max\bigl(\mathbf 1[v\sim a_i],\,|N(v)\cap T_i|\bigr),\qquad u_\tau=u_{\tau-1}+\mathbf 1[v\text{ in a row of }\mathcal S_\tau]-f_\tau .
+\tfrac32h+1+\tfrac hc+\delta_jn\ \le\ e_0+\delta_jn,\qquad e_0=\tfrac{5h}{2c}+1,
 \]
-By Lemma~4.1 $f_\tau\ge1$ on all marked labels in the rows of $\mathcal S_\tau$. Moreover $f_\tau=1$ on $Y_\tau$, because $X$ has no conflicts and a label of $T_i$ is in conflict with $a_i$ and with no other center.
-\entry{(i)}{\emph{$u_\tau\le c$.} Only unmarked labels rise, and only by~$1$. For them $u_{\tau-1}<c$, and both sides are integers or $\infty$.}
-\entry{(ii)}{\emph{$\sum_vu_\tau(v)\ge r\sum_{\sigma\le\tau}|\mathcal R_\sigma|$.} The $i$-th term of $f_\tau(v)$ is at most the number of $y\in T_i$ with $v\in N(a_i)\cup N(y)$. So the union condition gives $\sum_vf_\tau(v)\le r|Y_\tau|$, and $|\mathcal S_\tau|-|Y_\tau|=|\mathcal R_\tau|$.}
-\entry{(iii)}{\emph{If the search succeeds after $\tau$ failures, some independent transversal has cost at most $\sum_{\sigma\le\tau}|\mathcal R_\sigma|$.} The one found has $c=u_\tau$ at all its labels. We go back from $u_\tau$ to $u_0=0$. Let $M$ be an independent transversal and $w=c-u_\sigma\ge0$. As long as some $y\in Y_\sigma\setminus M$ is in conflict with no label of $M$, put $y$ into $M$ in place of the label in its row. The label $y$ was marked and $f_\sigma(y)=1$, so $w(y)=0$, and $w(M)$ does not rise. The number $|M\cap Y_\sigma|$ grows, so this ends. Then $f_\sigma(M)\ge|Y_\sigma|$: a label of $M\cap Y_\sigma$ contributes $1$, and every $y\in Y_\sigma\setminus M$ is in conflict with a label $v\in M\setminus Y_\sigma$, for which $f_\sigma(v)\ge|N(v)\cap Y_\sigma|$. Hence}
+rows have a label that is not in $P_j$. Later stages install only labels of cost less than~$j$. So in the final transversal at most $e_0+\delta_jn$ labels have a cost greater than $j$, for $1\le j\le J$, and its total cost is at most $n+\sum_{j=1}^J(e_0+\delta_jn)\le2n+e_0J$.
+
+\emph{Step 3: the count.} Fix an independent transversal $F$. As in Theorem~5.2, and since $k<6^J$, a label satisfies
 \[
-(c-u_{\sigma-1})(M)=(c-u_\sigma)(M)+|\mathcal S_\sigma|-f_\sigma(M)\le(c-u_\sigma)(M)+|\mathcal R_\sigma| .
+\mathbf E\,\bigl[6^{-c(v)};\,v\in P_0\cup\dots\cup P_J\bigr]\ \le\ \frac{7+2L}{cr}+6^{-(J+1)}\,\frac kr\ \le\ \frac{7+2L}{cr}+\frac1{6r}\ \le\ \frac{43}{42}\cdot\frac{7+2L}{cr}.
 \]
-Such a transversal has finite cost. So it lies in $P_0$, and its cost is the number of its heavy labels.
-
-Let $T=2n+2$, and let $Z_\tau$ be the set of the light labels with $u_\tau\ge1$ and the heavy labels with $u_\tau\ge2$. As $u_\tau\le c$, no label of $Z_\tau$ is in $P_0$. As $u_\tau\le\tau$, (ii) gives $\sum_{\sigma\le\tau}|\mathcal R_\sigma|\le h+\tau|Z_\tau|/r$. Suppose that $|Z_\tau|<\frac r{2T}$ for all $\tau\le T$ that occur. Then the sums are at most $h+\frac12\le n+\frac12$. Every failure adds at least~$1$, so the search succeeds after fewer than $T$ failures, and (iii) gives the claim.
-
-It remains to bound the probability that $|Z_\tau|\ge\frac r{2T}$ for some $\tau\le T$. If $k_0\ge r$, then $P_0$ contains all labels and $Z_\tau=\emptyset$. Let $k_0<r$. The function $u_\tau$ is determined by the final states of the first $\tau$ searches, that is, by the kinds of the rows, the labels of $Y_\sigma$ and the centers. All these labels lie in $P_0$, hence not in $Z_\tau$. If they are $q$ different labels, the states occur and $Z_\tau\cap P_0=\emptyset$ with probability at most $(k_0/r)^qe^{-k_0/(2T)}$. We sum $(k_0/r)^q$ over all possible states, one search after the other. At most $2nT$ labels are chosen before a search, and they count with the factor $1$; a new label has the factor $k_0/r$. A row is outside $\mathcal S$, or a root, or it is in $B$ with a new or an old label. So by the inequality of the means the rows contribute at most $(2+k_0+2T)^n$. The centers are not in $Y$, and there are at most $n$ of them. They contribute at most $\sum_{a\le n}\frac{(n(k_0+2T))^a}{a!}\le e^n(k_0+2T)^n$. Altogether the probability is at most
-\[
-T\bigl(e\,(2+k_0+2T)^2\bigr)^{nT}e^{-k_0/(2T)} .
-\]
-Since $T\le4n$, the last exponent is at least $\frac C8n^2(1+\log n)$, and the logarithm of the rest is $O(n^2(1+\log n+\log C))$. So this is below $0.01$ if $C$ is large.
-
-\emph{Step 2: the stages.} Put $c_1=\frac c2$, $L_1=\log(1/c_1)$, $\mu=\max(\frac{2h}c,1)$ and $\delta_j=2^{-j}$. Let $J$ be the largest $j\ge0$ with $\delta_jn\ge\mu$, or $J=0$ if there is none. For $j=J,\dots,1$ take a new palette $P_j$ of density $k_j=(4j+8+4L_1)/(c_1\delta_j)$, but \emph{mark only its light labels}. The roots are the rows whose present label is light and not in $P_j$. Run the occupied search as long as there are at least $\delta_jn$ roots.
-
-Suppose that it stops too early. The root labels are light, so by Lemma~4.2 at least $cr|\mathcal R|$ labels in the rows of $\mathcal S$ are not covered. At most $hr$ of them are heavy, and $|\mathcal R|\ge\mu\ge\frac{2h}c$. So at least $c_1r|\mathcal R|$ light labels are not covered, and they are not in $P_j$. The proof of Lemma~5.1 applies to light labels as it stands, and the estimate in the proof of Theorem~5.2, with $c_1$ for $c$, shows that all stages together fail with probability at most $\sum_{j\ge1}e^{-(j+1)}<0.22$.
-
-Heavy labels are never installed. So at the end at most $h+\frac12$ rows hold a heavy label, and it is from $P_0$. Fewer than $2\mu$ rows hold a light label that is in none of $P_1,\dots,P_J$: such a label was there before stage $J$, and after this stage there are fewer than $\delta_Jn<2\mu$ of them (for $J=0$ we have $n<2\mu$). It is also from $P_0$. Together these are at most $e_0=\frac{5h}c+3$ \emph{exceptional} rows. In the other rows let $c(v)$ be the least $j\ge1$ with $v\in P_j$. As in Theorem~5.2 the sum of these numbers is at most~$2n$.
-
-\emph{Step 3: the count.} Fix an independent transversal $F$. By the count for Theorem~5.2, a label satisfies $\mathbf E\,6^{-c(v)}\le\frac Ar$ with $A=\frac{7+2L_1}{c_1}\le\frac{2(8.4+2L)}c$. The palette $P_0$ is independent of the others. If the exceptional rows are given and there are $e\le e_0$ of them, the result is $F$ with probability at most $36^n(A/r)^{n-e}(k_0/r)^e\le(36A/r)^nk_0^{e_0}$, since $A,k_0\ge1$. There are at most $2^n$ choices of these rows. So the result is $F$ with probability at most $(72A/r)^nk_0^{e_0}$. The sum over all $F$ is at least $0.77$, and $72A/0.77\le1600(1+L)/c$.\pmark
+By Markov's inequality the result is $F$ with probability at most $6^{2n+e_0J}\bigl(\frac{43}{42}\cdot\frac{7+2L}{cr}\bigr)^n$. The sum over all $F$ is at least $\frac34$, since $0.02+0.22<\frac14$. Moreover $36\cdot\frac{43}{42}<37\le\frac34\cdot50$, and $6^J\le6k\le10^5n^2(1+\log n)$. This gives the theorem.\pmark
 
 This leaves the case of more than about $nr/\log n$ labels with nearly $r$ conflicts, such as disjoint cliques, for which we have Theorem~2.1.
 
@@ -860,7 +855,7 @@ For $k\ge1$ the first bound is attained if and only if $a_{iv}=\frac1n$ for all 
 
 If the classes have weight less than $1$, the columns of $B$ no longer have sum $1$, and our proof of Theorem~8.1 stops.
 
-\wthm{8.2} Under the union condition $\mathbf E\,u\ge n\bigl(1-\frac1n\bigr)^{n-1}$ for every $n\ge2$. For $n\ge3$ equality holds if and only if the labels fall into $n$ classes, each with weight $\frac1n$ in every row, and two labels of different rows are in conflict exactly if they are in the same class.\upr
+\thm{8.2}{clear_rows_le, clear_rows_eq_iff} Under the union condition $\mathbf E\,u\ge n\bigl(1-\frac1n\bigr)^{n-1}$ for every $n\ge2$. For $n\ge3$ equality holds if and only if the labels fall into $n$ classes, each with weight $\frac1n$ in every row, and two labels of different rows are in conflict exactly if they are in the same class.\upr
 
 \pf We use the notation of Section~3.3; all labels have positive weight. The label $x$ meets no conflict with probability $\psi(x)=\prod_i(1-m_i(x))$, and $\mathbf E\,u=\langle\psi\rangle$.
 
@@ -929,7 +924,7 @@ The case of equality in Theorem~1.2 is \lean{three_rows_classes}, \lean{four_row
 
 For $n=2$ the theorems are \lean{two_rows_count}, \lean{two_weighted_rows}, \lean{two_rows_count_equality} and \lean{two_weighted_rows_equality}. Theorem~3.5 is stated for the mean number of sets of three or four rows without a conflict, and its case of equality by the two properties in Lemma~3.1. The other theorems with the tag ``Lean'' are in the same project, under the names printed with them; Corollary~6.4 is \lean{few_conflicts}, and \lean{equal_rows_entropy} is the entropy form for $n$ equal rows.
 
-The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. Van der Waerden's bound follows from it there and is used for Theorem~8.1. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
+The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. Van der Waerden's bound follows from it there and is used for Theorem~8.1. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~5.5 the exponent $+2$ in place of our $+1$ comes from rounding to whole numbers of labels. In Theorem~8.2 Lean uses tangents in place of Jensen's inequality. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
 
 For Theorem~7.3 Lean has a longer but self-contained and elementary proof. It uses neither zeros of polynomials nor Lorentzian polynomials. The log-concavity of $k!\,i_k$ for claw-free graphs, \lean{claw_free_log_concave}, comes from an exchange. In the graph on the symmetric difference of two independent sets every component is a path or a cycle, and exchanging the sets inside one component makes their sizes more equal. An inequality of Alexandrov--Fenchel type follows by induction, and then the rows are treated one at a time, as in Gurvits's proof. In Lean the $G_j$ need not be connected.
 

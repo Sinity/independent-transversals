@@ -6,7 +6,7 @@ There are *n* rows of labels and conflicts between labels of different rows. An 
 
 ## Statements
 
-The files `Check….lean` contain the statements, written with Mathlib definitions only, and print the axioms they use. Theorems 1.2, 5.2, 5.3 and 5.4 assume the union condition; in 1.2 and in Section 5 every row has *r* labels. In the bounds, *L* = log(1/*c*). A *partial transversal* is a set of labels without conflicts that has at most one label in every row.
+The files `Check….lean` contain the statements, written with Mathlib definitions only, and print the axioms they use. Theorems 1.2, 5.2 to 5.5 and 8.2 assume the union condition; in 1.2 and in Section 5 every row has *r* labels. In the bounds, *L* = log(1/*c*). A *partial transversal* is a set of labels without conflicts that has at most one label in every row.
 
 Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) says that for every two labels *x*, *y* in conflict, at most min(*s*, *t*) labels are in conflict with *x* or with *y*, where *s* and *t* are the sizes of the rows of *x* and *y*.
 
@@ -36,6 +36,8 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | Theorem 5.2 | [`CheckShortRows`](CheckShortRows.lean) | `union_condition` | Let 0 < *c* ≤ 1. If *h* rows contain a label with more than (1 − *c*)*r* conflicts, there are at least (*cr*/(50(7 + 2*L*)))<sup>*n*−*h*</sup> (*cr*/(3000*n*(1 + log *n* + *L*)))<sup>*h*</sup> independent transversals. |
 | Theorem 5.3 | | `union_condition_no_cap` | At least 0.98 (*r*/(12*n*(1 + log *n*)))<sup>*n*</sup> independent transversals. |
 | Theorem 5.4 | | `union_condition_partial` | Let 0 < ε ≤ 1. With *k* = (12/ε)(1 + log(1/ε)) ≤ *r*, at least 0.98 (*r*/*k*)<sup>(1−ε)*n*</sup> partial transversals that miss at most ε*n* rows. |
+| Theorem 5.5 | [`CheckFewHeavy`](CheckFewHeavy.lean) | `few_heavy` | Let 0 < *c* ≤ 1. If at most *hr* labels have more than (1 − *c*)*r* conflicts, there are at least (*cr*/(50(7 + 2*L*)))<sup>*n*</sup> · (10<sup>5</sup>*n*<sup>2</sup>(1 + log *n*))<sup>−(5*h*/(2*c*) + 2)</sup> independent transversals. |
+| the same for fixed *c* and *η* ≥ 0 | | `few_heavy_exponential` | There is a *c*′ > 0 such that there are at least (*c*′*r*)<sup>*n*</sup> of them if at most *ηnr*/(1 + log *n*) labels have more than (1 − *c*)*r* conflicts. |
 | Theorem 6.1 | [`CheckPrescribed`](CheckPrescribed.lean) | `prescribed_partial` | Let the labels have weights *p* ≥ 0 with sum at most 1 in every row, and let the labels in conflict with *x* or with *y* have total weight at most 1 for all *x*, *y* in conflict with positive weights. Then some random partial transversal contains every label *v* with probability exactly *p*(*v*). |
 | | | `prescribed` | If moreover the weights have sum 1 in every row, it is a random independent transversal. |
 | | | `uniform` | Under the union condition with rows of *r* > 0 labels, some random independent transversal is uniform in every row. |
@@ -52,6 +54,8 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | Theorem 7.3 | [`CheckClawFree`](CheckClawFree.lean) | `claw_free` | Let a graph without claws be divided into parts with no edges between them, for example its components, with a probability distribution ν<sub>*j*</sub> on every part. Choose *n* vertices independently: the *i*-th lies in part *j* with probability *a*<sub>*ij*</sub> and then has the distribution ν<sub>*j*</sub>. For every vertex *v* let the expected number of chosen vertices equal or adjacent to *v* be at most 1. Then with probability at least *n*!/*n*<sup>*n*</sup> the vertices are different and no two are adjacent. |
 | used in its proof | | `claw_free_log_concave` | For a claw-free graph with weights ν ≥ 0 let *i*<sub>*k*</sub> be the weighted number of independent sets of *k* vertices. Then (*k*+2) *i*<sub>*k*+2</sub> *i*<sub>*k*</sub> ≤ (*k*+1) *i*<sub>*k*+1</sub>². |
 | Theorem 8.1 | [`CheckPrivateColours`](CheckPrivateColours.lean) | `private_set`, `private_rows` | Rows choose colours independently. If *k* colours each have total probability 1, each of them is chosen by exactly one row with probability at least *n*(*n* − 1)⋯(*n* − *k* + 1)(*n* − *k*)<sup>*n*−*k*</sup>/*n*<sup>*n*</sup>. For a doubly stochastic matrix, the mean number of sets of *k* rows whose colours no other row has is at least C(*n*, *k*) times this. |
+| Theorem 8.2 | [`CheckClearRows`](CheckClearRows.lean) | `clear_rows_le` | Let *n* ≥ 2 and choose one label from every row independently. The mean number of rows whose label has no conflict with another chosen label is at least *n*(1 − 1/*n*)<sup>*n*−1</sup>. |
+| the case of equality | | `clear_rows_eq_iff` | Equality holds if and only if every label of positive weight has conflicts of weight 1/*n* in each other row, and conflict is transitive between labels of positive weight in different rows. For *n* ≥ 3 these are the *n* classes of Lemma 3.1. |
 
 The theorems with names in `_equality` state the case of equality by two properties of the conflicts, those in `_classes` by the classes of Theorem 1.2. Lemma 3.1 connects the two forms.
 
@@ -65,8 +69,7 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 ## Not proved here
 
 - Three rows are in `lean-three-rows`, except for the form with classes. The cases *n* = 3 and *n* = 4 of Theorem 3.5 for sets of all *n* rows are Theorem 1.2.
-- Theorem 5.5, on few labels with many conflicts, has a written proof in the paper.
-- Theorem 8.2, on the mean number of rows without a conflict, and the case of equality in Theorem 8.1 have written proofs in the paper.
+- The case of equality in Theorem 8.1 has a written proof in the paper.
 - The example with 59,960 rows in Section 2 is checked by the program [`route_example.py`](../computations/union/route_example.py).
 
 The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….lean`. The counterparts of the first two are `exists_stuck` in `ShortRows/Search.lean` and `Joint.coverage` in `ShortRows/Union.lean`. In place of Lemma 5.1, `sum_prob_certified_le` in `ShortRows/Certificate.lean` has a slightly larger bound, with up to (4e²)<sup>*n*</sup> instead of (4e)<sup>*n*</sup>. The constants in Theorems 5.2 to 5.4 are still those of the paper.
@@ -93,6 +96,8 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 `ShortRows` follows Sections 4 and 5. In place of an algorithm, `Search` takes a state that is extremal: fewest roots, then lexicographically smallest numbers of conflicts. `Marks`, `Certificate` and `Palettes` are the random marks and the union bound, `Descent` the stages and the count, `Constants` and `UnionConstants` the estimates. `Union` proves the theorems of Section 5; `Start` and `Count` are for `short_rows`.
 
+`FewHeavy` proves Theorem 5.5. `Sample` has the properties of a sparse random set of labels, and `Start` takes a first independent transversal in it, from Theorem 6.1. `Stages` and `Count` are the stages and the count, as for Theorem 5.2.
+
 `Prescribed` follows Section 6. The search lemma at the start of that section is `exists_dominating` in `Search`; it has a direct proof here, while the paper derives it from Lemma 4.1. Theorems 6.1 and 6.3 use it. For Theorem 6.2 (b) the paper quotes the topological Hall theorem and Meshulam's theorem. `TopologicalHall` proves the forms of them that are needed, in terms of chains modulo 2: `exists_transversal_of_fills` and `Fills.of_edge`.
 
 `EqualRows` follows the proofs of Theorems 7.1 and 7.2 in the paper.
@@ -101,6 +106,8 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 `PrivateColours` proves Theorem 8.1 as in the paper, from van der Waerden's bound in `Gurvits`.
 
+`ClearRows` proves Theorem 8.2, with tangents in place of Jensen's inequality. `Tangent` has the two inequalities for real numbers. `Bound` uses the averages of `FreeSets`, also for the case of equality.
+
 ## Checking it
 
     lake exe cache get
@@ -108,7 +115,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the six theorems in `CheckFreeSets` and `CheckPrivateColours`, which came later. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the ten theorems in `CheckFreeSets`, `CheckPrivateColours`, `CheckFewHeavy` and `CheckClearRows`, which came later. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 
