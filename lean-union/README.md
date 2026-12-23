@@ -70,7 +70,7 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 ## Not proved here
 
 - Three rows are in `lean-three-rows`, except for the form with classes. The cases *n* = 3 and *n* = 4 of Theorem 3.5 for sets of all *n* rows are Theorem 1.2.
-- The case of equality in Theorem 8.1 has a written proof in the paper.
+-
 - The example with 59,960 rows in Section 2 is checked by the program [`route_example.py`](../computations/union/route_example.py).
 
 The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….lean`. The counterparts of the first two are `exists_stuck` in `ShortRows/Search.lean` and `Joint.coverage` in `ShortRows/Union.lean`. In place of Lemma 5.1, `sum_prob_certified_le` in `ShortRows/Certificate.lean` has a slightly larger bound, with up to (4e²)<sup>*n*</sup> instead of (4e)<sup>*n*</sup>. The constants in Theorems 5.2 to 5.4 are still those of the paper.
