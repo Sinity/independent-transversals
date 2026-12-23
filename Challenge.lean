@@ -419,12 +419,15 @@ end DenseLinks
 
 namespace OneFreeRow
 
+section
 variable {X : Type*}
 
 /-- `𝒮'` arises from `𝒮` by contracting a complete link between two of its sets. -/
 def Contracts (E : X → X → Prop) (d : ℕ) (𝒮 𝒮' : Set (Set X)) : Prop :=
   ∃ A ∈ 𝒮, ∃ B ∈ 𝒮, A ≠ B ∧ ∃ L ⊆ A, ∃ L' ⊆ B, L.ncard = d ∧ L'.ncard = d ∧
     (∀ x ∈ L, ∀ y ∈ L', E x y) ∧ 𝒮' = insert ((A \ L) ∪ (B \ L')) (𝒮 \ {A, B})
+
+end
 
 /-- The graph of the current rows. Two rows are joined if there is an edge between them. -/
 def rowGraph {X : Type*} (E : X → X → Prop) (𝒮 : Set (Set X)) : SimpleGraph 𝒮 :=
