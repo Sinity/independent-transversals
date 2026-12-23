@@ -8,7 +8,7 @@ Certificates for Theorem 1.2 of the paper *Counting independent transversals: ma
 
 Each term is a list `[rows, adjacent pairs, slack labels, numerator]`. The coefficient is the numerator divided by `denominator`. Labels are numbered from 0 in the order of `rows`. All pairs in different rows that are not listed are not adjacent. Each entry of "slack labels" is a factor 1/2 - m(N(x)).
 
-`compact_7_equality.json` is a shorter certificate for seven rows, and the note uses it (end of Section 7). It gives the bound and the case of equality. It contains the 652 terms with slack labels and 6,978 multipliers for row equations, `[rows, adjacent pairs, row j, multiplier]`. The coefficients of the other terms are computed from these. `full_7.json` is the older, longer certificate for seven rows. It is kept because Table 9.1 of the main paper describes it.
+`compact_7_equality.json` is a shorter certificate for seven rows, and the note uses it (end of Section 7). It gives the bound and the case of equality. It contains the 652 terms with slack labels and 6,978 multipliers for row equations, `[rows, adjacent pairs, row j, multiplier]`. The coefficients of the other terms are computed from these. `full_7.json` is the older, longer certificate for seven rows. It is kept because Table 4 of the note describes it.
 
 `linear_4.json` to `linear_6.json` are smaller certificates for the bound alone, with 13, 51 and 310 terms. The Lean proof in [`lean-few-rows`](../../lean-few-rows/) uses similar certificates, which are in that folder. Pairs in different rows that are listed neither under `conflict` nor under `free_of_conflict` are left open.
 

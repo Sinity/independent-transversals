@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 10}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 11}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -242,7 +242,7 @@ Every result in Table~1.1, and also Theorem~E.1, is proved in Lean: the Lean ker
 \toprule
 \textsf{\textbf{Statement}} & \textsf{\textbf{Where}} & \textsf{\textbf{Status}}\\
 \midrule
-$\IT(G)\ge2^{n+1}$ for $d=2$ and all $n$; for $n\ge3$ equality only for the ring & paper \cite{DT} & \SL\\
+$\IT(G)\ge2^{n+1}$ for $d=2$ and all $n$; for $n\ge3$ equality only for the ring & paper \cite{SR} & \SL\\
 \midrule
 $\IT(G)\ge(d/20)^n$ for all graphs, also in every component of the reconfiguration graph & Thms.~3.1, 3.2 & \SL\\
 every label lies in at least $(d/14000)^{n-1}$ of them; a version for shorter rows & Thm.~3.3 & \SL\\
@@ -1171,7 +1171,7 @@ Theorem~5.1 does not apply, because the groups of dense links do not form a fore
 The case in which the other rows form a forest was also treated by science-prince \cite{SPc}. They prove it when the forest has at least two components or a row with at least three neighbours in the forest. Their argument counts leaves and is shorter than ours. What remains is mainly one row together with a single path. The same note contains the case of a graph of rows with one cycle. For patterns without
 an arbitrary row, science-prince's theorem on cactus graphs \cite{SPa} contains all forests.
 
-In the companion paper \cite[Theorem~5.1]{R} one row is arbitrary and the others may form cycles of any length, but every label in them has neighbours in at most one other row.
+In the companion paper \cite[Theorem~A.1]{CR} one row is arbitrary and the others may form cycles of any length, but every label in them has neighbours in at most one other row.
 
 Theorem~\FR.2 and Theorem~5.1 on dense links do not contain each other: here links must be complete to be contracted, and there no row is arbitrary. Theorem~\FR.6 contains Theorem~\FR.2, and allows all dense links of Theorem~5.1, but some of them only with a condition on the removed row.
 We found no earlier version of Theorem~\FR.2 for components with a triangle, or of Theorem~\FR.4. Contracting a complete link is known. Buys, Kang and Ozeki \cite[Section~2.1]{BKO} use a more general step for reconfiguration, with the same way to complete a transversal, and Haxell and Wdowinski \cite[proof of Theorem~19]{HWc} use it for existence. In a search on 23~December 2026 we found no earlier step that merges two rows along a link that is not complete and keeps a lower bound for the number of transversals. Before, on 22~December, we searched the web and the public notes of science-prince, and read the statement of the
@@ -1560,14 +1560,14 @@ Let now all rows have $2d$ labels and all degrees be at most $d$. Then a row may
 
 \stitle{9}{At most seven rows}
 
-For at most five rows the conjecture was known: \cite{CHKW} for $n\le3$ and BeiningWu \cite{BW} for $n=4$ and $n=5$. science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and showed for $n=4$ and $n=5$ that only the ring attains the bound. The cases $n=6$ and $n=7$ are ours; we know of no earlier proof (search of 23~December 2026). We have published them with a separate note \cite{SR}, which prints BeiningWu's proofs for $n=4$ and $n=5$; the first needs no computer. We prove the cases $n=4,5,6,7$ here by one method, without using the earlier proofs.
+For at most five rows the conjecture was known: \cite{CHKW} for $n\le3$ and BeiningWu \cite{BW} for $n=4$ and $n=5$. science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and showed for $n=4$ and $n=5$ that only the ring attains the bound. The cases $n=6$ and $n=7$ are ours; we know of no earlier proof (search of 23~December 2026). Their proof is in the companion paper \cite{SR}, which also prints BeiningWu's proofs for $n=4$ and $n=5$; the first needs no computer. We state the result here and describe the method, which treats $n=4,5,6,7$ alike and does not use the earlier proofs.
 
 \stmt{THEOREM 9.1}
 Let $n\in\{4,5,6,7\}$ and $d\ge1$. A graph of maximum degree at most $d$ with $n$ rows of $2d$ labels has at least $2d^n$ independent transversals, and up to relabelling only the ring attains this.
 
 More generally, give the labels positive weights with sum $1$ in every row, such that the neighbours of every label have total weight at most~$\frac12$. Choose one label from every row, independently and with these probabilities. Then with probability at least $2/2^n$ no two chosen labels are adjacent. Equality holds only for the ring with weights, in which each half of a row has weight $\frac12$.\upr
 
-\lead{Status.} The theorem is verified in Lean, in both forms and with the case of equality; Appendix~D has the names. Independently of Lean, two separate programs check the certificates described here.
+\lead{Status.} The theorem is verified in Lean, in both forms and with the case of equality; Appendix~D has the names. Independently of Lean, two separate programs check the certificates (Appendix~C).
 
 Let $p$ be this probability, write $m(A)$ for the weight of a set $A$ of labels, and let $s(x)=\frac12-m(N(x))$. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part contains the first. For two rows the bound is one line: if $x$ is a random label of the first row, then $p-\frac12=\mathbf E\,s(x)$. For $n=4,\dots,7$ we also write $p-2/2^n$ as a sum of terms that are clearly not negative. There are many terms, and a computer found them.
 
@@ -1577,34 +1577,11 @@ p-\frac2{2^n}=\sum_ja_j\,\mathbf P(H_j)+\sum_jb_j\,\mathbf E\bigl[\mathbf 1_{H'_
 \end{equation}
 Here $H_j$, $H'_j$ and $H''_j$ are patterns of $n$, $n-1$ and $n-2$ labels; $x_j$ is a label of $H'_j$; $y_j$ and $z_j$ are labels of $H''_j$, possibly the same one; and all coefficients $a_j,b_j,c_j$ are positive rational numbers.
 
-By hypothesis $s(x)\ge0$ for every label $x$. So every term is at least~$0$, and $p\ge2/2^n$.
+By hypothesis $s(x)\ge0$ for every label $x$. So every term is at least~$0$, and $p\ge2/2^n$. After multiplying out, both sides of (9.1) are combinations of densities of finitely many small graphs, so the identity is a finite comparison of fractions. Identities of this kind are the method of Razborov's flag algebras \cite{Ra}. For $n\le6$ the kernel of Lean makes this comparison itself, with certificates that have fewer terms. For seven rows it checks a shorter certificate, with $652$ terms and $6{,}978$ linear equations between the densities.
 
-\begin{center}\small\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}ccccccc@{}}
-\toprule
-\textsf{\textbf{Rows}} & \textsf{\textbf{Terms $H_j$}} & \textsf{\textbf{Terms $H'_j$}} & \textsf{\textbf{Terms $H''_j$}} & \textsf{\textbf{Coefficients compared}} & \textsf{\textbf{File}} & \textsf{\textbf{Terms in Lean}}\\
-\midrule
-4 & 19 & 13 & 8 & 23 & 2 kB & 16\\
-5 & 167 & 65 & 22 & 139 & 14 kB & 56\\
-6 & 2,071 & 421 & 59 & 1,640 & 196 kB & 306\\
-7 & 41,576 & 601 & 51 & 34,816 & 0.5 MB & 652\\
-\bottomrule
-\end{tabular}
-\end{center}
-\tabcap{9.1}{The size of the identity (9.1). For four to six rows Lean checks other certificates with fewer terms, because their patterns may leave pairs of labels open, adjacent or not. For seven rows the file contains only the $652$ terms with a factor $s$, and Lean uses the same file; the terms $H_j$ follow from them.}
+If $p=2/2^n$, then all terms of (9.1) vanish. Among them are enough patterns to force every row into two halves, each completely joined to a half of another row, and then the graph is a ring.
 
-\lead{How (9.1) is checked.} A factor $s(x)$ is $\frac12$ minus the sum, over the other rows, of the probability that a further random label of this row is adjacent to $x$. So every term involves at most $n$ labels. Write it as a combination of products of adjacency indicators; an absent adjacency gives a factor $1-\mathbf 1$. After averaging over the orders of the rows, the mean of such a product depends only on the graph formed by its adjacencies, up to renaming labels and rows. Labels without an adjacency can be left out, since the weights in a row have sum~$1$. So (9.1) holds for all graphs if both sides have the same coefficient at each of these graphs, and this is a finite comparison of fractions.
-Two programs, written separately, make it with the published files: one modulo nine primes whose product is far larger than any numerator that can occur, the other in exact integers. Further programs evaluate both sides from the definitions on random graphs with weights (Appendix~C).
-
-\lead{The check in Lean.} For $n\le6$ the kernel of Lean makes the same comparison itself, in integers. It multiplies out the terms, sorts the products by their graphs and compares the sums; for six rows these are $47{,}828$ products and $313$ graphs. No factor has an unknown sign, so no sums of squares and no large matrices occur. The programs that found the certificates play no role in the proof. For the case of equality Lean needs only three terms of each certificate, and for six rows a fourth. They show that the neighbours of every label have weight exactly $\frac12$, that no label has neighbours in two other rows, that the labels linked between two rows are completely joined, and, for six rows, that no three rows are linked in a triangle. The note \cite{SR} describes the check of the bound in detail. 
-
-\lead{Seven rows.} Multiplying out would give more than $100$ million products. Instead let $x_H$ be the probability that $7$ random labels form exactly the pattern $H$, averaged over the orders of the rows. A pattern $H'$ of $6$ labels can be extended by a label in any row~$j$, and for every $j$ the sum of $x_H$ over these extensions is $\mathbf P(H')$. So the sums for two rows agree; this is a linear equation between the numbers $x_H$, a \emph{row equation}. In the same way the means of the terms with a factor $s$ are combinations of the numbers $x_H$. The file contains the $652$ terms and multipliers for $6{,}978$ row equations. If we subtract all of them from $p-\frac2{2^7}$, a combination of the $41{,}794$ numbers $x_H$ remains, and none of its coefficients is negative: $218$ are $0$, and the others are the $a_j$ in (9.1). The kernel of Lean makes this calculation in integers; two programs make it separately. For the case of equality Lean uses one term and five patterns with positive coefficients.
-
-\lead{Equality.} Let $p=2/2^n$. Then all terms of (9.1) vanish. We use two facts about the files, each checked by two programs: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row. By the second fact $\mathbf E\,s(x)=0$ for a random label $x$ of any row, so $m(N(x))=\frac12$ for all labels. By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels.
-
-In the ring no label has neighbours in two different rows. So this holds in $G$: a label $x$ with neighbours $y,z$ in two rows would give a pattern of three labels that the ring does not contain. Let $x,x'$ be labels of row $i$ with neighbours $y,y'$ in the same row~$j$, $x\sim y$ and $x'\sim y'$. In the ring this forces $x\sim y'$, so it does in $G$. Hence the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$, and both sets have weight $\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows there is no conflict only if all chosen labels lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $C$ rings $p=2^C/2^n$. Hence $C=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
-
-\lead{Remarks.} The coefficients were found by linear programming, rounded, and corrected to an exact solution. Identities between densities of small patterns are the method of Razborov's flag algebras \cite{Ra}, usually with sums of squares. Here the number of rows is fixed, (9.1) is exact for every graph, and linear programming is enough. The products $s(y)s(z)$ are needed: without them the same linear programme for $n=4$ gives only about $\frac1{13}$ in place of $\frac18$ (in floating point). We do not know whether patterns of $n$ labels suffice for every~$n$.
+The paper \cite{SR} has the details: the size of the identities, the two ways to check them, the Lean proof, and the case of equality (Sections~7 to~9 there).\pmark
 
 Version~3 of this paper proved the case $n=6$ with inequalities between counts of small subgraphs and a much longer computation. With semidefinite programming and other terms the method also gives bounds for four and five rows in which the hypothesis on single labels is replaced by one on the union of the neighbourhoods of two adjacent labels \cite{UC}.
 
@@ -1663,8 +1640,58 @@ component have at least $d^n$ members? This would improve Theorem~3.2 to the bes
 
 It is false for an arbitrary row. Let $d=3$, let row $i\in\mathbb Z/6$ consist of sets $X_i,Y_i,Y_i'$ of $3,2,1$ labels, and let a seventh row have the labels $r_0,\dots,r_5$. Join $X_i$ completely to $r_i$ and to $Y_{i+1}$. If the seventh row is deleted, then $C(G)<d\,C(G')$ for every choice of the new conflicts; each of the other six rows can be deleted. This was found and proved by computer, with exact certificates for all $392$ cases (Appendix~C). It is no counterexample to the conjecture, since $\IT(G)=33{,}696$ and $2d^n=4374$. If one only asks that all degrees in $G'$ are at most $d$, then the seventh row can be deleted too.
 
-\lead{Weighted switches.} Cameron-Lyons \cite{CL} reduced the full conjecture, in Lean, to an inequality between weighted counts of switches; science-prince \cite{SPd} calls it H2. It is a polynomial inequality in a variable $t\in(0,1)$, and it is open. Cameron-Lyons also observed that it cannot be proved one power of $t$ at a time: it fails so for two disjoint rings with three rows each and $d=1$. For every $d\ge1$ the difference of the two sides is there $72d^7(t^2-t^4)$. Version~3 of this paper
-reported that H2 held separately for every power in tests on random graphs with $d\ge2$. Those tests missed this example.
+\lead{Weighted switches.} Cameron-Lyons \cite{CL} reduced the full conjecture, in Lean, to an inequality between weighted counts of switches; science-prince \cite{SPd} calls it H2. It is a polynomial inequality in a variable $t\in(0,1)$. It is false in general, and so is the weaker inequality through which the reduction uses it. Both statements are proved in Lean (\lean{NotH2.not_H2}, \lean{NotH2.not_secondCondition}, in the repository \href{https://github.com/Sinity/weighted-switches}{weighted-switches}). The conjecture itself is not affected.
+
+For small $t$ only the coefficients of $t^2$ matter. Let $N_0$ and $N_1$ be the numbers of choices with no conflict and with exactly one. The weaker inequality then requires
+\begin{equation}\tag{11.1}
+2N_1\le n(n-1)N_0 .
+\end{equation}
+H2 requires $2dN_1\le(n-1)S$, where $S$ counts the triples of an independent transversal, a row, and a label of that row with exactly one neighbour in the transversal. Since $S\le nd\,N_0$, this implies (11.1).
+
+\emph{A graph that violates (11.1).} Let $d=16$. Take a chain of $2001$ rows, each split into a front half and a back half of $16$ labels, and join the back half of every row completely to the front half of the next. The front half of the first row and the back half of the last row are still free. At each of these two halves hang $16$ further rows, the \emph{hubs}. One label of a hub, its \emph{root}, is joined to the whole free half. The other $15$ labels of its front half are joined to the front half of the first row of a side chain of $30$ rows, and its back half in the same way to a second side chain (Figure~11.1). All degrees are at most~$16$, and $n=2001+2\cdot16\cdot61=3953$.
+
+\fig{11.1}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\sffamily\footnotesize}]
+\newcommand{\rowbox}[2]{\fill[jade!35] (#1,#2) rectangle ++(4.4,5);\fill[clay!35] (#1+4.6,#2) rectangle ++(4.4,5);}
+\newcommand{\sidechain}[3]{\foreach \k in {0,1,2} {\fill[jade!35] (#1+#3*6.4*\k-1.9,#2) rectangle ++(1.8,2.6);\fill[clay!35] (#1+#3*6.4*\k+.1,#2) rectangle ++(1.8,2.6);}
+  \foreach \k in {0,1} \draw[ink,line width=.6pt] (#1+#3*6.4*\k+#3*1.9,#2+1.3)--++(#3*2.6,0);
+  \node[text=muted] at (#1+#3*17.3,#2+1.2) {$\cdots$};}
+\foreach \x in {50,63,85,98} {\rowbox{\x}{0}}
+\draw[ink,line width=.9pt] (59,2.5)--(63,2.5) (72,2.5)--(75,2.5) (82,2.5)--(85,2.5) (94,2.5)--(98,2.5);
+\node[text=muted] at (78.5,2.4) {$\cdots$};
+\node[text=muted] at (78.5,-4) {main chain, $2001$ rows};
+\foreach \y in {14,-14} {
+  \draw[ink,line width=.9pt] (50,2.5)--(41,\y+2.5) (107,2.5)--(116,\y+2.5);
+  \fill[ink] (39,\y+1.6) rectangle ++(2,1.8) (116,\y+1.6) rectangle ++(2,1.8);
+  \fill[jade!35] (34.4,\y+2.6) rectangle ++(4.4,2.4) (118.2,\y+2.6) rectangle ++(4.4,2.4);
+  \fill[clay!35] (34.4,\y) rectangle ++(4.4,2.4) (118.2,\y) rectangle ++(4.4,2.4);
+  \draw[ink,line width=.6pt] (34.4,\y+3.8)--(30.3,\y+5.7) (34.4,\y+1.2)--(30.3,\y-.7) (122.6,\y+3.8)--(126.7,\y+5.7) (122.6,\y+1.2)--(126.7,\y-.7);
+  \sidechain{28.4}{\y+4.4}{-1}\sidechain{28.4}{\y-2}{-1}\sidechain{128.6}{\y+4.4}{1}\sidechain{128.6}{\y-2}{1}}
+\node at (36.5,2.9) {$\vdots$}; \node at (120.5,2.9) {$\vdots$};
+\node[text=muted] at (22,2.4) {$16$ hubs}; \node[text=muted] at (135,2.4) {$16$ hubs};
+\begin{scope}[yshift=-33mm]
+\foreach \k in {0,...,7} {\rowbox{42+11.2*\k}{0}\rowbox{42+11.2*\k}{-11}}
+\foreach \k in {0,...,6} {\draw[ink,line width=.6pt] (42+11.2*\k+9,2.5)--++(2.2,0) (42+11.2*\k+9,-8.5)--++(2.2,0);}
+\foreach \k in {0,1,2} {\fill[ink] (42+11.2*\k+2.2,2.5) circle(.9) (42+11.2*\k+6.8,-8.5) circle(.9);}
+\foreach \k in {3,...,7} {\fill[ink] (42+11.2*\k+6.8,2.5) circle(.9) (42+11.2*\k+2.2,-8.5) circle(.9);}
+\draw[lacquer,line width=1.2pt] (42+22.4+6.8,-8.5)--(42+33.6+2.2,-8.5);
+\draw[lacquer,line width=.9pt] (44.2,2.5) circle(1.7) (42+78.4+6.8,2.5) circle(1.7);
+\node[anchor=east] at (39,2.5) {no conflict};\node[anchor=east] at (39,-8.5) {one conflict};
+\end{scope}
+\end{tikzpicture}}{Top: the graph. Every row is split into a front half (green) and a back half (brown); a line joins two sets completely. The black label of a hub is its root. Two of the $16$ hubs at each end are drawn. Below: choices in the main chain, shortened to eight rows. A dot marks the half that contains the chosen label. Without a conflict there is a chosen label in a free half (circled), here at both ends. With one conflict both free halves can be avoided.}
+
+\emph{Why hubs matter.} Let $C$ be the number of choices without conflict in a side chain, and $D$ the number of those that avoid the front half of its first row. Without conflict, a back half is never followed by a front half. So such a choice takes front halves up to some row and back halves after it. There are $31$ places for the change, and $D$ belongs to one of them, so $C=31D$.
+If the root of a hub is chosen, both side chains are free; if one of the $31$ other labels is chosen, one of them must avoid its first front half. So a hub with its side chains has $h=C^2+31\,CD=2C^2$ choices without conflict. If a chosen label in the main chain blocks the root, only half of them, $C^2$, are left. The $16$ hubs at one end together cost a factor~$2^{16}$.
+
+\emph{Counting.} Write $X=h^{16}$. In the main chain, too, a choice without conflict takes front halves up to some row and back halves after it. If all are front halves, the hubs at one end are blocked, and likewise if all are back halves. In the $2000$ other cases the hubs at both ends are blocked. With one conflict in the main chain it can be the other way round, back halves first and then front halves, in $2000$ ways, and then no hub is blocked. So
+\[
+N_0=16^{2001}X^2\Bigl(\frac2{2^{16}}+\frac{2000}{2^{32}}\Bigr),\qquad N_1\ge16^{2001}X^2\cdot2000 .
+\]
+Hence $N_1/N_0>6\cdot10^7$, but $\frac12n(n-1)<8\cdot10^6$. This contradicts (11.1).
+
+\emph{Smaller examples.} We found them by computation, with graphs of the same shape (\lean{computations/weighted-switches}). A tree of $n=975$ rows with $d=5$ violates H2: the left side of $2dN_1\le(n-1)S$ is $1.0023$ times the right side. It satisfies (11.1). A similar tree with $n=991$ and $d=5$ violates (11.1) too, by a factor $1.0118$. In all three graphs $N_0$ is at least $2d^n$, and some labels have fewer than $d$ neighbours. Whether H2 holds when every label has exactly $d$ neighbours is open.
+
+Cameron-Lyons also observed that it cannot be proved one power of $t$ at a time: it fails so for two disjoint rings with three rows each and $d=1$. For every $d\ge1$ the difference of the two sides is there $72d^7(t^2-t^4)$. Version~3 of this paper
+reported that H2 held separately for every power in tests on random graphs with $d\ge2$. Those tests missed these examples.
 
 \stitle{12}{Earlier work}
 
@@ -1676,14 +1703,14 @@ existence results for related structures but no exponential counts.
 
 BeiningWu \cite{BW} proved the conjectured bound for all $n$ if every label has neighbours in at most one other row. science-prince \cite{SPa,SPb,SPc} proved it for several patterns, among them cactus graphs of rows, one row together with most forests, pairs of rows with many conflicts, and small conflict components. Sections~4 to~8 compare these results with ours.
 
-Two companion papers choose the labels at random and count the rows whose label has no chosen neighbour. In \cite{R} we conjecture that the expected number of sets of $m$ such rows is at least $\binom nm/2^m$ for $1\le m\le n-1$. For $m=n-1$ this is the conjecture here, for labels with weights. It is proved there in several cases, among them graphs close to the ring. In \cite{CR} it is proved for $n\ge6000m$, and for $m=4$.
+A companion paper \cite{CR} chooses the labels at random and counts the rows whose label has no chosen neighbour. We conjecture there that the expected number of sets of $m$ such rows is at least $\binom nm/2^m$ for $1\le m\le n-1$. For $m=n-1$ this is the conjecture here, for labels with weights. The paper proves it for $n\ge3000m$, for $m\le4$, and in several other cases, among them graphs close to the ring.
 
 The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 10}
+\subsection*{Changes in version 11}
 
-Theorem~6.6 is now proved in Lean, so all results in Table~1.1 are. The condition on the arbitrary row is stated after the merges, which is slightly weaker than before. In the abstract of versions~4 to~9 a condition was missing: if the conflicts lie in $n$ pieces of $2d$ labels, each piece must be contained in a $d$-regular graph or satisfy one of two other conditions. Theorem~4.1 and its Lean proof have always had these conditions. The written proof for $d/10$ (Section~3) is now in the repository. The repository lists the changes in earlier versions.
+Section~11: the inequality H2 is false in general, with a proof. Earlier versions called it open. Section~9 is shorter, since \cite{SR} has the details; the theorem has not changed. The repository lists the changes in earlier versions.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -2035,6 +2062,7 @@ the same & \lean{few-rows/check_full.py} & both sides of (9.1) on random graphs;
 Theorem 9.1, equality & \lean{few-rows/equality.py} & all signs, and the two facts used for equality\\
 Theorem 9.1, seven rows & \lean{few-rows/check_compact.py} & the calculation for seven rows, from \lean{compact_7_equality.json}; it also writes out (9.1) in full, and then the programs above apply to it\\
 the same & \lean{few-rows/second_}\newline\lean{check_compact.py} & the same; an independent program\\
+Section 11, weighted switches & \lean{weighted-switches/check.py} & $N_0$, $N_1$ and $S$ for the graphs with $975$ and $991$ rows\\
 Section 11, deleting a row & \lean{deleting-a-row/graphb.py} & exact certificates for $392$ classes of graphs $G'$\\
 \bottomrule
 \end{tabular}
@@ -2081,7 +2109,7 @@ New in version~5 are the following theorems, again with the same three axioms. T
 \lean{four_weighted_rows}, \lean{four_weighted_rows_eq_iff}; also \lean{five}, \lean{six} & the same, weights\\
 \end{leantable}
 
-The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The README of the repository says which outside checkers have been run. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
+The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{SR}. The README of the repository says which outside checkers have been run. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
 
 \textbf{Added in versions~6 and~7.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
 
@@ -2203,8 +2231,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{CN}{P.~Csikv\'ari and Z.~L.~Nagy, \emph{The density Tur\'an problem}, \href{https://arxiv.org/abs/1407.7873}{arXiv:1407.7873}; Combin.\ Probab.\ Comput. \textbf{21} (2012), 531--553.}
 \bibentry{Cs}{P.~Csikv\'ari, \emph{Matchings in vertex-transitive bipartite graphs}, \href{https://arxiv.org/abs/1407.5409}{arXiv:1407.5409}, 2014.}
 \bibentry{CSV}{R.~Cominetti, J.~A.~Soto and J.~Vaisman, \emph{On the rate of convergence of Krasnosel'ski\u{\i}--Mann iterations and their connection with sums of Bernoullis}, \href{https://arxiv.org/abs/1206.4195}{arXiv:1206.4195}; Israel J.\ Math.\ \textbf{199} (2014), 757--772.}
-\bibentry{CR}{Sinity, \emph{Clear sets of rows: a counting inequality for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/sets-of-rows.pdf}{paper and code}.}
-\bibentry{DT}{Sinity, \emph{Independent transversals at maximum degree two}, companion paper, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-transversals.pdf}{paper and code}.}
+\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}.}
 \bibentry{FS}{H.~Fleischner and M.~Stiebitz, \href{https://doi.org/10.1016/0012-365X(92)90588-7}{\emph{A solution to a colouring problem of P.~Erd\H{o}s}}, Discrete Math. \textbf{101} (1992), 39--48.}
 \bibentry{GH}{A.~Graf and P.~Haxell, \emph{Finding independent transversals efficiently}, \href{https://arxiv.org/abs/1811.02687}{arXiv:1811.02687}, 2020.}
 \bibentry{Go}{C.~D.~Godsil, \href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v2i1r8}{\emph{Algebraic matching theory}}, Electronic Journal of Combinatorics \textbf{2} (1995), R8.}
@@ -2222,7 +2249,6 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, problem statement and Lean formalization, 2026.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
 \bibentry{OAI}{OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Integral-and-fractional-expectation-thresholds-are-equivalent-September-23-2026}{\emph{Integral and fractional expectation thresholds are equivalent}}, preprint, 2026, §1.2.}
-\bibentry{R}{Sinity, \emph{Rows without conflicts: partial results on counting independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/rows-without-conflicts.pdf}{paper and code}.}
 \bibentry{Ra}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}
 \bibentry{Sch}{A.~Schrijver, \href{https://doi.org/10.1006/jctb.1997.1798}{\emph{Counting 1-factors in regular bipartite graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{72} (1998), 122--135. Cited after \cite{Gu}.}
 \bibentry{SPa}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{pull request \#275} (merged; \lean{PROGRESS.md}, \lean{DENSE_CLUSTER.md} and \lean{all-cactus}), 2026.}
@@ -2230,7 +2256,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open; \lean{apex-forest-bound} and \lean{seven-rank-cycle-disconnected}), 2026.}
 \bibentry{SPd}{science-prince, open-math-agents, \href{https://github.com/lefttosolve2/open-math-agents/pull/330665}{pull request \#330665} (merged; conditional Lean proof with hypotheses H1 and H2), 2026.}
 \bibentry{SPe}{science-prince, ai-math-research-2026, folder \href{https://github.com/science-prince/ai-math-research-2026/tree/main/research/independent-transversals}{\lean{research/independent-transversals}} (notes of 21~December, named in the text without the date), 2026.}
-\bibentry{SR}{Sinity, \emph{Counting independent transversals of up to seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/up-to-seven-rows.pdf}{note and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
 \bibentry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{\emph{Number of independent transversals in multipartite graphs}}, Forum Math.\ Sigma \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
 \bibentry{TZb}{Y.~Tang and Y.~Zhao, \emph{Factors of independent transversals in locally sparse multipartite graphs}, \href{https://arxiv.org/abs/2612.33973}{arXiv:2612.33973}, 2026.}
 \bibentry{UC}{Sinity, \emph{Independent transversals under a union condition}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/union-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06339}{Hexagon 2612.06339}.}

@@ -91,7 +91,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.05701"
-    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 10."
+    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 11."
   - title: "Counting independent transversals: maximum degree two, or at most seven rows"
     authors: ["Sinity"]
     type: paper
