@@ -37,4 +37,4 @@ The bounds for sets of three clear rows for *n* ≥ 4 are in [`lean-free-rows`](
 
 The build ends with the axiom report. All theorems use only `propext`, `Classical.choice` and `Quot.sound`. [`ClearSetsChallenge.lean`](ClearSetsChallenge.lean) has the same definitions and the statements with `sorry`, as the input for Comparator.
 
-The proofs are checked by Lean's own kernel. Comparator and the independent checkers NanoDa and con-ron have not been run yet. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all four theorems listed in [`comparator.json`](comparator.json), with everything they depend on, and so did Comparator with Lean's own kernel. The proofs were written by AI agents, and no person has reviewed them.
