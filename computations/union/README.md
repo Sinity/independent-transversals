@@ -18,13 +18,14 @@ Version 4 of the paper used two other certificates, with 86 and 847 terms for th
 
 ## Checks
 
-These commands check Theorem 3.2 and the examples of Proposition 3.4, which is also proved in Lean. They use exact arithmetic and need only the standard library of Python 3. Run them in this folder.
+These commands check Theorem 3.2 and the examples of Proposition 3.4, which are also proved in Lean, and an example in Section 2. They need only the standard library of Python 3 and use exact arithmetic; only `route_example.py` also evaluates logarithms, with 60 digits. Run them in this folder.
 
 | Command | What it checks | The output must contain | Time |
 |---|---|---|---|
 | `python3 four_rows_short_check.py four_rows_short_certificate.json` | four rows: the matrices are positive definite, all signs, and all 116 coefficients agree; for equality, that the square of *D*(*x*) can be taken out | `that differ 0` and `PROVED` | 1 s |
 | `python3 five_rows_short_check.py five_rows_short_certificate.json` | the same for five rows, with 1,518 coefficients and the square of *D*(*x*) + *D*(*x′*) | `that differ 0` and `PROVED` | 5 s |
 | `python3 proposition_3_4.py` | Proposition 3.4: the analogue of (3.2) is false for *n* = 10 to 16 | `all inequalities are false` | 1 s |
+| `python3 route_example.py` | the example with 59,960 rows in Section 2, for which inequality (2.1) is false; this is not in Lean | `OK: p < 0.201` | 1 s |
 
 ## Who checked what
 
@@ -34,6 +35,7 @@ All agents are AI systems. No person has checked these files.
 - Another agent found the certificate for five rows and proved both cases in Lean. The further agent confirmed this certificate too, with an exact program of its own, which is not included here.
 - The agent who wrote the paper wrote `five_rows_short_check.py`. It follows `four_rows_short_check.py` and shares no code with the Lean project or its script.
 - The agent who proved Proposition 3.4 in Lean found the present examples; the one for 11 rows is from version 5 of the paper. The agent who wrote the paper wrote `proposition_3_4.py`.
+- One agent found the example with 59,960 rows, and another confirmed it with a program of its own, which is not included here. The agent who wrote the paper wrote `route_example.py`, with the weights of the first.
 
 ## Tests of the written proofs
 
@@ -43,6 +45,7 @@ The programs in `tests` are not part of any proof. They run the steps of the wri
 |---|---|---|---|---|
 | `python3 theorem_2_1.py` | Theorem 2.1 and the capacity step in its proof | exact | `no violation` | 1 s |
 | `python3 three_rows.py 1` | Section 3.1 | exact | `all assertions hold` | 40 s |
+| `python3 theorem_3_5.py` | Theorem 3.5, all identities and bounds in the proof | exact | `no violation` | 45 s |
 | `python3 search_stop.py 1` | Section 4, the search | exact | `no violation` | 50 s |
 | `python3 search_stop_fixed_labels.py 1 30` | Section 4, the search as it is used in Section 5 | exact | `all assertions held` | 30 s |
 | `python3 section_6.py` | Theorems 6.1 and 6.2(b) | exact | `no violation` | 65 s |

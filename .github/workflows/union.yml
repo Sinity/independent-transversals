@@ -36,11 +36,16 @@ jobs:
         run: |
           python3 proposition_3_4.py | tee out.txt
           grep -q "all inequalities are false" out.txt
+      - name: The example with 59,960 rows
+        run: |
+          python3 route_example.py | tee out.txt
+          grep -q "^OK: p < 0.201" out.txt
       - name: Tests of the written proofs
         working-directory: computations/union/tests
         run: |
           python3 theorem_2_1.py | tee out.txt; grep -q "no violation" out.txt
           python3 three_rows.py 1 | tee out.txt; grep -q "all assertions hold" out.txt
+          python3 theorem_3_5.py | tee out.txt; grep -q "no violation" out.txt
           python3 search_stop.py 1 | tee out.txt; grep -q "no violation" out.txt
           python3 search_stop_fixed_labels.py 1 20 | tee out.txt; grep -q "all assertions held" out.txt
           python3 section_6.py | tee out.txt; grep -q "no violation" out.txt

@@ -27,6 +27,9 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | Lemma 3.3 | [`CheckUnionWeight`](CheckUnionWeight.lean) | `union_weight` | Let *n* ≥ 1, and let a certificate of the form (3.3) hold for all weights and all conflicts on *n* rows. Then the coefficients of its union terms, each times the density of its pattern in *n* disjoint cliques, have the sum *n*(*h*<sub>*n*</sub> − 1) *n*!/*n*<sup>*n*</sup>. The coefficients may have any sign. |
 | Proposition 3.4 | [`CheckOneTerm`](CheckOneTerm.lean) | `one_term_fails` | Let *n* ≥ 10. For some weights and conflicts on *n* rows, inequality (3.2) is false with ε = 0 and κ = *n*³(*h*<sub>*n*</sub> − 1) *n*!/*n*<sup>*n*</sup>, where *h*<sub>*n*</sub> is the harmonic number. |
 | | | `one_term_fails_all` | For *n* ≥ 13 and every κ ≥ 0 there are such weights and conflicts. |
+| Theorem 3.5, four rows | [`CheckFreeSets`](CheckFreeSets.lean) | `free_four_le` | Let the union condition hold for weights on *n* ≥ 5 rows. For independent choices the mean number of sets of four rows without a conflict is at least C(*n*, 4)(1 − 1/*n*)(1 − 2/*n*)(1 − 3/*n*). |
+| the case of equality | | `free_four_eq_iff` | Equality holds if and only if every label of positive weight has conflicts of weight 1/*n* in each other row, and conflict is transitive between labels of positive weight in different rows. |
+| Theorem 3.5, three rows | | `free_three_le`, `free_three_eq_iff` | The same for sets of three rows and *n* ≥ 4, with C(*n*, 3)(1 − 1/*n*)(1 − 2/*n*). |
 | Theorem 2.1 | [`CheckPieces`](CheckPieces.lean) | `factorial_div_pow_le_sum_no_conflict` | If conflicts occur only inside pieces of weight at most 1, independent choices have no conflict with probability at least *n*!/*n*<sup>*n*</sup>. |
 | the same, counted | | `pow_mul_factorial_div_pow_le_card` | At least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals for pieces of at most *r* labels. |
 | the case of *n* pieces | | `factorial_div_pow_le_permanent` | Van der Waerden's bound for permanents. `factorial_div_pow_mul_prod_le_permanent` and `factorial_div_pow_mul_prod_le_sum_injective` are forms with weights. |
@@ -60,7 +63,9 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 
 ## Not proved here
 
-- Three rows are in `lean-three-rows`, except for the form with classes.
+- Three rows are in `lean-three-rows`, except for the form with classes. The cases *n* = 3 and *n* = 4 of Theorem 3.5 for sets of all *n* rows are Theorem 1.2.
+- Theorem 5.5, on few labels with many conflicts, has a written proof in the paper.
+- The example with 59,960 rows in Section 2 is checked by the program [`route_example.py`](../computations/union/route_example.py).
 
 The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….lean`. The counterparts of the first two are `exists_stuck` in `ShortRows/Search.lean` and `Joint.coverage` in `ShortRows/Union.lean`. In place of Lemma 5.1, `sum_prob_certified_le` in `ShortRows/Certificate.lean` has a slightly larger bound, with up to (4e²)<sup>*n*</sup> instead of (4e)<sup>*n*</sup>. The constants in Theorems 5.2 to 5.4 are still those of the paper.
 
@@ -77,6 +82,8 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 `UnionWeight` proves Lemma 3.3. `Colours` defines the mean of a function of random colours for a real *t* in place of 1/*k*, by drawing one colour after the other. `Certificate` computes the terms of (3.3) for *k* disjoint cliques, and `Main` compares the derivatives at *t* = 1/*n*.
 
 `OneTerm` proves Proposition 3.4 with two examples in which labels are in conflict if they are in the same class. In `Many`, for *n* ≥ 13, no choice is without conflict. In `Few`, for *n* = 10, 11 and 12, `Count` bounds the number of choices without conflict, and Lean's kernel compares the fractions.
+
+`FreeSets` proves Theorem 3.5. `Pattern` treats weighted sums over four labels, which do not depend on the order of the labels. `Identity` and `IdentityThree` have the identities for four and three labels without conflict, which Lean's kernel checks for every possible pattern. `Terms`, `Numeric` and `Bound` go from there to the bound for four rows, `Equality` treats the case of equality, `Three` sets of three rows, and `Choice` goes over to one label from every row.
 
 `RowClasses` proves Lemma 3.1. `TwoRows` averages the union condition over the conflicts.
 
@@ -97,7 +104,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they are for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the four theorems in `CheckFreeSets`, which are new in version 7. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 
