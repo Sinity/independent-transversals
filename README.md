@@ -1,6 +1,6 @@
 # Avoiding conflicts up to load one half
 
-[Paper (PDF)](paper/local-lemma.pdf) · [Statements: `Check.lean`](Check.lean) · [Proof](LocalLemma/)
+[Paper (PDF)](paper/local-lemma.pdf) · [Statements: `Check.lean`](Check.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/ca4324e2-4be7-45c1-9337-ecb026542ae1)
 
 Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 40⁻ⁿ there is no conflict at all, whatever the distributions are.
 
