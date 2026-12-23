@@ -1,0 +1,439 @@
+module
+
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Set.Card
+import ClearRows.Blocked.OneArbitrary
+import ClearRows.Blocked.TwoArbitrary
+import ClearRows.Flow.Main
+import ClearRows.Flow.Union
+import ClearRows.Flow.Variance
+import ClearRows.Light.Main
+import ClearRows.Links.AverageLoad
+import ClearRows.Links.Main
+import ClearRows.Links.Simple
+import ClearRows.Pairs.Main
+import ClearRows.Sets.Main
+import ClearRows.Sets.Union
+import ClearRows.Trees.Main
+
+@[expose] public section
+
+/-!
+# Rows without conflicts: the statements
+
+The rows are the elements of a finite type `I`, and `P i` is a probability distribution on the
+labels `V`: the label of row `i`. Labels are in conflict when they are adjacent in the graph `G`.
+A choice `x` takes one label from each row, independently. The definitions use Mathlib only.
+Labels of weight zero are allowed, and the conditions ignore them. `n` is the number of rows.
+-/
+
+namespace RowsWithoutConflicts
+
+open Finset Polynomial Real
+
+section Definitions
+
+variable {I V : Type*}
+
+/-- The number of clear rows: their label has no conflict with the label of another row. -/
+def clearRows [Fintype I] (G : SimpleGraph V) [DecidableRel G.Adj] (x : I → V) : ℕ :=
+  #{i | ∀ j, ¬ G.Adj (x i) (x j)}
+
+/-- The probability of a choice. -/
+def prob [Fintype I] (P : I → V → ℝ) (x : I → V) : ℝ := ∏ i, P i (x i)
+
+variable [Fintype V]
+
+/-- The rows are probability distributions on the labels. -/
+structure IsRows (P : I → V → ℝ) : Prop where
+  nonneg : ∀ i u, 0 ≤ P i u
+  sum_eq_one : ∀ i, ∑ u, P i u = 1
+
+/-- The mean of a function of the choice. -/
+def mean [Fintype I] [DecidableEq I] (P : I → V → ℝ) (f : (I → V) → ℝ) : ℝ := ∑ x, prob P x * f x
+
+/-- The probability that the choice has no conflict. -/
+def noConflict [Fintype I] [DecidableEq I] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : I → V → ℝ) : ℝ := ∑ x : I → V with ∀ i j, ¬ G.Adj (x i) (x j), prob P x
+
+/-- The weight of the labels of row `j` that are in conflict with the label `u`. -/
+def rowLoad (G : SimpleGraph V) [DecidableRel G.Adj] (P : I → V → ℝ) (j : I) (u : V) : ℝ :=
+  ∑ v with G.Adj u v, P j v
+
+/-- The load of the label `u` of row `i`: the weight of its conflicts in all other rows. -/
+def load [Fintype I] [DecidableEq I] (G : SimpleGraph V) [DecidableRel G.Adj] (P : I → V → ℝ)
+    (i : I) (u : V) : ℝ := ∑ j ∈ univ.erase i, rowLoad G P j u
+
+/-- Every load is at most `1 / 2`. -/
+def LoadLeHalf [Fintype I] [DecidableEq I] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : I → V → ℝ) : Prop := ∀ i u, P i u ≠ 0 → load G P i u ≤ 1 / 2
+
+omit [Fintype V] in
+/-- The row `i` is simple: each of its labels has conflicts in at most one other row. Different
+labels may have them in different rows. -/
+def IsSimple (G : SimpleGraph V) (P : I → V → ℝ) (i : I) : Prop :=
+  ∀ j k u v v', i ≠ j → i ≠ k → P i u ≠ 0 → P j v ≠ 0 → P k v' ≠ 0 →
+    G.Adj u v → G.Adj u v' → j = k
+
+/-- The probability of a conflict between the rows `i` and `j`. -/
+def link (G : SimpleGraph V) [DecidableRel G.Adj] (P : I → V → ℝ) (i j : I) : ℝ :=
+  ∑ u, P i u * rowLoad G P j u
+
+/-- The condition on the pairs of rows of Theorem 3.1, with numbers `α i j`. -/
+structure PairCondition [Fintype I] [DecidableEq I] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : I → V → ℝ) (α : I → I → ℝ) : Prop where
+  nonneg : ∀ i j, i ≠ j → 0 ≤ α i j
+  sum_le : ∀ i, ∑ j ∈ univ.erase i, α i j ≤ 1
+  le_mul : ∀ i j, i ≠ j → link G P i j ≤ α i j * α j i
+  two_mul_le : ∀ i j, i ≠ j → 2 * link G P i j ≤ min (α i j) (α j i)
+
+/-- Two rows are adjacent if some label of the one is in conflict with some label of the other. -/
+def rowGraph (G : SimpleGraph V) (P : I → V → ℝ) : SimpleGraph I where
+  Adj i j := i ≠ j ∧ ∃ u v, P i u ≠ 0 ∧ P j v ≠ 0 ∧ G.Adj u v
+  symm := ⟨fun _ _ ⟨h, u, v, hu, hv, huv⟩ ↦ ⟨h.symm, v, u, hv, hu, huv.symm⟩⟩
+  loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
+/-- The number `h` of conflicts in a choice, one for each pair of rows. -/
+noncomputable def conflicts (G : SimpleGraph V) (x : I → V) : ℕ := (G.comap x).edgeSet.ncard
+
+/-- The probability of exactly `m` conflicts. -/
+noncomputable def conflictProb [Fintype I] [DecidableEq I] (G : SimpleGraph V) (P : I → V → ℝ)
+    (m : ℕ) : ℝ := ∑ x : I → V with conflicts G x = m, prob P x
+
+/-- The polynomial `F t`, the mean of `t ^ h`. -/
+noncomputable def genPoly [Fintype I] [DecidableEq I] (G : SimpleGraph V) (P : I → V → ℝ) :
+    ℝ[X] := ∑ x : I → V, C (prob P x) * X ^ conflicts G x
+
+/-- The inequality (D), in the variable `t = tanh x ^ 2`; see `ineqD_iff`. -/
+def IneqD (n : ℕ) (F : ℝ[X]) : Prop :=
+  ∀ t : ℝ, 0 < t → t < 1 → 4 * t * (1 - t) * F.derivative.derivative.eval t +
+    (2 * (1 - t) + 4 * (n - 1) * t) * F.derivative.eval t - n * (n - 1) * F.eval t ≤ 0
+
+end Definitions
+
+variable {I J V : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Fintype V]
+  (G : SimpleGraph V) [DecidableRel G.Adj]
+
+variable {G} {P : I → V → ℝ}
+
+omit [Fintype I] [DecidableEq I] in
+private lemma rowLoad_eq (j : I) (u : V) : rowLoad G P j u = ClearRows.rowLoad G P j u := by
+  simp [rowLoad, ClearRows.rowLoad, ClearRows.conf, sum_filter]
+
+omit [Fintype I] [DecidableEq I] in
+private lemma link_eq (i j : I) : link G P i j = ClearRows.link G P i j := by
+  simp only [link, ClearRows.link, rowLoad_eq]
+
+private lemma PairCondition.system {α : I → I → ℝ} (h : PairCondition G P α) (rows : IsRows P) :
+    ClearRows.Links.System (ClearRows.link G P) α univ := by
+  refine ⟨ClearRows.link_symm, fun i _ j _ _ ↦ ClearRows.link_nonneg rows.1 i j,
+    fun i _ j _ ↦ h.nonneg i j, fun i _ j _ hij ↦ ?_, fun i _ j _ hij ↦ ?_, fun i _ ↦ h.sum_le i⟩
+  · exact (link_eq i j).symm.trans_le (h.le_mul i j hij)
+  · have h1 := (h.two_mul_le i j hij).trans (min_le_left _ _)
+    rw [link_eq] at h1
+    linarith
+
+private lemma load_eq (i : I) (u : V) : load G P i u = ∑ j, ClearRows.load G P i j u := by
+  simp only [load, ClearRows.sum_load, rowLoad_eq]
+
+private lemma LoadLeHalf.half (h : LoadLeHalf G P) : ClearRows.Half G P := fun i u hu ↦
+  (load_eq i u).symm.trans_le (h i u hu)
+
+variable (G)
+
+/-! ### Simple rows (Theorem 2.1) -/
+
+/-- **The coefficients.** If all rows are simple and `m < n`, then the mean number of sets of `m`
+clear rows is at least `n.choose m / 2 ^ m`. -/
+theorem choose_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (simple : ∀ i, IsSimple G P i) {m : ℕ} (hm : m < Fintype.card I) :
+    ((Fintype.card I).choose m : ℝ) / 2 ^ m ≤ mean P fun x ↦ ((clearRows G x).choose m : ℝ) :=
+  ClearRows.Links.choose_le rows.1 rows.2 (fun i _ ↦ simple i) half.half hm
+
+/-- **The probability of no conflict** is at least `2 / 2 ^ n`, if all rows are simple. -/
+theorem two_div_le [Nonempty I] {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (simple : ∀ i, IsSimple G P i) : 2 / 2 ^ Fintype.card I ≤ noConflict G P :=
+  ClearRows.Links.two_div_le rows.1 rows.2 (fun i _ ↦ simple i) half.half
+
+/-- **All coefficients together:** if all rows are simple and `k` is the number of clear rows, then
+the mean of `(1 + z) ^ k` is at least `(1 + z / 2) ^ n + (z / 2) ^ n` in every coefficient. -/
+theorem coeff_le [Nonempty I] {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (simple : ∀ i, IsSimple G P i) (m : ℕ) :
+    ((1 + C (1 / 2) * X : ℝ[X]) ^ Fintype.card I + (C (1 / 2) * X) ^ Fintype.card I).coeff m ≤
+      (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := by
+  have h := ClearRows.Links.coeff_ring_le rows.1 rows.2
+    (ClearRows.Links.system rows.1 rows.2 (fun i _ ↦ simple i) half.half) m
+  rw [ClearRows.Links.ring, ite_eq_right Fintype.card_ne_zero] at h
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow]
+  exact h
+
+/-! ### A condition on the pairs of rows (Theorem 3.1) -/
+
+/-- **All coefficients together,** under the condition on the pairs of rows. The loads need not be
+at most `1 / 2`. -/
+theorem coeff_le_of_pairCondition [Nonempty I] {P : I → V → ℝ} (rows : IsRows P)
+    {α : I → I → ℝ} (h : PairCondition G P α) (m : ℕ) :
+    ((1 + C (1 / 2) * X : ℝ[X]) ^ Fintype.card I + (C (1 / 2) * X) ^ Fintype.card I).coeff m ≤
+      (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := by
+  have h := ClearRows.Links.coeff_ring_le rows.1 rows.2 (h.system rows) m
+  rw [ClearRows.Links.ring, ite_eq_right Fintype.card_ne_zero] at h
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow]
+  exact h
+
+/-- **The coefficients,** under the condition on the pairs of rows. -/
+theorem choose_le_of_pairCondition {P : I → V → ℝ} (rows : IsRows P) {α : I → I → ℝ}
+    (h : PairCondition G P α) {m : ℕ} (hm : m < Fintype.card I) :
+    ((Fintype.card I).choose m : ℝ) / 2 ^ m ≤ mean P fun x ↦ ((clearRows G x).choose m : ℝ) :=
+  ClearRows.Links.choose_le_of_system rows.1 rows.2 (h.system rows) hm
+
+/-- The condition holds if, for every row `i`, the sum of `max √p (2 * p)` over the probabilities
+`p` of a conflict with the other rows is at most `1`. -/
+theorem pairCondition_of_sqrt {P : I → V → ℝ} (rows : IsRows P)
+    (h : ∀ i, ∑ j ∈ univ.erase i, max √(link G P i j) (2 * link G P i j) ≤ 1) :
+    PairCondition G P fun i j ↦ max √(link G P i j) (2 * link G P i j) := by
+  have symm (i j : I) : link G P i j = link G P j i := by
+    rw [link_eq, link_eq, ClearRows.link_symm]
+  have l0 (i j : I) : 0 ≤ link G P i j :=
+    (ClearRows.link_nonneg rows.1 i j).trans_eq (link_eq i j).symm
+  refine ⟨fun i j _ ↦ le_max_of_le_left (sqrt_nonneg _), h, fun i j _ ↦ ?_, fun i j _ ↦ ?_⟩
+  · rw [symm j i]
+    exact (mul_self_sqrt (l0 i j)).symm.trans_le (mul_le_mul (le_max_left _ _) (le_max_left _ _)
+      (sqrt_nonneg _) (le_max_of_le_left (sqrt_nonneg _)))
+  · rw [symm j i, min_self]
+    exact le_max_right _ _
+
+/-! ### An average load of at most one quarter (Theorem 3.2) -/
+
+/-- **The coefficients.** For every row let the probabilities of a conflict with the other rows have
+the sum at most `1 / 4`. Then the mean number of sets of `m` clear rows is at least
+`(1 + m / n) * n.choose m / 2 ^ m`, for every `m`. -/
+theorem choose_le_of_average_load [Nonempty I] {P : I → V → ℝ} (rows : IsRows P)
+    (average : ∀ i, ∑ j ∈ univ.erase i, link G P i j ≤ 1 / 4) (m : ℕ) :
+    (1 + m / Fintype.card I) * ((Fintype.card I).choose m / 2 ^ m : ℝ) ≤
+      mean P fun x ↦ ((clearRows G x).choose m : ℝ) := by
+  refine ClearRows.Links.choose_le_of_smallSums rows.1 rows.2 ⟨ClearRows.link_symm,
+    fun i _ j _ _ ↦ ClearRows.link_nonneg rows.1 i j, fun i _ ↦ ?_⟩ m
+  simpa only [link_eq] using average i
+
+/-- **All coefficients together:** the mean of `(1 + z) ^ k`, where `k` is the number of clear rows,
+is at least `(1 + z) * (1 + z / 2) ^ (n - 1)` in every coefficient. -/
+theorem coeff_le_of_average_load [Nonempty I] {P : I → V → ℝ} (rows : IsRows P)
+    (average : ∀ i, ∑ j ∈ univ.erase i, link G P i j ≤ 1 / 4) (m : ℕ) :
+    ((1 + X) * (1 + C (1 / 2) * X) ^ (Fintype.card I - 1) : ℝ[X]).coeff m ≤
+      (∑ x : I → V, C (prob P x) * (1 + X) ^ clearRows G x).coeff m := by
+  have h := choose_le_of_average_load G rows average m
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := I))
+  have h2 := ClearRows.Links.coeff_bound n m
+  rw [← Nat.succ_eq_add_one, ← hn] at h2
+  rw [← h2, ClearRows.Links.w_eq] at h
+  rw [hn, Nat.succ_sub_one]
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow]
+  exact h
+
+/-! ### Two rows, small components, and unions (Theorems 4.1 and 4.2, Section 1) -/
+
+/-- **Two rows.** The mean number of sets of two clear rows is at least `n.choose 2 / 4`. -/
+theorem choose_two_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) :
+    ((Fintype.card I).choose 2 : ℝ) / 2 ^ 2 ≤ mean P fun x ↦ ((clearRows G x).choose 2 : ℝ) :=
+  ClearRows.Pairs.choose_two_le rows.1 rows.2 half.half
+
+/-- **Small components.** If every connected component of the graph of rows has at most five rows,
+then the mean number of sets of `m` clear rows is at least `n.choose m / 2 ^ m`, for every `m`. -/
+theorem choose_le_of_components {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (small : ∀ c : (rowGraph G P).ConnectedComponent, c.supp.ncard ≤ 5) (m : ℕ) :
+    ((Fintype.card I).choose m : ℝ) / 2 ^ m ≤ mean P fun x ↦ ((clearRows G x).choose m : ℝ) :=
+  ClearRows.Sets.bound_of_components rows.1 rows.2 half.half small m
+
+/-- **Unions.** The bound for all `m` passes from two systems to their union, if there are no
+conflicts between them. -/
+theorem choose_le_union {P : I ⊕ J → V → ℝ} (rows : IsRows P)
+    (apart : ∀ i j u v, P (.inl i) u ≠ 0 → P (.inr j) v ≠ 0 → ¬ G.Adj u v)
+    (left : ∀ m, ((Fintype.card I).choose m : ℝ) / 2 ^ m ≤
+      mean (fun i ↦ P (.inl i)) fun x ↦ ((clearRows G x).choose m : ℝ))
+    (right : ∀ m, ((Fintype.card J).choose m : ℝ) / 2 ^ m ≤
+      mean (fun j ↦ P (.inr j)) fun x ↦ ((clearRows G x).choose m : ℝ)) (m : ℕ) :
+    ((Fintype.card (I ⊕ J)).choose m : ℝ) / 2 ^ m ≤
+      mean P fun x ↦ ((clearRows G x).choose m : ℝ) :=
+  ClearRows.Sets.Bound.sum rows.1 apart left right m
+
+/-! ### One arbitrary row (Theorem 5.1 and Lemma 5.2) -/
+
+/-- **The bound for each label.** The row `o` is arbitrary, the other rows are simple, and `n ≥ 4`.
+Then row `o` has the label `u` and there is no conflict with probability at least
+`P o u * (2 - 2 * load G P o u) / 2 ^ (n - 1)`. For `P o u ≠ 0` this is a bound for the probability
+of no conflict, given that row `o` has the label `u`. -/
+theorem label_le [DecidableEq V] {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) {o : I}
+    (simple : ∀ i, i ≠ o → IsSimple G P i) (four : 4 ≤ Fintype.card I) (u : V) :
+    P o u * ((2 - 2 * load G P o u) / 2 ^ (Fintype.card I - 1)) ≤
+      ∑ x : I → V with x o = u ∧ ∀ i j, ¬ G.Adj (x i) (x j), prob P x := by
+  simpa only [load, rowLoad_eq, prob] using ClearRows.label_le rows.1 rows.2
+    (fun i hi ↦ simple i (ne_of_mem_erase hi)) half.half four u
+
+/-- **One arbitrary row.** If all rows but one are simple, then the probability of no conflict is at
+least `2 / 2 ^ n`. -/
+theorem two_div_le_of_one_arbitrary {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    {o : I} (simple : ∀ i, i ≠ o → IsSimple G P i) : 2 / 2 ^ Fintype.card I ≤ noConflict G P := by
+  classical
+  exact ClearRows.two_div_le_of_one_arbitrary rows.1 rows.2
+    (fun i hi ↦ simple i (ne_of_mem_erase hi)) half.half
+
+/-- **Blocked labels.** Let all rows be simple and `n ≥ 3`. The labels `B i` of row `i` are blocked,
+and `s` is the sum of their probabilities over all rows. Then the probability of no conflict and no
+blocked label is at least `max 0 (2 - 2 * s) / 2 ^ n`. -/
+theorem field_le [DecidableEq V] {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (simple : ∀ i, IsSimple G P i) (three : 3 ≤ Fintype.card I) (B : I → Finset V) :
+    max 0 (2 - 2 * ∑ i, ∑ u ∈ B i, P i u) / 2 ^ Fintype.card I ≤
+      ∑ x : I → V with (∀ i, x i ∉ B i) ∧ ∀ i j, ¬ G.Adj (x i) (x j), prob P x := by
+  have h := ClearRows.field_le (B := B) (s := univ) rows.1 rows.2 (fun i _ ↦ simple i) half.half
+    (by rw [card_univ]; omega) (by rw [card_univ]; omega)
+  refine h.trans_eq ?_
+  rw [ClearRows.mean, sum_filter]
+  exact sum_congr rfl fun x _ ↦ by simp [ClearRows.ok, ClearRows.prob, prob]
+
+/-! ### Two arbitrary rows (Theorems 6.1 and 6.2) -/
+
+/-- **Two arbitrary rows without heavy pairs.** The rows `o` and `o'` are arbitrary and the others
+are simple. For two rows `i` and `j` other than `o` and `o'`, the labels of row `i` that have
+conflicts with row `j` have probability at most `1 / 2` together, or the same holds for `j` and `i`.
+Then the probability of no conflict is at least `2 / 2 ^ n`. -/
+theorem two_div_le_of_light {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) {o o' : I}
+    (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i)
+    (light : ∀ i j, i ≠ o → i ≠ o' → j ≠ o → j ≠ o' → i ≠ j →
+      ∑ u with ∃ v, P j v ≠ 0 ∧ G.Adj u v, P i u ≤ 1 / 2 ∨
+        ∑ u with ∃ v, P i v ≠ 0 ∧ G.Adj u v, P j u ≤ 1 / 2) :
+    2 / 2 ^ Fintype.card I ≤ noConflict G P := by
+  classical
+  refine ClearRows.two_div_le_of_light rows.1 half.half rows.2 ne (fun i hi ↦ simple i
+    (ne_of_mem_erase (mem_of_mem_erase hi)) (ne_of_mem_erase hi)) fun i j hi hi' hj hj' hij ↦ ?_
+  simpa only [ClearRows.share, mul_ite, mul_one, mul_zero, sum_filter] using
+    light i j hi hi' hj hj' hij
+
+/-- **Two arbitrary rows that are often in conflict.** The rows `o` and `o'` are arbitrary, the
+others are simple, and `n ≥ 5`. Then the probability of no conflict is at least
+`4 * link G P o o' * (2 / 2 ^ n)`. -/
+theorem link_mul_le {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) {o o' : I}
+    (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i) (five : 5 ≤ Fintype.card I) :
+    4 * link G P o o' * (2 / 2 ^ Fintype.card I) ≤ noConflict G P := by
+  simpa only [link_eq, noConflict, prob] using ClearRows.link_mul_le rows.1 rows.2 ne
+    (fun i hi ↦ simple i (ne_of_mem_erase (mem_of_mem_erase hi)) (ne_of_mem_erase hi))
+    half.half five
+
+/-- The bound `2 / 2 ^ n`, if a conflict between the two arbitrary rows has probability at least
+`1 / 4`. -/
+theorem two_div_le_of_quarter {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P) {o o' : I}
+    (ne : o ≠ o') (simple : ∀ i, i ≠ o → i ≠ o' → IsSimple G P i) (five : 5 ≤ Fintype.card I)
+    (quarter : 1 / 4 ≤ link G P o o') : 2 / 2 ^ Fintype.card I ≤ noConflict G P := by
+  refine le_trans ?_ (link_mul_le G rows half ne simple five)
+  exact le_mul_of_one_le_left (by positivity) (by linarith)
+
+/-! ### The inequality (D) (Theorems 8.1 and 8.2) -/
+
+/-- The second form of (D): `K'' ≤ n ^ 2 * K` for `K x = cosh x ^ n * F (tanh x ^ 2)`. -/
+theorem ineqD_iff (n : ℕ) (F : ℝ[X]) : IneqD n F ↔ ∀ x, 0 < x →
+    deriv (deriv fun x ↦ cosh x ^ n * F.eval (tanh x ^ 2)) x ≤
+      n ^ 2 * (cosh x ^ n * F.eval (tanh x ^ 2)) :=
+  ClearRows.Flow.ineqD_iff
+
+/-- **(D) implies the bound** `2 / 2 ^ n` for the probability of no conflict. -/
+theorem two_div_le_of_ineqD [Nonempty I] {P : I → V → ℝ} (rows : IsRows P)
+    (h : IneqD (Fintype.card I) (genPoly G P)) : 2 / 2 ^ Fintype.card I ≤ noConflict G P :=
+  ClearRows.Flow.two_div_le_of_ineqD G rows.2 h
+
+omit [DecidableRel G.Adj] in
+/-- **Unions.** If (D) holds for the rows `I` and for the rows `J`, and there are no conflicts
+between these parts, then (D) holds for all rows together. -/
+theorem ineqD_union {P : I ⊕ J → V → ℝ} (rows : IsRows P)
+    (apart : ∀ i j u v, P (.inl i) u ≠ 0 → P (.inr j) v ≠ 0 → ¬ G.Adj u v)
+    (left : IneqD (Fintype.card I) (genPoly G fun i ↦ P (.inl i)))
+    (right : IneqD (Fintype.card J) (genPoly G fun j ↦ P (.inr j))) :
+    IneqD (Fintype.card (I ⊕ J)) (genPoly G P) :=
+  ClearRows.Flow.ineqD_union G rows.1 apart left right
+
+/-- **The variance.** If every load is exactly `1 / 2`, then the variance of the number of conflicts
+is at least `n / 16`. -/
+theorem le_variance {P : I → V → ℝ} (rows : IsRows P)
+    (half : ∀ i u, P i u ≠ 0 → load G P i u = 1 / 2) : (Fintype.card I : ℝ) / 16 ≤
+      mean P (fun x ↦ (conflicts G x : ℝ) ^ 2) - mean P (fun x ↦ (conflicts G x : ℝ)) ^ 2 :=
+  ClearRows.Flow.le_variance rows.2 (fun i u hu ↦ (load_eq i u).symm.trans (half i u hu)) rows.1
+
+/-- **(D) for small components:** it holds if every connected component of the graph of rows has at
+most five rows. -/
+theorem ineqD_of_components {P : I → V → ℝ} (rows : IsRows P) (half : LoadLeHalf G P)
+    (small : ∀ c : (rowGraph G P).ConnectedComponent, c.supp.ncard ≤ 5) :
+    IneqD (Fintype.card I) (genPoly G P) :=
+  ClearRows.Flow.ineqD_of_components rows.1 rows.2 half.half small
+
+/-- The bound `2 / 2 ^ n`, if every connected component has at most five rows. -/
+theorem two_div_le_of_components [Nonempty I] {P : I → V → ℝ} (rows : IsRows P)
+    (half : LoadLeHalf G P) (small : ∀ c : (rowGraph G P).ConnectedComponent, c.supp.ncard ≤ 5) :
+    2 / 2 ^ Fintype.card I ≤ noConflict G P :=
+  two_div_le_of_ineqD G rows (ineqD_of_components G rows half small)
+
+/-! ### Trees that refute (D) (Theorem 8.3) -/
+
+/-- **The trees.** For every `k` there is a system with `n = (106 * 4 ^ k + 5) / 3` rows in which
+exactly one conflict is at least `9 * 2 ^ 2 ^ k` times as likely as no conflict. -/
+theorem exists_trees (k : ℕ) : ∃ (I V : Type) (_ : Fintype I) (_ : DecidableEq I) (_ : Fintype V)
+    (G : SimpleGraph V) (_ : DecidableRel G.Adj) (P : I → V → ℝ),
+      3 * Fintype.card I = 106 * 4 ^ k + 5 ∧ IsRows P ∧ LoadLeHalf G P ∧
+      0 < conflictProb G P 0 ∧ 9 * 2 ^ 2 ^ k * conflictProb G P 0 ≤ conflictProb G P 1 := by
+  obtain ⟨I, V, _, _, _, G, _, P, hn, h0, h1, half, h2, h3⟩ := ClearRows.Trees.exists_system k
+  exact ⟨I, V, _, _, _, G, _, P, hn, ⟨h0, h1⟩, fun i u hu ↦ (load_eq i u).trans_le (half i u hu),
+    h2, h3⟩
+
+/-- **(D) is false** for a system with `36183` rows. -/
+theorem not_ineqD : ∃ (I V : Type) (_ : Fintype I) (_ : DecidableEq I) (_ : Fintype V)
+    (G : SimpleGraph V) (_ : DecidableRel G.Adj) (P : I → V → ℝ), Fintype.card I = 36183 ∧
+      IsRows P ∧ LoadLeHalf G P ∧ ¬ IneqD (Fintype.card I) (genPoly G P) := by
+  obtain ⟨I, V, _, _, _, G, _, P, hn, rows, half, h0, h1⟩ := exists_trees 5
+  have hI : Fintype.card I = 36183 := by omega
+  refine ⟨I, V, _, _, _, G, _, P, hI, rows, half, fun hD ↦ ?_⟩
+  have h2 := ClearRows.Trees.le_of_bound h0 h1 (ClearRows.Flow.ineqD_iff.mp hD)
+  norm_num [hI] at h2
+
+/-- **No polynomial** `p n` can replace `n ^ 2` in (D): it fails for all large trees. -/
+theorem no_polynomial (p : ℝ[X]) : ∃ k₀ : ℕ, ∀ k, k₀ ≤ k → ∃ (I V : Type) (_ : Fintype I)
+    (_ : DecidableEq I) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj)
+    (P : I → V → ℝ), 3 * Fintype.card I = 106 * 4 ^ k + 5 ∧ IsRows P ∧ LoadLeHalf G P ∧
+      ¬ ∀ x, 0 < x → deriv (deriv fun x ↦
+          cosh x ^ Fintype.card I * (genPoly G P).eval (tanh x ^ 2)) x ≤
+        p.eval (Fintype.card I : ℝ) *
+          (cosh x ^ Fintype.card I * (genPoly G P).eval (tanh x ^ 2)) := by
+  obtain ⟨k₀, hk⟩ := ClearRows.Trees.eventually_lt p
+  refine ⟨k₀, fun k hk' ↦ ?_⟩
+  obtain ⟨I, V, _, _, _, G, _, P, hn, rows, half, h0, h1⟩ := exists_trees k
+  exact ⟨I, V, _, _, _, G, _, P, hn, rows, half, fun hD ↦
+    (hk k hk' _ hn).not_ge (ClearRows.Trees.le_of_bound h0 h1 hD)⟩
+
+end RowsWithoutConflicts
+
+#print axioms RowsWithoutConflicts.choose_le
+#print axioms RowsWithoutConflicts.two_div_le
+#print axioms RowsWithoutConflicts.coeff_le
+#print axioms RowsWithoutConflicts.coeff_le_of_pairCondition
+#print axioms RowsWithoutConflicts.choose_le_of_pairCondition
+#print axioms RowsWithoutConflicts.pairCondition_of_sqrt
+#print axioms RowsWithoutConflicts.choose_le_of_average_load
+#print axioms RowsWithoutConflicts.coeff_le_of_average_load
+#print axioms RowsWithoutConflicts.choose_two_le
+#print axioms RowsWithoutConflicts.choose_le_of_components
+#print axioms RowsWithoutConflicts.choose_le_union
+#print axioms RowsWithoutConflicts.label_le
+#print axioms RowsWithoutConflicts.two_div_le_of_one_arbitrary
+#print axioms RowsWithoutConflicts.field_le
+#print axioms RowsWithoutConflicts.two_div_le_of_light
+#print axioms RowsWithoutConflicts.link_mul_le
+#print axioms RowsWithoutConflicts.two_div_le_of_quarter
+#print axioms RowsWithoutConflicts.ineqD_iff
+#print axioms RowsWithoutConflicts.two_div_le_of_ineqD
+#print axioms RowsWithoutConflicts.ineqD_union
+#print axioms RowsWithoutConflicts.le_variance
+#print axioms RowsWithoutConflicts.ineqD_of_components
+#print axioms RowsWithoutConflicts.two_div_le_of_components
+#print axioms RowsWithoutConflicts.exists_trees
+#print axioms RowsWithoutConflicts.not_ineqD
+#print axioms RowsWithoutConflicts.no_polynomial

@@ -1,0 +1,55 @@
+# Rows without conflicts, in Lean
+
+Lean 4 proofs for the paper *Rows without conflicts: partial results on counting independent transversals* ([PDF](../paper/rows-without-conflicts.pdf)). This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
+
+There are *n* rows of labels, and a probability distribution on the labels of every row. Labels of different rows may be in conflict. One label is chosen from each row, independently. The *load* of a label is the total weight of its conflicts in the other rows. A row is *clear* if its chosen label is in conflict with no other chosen label, and *simple* if each of its labels has conflicts in at most one other row. An *arbitrary* row need not be simple. Unless the table says otherwise, all loads are at most 1/2.
+
+## Statements
+
+[`RowsWithoutConflicts.lean`](RowsWithoutConflicts.lean) contains the statements, written with Mathlib definitions only, and prints the axioms they use. All names are in the namespace `RowsWithoutConflicts`. Labels of weight 0 are allowed, and the conditions ignore them.
+
+| In the paper | Lean name | Statement |
+|---|---|---|
+| Theorem 2.1 | `choose_le` | If all rows are simple, the mean number of sets of *m* clear rows is at least C(*n*, *m*)/2<sup>*m*</sup> for *m* < *n*. |
+| | `two_div_le` | For simple rows there is no conflict with probability at least 2/2<sup>*n*</sup>. |
+| | `coeff_le` | Both together: if *u* is the number of clear rows, E(1 + *z*)<sup>*u*</sup> ≥ (1 + *z*/2)<sup>*n*</sup> + (*z*/2)<sup>*n*</sup> in every coefficient. |
+| Theorem 3.1 | `coeff_le_of_pairCondition`, `choose_le_of_pairCondition` | The same bounds under a condition on the probabilities of a conflict between two rows. The loads need not be at most 1/2. |
+| | `pairCondition_of_sqrt` | A simple case of this condition. |
+| Theorem 3.2 | `coeff_le_of_average_load`, `choose_le_of_average_load` | If for every row the probabilities of a conflict with the other rows have sum at most 1/4, the mean number of sets of *m* clear rows is at least (1 + *m*/*n*) C(*n*, *m*)/2<sup>*m*</sup>. There is no condition on single labels. |
+| Theorem 4.1 | `choose_two_le` | The bound C(*n*, 2)/4 for sets of two rows, for all systems. |
+| Theorem 4.2 | `choose_le_of_components` | The bound for every *m*, if every connected component has at most five rows. |
+| Section 1, unions | `choose_le_union` | The bound for all *m* passes to unions without conflicts between the parts. |
+| Theorem 5.1 | `label_le` | One arbitrary row, the others simple, *n* ≥ 4: a bound for every label *x* of the arbitrary row. It is (5.1) multiplied by the weight of *x*. |
+| | `two_div_le_of_one_arbitrary` | At least 2/2<sup>*n*</sup> for one arbitrary row and every *n*. |
+| Lemma 5.2 | `field_le` | A bound for simple rows in which some labels are forbidden, *n* ≥ 3. |
+| Theorem 6.1 | `two_div_le_of_light` | At least 2/2<sup>*n*</sup> for two arbitrary rows, if there is no heavy pair among the others. |
+| Theorem 6.2 | `link_mul_le`, `two_div_le_of_quarter` | Two arbitrary rows that are in conflict with probability *c*, *n* ≥ 5: at least 4*c* · 2/2<sup>*n*</sup>, and so 2/2<sup>*n*</sup> for *c* ≥ 1/4. |
+| Theorem 8.1 | `ineqD_iff`, `two_div_le_of_ineqD`, `ineqD_union` | The two forms of the inequality (D), the bound 2/2<sup>*n*</sup> that follows from it, and unions. |
+| Section 8 | `le_variance` | If all loads are exactly 1/2, the number of conflicts has variance at least *n*/16. |
+| Theorem 8.2 | `ineqD_of_components`, `two_div_le_of_components` | (D) and the bound, if every connected component has at most five rows. |
+| Theorem 8.3 | `exists_trees`, `not_ineqD`, `no_polynomial` | Systems with (106 · 4<sup>*k*</sup> + 5)/3 rows in which exactly one conflict is at least 9 · 2<sup>2<sup>*k*</sup></sup> times as likely as none. So (D) is false, also with any polynomial in *n* in place of *n*². |
+
+Theorems 7.1, 7.2 and 7.3 and Lemma 7.4 are not in Lean.
+
+## How it works
+
+| Folder in `ClearRows` | Content |
+|---|---|
+| `Systems` | What all parts share: means, loads, conflicts between two rows, connected components, sums over matchings. |
+| `Links` | The lower bound for the matching polynomial of the conflict probabilities, and Theorems 3.1 and 3.2. Theorem 2.1 is a case of Theorem 3.1. |
+| `Blocked`, `Light` | Lemma 5.2 with Theorems 5.1 and 6.2, and Theorem 6.1. |
+| `Certificates` | The checker for certificates and its meaning. |
+| `Sets`, `Pairs` | Theorem 4.2 and unions, and Theorem 4.1. |
+| `Flow`, `Trees` | The inequality (D), and the trees that refute it. |
+
+**Certificates.** For at most five rows, Theorems 4.2 and 8.2 write a polynomial as a sum of nonnegative terms, found by linear programming. The files are in `certificates`, and `scripts/generate.py` writes them as Lean data; its header describes the format. Neither the data nor the script is trusted: Lean's kernel multiplies out all terms and compares the coefficients. `native_decide` is not used.
+
+## Checking it
+
+    lake exe cache get
+    lake build
+    lake comparator --config comparator.json
+
+With Mathlib already compiled, the build took two and a half minutes on our computer, with up to 12 GB of memory in use when several certificates were checked at once. It ends with the axiom report of `RowsWithoutConflicts.lean`. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. [`Challenge.lean`](Challenge.lean) has the same definitions and statements with `sorry`, as the input for Comparator.
+
+The proofs are checked by Lean's own kernel. Independent checkers have not been run yet. The proofs were written by AI agents, and no person has reviewed them.

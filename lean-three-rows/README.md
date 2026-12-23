@@ -26,4 +26,4 @@ The proof follows Section 3.1: `sum_no_conflict` is the counting of pairs and tr
 
 The build ends with the axiom report of `Check.lean`. Each of the four theorems uses only `propext`, `Classical.choice` and `Quot.sound`. Warnings that the files import Mathlib without the module system have no effect on the proof.
 
-The proof is checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted the four statements in `Check.lean`. Comparator has not been run. The proof was written by an AI agent, and no person has reviewed it.
+The proof is checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted the four statements in `Check.lean`, and so did Comparator with Lean's own kernel. The proof was written by an AI agent, and no person has reviewed it.

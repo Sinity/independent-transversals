@@ -1,14 +1,30 @@
 # Counting independent transversals at twice the maximum degree
 
-[Paper for every *d* (PDF)](paper/independent-transversals.pdf) · [Paper for *d* = 2 (PDF)](paper/degree-two-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Paper on the union condition (PDF)](paper/union-transversals.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
-
-Published: the paper for every *d* at [Hexagon 2612.05701](https://hexagonmath.org/2612.05701) and [Diderot](https://projectdiderot.com/papers/2c862ec2-9ccb-47ee-849e-5ec50322390b), the paper for *d* = 2 at [Hexagon 2612.06326](https://hexagonmath.org/2612.06326) and [Diderot](https://projectdiderot.com/papers/9c9ea057-7c50-4a7f-8a72-565e2088a906), the note on four to seven rows at [Hexagon 2612.06302](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/9077af57-d428-44a6-be70-cfa71cfd37e8), the paper on the union condition at [Hexagon 2612.06339](https://hexagonmath.org/2612.06339) and [Diderot](https://projectdiderot.com/papers/e1200212-ad99-4eb8-91fb-69713844a97b).
-
-Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality holds only for the ring (Lean-verified). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, and equality holds only for the ring (Lean-verified, in the separate project [`lean-few-rows`](lean-few-rows/)). The sharp bound also holds for several classes of graphs. Table 1.1 of the paper says for each theorem whether it is proved in Lean, uses a computation, or has a written proof only. Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
+Split the vertices of a graph of maximum degree *d* into *n* parts of 2*d* vertices. An *independent transversal* picks one vertex from every part, no two of them adjacent. How many are there at least? The papers call the parts *rows* and the vertices *labels*.
 
 ![The ring for n = 6, d = 2: six parts of four vertices in a cycle, facing halves joined completely, one independent transversal circled](paper/ring.svg)
 
-The ring attains 2*d*<sup>*n*</sup>: each chosen vertex "points" to the neighbouring part its half faces, two vertices pointing at each other conflict, so all choices point clockwise (circled) or all anticlockwise.
+In the ring there are 2*d*<sup>*n*</sup>: each chosen vertex "points" to the neighbouring part its half faces, two vertices pointing at each other conflict, so all choices point clockwise (circled) or all anticlockwise.
+
+**The conjecture.** Buys, Kang and Ozeki conjectured that there are always at least 2*d*<sup>*n*</sup>. Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4. It is open.
+
+**All graphs.** There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph.
+
+**Sharp cases.** The conjecture holds for *d* = 2 and every *n*, and for *n* = 4, 5, 6, 7 and every *d*. In these cases, with *n* ≥ 3, equality holds only for the ring. It also holds for several classes of graphs.
+
+All these results are proved in Lean.
+
+## Papers
+
+| Paper | What it proves | Links | Status |
+|---|---|---|---|
+| [*Counting independent transversals at twice the maximum degree*](paper/independent-transversals.pdf) | Every *d*: at least (*d*/20)<sup>*n*</sup> for all graphs, and 2*d*<sup>*n*</sup> for several classes of graphs. | Hexagon [2612.05701](https://hexagonmath.org/2612.05701), Diderot [page](https://projectdiderot.com/papers/2c862ec2-9ccb-47ee-849e-5ec50322390b) | Every theorem in Table 1.1 of the paper is proved in Lean: this project and [`lean-few-rows`](lean-few-rows/). |
+| [*Independent transversals at maximum degree two*](paper/degree-two-transversals.pdf) | *d* = 2: at least 2<sup>*n*+1</sup> for every *n*; for *n* ≥ 3 equality only for the ring. | Hexagon [2612.06326](https://hexagonmath.org/2612.06326), Diderot [page](https://projectdiderot.com/papers/9c9ea057-7c50-4a7f-8a72-565e2088a906) | The bound and the case of equality are proved in Lean: this project, `DegreeTwo`. |
+| [*Counting independent transversals of up to seven rows*](paper/up-to-seven-rows.pdf) | *n* = 4, 5, 6, 7 and every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring. | Hexagon [2612.06302](https://hexagonmath.org/2612.06302), Diderot [page](https://projectdiderot.com/papers/9077af57-d428-44a6-be70-cfa71cfd37e8) | The bound and the case of equality are proved in Lean: [`lean-few-rows`](lean-few-rows/). |
+| [*Independent transversals under a union condition*](paper/union-transversals.pdf) | Another hypothesis: two adjacent vertices together have at most as many neighbours as a part has vertices. The sharp bound for *n* ≤ 5, weaker bounds for every *n*. | Hexagon [2612.06339](https://hexagonmath.org/2612.06339), Diderot [page](https://projectdiderot.com/papers/e1200212-ad99-4eb8-91fb-69713844a97b) | Proved in Lean: [`lean-union`](lean-union/), [`lean-three-rows`](lean-three-rows/). |
+| [*Rows without conflicts*](paper/rows-without-conflicts.pdf) | A stronger conjecture, on the number of parts whose chosen vertex has no conflict. Partial results, and a natural stronger inequality that is false. | not yet published elsewhere | Proved in Lean, in [`lean-free-rows`](lean-free-rows/), except the theorems on systems near the ring (Section 7). |
+
+Also here: [statements](Challenge.lean) and [axiom report](IndependentTransversals.lean) of the main Lean project, [provenance](formalization.yaml), [computations](computations/).
 
 ## What is proved in Lean
 
@@ -52,7 +68,7 @@ The independent checkers NanoDa and con-ron, and Comparator with Lean's own kern
 
 Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`.
 
-Three smaller Lake projects stand beside the main one. [`lean-few-rows`](lean-few-rows/) proves at least 2*d*<sup>*n*</sup> for *n* = 4, 5, 6, 7 and every *d*, with equality only for the ring (Theorem 9.1). The main project requires it as a package, because `nested_halves` uses its bounds. [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/) belong to the paper on the union condition (see below). All use only the three standard axioms and are checked by Lean's own kernel. The README files of the last two say what independent checkers have accepted there. NanoDa and con-ron also accepted the 16 theorems of `lean-few-rows` for four to seven parts; Comparator has not been run on it.
+Four smaller Lake projects stand beside the main one. [`lean-few-rows`](lean-few-rows/) proves at least 2*d*<sup>*n*</sup> for *n* = 4, 5, 6, 7 and every *d*, with equality only for the ring (Theorem 9.1). The main project requires it as a package, because `nested_halves` uses its bounds. [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/) belong to the paper on the union condition (see below), and [`lean-free-rows`](lean-free-rows/) to *Rows without conflicts*. All use only the three standard axioms and are checked by Lean's own kernel. The README files say what independent checkers have accepted there.
 
 [*Avoiding conflicts up to load one half*](https://github.com/Sinity/local-lemma-one-half) ([Hexagon 2612.06371](https://hexagonmath.org/2612.06371)) carries the bound (*d*/20)<sup>*n*</sup> over to independent random variables with any distributions, also in Lean.
 
@@ -66,9 +82,9 @@ lake comparator --config comparator.json   # Challenge.lean against the proofs
 
 Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finite checks for *d* = 2 are generated modules in the folders `Data`, `Check`, `Checks` and `Tables` under `DegreeTwo/`. Some need up to about 8 GiB; on a small machine build them a few at a time. The scripts `scripts/export_*.py` write them from the Python checkers, followed by [`scripts/to_module.py`](scripts/to_module.py); regeneration reproduces the checked-in files byte for byte. Lean does not trust them: its kernel recomputes every count and checks every inequality, and the proofs show that the lists are complete.
 
-## Computer-assisted results
+## Independent programs
 
-These are **not** Lean-verified, except where the table says so. Each rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
+The first, fourth and fifth of these results are also proved in Lean, without the programs; the second and third are not. Each program rests on exact integer computations and written reductions, described in the paper (Appendix C) and in the README of each directory.
 
 | Result | Command |
 |---|---|
@@ -82,7 +98,7 @@ Each finishes within a few minutes. [`observations/`](observations/) holds the s
 
 ## A weaker hypothesis: the union condition
 
-The paper [*Independent transversals under a union condition*](paper/union-transversals.pdf) replaces the bound on the degrees. There are *n* parts of *r* vertices, and for every edge *xy* the two neighbourhoods together have at most *r* vertices. The conjecture there is that at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals exist; this contains van der Waerden's bound for permanents. It is proved for *n* = 2, 3, 4, 5 with the case of equality (Lean-verified, [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/)). For all *n* the paper has weaker bounds, and it shows that some random independent transversal is uniform in every part. These results, the conjecture for conflicts inside pieces of at most *r* vertices, an entropy form for two parts and for any number of equal parts, and the bound for random vertices of a graph with claw-free components (Theorem 7.3) are Lean-verified too (also in [`lean-union`](lean-union/)). The Lean proofs use only the three standard axioms and are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all statements of the two projects, 51 and 4, as they are for version 6 of the paper; Comparator has not been run on them. Certificates, programs and tests: [`computations/union`](computations/union/).
+The paper [*Independent transversals under a union condition*](paper/union-transversals.pdf) replaces the bound on the degrees. There are *n* parts of *r* vertices, and for every edge *xy* the two neighbourhoods together have at most *r* vertices. The conjecture there is that at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals exist; this contains van der Waerden's bound for permanents. It is proved for *n* = 2, 3, 4, 5 with the case of equality (Lean-verified, [`lean-three-rows`](lean-three-rows/) and [`lean-union`](lean-union/)). For all *n* the paper has weaker bounds, and it shows that some random independent transversal is uniform in every part. These results, the conjecture for conflicts inside pieces of at most *r* vertices, an entropy form for two parts and for any number of equal parts, and the bound for random vertices of a graph with claw-free components (Theorem 7.3) are Lean-verified too (also in [`lean-union`](lean-union/)). The Lean proofs use only the three standard axioms and are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all statements of the two projects, 51 and 4, as they are for version 6 of the paper. Comparator with Lean's own kernel accepted the four of `lean-three-rows`; it has not been run on `lean-union`. Certificates, programs and tests: [`computations/union`](computations/union/).
 
 ## Sources and contributions
 

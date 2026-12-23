@@ -1,5 +1,6 @@
 /.lake/
 /lean-few-rows/.lake/
+/lean-free-rows/.lake/
 /lean-three-rows/.lake/
 /lean-union/.lake/
 /computations/union/tests/search

@@ -72,8 +72,7 @@ status:
     inequalities of the entropy proof, elimination, batch moment bounds,
     switch product bounds). For d = 2 the bound for every n and the equality
     classification are proved, with finite checks evaluated in the kernel.
-    Not formalized: everything that Table 1.1 of the paper marks "Computer"
-    or "Hand", among them the second proof for n <= 8 at d = 2. Theorem 9.1, with the
+    Not formalized: the second proof for n <= 8 at d = 2. Theorem 9.1, with the
     case of equality, is proved in lean-few-rows, a package that the main
     project requires.
   sorry_count: 0
