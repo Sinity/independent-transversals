@@ -1483,7 +1483,7 @@ Together at most $33g$ is removed and at most $34g$ added. We arrive at a union 
 \end{align*}
 because $h(V-\Delta)\ge\frac{k-2}{3n}V\ge\frac\varepsilon9V$ for $k\ge3$. For $\varepsilon\le\frac1{8000}$ we have $871\varepsilon^2<\frac19\varepsilon$, and the bracket is positive. If $g=0$, the system is a union of rings and full pairs by Lemma~13.5, and equality is described under ``Other minima''.\pmark
 
-The number $8000$ has no meaning. In computations with unions of many copies of small systems $|\eta|$ stayed below $1.4\,\varepsilon^2$.
+The number $8000$ has no meaning. Lemma~13.7 gives $|\eta|\le13\,\varepsilon^2$. In our runs with unions of many copies of small systems, $k\le200$, $|\eta|$ was at most $1.97\,\varepsilon^2$ (\lean{k-rows/lemma_13_7.py}, Appendix~C).
 
 \subsection*{Near the ring}
 
@@ -1821,7 +1821,7 @@ The other files are in the folder \lean{computations/sets-of-rows}.
 
 {\sloppy\emph{Certificates.} \lean{certificates/quadruples_28.json} is the list for (5.7), and \lean{check_quadruples.py} beside it checks it. The files \lean{quadruples_6.json} to \lean{quadruples_9.json} and \lean{quadruples_10_27.json} are the lists for $6\le n\le27$, with the numbers $\lambda$ in the files \lean{slopes_6.json} to \lean{slopes_10_27.json}; \lean{check_quadruples_small.py} and \lean{check_quadruples_second.py} check the lists, and \lean{check_slopes.py} the numbers~$\lambda$. In these lists \lean{rows} gives the row of each place, and the factors \lean{[c,a,b]}, \lean{[d,a,b]}, \lean{[s,a]} stand for $c$, $1-c$ and $s$ at the places $a$, $b$. All numbers are to be divided by the common denominator. In the list for $n\ge10$ a coefficient is given by its coefficients in powers of~$n-10$.\par}
 
-\emph{Notes and programs.} \lean{notes/large-n.md} has the proofs by hand for $m=4$ and $n\ge154$ and for (12.2) with $m=2$, and \lean{test_large_n.py} tests their steps. \lean{test_structure.py} tests the proof of Theorem~1.3 on random systems. \lean{steps.cc} and \lean{steps_limit.cc} compute the numbers at the end of Section~12. \lean{k-rows/check_theorem_13_2.py} tests the steps of the proof of Theorem~13.2, and \lean{k-rows/check_k_rows.py} checks the two inequalities for graphs in the proof of Theorem~13.1 on all graphs and tests the steps of Section~13 on random systems.
+\emph{Notes and programs.} \lean{notes/large-n.md} has the proofs by hand for $m=4$ and $n\ge154$ and for (12.2) with $m=2$, and \lean{test_large_n.py} tests their steps. \lean{test_structure.py} tests the proof of Theorem~1.3 on random systems. \lean{steps.cc} and \lean{steps_limit.cc} compute the numbers at the end of Section~12. \lean{k-rows/check_theorem_13_2.py} tests the steps of the proof of Theorem~13.2, and \lean{k-rows/check_k_rows.py} checks the two inequalities for graphs in the proof of Theorem~13.1 on all graphs and tests the steps of Section~13 on random systems. \lean{k-rows/lemma_13_7.py} computes the error term of Lemma~13.7 for unions of small systems.
 
 \references
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
