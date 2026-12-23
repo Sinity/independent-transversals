@@ -15,6 +15,10 @@ public import DenseLinks
 public import OneFreeRow
 public import AverageDegree
 public import NoOverlap
+public import NestedHalves
+public import TwinHalves
+public import WeakLinks
+public import ShortRows
 
 @[expose] public section
 
@@ -36,9 +40,17 @@ their definitions, in `Challenge.lean`.
 * `DenseLinks`: at least `2 * d ^ n` when dense links join the rows into components that form a
   forest; a density on two related probability spaces.
 * `OneFreeRow`: the count `2 * d ^ n` if all rows but one form, after contractions, trees or
-  components of at most three rows.
+  components of at most three rows; two labels in different rows, for at most four rows.
 * `AverageDegree`: the asymptotic base under a condition on average degrees, which is best possible.
 * `NoOverlap`: the count `2 * d ^ n` if neighbours of a label in different rows are adjacent.
+* `NestedHalves`: the count `2 * d ^ n` if all but at most seven rows split into halves with nested
+  neighbourhoods.
+* `TwinHalves`: the count `2 * d ^ n` if the rows without a twin half form at most two groups joined
+  by dense links.
+* `WeakLinks`: a bound for blocks of rows with weak links between them, and the count `2 * d ^ n`
+  for small groups of rows with weak links between them.
+* `ShortRows`: a count for rows with fewer than `2 * d` labels, and for the independent
+  transversals through any one label.
 * `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
   ways.
 -/
@@ -110,10 +122,23 @@ their definitions, in `Challenge.lean`.
 #print axioms DenseLinks.dense_links_of_subgraph
 #print axioms DenseLinks.two_rows
 #print axioms DenseLinks.MeasuredGraph.GoodUpTo.of_merge
+#print axioms DenseLinks.MeasuredGraph.HasLaw.of_merge
 -- One free row, average degrees, adjacent neighbours
 #print axioms OneFreeRow.one_free_row
+#print axioms OneFreeRow.two_labels
 #print axioms AverageDegree.average_degree_count
 #print axioms AverageDegree.average_degree_sharp
 #print axioms NoOverlap.no_overlap
+-- Twin halves, weak links
+#print axioms TwinHalves.twin_halves
+#print axioms TwinHalves.twin_halves_all_but_two
+#print axioms DenseLinks.MeasuredGraph.GoodUpTo.of_split
+#print axioms WeakLinks.bounded_density
+#print axioms WeakLinks.blocks_with_weak_links
+#print axioms WeakLinks.small_groups
+-- Nested halves, short rows
+#print axioms NestedHalves.nested_halves
+#print axioms ShortRows.short_rows
+#print axioms ShortRows.through_every_label
 -- A prescribed label need not extend
 #print axioms PinExample.counterexample

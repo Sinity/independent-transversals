@@ -4,6 +4,7 @@ public import DenseLinks.Basic
 public import DenseLinks.TwoRows
 public import DenseLinks.Merge
 public import DenseLinks.Main
+public import DenseLinks.WeightedMerge
 
 @[expose] public section
 
@@ -84,8 +85,9 @@ theorem two_rows {I J : Type*} [Fintype I] [Fintype J] (μ : I → ℝ) (ν : J 
       (∀ i, ∑ j, ν j * f i j = 1) ∧ (∀ j, ∑ i, μ i * f i j = 1) ∧
       ∑ i, ∑ j, μ i * ν j * f i j ^ 2 ≤ 2 ∧
       ∑ i, ∑ j, μ i * ν j * f i j * Real.log (f i j) ≤ Real.log 2 := by
-  obtain ⟨f, h0, hS, hrow, hcol, h2⟩ :=
+  obtain ⟨f, h0, hS, hrow, hcol, -, h2, -⟩ :=
     exists_density μ ν hμ hν hμ1 hν1 S rows columns
-  exact ⟨f, h0, hS, hrow, hcol, h2, sum_mul_log_le_log_two hμ hν hμ1 h0 hrow h2⟩
+  exact ⟨f, h0, hS, hrow, hcol, h2,
+    (sum_mul_log_le hμ hν hμ1 h0 hrow h2).trans (by linarith)⟩
 
 end DenseLinks

@@ -2,7 +2,9 @@ module
 
 public import DenseLinks.Merge
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # Merging along dense links, then along a forest
@@ -116,9 +118,6 @@ variable {R : Type*} {V : Type u} [Fintype R] [Fintype V] {G : MeasuredGraph R V
 theorem Dense.symm {r s : R} : G.Dense r s → G.Dense s r :=
   fun ⟨x, y, hxy, hx, hy⟩ ↦ ⟨y, x, by linarith, hy, hx⟩
 
-private theorem nbrMass_self (r : R) (v : V) : G.nbrMass r v r = 0 :=
-  sum_eq_zero fun w _ ↦ by rw [ite_eq_right fun h ↦ G.ne h rfl, mul_zero]
-
 /-- One link of a chain: a dense link between two rows of `A` with the same label. -/
 private def Step {C : Type*} (G : MeasuredGraph R V) (κ : R → C) (A : Finset R) (r s : R) :
     Prop :=
@@ -126,94 +125,54 @@ private def Step {C : Type*} (G : MeasuredGraph R V) (κ : R → C) (A : Finset 
 
 variable [DecidableEq R]
 
-/-- The neighbours of a label in the rows other than `M` and `Q`. -/
-private theorem sum_nbrMass_other (hMQ : M ≠ Q) (r : R) (v : V) :
-    ∑ s, (if s = M ∨ s = Q then 0 else G.nbrMass r v s)
-      = ∑ s, G.nbrMass r v s - G.nbrMass r v M - G.nbrMass r v Q := by
-  have h : ∀ s, (if s = M ∨ s = Q then 0 else G.nbrMass r v s)
-      = G.nbrMass r v s - (if s = M then G.nbrMass r v M else 0)
-        - (if s = Q then G.nbrMass r v Q else 0) := by
-    intro s
-    by_cases hM : s = M
-    · subst hM; simp [hMQ]
-    by_cases hQ : s = Q
-    · subst hQ; simp [hM]
-    · simp [hM, hQ]
-  simp only [h, sum_sub_distrib, sum_ite_eq', mem_univ, ite_true]
-
-/-- Nonadjacent labels are safe if the neighbours of `m` and `q` outside the two rows have
-total mass at most `1/2`. -/
-private theorem safe_of_sum_le {m q : V} (hadj : ¬ G.adj M m Q q)
-    (h : ∑ s, (if s = M ∨ s = Q then 0 else G.nbrMass M m s)
-      + ∑ s, (if s = M ∨ s = Q then 0 else G.nbrMass Q q s) ≤ 1 / 2) : G.Safe M Q m q := by
-  classical
-  refine ⟨hadj, le_trans ?_ h⟩
-  rw [← sum_add_distrib]
-  refine sum_le_sum fun s _ ↦ ?_
-  split_ifs
-  · simp
-  rw [nbrMass, nbrMass, ← sum_add_distrib]
-  refine sum_le_sum fun w _ ↦ ?_
-  rw [← mul_add]
-  refine mul_le_mul_of_nonneg_left ?_ (G.mass_nonneg s w)
-  by_cases h1 : G.adj M m s w <;> by_cases h2 : G.adj Q q s w <;> simp [h1, h2]
-
 /-- Rows with a dense link can be merged. -/
 theorem Dense.safe (hMQ : M ≠ Q) (h : G.Dense M Q) {m q : V} (hm : 0 < G.mass M m)
     (hq : 0 < G.mass Q q) (hadj : ¬ G.adj M m Q q) : G.Safe M Q m q := by
   obtain ⟨x, y, hxy, hx, hy⟩ := h
-  refine safe_of_sum_le hadj ?_
-  rw [sum_nbrMass_other hMQ, sum_nbrMass_other hMQ, nbrMass_self, nbrMass_self]
-  have h1 : ∑ s, G.nbrMass M m s ≤ 1 / 2 := G.sum_nbr_le M m hm
-  have h2 : ∑ s, G.nbrMass Q q s ≤ 1 / 2 := G.sum_nbr_le Q q hq
-  linarith [hx m hm, hy q hq]
+  refine ⟨hadj, (sum_union_le hMQ m q).trans ?_⟩
+  linarith [hx m hm, hy q hq, G.degree_le hm, G.degree_le hq]
 
 /-- A row linked to only one other row can be merged into it. -/
 theorem safe_of_leaf (hMQ : M ≠ Q) (h : ∀ s, G.Linked M s → s = Q) {m q : V}
     (hm : 0 < G.mass M m) (hq : 0 < G.mass Q q) (hadj : ¬ G.adj M m Q q) : G.Safe M Q m q := by
-  refine safe_of_sum_le hadj ?_
-  have h0 : ∑ s, (if s = M ∨ s = Q then 0 else G.nbrMass M m s) = 0 := by
-    refine sum_eq_zero fun s _ ↦ ?_
-    split_ifs with hs
-    · rfl
-    refine sum_eq_zero fun w _ ↦ ?_
+  refine ⟨hadj, (sum_union_le hMQ m q).trans ?_⟩
+  have h0 : G.degree M m = G.nbrMass M m Q := by
+    refine sum_eq_single Q (fun s _ hs ↦ sum_eq_zero fun w _ ↦ ?_) (by simp)
     by_cases hw : G.adj M m s w
     · rcases (G.mass_nonneg s w).eq_or_lt with h0 | h0
       · rw [← h0, zero_mul]
-      · exact absurd (.inr (h s ⟨m, w, hm, h0, hw⟩)) hs
+      · exact absurd (h s ⟨m, w, hm, h0, hw⟩) hs
     · rw [ite_eq_right hw, mul_zero]
-  rw [h0, zero_add, sum_nbrMass_other hMQ]
-  have h2 : ∑ s, G.nbrMass Q q s ≤ 1 / 2 := G.sum_nbr_le Q q hq
-  linarith [G.nbrMass_nonneg Q q M, G.nbrMass_nonneg Q q Q]
+  linarith [G.nbrMass_nonneg Q q M, G.degree_le hq]
 
 /-- **Merging along dense links and a forest.** Let `A` contain all rows with links. If rows of
 `A` with the same label are joined by chains of dense links, and linked rows with different
-labels are adjacent in the forest `T`, then the weighted count is at least `2⁻ⁿ` times the
-product of the geometric means, where `n + 1` is at least the number of rows in `A`. -/
-private theorem goodUpTo_aux {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) (κ : R → C)
+labels are adjacent in the forest `T`, then `n` merges lead to a graph without links, where `n + 1`
+is at least the number of rows in `A`. -/
+private theorem hasLaw_aux {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) (κ : R → C)
     (n : ℕ) : ∀ (V : Type u) [Fintype V] (G : MeasuredGraph R V) (A : Finset R), #A ≤ n + 1 →
       (∀ r s, G.Linked r s → r ∈ A) → (∀ r s, G.Linked r s → κ r ≠ κ s → T.Adj (κ r) (κ s)) →
       (∀ r ∈ A, ∀ s ∈ A, κ r = κ s → Relation.ReflTransGen (G.Step κ A) r s) →
-      G.GoodUpTo n := by
+      G.HasLaw n := by
   induction n with
   | zero =>
     intro V _ G A hA hlink _ _
-    exact goodUpTo_zero_of_not_linked fun r s h ↦
+    exact hasLaw_zero_of_not_linked fun r s h ↦
       h.ne (card_le_one.mp hA r (hlink r s h) s (hlink s r h.symm))
   | succ n ih =>
     intro V _ G A hA hlink hTadj hchain
     by_cases hno : ∀ r s, ¬ G.Linked r s
-    · exact (goodUpTo_zero_of_not_linked hno).mono (Nat.zero_le _)
+    · exact (hasLaw_zero_of_not_linked hno).mono (Nat.zero_le _)
     push Not at hno
     obtain ⟨r₀, s₀, h₀⟩ := hno
     -- Merging `M` into `Q` leaves a graph to which the induction hypothesis applies.
     have merge_step : ∀ M ∈ A, ∀ Q ∈ A, M ≠ Q →
         (∀ m q, 0 < G.mass M m → 0 < G.mass Q q → ¬ G.adj M m Q q → G.Safe M Q m q) →
         (κ M = κ Q ∨ ((∀ s, G.Linked M s → s = Q) ∧ ∀ s ∈ A, κ M = κ s → M = s)) →
-        G.GoodUpTo (n + 1) := by
+        G.HasLaw (n + 1) := by
       intro M hM Q hQ hMQ hsafe hcase
-      obtain ⟨f, hf, hinfo⟩ := exists_coupling hsafe
-      refine GoodUpTo.of_merge hf hMQ hinfo (ih _ _ (A.erase M) ?_ ?_ ?_ ?_)
+      obtain ⟨f, hf, h4, h1, h2⟩ := exists_coupling hsafe
+      refine HasLaw.of_merge hf hMQ h4 h1 h2 (ih _ _ (A.erase M) ?_ ?_ ?_ ?_)
       · rw [card_erase_of_mem hM]; lia
       · intro r s h
         obtain ⟨hr, -, h | ⟨rfl, -⟩ | ⟨-, h⟩⟩ := h.of_merge hf hMQ
@@ -293,15 +252,25 @@ private theorem goodUpTo_aux {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) 
       · exact absurd h hrs
       · exact merge_step r hr b hb hrb (fun m q hm hq h ↦ hd.safe hrb hm hq h) (.inl hκb)
 
-/-- Let the rows be labelled by the vertices of a forest `T`, so that rows with the same label
-are joined by chains of dense links within the label, and linked rows with different labels are
-adjacent in `T`. Then the bound holds with the factor `2 ^ (number of rows - 1)`. -/
-theorem goodUpTo_of_forest {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) (κ : R → C)
+/-- Let `A` contain all rows with links, and let the rows be labelled by the vertices of a forest
+`T`, so that rows of `A` with the same label are joined by chains of dense links within the label,
+and linked rows with different labels are adjacent in `T`. Then there is a law with the bounds for
+`#A - 1` merges. -/
+theorem hasLaw_of_forest_on {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) (κ : R → C)
+    (G : MeasuredGraph R V) (A : Finset R) (hlink : ∀ r s, G.Linked r s → r ∈ A)
+    (hTadj : ∀ r s, G.Linked r s → κ r ≠ κ s → T.Adj (κ r) (κ s))
+    (hchain : ∀ r ∈ A, ∀ s ∈ A, κ r = κ s → Relation.ReflTransGen
+      (fun a b ↦ a ∈ A ∧ b ∈ A ∧ a ≠ b ∧ κ a = κ b ∧ G.Dense a b) r s) :
+    G.HasLaw (#A - 1) :=
+  hasLaw_aux hT κ _ V G A (by lia) hlink hTadj hchain
+
+/-- `hasLaw_of_forest_on` for the set of all rows. -/
+theorem hasLaw_of_forest {C : Type*} {T : SimpleGraph C} (hT : T.IsAcyclic) (κ : R → C)
     (G : MeasuredGraph R V) (hTadj : ∀ r s, G.Linked r s → κ r ≠ κ s → T.Adj (κ r) (κ s))
     (hchain : ∀ r s, κ r = κ s →
       Relation.ReflTransGen (fun a b ↦ a ≠ b ∧ κ a = κ b ∧ G.Dense a b) r s) :
-    G.GoodUpTo (Fintype.card R - 1) := by
-  refine goodUpTo_aux hT κ _ V G univ (by rw [card_univ]; lia) (fun _ _ _ ↦ mem_univ _) hTadj
+    G.HasLaw (Fintype.card R - 1) :=
+  hasLaw_of_forest_on hT κ G univ (fun _ _ _ ↦ mem_univ _) hTadj
     fun r _ s _ h ↦ Relation.ReflTransGen.mono
       (fun a b hab ↦ ⟨mem_univ a, mem_univ b, hab⟩) _ _ (hchain r s h)
 

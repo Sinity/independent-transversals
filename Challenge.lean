@@ -10,7 +10,7 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Std
 
 @[expose] public section
@@ -39,7 +39,16 @@ definition below is copied verbatim from the development.
   pieces of `2d` labels, each contained in a `d`-regular graph; when the groups of
   rows joined by dense links form a forest; when every row is linked to at most two
   others; when all rows but one form trees or components of at most three rows after
-  contractions; and when neighbours of a label in different rows are adjacent.
+  contractions; when neighbours of a label in different rows are adjacent; when all but
+  seven rows split into halves with nested neighbourhoods; and when the rows without a twin half
+  form at most two groups joined by dense links.
+* **Two labels.** For at most four rows, the numbers of independent transversals through two
+  labels in different rows have a product of at least `d ^ (2 * n - 2)`.
+* **Short rows.** A count for rows of at most `2d` labels if few labels are missing, and a count
+  of the independent transversals through any one label.
+* **Small groups of rows.** A density on two related probability spaces with less information
+  if many pairs are related; a bound for blocks of rows with weak links between them; and the count
+  `2 d^n` for small groups of rows with weak links between them.
 * **Average degrees.** For rows of about `c d` labels with average degree at most `d` and
   small local degrees, the asymptotic base of the count, which is best possible.
 * **Coin inequality** behind the binary elimination step.
@@ -453,6 +462,21 @@ theorem one_free_row {R : Type*} [Fintype R] {L : R → Type*} (d : ℕ)
       {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
   sorry
 
+/-- **Two labels.** There are at most four rows, every row has `2 * d` labels, and every label has
+at most `d` neighbours in the other rows. For labels `x` and `y` in different rows, let `N` and `N'`
+be the numbers of independent transversals through `x` and through `y`. Then
+`d ^ (2 * n - 2) ≤ N * N'` and `2 * d ^ (n - 1) ≤ N + N'`. -/
+theorem two_labels {R : Type*} [Fintype R] (rows : Fintype.card R ≤ 4) {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | Linked G v u}.ncard ≤ d) {i j : R} (hij : i ≠ j) (x : L i) (y : L j) :
+    d ^ (2 * Fintype.card R - 2) ≤
+      {z : ∀ r, L r | z i = x ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard
+        * {z : ∀ r, L r | z j = y ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard ∧
+    2 * d ^ (Fintype.card R - 1) ≤
+      {z : ∀ r, L r | z i = x ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard
+        + {z : ∀ r, L r | z j = y ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard := by
+  sorry
+
 end OneFreeRow
 
 /-! ## Average degrees -/
@@ -508,6 +532,168 @@ theorem no_overlap {R : Type} [Fintype R] [Nonempty R] {L : R → Type} [∀ r, 
   sorry
 
 end NoOverlap
+
+/-! ## Rows with a twin half -/
+
+namespace TwinHalves
+
+/-- **Rows with a twin half.** Every row has `2 * d` labels, and every label has at most `d`
+neighbours in the other rows. For every row `r ∈ J`, the `d` labels in `A r` have the same
+neighbours in the other rows, and no two of these halves are completely joined. `D` is a graph on
+the rows outside `J`, whose edges are dense links: the least number of neighbours that a label of
+one row has in the other, plus the same number with the roles exchanged, is at least `d`. If `D` has
+at most two components, then there are at least `2 * d ^ n` independent transversals. -/
+theorem twin_halves {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (J : Set R) (A : ∀ r, Set (L r)) (half : ∀ r ∈ J, (A r).ncard = d)
+    (twins : ∀ r ∈ J, ∀ v ∈ A r, ∀ w ∈ A r, ∀ u : Σ r, L r, u.1 ≠ r →
+      G.Adj ⟨r, v⟩ u → G.Adj ⟨r, w⟩ u)
+    (apart : ∀ r ∈ J, ∀ s ∈ J, r ≠ s → ∃ v ∈ A r, ∃ w ∈ A s, ¬ G.Adj ⟨r, v⟩ ⟨s, w⟩)
+    (D : SimpleGraph ↥Jᶜ)
+    (dense : ∀ r s : ↥Jᶜ, D.Adj r s → ∃ a b, d ≤ a + b ∧
+      (∀ v, a ≤ {u : L s | G.Adj ⟨r, v⟩ ⟨s, u⟩}.ncard) ∧
+      ∀ u, b ≤ {v : L r | G.Adj ⟨s, u⟩ ⟨r, v⟩}.ncard)
+    (components : Nat.card D.ConnectedComponent ≤ 2) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- `twin_halves` when at most two rows lie outside `J`. -/
+theorem twin_halves_all_but_two {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (J : Set R) (A : ∀ r, Set (L r)) (half : ∀ r ∈ J, (A r).ncard = d)
+    (twins : ∀ r ∈ J, ∀ v ∈ A r, ∀ w ∈ A r, ∀ u : Σ r, L r, u.1 ≠ r →
+      G.Adj ⟨r, v⟩ u → G.Adj ⟨r, w⟩ u)
+    (apart : ∀ r ∈ J, ∀ s ∈ J, r ≠ s → ∃ v ∈ A r, ∃ w ∈ A s, ¬ G.Adj ⟨r, v⟩ ⟨s, w⟩)
+    (others : Jᶜ.ncard ≤ 2) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end TwinHalves
+
+/-! ## Small groups of rows with weak links between them -/
+
+namespace WeakLinks
+
+open Finset Real
+
+open scoped Classical in
+/-- **A density on two related probability spaces.** If every element of either space is related to
+mass at least `1 / 2` of the other, and the unrelated pairs have mass `α`, then some density `f ≤ 4`
+on the relation has the right marginals, information at most `log 2`, and information at most
+`2 * log 2 - 1 + 4 * (1 - log 2) * α`. -/
+theorem bounded_density {I J : Type*} [Fintype I] [Fintype J] (μ : I → ℝ) (ν : J → ℝ)
+    (hμ : ∀ i, 0 ≤ μ i) (hν : ∀ j, 0 ≤ ν j) (hμ1 : ∑ i, μ i = 1) (hν1 : ∑ j, ν j = 1)
+    (S : I → J → Prop) (rows : ∀ i, 1 / 2 ≤ ∑ j, if S i j then ν j else 0)
+    (columns : ∀ j, 1 / 2 ≤ ∑ i, if S i j then μ i else 0) :
+    ∃ f : I → J → ℝ, (∀ i j, 0 ≤ f i j) ∧ (∀ i j, f i j ≠ 0 → S i j) ∧
+      (∀ i, ∑ j, ν j * f i j = 1) ∧ (∀ j, ∑ i, μ i * f i j = 1) ∧ (∀ i j, f i j ≤ 4) ∧
+      ∑ i, ∑ j, μ i * ν j * f i j * log (f i j) ≤ log 2 ∧
+      ∑ i, ∑ j, μ i * ν j * f i j * log (f i j) ≤
+        2 * log 2 - 1 + 4 * (1 - log 2) * ∑ i, ∑ j, μ i * ν j * (if S i j then 0 else 1) := by
+  sorry
+
+open scoped Classical in
+/-- **Blocks of rows with weak links between them.** Row `r` lies in the block `b r`. The law `ν β`
+chooses one label from each row of the block `β`. Every label has probability `1 / (2 d)`, and the
+density with respect to independent uniform choices is at most `F`. Two adjacent labels may be
+chosen together only if every label of either row has at most `δ d` neighbours in the other row; the
+same holds for the rows of different blocks. The number of independent transversals is then at least
+the exponential of the sum of the entropies, minus `1 - log 2` times the sum over the rows of the
+average of `θ`, minus `ε` for each row. Here `θ d` is the number of neighbours of a label outside
+its block. -/
+theorem blocks_with_weak_links (k : ℕ) (F ε : ℝ) (_ : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (R B : Type) [Fintype R] [Fintype B] (d : ℕ) (G : SimpleGraph (R × Fin (2 * d))) (b : R → B)
+      (ν : ∀ β, ({r // b r = β} → Fin (2 * d)) → ℝ), 0 < d →
+      (∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d) →
+      (∀ β, Fintype.card {r // b r = β} ≤ k) →
+      (∀ r s, b r ≠ b s → ∀ v, ({w | G.Adj (r, v) (s, w)}.ncard : ℝ) ≤ δ * d) →
+      (∀ β x, 0 ≤ ν β x) → (∀ β, ∑ x, ν β x = 1) →
+      (∀ β r v, ∑ x, (if x r = v then ν β x else 0) = 1 / (2 * d)) →
+      (∀ β x, (2 * d) ^ Fintype.card {r // b r = β} * ν β x ≤ F) →
+      (∀ β x, ν β x ≠ 0 → ∀ r s : {r // b r = β}, r ≠ s → G.Adj (r, x r) (s, x s) →
+        (∀ v, ({w | G.Adj (r, v) (s, w)}.ncard : ℝ) ≤ δ * d) ∧
+        ∀ w, ({v | G.Adj (s, w) (r, v)}.ncard : ℝ) ≤ δ * d) →
+      exp (∑ β, ∑ x, negMulLog (ν β x)
+        - (1 - log 2) * ∑ r, ∑ v : Fin (2 * d),
+            1 / (2 * d) * ({u | b u.1 ≠ b r ∧ G.Adj (r, v) u}.ncard / d : ℝ)
+        - ε * Fintype.card R) ≤
+        {x : R → Fin (2 * d) | ∀ r s, r ≠ s → ¬ G.Adj (r, x r) (s, x s)}.ncard := by
+  sorry
+
+/-- **Small groups of rows with weak links between them.** For every `k` there is `δ > 0` such that
+a graph with `n > k` rows of `2 * d` labels and maximum degree at most `d` has at least `2 * d ^ n`
+independent transversals if the components of the graph `H` of the heavy links have at most `k`
+rows, and the groups formed by the graph `D` of the dense links are joined by the other heavy links
+as a forest. -/
+theorem small_groups (k : ℕ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (R : Type) [Fintype R] (d : ℕ) (G : SimpleGraph (R × Fin (2 * d)))
+      (_ : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d) (_ : k < Fintype.card R)
+      (H D : SimpleGraph R)
+      (_ : ∀ r s, H.Adj r s ↔ r ≠ s ∧ ((∃ v, δ * d < {w | G.Adj (r, v) (s, w)}.ncard) ∨
+        ∃ w, δ * d < {v | G.Adj (s, w) (r, v)}.ncard))
+      (_ : ∀ r s, D.Adj r s ↔ r ≠ s ∧ d ≤ (⨅ v, {w | G.Adj (r, v) (s, w)}.ncard) +
+        ⨅ w, {v | G.Adj (s, w) (r, v)}.ncard)
+      (_ : ∀ c : H.ConnectedComponent, c.supp.ncard ≤ k)
+      (_ : (SimpleGraph.fromRel fun c c' : D.ConnectedComponent ↦
+        ∃ r s, D.connectedComponentMk r = c ∧ D.connectedComponentMk s = c' ∧
+          H.Adj r s).IsAcyclic),
+      2 * d ^ Fintype.card R ≤
+        {x : R → Fin (2 * d) | ∀ r s, r ≠ s → ¬ G.Adj (r, x r) (s, x s)}.ncard := by
+  sorry
+
+end WeakLinks
+
+/-! ## Rows with nested halves -/
+
+namespace NestedHalves
+
+/-- **Nested halves.** Every row has `2 * d` labels, and every label has at most `d` neighbours in
+the other rows. All rows except the at most seven rows in `K` split into two halves, `A r` and its
+complement, of `d` labels each, so that for two labels in the same half the neighbours of one in
+other rows are among those of the other. Then there are at least `2 * d ^ n` independent
+transversals. -/
+theorem nested_halves {R : Type} [Fintype R] [Nonempty R] {L : R → Type} [∀ r, Fintype (L r)]
+    (G : SimpleGraph (Σ r, L r)) (d : ℕ) (rows : ∀ r, Fintype.card (L r) = 2 * d)
+    (degree : ∀ v : Σ r, L r, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (K : Finset R) (few : K.card ≤ 7) (A : ∀ r, Set (L r)) (half : ∀ r ∉ K, (A r).ncard = d)
+    (nested : ∀ r ∉ K, ∀ a b : L r, (a ∈ A r ↔ b ∈ A r) →
+      {u | u.1 ≠ r ∧ G.Adj ⟨r, a⟩ u} ⊆ {u | u.1 ≠ r ∧ G.Adj ⟨r, b⟩ u} ∨
+        {u | u.1 ≠ r ∧ G.Adj ⟨r, b⟩ u} ⊆ {u | u.1 ≠ r ∧ G.Adj ⟨r, a⟩ u}) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end NestedHalves
+
+/-! ## Rows of fewer than `2 * d` labels -/
+
+namespace ShortRows
+
+/-- **Short rows.** Every label has at most `d` neighbours in the other rows. If the rows have at
+most `2 * d` labels each and at least `2 * d * (n - 1) + k` in all, then there are at least
+`k * d ^ (n - 1) / 14000 ^ n` independent transversals. -/
+theorem short_rows {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} [∀ r, Finite (L r)]
+    (d k : ℕ) (size : ∀ r, Nat.card (L r) ≤ 2 * d)
+    (total : 2 * d * (Fintype.card R - 1) + k ≤ ∑ r, Nat.card (L r))
+    (G : SimpleGraph (Σ r, L r)) (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d) :
+    k * d ^ (Fintype.card R - 1) ≤ 14000 ^ Fintype.card R *
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- If every row has `2 * d` labels, and every label has at most `d` neighbours in the other rows,
+then every label lies in at least `(d / 14000) ^ (n - 1)` independent transversals. -/
+theorem through_every_label {R : Type*} [Fintype R] {L : R → Type*} [∀ r, Finite (L r)]
+    (d : ℕ) (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d) (v : Σ r, L r) :
+    d ^ (Fintype.card R - 1) ≤ 14000 ^ (Fintype.card R - 1) *
+      {x : ∀ r, L r | x v.1 = v.2 ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end ShortRows
 
 /-! ## A prescribed label need not extend `d^(n-1)` ways -/
 

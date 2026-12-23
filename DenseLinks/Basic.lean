@@ -5,7 +5,6 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic
 
 /-!
 # Independent transversals and dense links

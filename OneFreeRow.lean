@@ -1,6 +1,7 @@
 module
 
 public import OneFreeRow.Main
+public import OneFreeRow.TwoLabels
 
 @[expose] public section
 
@@ -44,5 +45,20 @@ theorem one_free_row {R : Type*} [Fintype R] {L : R → Type*} (d : ℕ)
     exact ⟨fun ⟨r, hr, hA⟩ ↦ ⟨r, hr, hA.symm⟩, fun ⟨r, hr, hA⟩ ↦ ⟨r, hr, hA.symm⟩⟩
   rw [h] at contractions
   exact two_mul_pow_le_of_contracts d size G degree r₀ contractions components
+
+/-- **Two labels.** There are at most four rows, every row has `2 * d` labels, and every label has
+at most `d` neighbours in the other rows. For labels `x` and `y` in different rows, let `N` and `N'`
+be the numbers of independent transversals through `x` and through `y`. Then
+`d ^ (2 * n - 2) ≤ N * N'` and `2 * d ^ (n - 1) ≤ N + N'`. -/
+theorem two_labels {R : Type*} [Fintype R] (rows : Fintype.card R ≤ 4) {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | Linked G v u}.ncard ≤ d) {i j : R} (hij : i ≠ j) (x : L i) (y : L j) :
+    d ^ (2 * Fintype.card R - 2) ≤
+      {z : ∀ r, L r | z i = x ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard
+        * {z : ∀ r, L r | z j = y ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard ∧
+    2 * d ^ (Fintype.card R - 1) ≤
+      {z : ∀ r, L r | z i = x ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard
+        + {z : ∀ r, L r | z j = y ∧ ∀ r s, r ≠ s → ¬ G.Adj ⟨r, z r⟩ ⟨s, z s⟩}.ncard :=
+  pow_le_mul_and_two_mul_pow_le_add d rows size G degree hij x y
 
 end OneFreeRow
