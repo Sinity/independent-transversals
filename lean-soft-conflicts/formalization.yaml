@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals with soft conflicts"
+  description: >-
+    There are n >= 3 rows of 2d labels and a graph on the labels in which
+    every label has at most d neighbours in other rows. One label is chosen
+    from every row, and a choice with h adjacent pairs has the weight
+    (1-u)^h. Proved here: for 0 <= u <= 1/220 the sum of all weights is at
+    least d^n ((1+s)^n + (1-s)^n) with s = sqrt(1-u), and for u > 0 equality
+    holds exactly for the ring, in which the rows form a cycle and each row
+    faces its two neighbours with d labels each. A stronger inequality holds
+    for conflicts with values in [0,1] and u <= 1/100. The case u = 1, a
+    conjecture of Buys, Kang and Ozeki on the number of independent
+    transversals, is not proved.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers the
+    papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See ../NOTICE.
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C69", "05C35", "82B20", "68V05", "68V20"]
+sources:
+  - title: "Independent transversals with soft conflicts: the ring bound for weak conflicts"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/soft-conflicts.pdf"
+    note: "Theorems 1.1 and 1.2 of the paper."
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: "Conjecture 4 is the case u = 1, which is not proved here."
+  - title: "Reconfiguration of independent transversals"
+    authors: ["Pjotr Buys", "Ross J. Kang", "Kenta Ozeki"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2407.04367"
+    note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
+status:
+  scope: >-
+    Theorems 1.1 and 1.2 of the paper, stated in Check.lean. Not formalized:
+    the comparison with Jensen's inequality in Section 1 and the remarks in
+    Section 7 on two rows, on labels with weights and on the reach of the
+    method.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 5.6", "Anthropic Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Coordinated agents found the argument and wrote the Lean proofs and
+        the paper. Lean checked the proofs.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed in ring_bound and do not count. In
+    log_bound the values of conflicts inside a row do not enter.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "SoftConflictsCheck"
+  statements:
+    - source: "paper, Theorem 1.1"
+      lean: "SoftConflictsCheck.ring_bound"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 1.2"
+      lean: "SoftConflictsCheck.log_bound"
+      module: "Check"
+      status: proved

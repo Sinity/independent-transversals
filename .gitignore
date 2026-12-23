@@ -2,6 +2,7 @@
 /lean-clear-sets/.lake/
 /lean-few-rows/.lake/
 /lean-free-rows/.lake/
+/lean-soft-conflicts/.lake/
 /lean-three-rows/.lake/
 /lean-union/.lake/
 /computations/union/tests/search

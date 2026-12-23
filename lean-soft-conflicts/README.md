@@ -1,0 +1,27 @@
+# The ring bound for weak conflicts, in Lean
+
+Lean 4 proofs for the paper *Independent transversals with soft conflicts: the ring bound for weak conflicts* ([PDF](../paper/soft-conflicts.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1 and nothing from the main project.
+
+**This does not prove the conjecture on the number of independent transversals.** That is the case *u* = 1 below. The theorem holds for *u* ≤ 1/220.
+
+There are *n* ≥ 3 rows of 2*d* labels, *d* ≥ 1, and one label is chosen from every row. Let *s* = √(1 − *u*).
+
+| In the paper | Lean name | Statement |
+|---|---|---|
+| Theorem 1.1 | `SoftConflictsCheck.ring_bound` | Two labels are in conflict if they are adjacent in a graph, and every label has at most *d* neighbours in other rows. For 0 ≤ *u* ≤ 1/220 the sum of (1 − *u*)<sup>number of conflicts</sup> over all choices is at least *d*<sup>*n*</sup>((1 + *s*)<sup>*n*</sup> + (1 − *s*)<sup>*n*</sup>). For *u* > 0 equality holds if and only if the graph is a ring. |
+| Theorem 1.2 | `SoftConflictsCheck.log_bound` | A stronger inequality for conflicts with values in [0, 1] and 0 ≤ *u* ≤ 1/100, with explicit gains for missing conflicts and for the distance from conflicts between halves of rows. |
+
+[`Check.lean`](Check.lean) contains both statements, written with Mathlib definitions only, and prints the axioms they use. Edges inside a row are allowed in `ring_bound` and play no role.
+
+## Files
+
+In `SoftConflicts`: `Statement` has the statement for graphs with the constant as a parameter, `Numbers` Lemma 6.1, `Mean` Lemma 5.1, `Second` Lemma 3.1, `Third` Lemma 5.2, `Link` Lemma 4.1, `Round` Lemma 4.2, `Pieces` and `Lower` Lemma 6.2, `Main` the end of the proof, and `Graph` the case of graphs. Section 9 of the paper says where the Lean proof differs from the text.
+
+## Checking it
+
+    lake exe cache get
+    lake build
+
+The build ends with the axiom report. Both theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no `native_decide`.
+
+The proofs are checked by Lean's own kernel. No independent checker has been run on this project. The proofs were written by AI agents, and no person has reviewed them.

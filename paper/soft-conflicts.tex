@@ -1,0 +1,516 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Independent transversals with soft conflicts: the ring bound for weak conflicts},pdfsubject={A sharp lower bound for a partition function of the independent transversal problem at weak interaction},pdfkeywords={independent transversals, partition function, extremal graphs, weak interaction, stability, Lean}}
+\field{GRAPH THEORY}\version{}\paperdate{23 December 2026}
+\shorttitle{Soft conflicts}
+\footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:8]{Earlier work}\slashsep\hyperref[sec:9]{Lean}}
+\setlength{\bibwidth}{3.6em}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\papertitle[21]{Independent transversals with soft conflicts:\\the ring bound for weak conflicts}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+{\small
+\lead{Abstract.}
+Take $n\ge3$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Choose one label from every row, and give the choice the weight $(1-u)^h$, where $h$ is the number of adjacent pairs among the chosen labels. We prove that for $0\le u\le\frac1{220}$ the sum of all weights is at least $d^n\bigl((1+s)^n+(1-s)^n\bigr)$ with $s=\sqrt{1-u}$. For $u>0$ equality holds only for one graph up to relabelling, the ring, in which the rows form a cycle and each row faces its two neighbours with $d$ labels each. The range of $u$ does not depend on $n$ or $d$. For $u=1$ the same inequality is the conjecture of Buys, Kang and Ozeki that there are at least $2d^n$ independent transversals. That conjecture stays open, and $\frac1{220}$ is far from~$1$. The proof expands the logarithm of the sum to second order in $u$, shows that graphs whose second-order term is almost least are close to unions of rings and paths, and computes these exactly. The theorem is proved in Lean~4.\par}
+
+\stitle{1}{The result}
+
+There are $n$ \emph{rows} of $2d$ \emph{labels}, and a graph $G$ on the labels in which every label has at most $d$ neighbours. Edges inside a row play no role, and we leave them out. A \emph{choice} $x$ takes one label from every row, and $h(x)$ is the number of its \emph{conflicts}, the pairs of chosen labels that are adjacent. For $0\le u\le1$ let
+\[
+Z_G(u)=\sum_x(1-u)^{h(x)} .
+\]
+So $Z_G(0)=(2d)^n$, and $Z_G(1)$ is the number of choices without conflict, the \emph{independent transversals}. In between, a conflict is not forbidden but costs a factor $1-u$. In statistical physics $Z_G$ is a partition function, and small $u$ means weak interaction. It is also a mean: if every edge of $G$ is kept independently with probability~$u$, then $Z_G(u)$ is the expected number of independent transversals.
+
+\thmbox{THEOREM 1.1 (THE RING BOUND FOR WEAK CONFLICTS)}{Let $n\ge3$ and $d\ge1$, let $G$ have $n$ rows of $2d$ labels, and let every label have at most $d$ neighbours. Let $0\le u\le\frac1{220}$ and $s=\sqrt{1-u}$. Then
+\[
+Z_G(u)\ \ge\ d^n\bigl((1+s)^n+(1-s)^n\bigr).
+\]
+For $u>0$ equality holds if and only if $G$ is a ring.\leanend{ring_bound}}
+
+\noindent\begin{minipage}[c]{.52\linewidth}\setlength{\parskip}{4pt}
+In a \emph{ring} the rows are arranged in one cycle. Each row is split into two halves of $d$ labels, one for each neighbouring row, and halves that face each other are joined completely (Figure~1). Every label has exactly $d$ neighbours. We compute $Z_G$ for the ring in Section~6. At $u=1$ it is $2d^n$: the choices without conflict all point clockwise or all anticlockwise.
+\end{minipage}\hfill
+\begin{minipage}[c]{.43\linewidth}\centering
+\begin{tikzpicture}[scale=.64]
+\def\R{2.6}
+\foreach \i in {0,...,5}{\begin{scope}[rotate={90-60*\i}]
+  \fill[jade!25,rounded corners=4pt] (\R-.64,-.84) rectangle (\R+.64,-.04);
+  \fill[thinrule!45,rounded corners=4pt] (\R-.64,.04) rectangle (\R+.64,.84);
+  \coordinate (r\i a) at (\R+.34,-.46);\coordinate (r\i b) at (\R-.34,-.46);
+  \coordinate (r\i c) at (\R+.34,.46);\coordinate (r\i e) at (\R-.34,.46);
+\end{scope}}
+\foreach \i in {0,...,5}{\pgfmathtruncatemacro{\j}{mod(\i+1,6)}
+  \foreach \u in {a,b}{\foreach \v in {c,e}{\draw[muted,line width=.6pt] (r\i\u)--(r\j\v);}}}
+\draw[clay,line width=1.7pt] (r1a)--(r2c);
+\foreach \i in {0,...,5}{\foreach \n in {a,b,c,e}{\draw[ink,fill=white,line width=.8pt] (r\i\n) circle (3.2pt);}}
+\foreach \n in {r0a,r1a,r2c,r3e,r4c,r5b}{\fill[clay] (\n) circle (4.2pt);}
+\node[font=\sffamily\small,color=muted,align=center] at (0,0) {$n=6$, $d=2$\\[1pt]weight $1-u$};
+\end{tikzpicture}
+\end{minipage}\par\vspace{2pt}\nobreak
+\figcaption{1}{The ring with six rows for $d=2$. Dark pairs face the next row clockwise, light pairs the previous one. The solid labels form a choice with one conflict (thick edge).}
+
+\lead{What the theorem does not say.} For $u=1$ the inequality reads $Z_G(1)\ge2d^n$. This is the conjecture of Buys, Kang and Ozeki \cite{BKO}, stated in this form in \cite[Conjecture~4]{CHKW}. It is proved for $n\le3$ in \cite{CHKW}. For $n=4$ and $n=5$ the bound is due to BeiningWu \cite{BW} and the case of equality to science-prince \cite{SP}. Our papers \cite{SR,AD}, checked in Lean but not refereed, have the cases $n=6$, $n=7$ and $d=2$ and several classes of graphs. In general it is open. Theorem~1.1 does not prove it in any new case, and it does not suggest a proof. The number $\frac1{220}$ is far from $1$, and tests indicate that our argument stops before about $u=\frac1{26}$ even with the best constants in every step (Section~7). What the theorem adds is that the ring is the right answer for all $n\ge3$, all $d$ and all graphs at one end of the scale, with one range of $u$ for all of them. For $u$ between $\frac1{220}$ and $1$ we do not know whether the inequality holds.
+
+\lead{Why small $u$ is not trivial.} For fixed $n$ and $d$ there are finitely many graphs, and it would be enough to compare the coefficients of their polynomials $Z_G$ up to the first difference. This gives a range of $u$ that shrinks as $n$ and $d$ grow. For a range that works for all $n$, two things are needed. The error terms must be controlled for all rows together, since $\log Z_G$ is of size~$n$. And the ring must be separated from its rivals exactly. If $G$ is a union of rings with $k_1,\dots,k_r$ rows, then
+\[
+Z_G(u)=d^n(1+s)^n\prod_{i=1}^r(1+\rho^{k_i}),\qquad \rho=\frac{1-s}{1+s}=\frac u4+\dots,
+\]
+so the unions of long rings agree with the ring to a high order in $u$, and no expansion to a fixed order can tell them apart.
+
+\lead{A stronger form.} The conflicts may also have values between $0$ and~$1$, and the bound has explicit gains. For two rows $i\ne j$ let $c_{ij}(x,y)=c_{ji}(y,x)\in[0,1]$ be the \emph{conflict} of the label $x$ of row $i$ and the label $y$ of row~$j$. Here and below $\EE$ is the mean over labels $x_1,\dots,x_n$ chosen independently and uniformly from the rows, or over those of them that occur. Put
+\[
+r_{ij}(x)=\EE\,c_{ij}(x,x_j),\quad r_i(x)=\sum_{j\ne i}r_{ij}(x),\quad q_{ij}=\EE\,c_{ij}(x_i,x_j),\quad \mu=\sum_{i<j}q_{ij}.
+\]
+We call $r_i(x)$ the \emph{load} of $x$ and assume throughout that
+\begin{equation}\tag{1.1}
+r_i(x)\le\tfrac12\qquad\text{for all rows $i$ and all labels $x$ of row }i.
+\end{equation}
+For a graph this says that every label has at most $d$ neighbours. The expected number of conflicts is $\mu$, and $2\mu=\sum_i\EE r_i\le\frac n2$. Let
+\[
+F(c)=\EE\prod_{i<j}\bigl(1-u\,c_{ij}(x_i,x_j)\bigr),\qquad a=\frac{1+s}2,\quad b=\frac{1-s}2 .
+\]
+So $Z_G(u)=(2d)^nF(c)$ for a graph, and the claim is $F(c)\ge a^n+b^n$. Note that $a+b=1$ and $ab=\frac u4$. The \emph{defect} of a pair of rows is
+\[
+\Delta_{ij}=\EE\Bigl[c_{ij}\Bigl(2\bigl(\tfrac12-r_{ij}\bigr)\bigl(\tfrac12-r_{ji}\bigr)+\tfrac14-r_{ij}r_{ji}\Bigr)+(1-c_{ij})\,r_{ij}r_{ji}\Bigr],
+\]
+where $c_{ij}$, $r_{ij}$, $r_{ji}$ are taken at $x_i$ and $x_j$. By (1.1) it is not negative. It is $0$ if there is no conflict between the two rows, and also if a half of one row is in full conflict with a half of the other.
+
+\thm{1.2}{log_bound}
+Let $n\ge3$, let the conflicts satisfy (1.1), and let $0\le u\le\frac1{100}$. Then
+\[
+\log F(c)\ \ge\ \log(a^n+b^n)+u\Bigl(\frac n4-\mu\Bigr)+\frac{u^2}2(1-220u)\sum_{i<j}\Delta_{ij}.
+\]
+\upr
+
+The two gains measure how far $c$ is from a union of rings: $\frac n4-\mu$ counts missing conflicts, and the defects vanish only if all conflicts are between halves. A single ring is singled out by the term $b^n$. For $u\le\frac1{220}$ both gains are at least $0$, and Theorem~1.1 follows, except for the case of equality (Section~7). The case of equality also holds for conflicts with values in $[0,1]$.
+
+\lead{A simple bound for comparison.} By Jensen's inequality $Z_G(u)\ge(2d)^n(1-u)^\mu\ge(2d)^n(1-u)^{n/4}$ for a graph and every $u<1$. Per row the logarithm of this bound is $\log(2d)-\frac u4-\frac{u^2}8-\dots$, and that of the ring is $\log(2d)-\frac u4-\frac{3u^2}{32}-\dots$. So the first order is easy, and the work begins with the second.
+
+\stitle{2}{Plan of the proof}
+
+Write $\log F(c)=L(c)+R(c)$, where $L$ is the part of first and second order in~$u$. Both depend on~$u$. Explicitly
+\begin{equation}\tag{2.1}
+L(c)=-u\mu+u^2\Bigl[\sum_i\sum_{\substack{j<k\\ j,k\ne i}}\bigl(\EE\,r_{ij}r_{ik}-q_{ij}q_{ik}\bigr)-\tfrac12\sum_{i<j}q_{ij}^2\Bigr].
+\end{equation}
+Here $\EE\,r_{ij}r_{ik}$ is the mean over one label $x_i$. For a proof we may take (2.1) as the definition of $L$. The steps are these.
+
+\entry{1}{\emph{Second order} (Section~3). $L(c)$ is at least its value for a ring, and the difference is at least $u(\frac n4-\mu)+\frac{u^2}2\sum\Delta_{ij}$.}
+\entry{2}{\emph{Rounding} (Section~4). There is a system $c'$ in which all conflicts are between halves of rows, with $\sum\EE|c_{ij}-c'_{ij}|\le42\sum\Delta_{ij}$. Its rows form paths and rings.}
+\entry{3}{\emph{Third order} (Section~5). $|R(c)-R(c')|\le2.6\,u^3\sum\EE|c_{ij}-c'_{ij}|$.}
+\entry{4}{\emph{Paths and rings} (Section~6). For $c'$ everything can be computed, and one ring with $n$ rows has the least $R$.}
+
+By steps 2 and 3 the error in the third order is at most $109.2\,u^3\sum\Delta_{ij}$, and the gain $\frac{u^2}2\sum\Delta_{ij}$ of step~1 pays for it if $u\le\frac1{220}$. The number of rows does not matter, because both are multiples of the same sum.
+
+\stitle{3}{The second order}
+
+\lem{3.1}{second_eq}
+$\displaystyle L(c)=-u\mu\bigl(1+\tfrac{3u}8\bigr)+\frac{u^2}2\Bigl[\sum_{i<j}\Delta_{ij}+\sum_i\operatorname{Var}r_i\Bigr]$, with the variance $\operatorname{Var}r_i$ of $r_i(x_i)$.\upr
+
+\pf The mean of $c_{ij}r_{ij}$ over $x_j$ alone is $r_{ij}^2$, so $\EE\,c_{ij}r_{ij}=\EE\,r_{ij}^2$. The labels $x_i$ and $x_j$ are independent, so $\EE\,r_{ij}r_{ji}=q_{ij}^2$. Expanding the definition gives
+\begin{equation}\tag{3.1}
+\Delta_{ij}=\tfrac34q_{ij}-\EE\,r_{ij}^2-\EE\,r_{ji}^2+q_{ij}^2 .
+\end{equation}
+For fixed $i$ we have $2\sum_{j<k}(\EE\,r_{ij}r_{ik}-q_{ij}q_{ik})=\operatorname{Var}r_i-\sum_j(\EE\,r_{ij}^2-q_{ij}^2)$. Hence the bracket in (2.1) is
+\[
+\tfrac12\Bigl[\sum_i\operatorname{Var}r_i-\sum_{i<j}\bigl(\EE\,r_{ij}^2+\EE\,r_{ji}^2-q_{ij}^2\bigr)\Bigr]
+=\tfrac12\Bigl[\sum_i\operatorname{Var}r_i+\sum_{i<j}\Delta_{ij}-\tfrac34\mu\Bigr].
+\]
+\pmark
+
+Since $\mu\le\frac n4$ and variances are not negative, we get
+\begin{equation}\tag{3.2}
+L(c)\ \ge\ -n\Bigl(\frac u4+\frac{3u^2}{32}\Bigr)+u\Bigl(\frac n4-\mu\Bigr)+\frac{u^2}2\sum_{i<j}\Delta_{ij}.
+\end{equation}
+
+\stitle{4}{Rounding to halves}
+
+First we look at two rows $i,j$ and write $r=r_{ij}$, $t=r_{ji}$, $c=c_{ij}$ and $\Delta=\Delta_{ij}$. The set of labels with load more than $\frac14$ from the other row is $X=\{x:r(x)>\frac14\}$ in row $i$ and $Y=\{y:t(y)>\frac14\}$ in row~$j$. We write $|X|$ for the share of $X$ in its row, and $\one_X$ for the function that is $1$ on $X$ and $0$ elsewhere.
+
+\lem{4.1}{link_bounds}
+Let
+\[
+P=\EE\min(r,\tfrac12-r),\qquad Q=\EE\min(t,\tfrac12-t),\qquad M=\EE(1-c)\one_X\one_Y,
+\]
+and $T=P+Q+M$. Then $T\le12\Delta$, $\ \EE|c-\one_X\one_Y|\le T$, and
+\[
+|X|\cdot\bigl||Y|-\tfrac12\bigr|\le T,\qquad |Y|\cdot\bigl||X|-\tfrac12\bigr|\le T .
+\]
+\upr
+
+\pf Put $A=\frac12-r$ and $B=\frac12-t$. Then $2AB+\frac14-rt=AB+\frac12(A+B)\ge\frac12(A+B)$. So $\Delta=\Delta_1+\Delta_2$ with
+\[
+\Delta_1\ge\tfrac12\EE\,c(A+B)=\tfrac12\bigl(\EE\,r(\tfrac12-r)+\EE\,t(\tfrac12-t)\bigr)\ge\tfrac18(P+Q),\qquad \Delta_2=\EE(1-c)rt ,
+\]
+because $r(\frac12-r)\ge\frac14\min(r,\frac12-r)$. For $r,t\in[\frac14,\frac12]$ we have $1\le12rt+\frac12(A+B)$: the right side is affine in $r$ and in~$t$, and at the corners it is $1$, $\frac{13}8$, $\frac{13}8$ and~$3$. We multiply by $(1-c)\one_X\one_Y$ and take the mean. On $X$ we have $A=\min(r,\frac12-r)$, and likewise for $Y$, so $M\le12\Delta_2+\frac12(P+Q)$. Hence $T\le\frac32(P+Q)+12\Delta_2\le12\Delta$.
+
+Outside $X$ we have $r=\min(r,\frac12-r)$, and outside $Y$ the same for~$t$. So
+\[
+\EE|c-\one_X\one_Y|\le\EE\,r\one_{x\notin X}+\EE\,t\one_{y\notin Y}+M\le T .
+\]
+For $x\in X$ we have $r(x)-|Y|=\EE_y\,c\,\one_{y\notin Y}-\EE_y(1-c)\one_Y$. Hence
+\[
+|X|\cdot\bigl||Y|-\tfrac12\bigr|\le\EE\,\one_X(\tfrac12-r)+\EE\,t\one_{y\notin Y}+M\le T,
+\]
+and the last claim follows by symmetry.\pmark
+
+A \emph{system of halves} is a system of conflicts $c'$ of the following kind. For some pairs of rows, the \emph{links}, a half of one row, that is a set of $d$ labels, is in full conflict with a half of the other, and there are no other conflicts. Halves of the same row that belong to different links are disjoint. So every row has at most two links, and (1.1) holds.
+
+\lem{4.2}{exists_halves}
+For every system $c$ with (1.1) there is a system of halves $c'$ with
+\begin{equation}\tag{4.1}
+\sum_{i<j}\EE|c_{ij}-c'_{ij}|\ \le\ 42\sum_{i<j}\Delta_{ij}.
+\end{equation}
+\upr
+
+\pf For two rows $i,j$ let $X_{ij}=X$ and $X_{ji}=Y$ be the sets of Lemma~4.1. Call the pair \emph{strong} if both sets have a share of more than~$\frac13$.
+
+\emph{Pairs that are not strong} get no link. Say $|Y|\le\frac13$. Then $\bigl||Y|-\frac12\bigr|\ge\frac16$, so $|X|\le6T$, and $q_{ij}\le|X||Y|+T\le3T\le36\Delta_{ij}$.
+
+\emph{Strong pairs.} For fixed $i$ the sets $X_{ij}$ are disjoint, since a label in two of them would have load more than~$\frac12$. So row $i$ belongs to at most two strong pairs. For each of them we choose a half $H_{ij}$ of row $i$ that contains $X_{ij}$ or is contained in it, and we choose disjoint halves if there are two. This is possible. If no $X_{ij}$ has more than $d$ labels, we fill them up from the other labels. If one has more than $d$, we take $d$ of its labels, and for the other pair the remaining $d$ labels, which contain the other set. So $H_{ij}$ and $X_{ij}$ differ in a share of $\bigl||X_{ij}|-\frac12\bigr|$. Let $H_{ij}$ and $H_{ji}$ be in full conflict in~$c'$. By Lemma~4.1
+\[
+\EE|c_{ij}-c'_{ij}|\le T+\bigl||X|-\tfrac12\bigr|\,|Y|+\tfrac12\bigl||Y|-\tfrac12\bigr|\le T+T+\tfrac12\cdot3T=\tfrac72T\le42\Delta_{ij} ,
+\]
+where the factor $3$ comes from $|X|>\frac13$.\pmark
+
+If all defects are $0$, then $c=c'$, so $c$ itself is a system of halves.
+
+\stitle{5}{The third order}
+
+We need to know that the remaining rows hardly notice when a row is removed. We write $S\setminus j$ for $S\setminus\{j\}$. For a set $S$ of rows let $F_S$ be the mean of the product over the pairs in $S$ only, with $F_\emptyset=1$. Let $\langle f\rangle_S$ be the mean of a function $f$ of the labels with the weights $\prod(1-u\,c_{ij})/F_S$, the product over the pairs in~$S$.
+
+\lem{5.1}{expect_label_bounds, label_le, le_label, two_labels_le}
+Let $0\le u\le\frac25$ and let $S$ be a set of rows.
+
+(a) $F_S\le F_{S\setminus j}\le(1+u)F_S$ for $j\in S$.
+
+(b) $\bigl(1-\frac{u(1+u)}2\bigr)\EE f\le\langle f\rangle_S\le(1+u)\,\EE f$ for every function $f\ge0$ of one label $x_k$, $k\in S$.
+
+(c) $\langle fg\rangle_S\le(1+u)^2\,\EE f\,\EE g$ for functions $f,g\ge0$ of one label $x_k$ and $x_l$ each, with $k\ne l$ in $S$.\upr
+
+\pf By induction on the size of~$S$. The first inequality in (a) holds because all factors are at most~$1$. For the second fix $x_j=x$. By $\prod(1-v_k)\ge1-\sum v_k$ and (b) for $S\setminus j$
+\[
+\Bigl\langle\prod_k\bigl(1-u\,c_{jk}(x,x_k)\bigr)\Bigr\rangle_{S\setminus j}\ge1-u(1+u)\,r_j(x)\ge1-\frac{u(1+u)}2\ge\frac1{1+u} .
+\]
+The last step is $(1+u)^2\le2$. The mean over $x$ of the left side is $F_S/F_{S\setminus j}$. This proves~(a).
+
+For (b) fix $x_k=z$. The mean weight of the choices with this label is $F_{S\setminus k}\bigl\langle\prod_l(1-u\,c_{kl}(z,x_l))\bigr\rangle_{S\setminus k}$. By the same estimate it lies between $\bigl(1-\frac{u(1+u)}2\bigr)F_{S\setminus k}$ and $F_{S\setminus k}$. Divide by $F_S$ and use~(a). For (c) fix two labels; the mean weight is at most $F_{S\setminus\{k,l\}}\le(1+u)^2F_S$.\pmark
+
+\lem{5.2}{abs_rest_sub_le}
+Let $0\le u\le\frac1{100}$ and let $c,c'$ satisfy (1.1). Then
+\[
+|R(c)-R(c')|\ \le\ 2.6\,u^3\sum_{i<j}\EE|c_{ij}-c'_{ij}| .
+\]
+\upr
+
+\pf The systems $(1-\tau)c+\tau c'$ with $0\le\tau\le1$ satisfy (1.1). We show that the derivative of $R$ along this segment is small. Put $e_{ij}=c'_{ij}-c_{ij}$. Since $F$ is affine in each number $c_{ij}(x,y)$, the derivative of $\log F$ is
+\[
+-u\sum_{i<j}\EE\,e_{ij}w_{ij},\qquad w_{ij}(x,y)=\frac1F\,\EE\Bigl[\prod_{\{k,l\}\ne\{i,j\}}(1-u\,c_{kl})\Bigm|x_i=x,\,x_j=y\Bigr],
+\]
+taken at the system $(1-\tau)c+\tau c'$. From (2.1) the derivative of $L$ is
+\[
+-u\sum_{i<j}\EE\,e_{ij}\bigl(1+u(g-m)\bigr),\qquad m(x,y)=\sum_{k\ne i,j}\bigl(r_{ik}(x)+r_{jk}(y)\bigr),\quad g=\EE\,m+q_{ij} .
+\]
+Both $m$ and $g=\EE\,r_i+\EE\,r_j-q_{ij}$ are between $0$ and~$1$. So it is enough to show
+\begin{equation}\tag{5.1}
+|w_{ij}-1-u(g-m)|\le2.6\,u^2
+\end{equation}
+for every system with (1.1). Fix $i$ and $j$, let $S$ be the set of the other rows, and put
+\[
+N(x,y)=\Bigl\langle\prod_{k\in S}\bigl(1-u\,c_{ik}(x,x_k)\bigr)\bigl(1-u\,c_{jk}(y,x_k)\bigr)\Bigr\rangle_S,\qquad K=\EE\bigl[(1-u\,c_{ij})N\bigr].
+\]
+Then $w_{ij}=N/K$. Let $\Gamma=(1+u)+\frac12(1+u)^2$, so $\Gamma\le1.5201$.
+
+\emph{The numerator.} We use $1-\sum v\le\prod(1-v)\le1-\sum v+\sum vv'$, with the last sum over all pairs of factors. By Lemma~5.1(b) the mean of $\sum_k(c_{ik}+c_{jk})$ is between $m-\frac{u(1+u)}2m$ and $m+um$. Put $t_k=r_{ik}(x)+r_{jk}(y)$, so $\sum t_k=m\le1$. By Lemma~5.1(c) the products of conflicts with two different rows of $S$ have together a mean of at most $(1+u)^2\sum_{k<l}t_kt_l\le\frac12(1+u)^2m$. The product $c_{ik}c_{jk}$ in one row is at most each of its factors, so by (b) its mean is at most $\frac12(1+u)t_k$. Together this gives
+\begin{equation}\tag{5.2}
+N=1-um+\varepsilon,\qquad -m\,u^2\le\varepsilon\le\Gamma m\,u^2 .
+\end{equation}
+\emph{The denominator.} Hence $K=1-ug+\varepsilon'$ with $\varepsilon'=u^2\,\EE\,c_{ij}m+\EE(1-u\,c_{ij})\varepsilon$. Since $0\le\EE\,c_{ij}m\le q_{ij}$, we get $-g\,u^2\le\varepsilon'\le\Gamma g\,u^2$. In particular $K\ge1-u-u^2$.
+
+\emph{The quotient.} Note that $1+u(g-m)\ge0$. Now
+\[
+K\bigl(w_{ij}-1-u(g-m)\bigr)=\varepsilon-\varepsilon'\bigl(1+u(g-m)\bigr)+u^2g(g-m)=:u^2\Theta .
+\]
+From above, $\Theta\le\Gamma m+g(1+u(g-m))+g(g-m)$. This is affine in $m$. For $m=0$ it is at most $2+u$, and for $m=1$ at most $\Gamma+g^2\le\Gamma+1$. From below, $-\Theta\le m+\Gamma g(1+u(g-m))+g(m-g)$, again affine in~$m$. For $m=0$ it is at most $\Gamma(1+u)$. For $m=1$ it is $1+\Gamma g(1-u+ug)+g(1-g)$. The derivative of this in $g$ is affine and positive at $g=0$ and $g=1$, so the value is at most $1+\Gamma$. Hence $|\Theta|\le(\Gamma+1)(1+u)$, and the left side of (5.1) is at most $u^2(\Gamma+1)(1+u)/(1-u-u^2)\le2.58\,u^2$.\pmark
+
+\stitle{6}{Paths and rings}
+
+Let $c'$ be a system of halves. Its rows and links form a graph with degrees at most~$2$, so its components are paths with $k\ge1$ rows and rings with $k\ge3$ rows. In this section we compute $F$ and $L$ for them. Let
+\[
+\rho=\frac ba,\qquad \theta=\log a+\frac u4+\frac{3u^2}{32} .
+\]
+
+\lem{6.1}{third_le, le_log_ends, ratio_cube_le}
+For $0\le u\le\frac1{100}$
+\[
+-\theta\ge\frac{5u^3}{96},\qquad \log\frac{1+s}{2s}\ge\frac u4+\frac{5u^2}{32}+\frac{u^3}9,\qquad \rho^3\le\frac{u^3}{60}.
+\]
+\upr
+
+\pf We use
+\[
+1+\frac u2+\frac{3u^2}8+\frac{5u^3}{16}\ \le\ \frac1s\ \le\ 1+\frac u2+\frac{3u^2}8+\frac{u^3}3 .
+\]
+On the left are the first terms of the binomial series, whose terms are positive. For the right square both sides and multiply by $1-u$: the square of the right side becomes $1+\frac{u^3}{24}-\frac{109}{192}u^4-\frac{43}{192}u^5-\frac5{36}u^6-\frac19u^7\ge1$.
+
+Both sides of the first two bounds vanish at $u=0$. The derivative of $-\log a$ is $\frac1{2s(1+s)}=\frac1{2u}\bigl(\frac1s-1\bigr)\ge\frac14+\frac{3u}{16}+\frac{5u^2}{32}$, and integrating gives the first bound. The derivative of $\log\frac{1+s}{2s}$ is $\frac1{2(1-u)}-\frac1{2u}\bigl(\frac1s-1\bigr)\ge\frac12(1+u+u^2)-\frac14-\frac{3u}{16}-\frac{u^2}6=\frac14+\frac{5u}{16}+\frac{u^2}3$, and this gives the second. Finally $\rho=u/(1+s)^2$ with $1+s\ge1.99$.\pmark
+
+\lem{6.2}{lower_bound}
+Let $0\le u\le\frac1{100}$, $n\ge3$, and let $c'$ be a system of halves. Then $R(c')\ge n\theta+\log(1+\rho^n)$.\upr
+
+\pf \emph{Values of $F$.} If $ij$ is a link, then
+\begin{equation}\tag{6.1}
+F(\text{with the link})=F(\text{without it})-\frac u4\,F(\text{without the rows $i$ and $j$}).
+\end{equation}
+For the link lowers the weight only if $x_i$ and $x_j$ both lie in the two linked halves. This has probability $\frac14$, and then neither of them has another conflict. For a path with $k$ rows we take the last link and get $f_k=f_{k-1}-ab\,f_{k-2}$ with $f_0=f_1=1$. As $a+b=1$ and $a-b=s$, the solution is
+\[
+f_k=\frac{a^{k+1}-b^{k+1}}s=a^k\cdot\frac{1+s}{2s}\,(1-\rho^{k+1}) .
+\]
+For a ring with $k$ rows (6.1) gives $f_k-ab\,f_{k-2}=a^k+b^k=a^k(1+\rho^k)$. This is the value in Section~1.
+
+\emph{Values of $L$.} All defects are $0$ and every link has $q=\frac14$. A row with one link has load $\frac12$ on one half and $0$ on the other, so its variance is $\frac1{16}$. With no link or two links the load is constant. By Lemma~3.1 every link contributes $-\frac u4-\frac{3u^2}{32}$ to $L$, and every row with exactly one link contributes $\frac{u^2}{32}$.
+
+\emph{Contributions to $R$.} $F$ is the product over the components and $L$ the sum. A component with $k$ rows contributes to $R(c')-n\theta$ its $\log F-L-k\theta$, and this is
+\begin{align*}
+\text{ring:}\quad&\log(1+\rho^k)\ \ge\ 0,\\
+\text{single row:}\quad&-\theta\ \ge\ \tfrac{5}{96}u^3\ \ge\ \rho^3,\\
+\text{path, }k\ge2:\quad&\log\tfrac{1+s}{2s}-\tfrac u4-\tfrac{5u^2}{32}+\log(1-\rho^{k+1})\ \ge\ \tfrac{u^3}9-2\rho^3\ \ge\ \rho^3 .
+\end{align*}
+None of them is negative. If there is a path or a single row, the sum is at least $\rho^3\ge\rho^n\ge\log(1+\rho^n)$. If there are only rings, one of them has $k\le n$ rows, and $\log(1+\rho^k)\ge\log(1+\rho^n)$.\pmark
+
+\stitle{7}{End of the proof, and its limits}
+
+\lead{Proof of Theorem 1.2.} Take $c'$ from Lemma~4.2. By (3.2), Lemma~6.2, and Lemma~5.2 with (4.1),
+\begin{align*}
+\log F(c)&=L(c)+R(c')+\bigl(R(c)-R(c')\bigr)\\
+&\ge n\log a+\log(1+\rho^n)+u\Bigl(\frac n4-\mu\Bigr)+\Bigl(\frac{u^2}2-109.2\,u^3\Bigr)\sum_{i<j}\Delta_{ij} ,
+\end{align*}
+since $2.6\cdot42=109.2$. The first two terms are $\log(a^n+b^n)$, and $109.2<110$.\pmark
+
+\lead{Equality in Theorem 1.1.} The ring attains the bound by Section~6. Conversely let $0<u\le\frac1{220}$ and $F(c)=a^n+b^n$. The factor of $\sum\Delta_{ij}$ in the last display is positive, also for $u=\frac1{220}$. So $\mu=\frac n4$ and all defects are~$0$. Then $c$ is a system of halves, and it has $n$ links, because each contributes $\frac14$ to~$\mu$. So every row has two links, and all components are rings. If there are two or more rings, with $k_1,k_2,\dots<n$ rows, then $\prod(1+\rho^{k_i})>1+\rho^{n}$. So there is only one.\pmark
+
+\lead{Two rows.} For $n=2$ the situation is different. If every load is $\frac12$, then $F(c)=1-\frac u2=a^2+b^2$ for every such~$c$. So the bound of Theorem~1.1 holds with equality for many graphs, and Theorem~1.2 fails if in addition $\Delta_{12}>0$. The proof uses $n\ge3$ in $\rho^3\ge\rho^n$.
+
+\lead{Weighted labels.} The labels of a row may also have different rational weights with sum~$1$, if all loads are at most~$\frac12$ in these weights: choose a common denominator $2D$ and replace a label of weight $w$ by $2Dw$ copies.
+
+\lead{How far the method reaches.} The constant $220$ is not optimal, but this argument has a limit. In our tests the ratio of the two sides in (4.1) reached $13.3$. The factor $2.6$ in Lemma~5.2 cannot be less than~$1$. To see this, remove from a ring all conflicts of one label $x$ of row $i$ and one label $y$ of row $j$, where the two rows are not neighbours. Then add the single conflict $xy$. For large $n$ and $d$ the weight $w_{ij}(x,y)$ in the proof tends to $\frac1{1-u}$, and $1+u(g-m)$ tends to $1+u$. The difference is more than~$u^2$. So even with the best constants in each step the loss would be at least about $13.3\,u^3\sum\Delta_{ij}$, and the argument stops before about $u=\frac1{26}$. The number $13.3$ comes from experiments. We see no way from here to the conjecture.
+
+\stitle{8}{Earlier work}
+
+\lead{What kind of argument this is.} The scheme is known: for a small parameter, expand the logarithm of a partition function, find the graphs that are best in the lowest orders, and control the rest. Two theorems are close in kind. For a $d$-regular graph let $M_G(\lambda)$ be the sum of $\lambda^{|M|}$ over all matchings~$M$. Davies, Jenssen and Perkins \cite[Theorem~4]{DJP} proved that $M_G(\lambda)^{1/|V(G)|}$ is least for the complete graph $K_{d+1}$ if $\lambda<c\,d^{-4}$, by a cluster expansion. Borb\'enyi and Csikv\'ari \cite[Theorem~1.3]{BC} proved the same for $\lambda<(4d)^{-2}$ and call their result ``very very far'' from the conjectured range, as ours is.
+
+Davies, Jenssen and Perkins also state an informal principle \cite[Section~1]{DJP}: compare the numbers of independent sets, or of matchings, of each size $j$. If unions of one graph $H$ are at least as good as all others for every $j<j_0$ and strictly best for $j=j_0$, then they are best for all sufficiently small parameters.
+
+What is different here is the problem and the shape of its answer. As a graph the ring is a union of $n$ disjoint copies of $K_{d,d}$, and so is every union of rings. What distinguishes the ring is how the rows cut these copies: they link them into one cycle through all rows. The bound is exact for every~$n$. Unions of rings agree with it up to an order that grows with the length of the rings. So no fixed order decides, and the expansion must be combined with a rounding step and an exact computation. The range of $u$ does not depend on the degree, because a row takes part in at most $\frac12$ expected conflicts, whatever $d$ is. We regard the theorem as a new extremal result by a mostly known kind of argument, and not as a new method. We found no earlier theorem on this partition function (search of 23~December 2026).
+
+\lead{Partition functions of graphs.} In much of this area one counts homomorphisms into a fixed graph and looks for the best $d$-regular graph to map from; Zhao \cite{Z} gives a survey. Sah, Sawhney, Stoner and Zhao \cite{SSSZ} prove sharp upper bounds for weighted homomorphism counts, among them the partition functions of Ising and Potts models. For cubic graphs Davies, Jenssen, Perkins and Roberts \cite{DJPR} determine both extremes of the internal energy of the antiferromagnetic Potts model at every temperature; the least partition function belongs to unions of~$K_4$. In our problem every pair of rows may interact, with its own pattern, and only the total load of a label is bounded. We do not see how to derive Theorem~1.1 from these results. Barvinok and Sober\'on \cite{BS} study partition functions in which, as here, every pair has its own matrix of weights. If the weights are within $0.35/\Delta$ of~$1$, where $\Delta$ is the maximum degree of the underlying graph, the function is not zero \cite[Theorem~1.6]{BS}, and it can be approximated quickly. Here $\Delta$ can be $n-1$, so their range shrinks with~$n$. They do not ask for extremal graphs.
+
+\lead{Near a constant function.} If $W_{ij}=1-u\,c_{ij}$, then $F$ is the density of complete graphs $K_n$ in a system of functions close to~$1$. Lov\'asz \cite{L} proved Sidorenko's conjecture for functions close to~$1$, with a range that depends on the number of edges, and Cs\'oka, Hubai and Lov\'asz \cite{CHL} study locally common graphs. There the constant function is the minimiser under a condition on the mean. Here the condition is on every label, and the minimiser is not constant: its $W_{ij}$ take the values $1$ and $1-u$.
+
+\lead{Independent transversals.} Haxell \cite{H01} proved that an independent transversal exists for rows of $2d$ labels. The conjectured bound $2d^n$ is from \cite{BKO}; Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} describe the ring, prove the case $n\le3$ and give exponential lower bounds. For all graphs $(d/20)^n$ is known \cite{AD}. Haxell and Wdowinski \cite[Theorem~11]{HW} show that a graph without an independent transversal, with rows of slightly less than twice the maximum degree, is close to a union of complete bipartite graphs on some of its rows. Lemma~4.2 is similar in spirit, but there the assumption is that no independent transversal exists, and here it is that the second-order term is almost least.
+
+\stitle{9}{What Lean checks}
+
+Theorems~1.1 and~1.2 are proved in Lean~4 with Mathlib \cite{ML}, with the constants given here. The proofs use only Lean's three standard axioms. The code is in the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-soft-conflicts}{\lean{lean-soft-conflicts}} of the repository independent-transversals. The file \lean{Check.lean} states both theorems with definitions from Mathlib only. In \lean{ring_bound} the weights are summed over all choices, and a ring is given by a permutation of the rows with one cycle and a splitting of every row into two halves. In \lean{ring_bound} edges inside a row are allowed and ignored; in \lean{log_bound} the values $c_{ii}$ do not enter.
+
+\begin{leantable}
+\lean{ring_bound}&Theorem 1.1\\
+\lean{log_bound}&Theorem 1.2\\
+\lean{exists_ring_of_le}, \lean{mean_ring}&Equality, Section 7\\
+\lean{second_eq}&Lemma 3.1\\
+\lean{link_bounds}, \lean{exists_halves}&Lemmas 4.1, 4.2\\
+\lean{expect_label_bounds}, \lean{label_le}, \lean{le_label}, \lean{two_labels_le}&Lemma 5.1\\
+\lean{abs_rest_sub_le}&Lemma 5.2\\
+\lean{third_le}, \lean{le_log_ends}, \lean{ratio_cube_le}&Lemma 6.1\\
+\lean{lower_bound}&Lemma 6.2\\
+\end{leantable}
+\tabcap{1}{Lean names. Namespaces: \lean{SoftConflictsCheck} for the first two, \lean{SoftConflicts} for the others.}
+
+The Lean proof differs from the text in some places. It defines $L$ by variances and sums over ordered pairs of rows; that this equals (2.1) is shown only in the text. In \lean{link_bounds} the number $T$ is only said to exist. The number $\Gamma$ is replaced by $1.53$. For Lemma~6.2 Lean needs no product over components: (6.1), summed over the links of one row, gives a recursion for $F_S$, from which paths and rings are split off one at a time. So \lean{lower_bound} is a product inequality for all functions with this recursion, and the form of Lemma~6.2 appears inside the proof of \lean{log_bound}. For conflicts with values in $[0,1]$, \lean{exists_ring_of_le} says that equality forces a ring, and \lean{mean_ring} that a ring gives equality; neither is in \lean{Check.lean}.
+
+Not in Lean are the comparison with Jensen's inequality in Section~1 and the remarks in Section~7 on two rows, weighted labels and the reach of the method.
+
+\references
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
+\bibentry{BC}{M.~Borb\'enyi and P.~Csikv\'ari, \emph{Matchings in regular graphs: minimizing the partition function}, \href{https://arxiv.org/abs/2006.16815}{arXiv:2006.16815}, 2020.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BS}{A.~Barvinok and P.~Sober\'on, \emph{Computing the partition function for graph homomorphisms}, \href{https://arxiv.org/abs/1406.1771}{arXiv:1406.1771}, 2015.}
+\bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CHL}{E.~Cs\'oka, T.~Hubai and L.~Lov\'asz, \emph{Locally common graphs}, \href{https://arxiv.org/abs/1912.02926}{arXiv:1912.02926}, 2019.}
+\bibentry{DJP}{E.~Davies, M.~Jenssen and W.~Perkins, \emph{A proof of the upper matching conjecture for large graphs}, \href{https://arxiv.org/abs/2004.06695}{arXiv:2004.06695}, 2021.}
+\bibentry{DJPR}{E.~Davies, M.~Jenssen, W.~Perkins and B.~Roberts, \emph{Extremes of the internal energy of the Potts model on cubic graphs}, \href{https://arxiv.org/abs/1610.08496}{arXiv:1610.08496}, 2017.}
+\bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
+\bibentry{L}{L.~Lov\'asz, \emph{Subgraph densities in signed graphons and the local Sidorenko conjecture}, \href{https://arxiv.org/abs/1004.3026}{arXiv:1004.3026}, 2010.}
+\bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, 2021.}
+\bibentry{SP}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{pull request \#288} (merged), 2026.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\bibentry{SSSZ}{A.~Sah, M.~Sawhney, D.~Stoner and Y.~Zhao, \emph{A reverse Sidorenko inequality}, \href{https://arxiv.org/abs/1809.09462}{arXiv:1809.09462}, 2020.}
+\bibentry{Z}{Y.~Zhao, \emph{Extremal regular graphs: independent sets and graph homomorphisms}, \href{https://arxiv.org/abs/1610.09210}{arXiv:1610.09210}, 2017.}
+
+\provenance{Sinity directed the project. Coordinated AI agents (Claude Opus~5.6 and Claude Fable~5.2, Anthropic) found the arguments, wrote the programs, the Lean proofs and this paper, and read each other's proofs. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
+\end{document}
