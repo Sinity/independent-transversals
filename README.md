@@ -1,6 +1,6 @@
 # Avoiding conflicts up to load one half
 
-[Paper (PDF)](paper/local-lemma.pdf) · [Statements: `Check.lean`](Check.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/7e6a54a0-185f-4c4a-9139-f47c09ef2dc6)
+[Paper (PDF)](paper/local-lemma.pdf) · [Statements: `Check.lean`](Check.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/a7baa1c1-c08c-4367-8c61-9e352ec11efe)
 
 Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 20⁻ⁿ there is no conflict at all, whatever the distributions are. With 40⁻ⁿ this is verified in Lean completely. The bound 20⁻ⁿ follows from two theorems that are in Lean, `share_iff_prob` here and `uniform_count_ten` in Independent transversals; the step that joins them is written.
 
