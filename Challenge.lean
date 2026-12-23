@@ -46,6 +46,8 @@ definition below is copied verbatim from the development.
   labels in different rows have a product of at least `d ^ (2 * n - 2)`.
 * **Short rows.** A count for rows of at most `2d` labels if few labels are missing, and a count
   of the independent transversals through any one label.
+* **Two labels in every row.** If the conflicts inside every set of rows have a sum of at most its
+  size, the weighted count is at least `2`; the same for the solutions of 2-CNF formulas.
 * **Small groups of rows.** A density on two related probability spaces with less information
   if many pairs are related; a bound for blocks of rows with weak links between them; and the count
   `2 d^n` for small groups of rows with weak links between them.
@@ -694,6 +696,36 @@ theorem through_every_label {R : Type*} [Fintype R] {L : R → Type*} [∀ r, Fi
   sorry
 
 end ShortRows
+
+/-! ## Two labels in every row -/
+
+namespace TwoChoices
+
+open Finset
+
+/-- The two labels lie in different rows, or the two literals have different variables. -/
+def DifferentRows {V : Type*} (e : Sym2 (V × Bool)) : Prop := ¬ (e.map Prod.fst).IsDiag
+
+open scoped Classical in
+/-- **Two choices per row.** Every pair `e` of labels in different rows has a conflict `t e` in
+`[0, 1]`, and inside every set `S` of rows the conflicts have a sum of at most `#S`. Then the sum
+over all choices of the product of `1 - t e` over the pairs `e` in the choice is at least `2`. -/
+theorem two_choices {V : Type*} [Fintype V] [Nonempty V] (t : Sym2 (V × Bool) → ℝ)
+    (range : ∀ e, DifferentRows e → 0 ≤ t e ∧ t e ≤ 1)
+    (sparse : ∀ S : Finset V, ∑ e with DifferentRows e ∧ ∀ l ∈ e, l.1 ∈ S, t e ≤ #S) :
+    2 ≤ ∑ x : V → Bool, ∏ e with DifferentRows e ∧ ∀ l ∈ e, x l.1 = l.2, (1 - t e) := by
+  sorry
+
+/-- **Two solutions.** A 2-CNF formula is a set `C` of unordered pairs of literals with different
+variables. If every set `S` of variables contains at most `#S` clauses, at least two assignments
+satisfy the formula. -/
+theorem two_solutions {V : Type*} [Fintype V] [Nonempty V] (C : Set (Sym2 (V × Bool)))
+    (clauses : ∀ c ∈ C, DifferentRows c)
+    (sparse : ∀ S : Finset V, {c ∈ C | ∀ l ∈ c, l.1 ∈ S}.ncard ≤ #S) :
+    2 ≤ {x : V → Bool | ∀ c ∈ C, ∃ l ∈ c, x l.1 = l.2}.ncard := by
+  sorry
+
+end TwoChoices
 
 /-! ## A prescribed label need not extend `d^(n-1)` ways -/
 

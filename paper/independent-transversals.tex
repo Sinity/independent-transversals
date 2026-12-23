@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 6}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 7}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -232,7 +232,7 @@ This paper proves a weaker bound for all graphs, and the conjectured bound under
 
 \subsection*{1.1\quad Results and their status}
 
-Every result in Table~1.1 is proved in Lean: the Lean kernel has verified it, with an axiom report (Appendix~D). Theorem~E.1, which is not in the table, has only a written proof. It was read by a second AI system but not by a person.
+Every result in Table~1.1 is proved in Lean, and so is Theorem~E.1: the Lean kernel has verified them, with an axiom report (Appendix~D).
 
 \begin{center}
 \small
@@ -791,9 +791,7 @@ $G$ has an edge between them. If the resulting graph is a forest, then
 $\IT(G)\ge2d^n$.\upr
 
 In particular, the bound holds if the dense links form at most two components (\lean{dense_links_two_components}).
-The rows themselves need not form a forest: if $2k$ rows come in $k$ pairs, each with a
-dense link, then consecutive pairs may be linked in any way the degrees allow, so
-the four rows of two consecutive pairs may all be linked to each other.
+The rows themselves need not form a forest. Let $2k$ rows come in $k$ pairs, each with a dense link. Then consecutive pairs may be linked in any way the degrees allow, and the four rows of two such pairs may all be linked to each other.
 
 \lead{Rows with masses.}
 Merged labels have unequal masses, so we prove more. In a \emph{measured graph} each row
@@ -1060,8 +1058,7 @@ is a new proof of a known case (\cite{CHKW} for $n\le3$, BeiningWu \cite{BW} for
 
 \subsection*{\FR.4\quad Earlier work}
 
-The case in which the other rows form a forest was also treated by science-prince \cite{SPc}, who prove it when the forest has at least two components or a row with at least three neighbours in the forest,
-by a shorter argument than ours that counts leaves. What remains is mainly one row together with a single path. The same note contains the case of a graph of rows with one cycle. For patterns without
+The case in which the other rows form a forest was also treated by science-prince \cite{SPc}. They prove it when the forest has at least two components or a row with at least three neighbours in the forest. Their argument counts leaves and is shorter than ours. What remains is mainly one row together with a single path. The same note contains the case of a graph of rows with one cycle. For patterns without
 a free row, science-prince's theorem on cactus graphs \cite{SPa} contains all forests.
 
 Theorem~\FR.2 and Theorem~5.1 on dense links do not contain each other: here links must be complete to be contracted, and there no row is free.
@@ -1552,9 +1549,9 @@ BeiningWu \cite{BW} proved the conjectured bound for all $n$ if every label has 
 The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 6}
+\subsection*{Changes in version 7}
 
-New are Theorem~3.3 on short rows and on single labels, and Theorem~5.4 on twin halves. Theorems~6.4, 7.3, 7.4 and~7.5 are now verified in Lean, and so are Theorems~8.4 and~9.1 for seven rows. Theorem~8.4 has a shorter proof. For seven rows Section~9 uses a shorter certificate. In Section~7.3 the statement of Theorem~7.4 has changed: a law may now allow conflicts on light links inside its block, but every label must have probability exactly $1/(2d)$. Theorem~7.5 has a shorter proof, and Appendix~B has a new proof. The statement of Theorem~7.3 is unchanged. No theorem of version~5 was found to be wrong. But its summary table, Table~1.1, left out a hypothesis of Theorem~7.2, that no label has more than $\delta d$ neighbours in any one other row, and stated the range of Theorem~7.3 wrongly: that theorem needs $n>k$ and holds for all $d$. The changes in earlier versions are listed in version~5.
+Theorem~E.1 is now verified in Lean and has a shorter proof. The independent checkers have accepted all starred theorems. The changes in earlier versions are listed in versions~5 and~6.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -1916,7 +1913,7 @@ For Theorems~6.2, 6.4, 8.4 and~9.1 Lean does not rely on these programs; its ker
 \parttitle{D}{Lean}\label{lean}
 
 The theorems in the first table were proved in version~3, with Lean~4.37.1 and Mathlib~4.37.1 \cite{ML}. They depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} outside the file \lean{Challenge.lean}, no added axiom and no
-\lean{native_decide}. Starred theorems are restated in \lean{Challenge.lean}, and for version~3 the tool Comparator accepted them with the Lean kernel and the independent kernels con-ron and NanoDa.
+\lean{native_decide}. Starred theorems are restated in \lean{Challenge.lean}.
 
 \begin{leantable}
 \lean{Transversals.uniform_count}$^{*}$, \lean{component_count}$^{*}$ & Theorems 3.1, 3.2\\
@@ -1934,7 +1931,7 @@ Version~4 added the Lean proofs of Theorem~4.1, with all lemmas of Section~4 (na
 \lean{average_version}$^{*}$, \lean{weighted_version}$^{*}$, \lean{degree_version}$^{*}$ & Theorem 8.7\\
 \end{leantable}
 
-It also added the Lean proof of Theorems~5.1 and~5.3 (namespace \lean{DenseLinks}), with the same three axioms. Lean also has a version of Theorem~5.1 in which any set of dense links may be chosen, if the components that it forms are joined along a forest (\lean{dense_links_of_subgraph}). Theorem~5.2 is formalized in a variant that serves the same induction: labels may have mass $0$, the row $M$ is not deleted but stays as a row without conflicts, and the factor $2^{1-n}$ is replaced by a factor $2^{-k}$, where $k$ grows by one in each merging. The step from this variant to the printed statement is not in Lean.
+It also added the Lean proof of Theorems~5.1 and~5.3 (namespace \lean{DenseLinks}), with the same three axioms. Lean also has a version of Theorem~5.1 in which any set of dense links may be chosen, if the components that it forms are joined along a forest (\lean{dense_links_of_subgraph}). Theorem~5.2 is formalized in a variant that serves the same induction. There labels may have mass $0$, and the row $M$ stays as a row without conflicts. The factor $2^{1-n}$ becomes $2^{-k}$, where $k$ grows by one in each merging. The step from this variant to the printed statement is not in Lean.
 
 \begin{leantable}
 \lean{dense_links}$^{*}$, \lean{dense_links_two_components}$^{*}$, \lean{dense_links_of_subgraph}$^{*}$ & Theorem 5.1\\
@@ -1952,9 +1949,9 @@ New in version~5 are the following theorems, again with the same three axioms. T
 \lean{four_weighted_rows}, \lean{four_weighted_rows_eq_iff}; also \lean{five}, \lean{six} & the same, weights\\
 \end{leantable}
 
-The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The independent proof checkers NanoDa and con-ron accepted all $25$ starred theorems of version~5, and so did Comparator with the Lean kernel. For version~6 they have not been run yet. Nine starred theorems are new there, and Theorems~5.1 and~5.3 have new proofs by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
+The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the starred theorems, including those for $d=2$ in~\cite{DT}. The independent proof checkers NanoDa and con-ron accepted all $36$ starred theorems with their present proofs, and so did the tool Comparator with the Lean kernel. Theorems~5.1 and~5.3 are proved by way of a stronger statement, a random transversal of bounded density. Theorem~9.1 is not among the starred ones.
 
-\textbf{New in version~6.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
+\textbf{Added in versions~6 and~7.} Theorem~9.1 for seven rows is in the folder \lean{lean-few-rows} too. The other theorems are in the main project, which requires \lean{lean-few-rows} as a package for the proof of Theorem~8.4. In the variant of Lemma~5.5 labels may have mass $0$, the row $r$ stays as a row without conflicts, and the constant is $2^{-k}$ as for Theorem~5.2; the step to the printed lemma is not in Lean. In \lean{short_rows} the total number of labels is given in place of $\varepsilon$. All depend on the same three axioms.
 
 \begin{leantable}
 \lean{seven_rows}, \lean{seven_rows_eq_iff} & Theorem 9.1, $n=7$\\
@@ -1966,11 +1963,12 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 \lean{WeakLinks.bounded_density}$^{*}$ & Theorem 7.5\\
 \lean{WeakLinks.blocks_with_weak_links}$^{*}$, \lean{small_groups}$^{*}$ & Theorems 7.4, 7.3\\
 \lean{NestedHalves.nested_halves}$^{*}$ & Theorem 8.4\\
+\lean{TwoChoices.two_choices}$^{*}$, \lean{two_solutions}$^{*}$ & Theorem E.1\\
 \end{leantable}
 
 The Lean proof of Theorem~7.4 follows Appendix~B. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
 
-All results in Table~1.1 are in Lean. Theorem~E.1 is not.
+All results in Table~1.1 and Theorem~E.1 are in Lean.
 
 \noindent\begin{minipage}{\linewidth}\small
 \begin{verbatim}
@@ -1986,21 +1984,21 @@ lake comparator --config comparator.json
 
 This lemma shows in a simple case where the factor $2$ in the conjecture comes from.
 
-\wthm{E.1}
+\thm{E.1}{TwoChoices.two_choices, two_solutions}
 A 2-CNF formula on $n\ge1$ variables, each clause on two different variables, such that every set $S$ of variables contains at most $|S|$ clauses, has at least two satisfying assignments.
 
 More generally, let each of $n$ rows have two labels. Give every pair $e$ of labels in different rows a conflict $t_e\in[0,1]$ such that for every set $S$ of rows the conflicts inside $S$ have sum at most $|S|$. Then
 $\sum_x\prod_{e\subseteq x}(1-t_e)\ge2$, where $x$ runs over the choices of one label from each row.\upr
 
-\pf \emph{Integral conflicts.} Let all $t_e$ be $0$ or $1$, and draw an edge between two rows for each conflict; there may be parallel edges. Every connected component has at most as many edges as rows, so it is a tree or contains exactly one cycle. In a tree choose any label at a root. Then go outward and avoid at each new row the label that conflicts with the previous choice. This gives two choices.
-In a component with a cycle, go around the cycle in one of the two directions and choose at each row the label that is not in the conflict on the next edge. Then every conflict on the cycle is avoided. The two directions give different choices, unless at every row of the cycle both edges concern the same label. In that case we can change the label at any one row of the cycle, since the conflicts are still avoided at the other ends. Outside the cycle continue as in a tree. So
-every component has at least two choices.
+\pf \emph{Rounding.} Call the sum $F(t)$. Among the allowed $t$ with the least $F(t)$ take one with the largest $\sum_et_e^2$. We claim that all $t_e$ are $0$ or $1$. The function $F$ is affine in each $t_e$, and its mixed second derivatives are nonnegative. So $F(t+d)+F(t-d)\le2F(t)$ if $d$ changes one $t_e$, or two of them by opposite amounts. If $t+d$ and $t-d$ are both allowed and $d\ne0$, then $F$ is least at both, and one of them has a larger sum of squares, a contradiction.
 
-\emph{Rounding.} The sum is affine in each $t_e$. If we increase one $t_e$ and decrease another by the same amount, it is a concave function, since its mixed second derivatives are nonnegative. Take a minimum of the sum over the polytope of all allowed $t$, on a face of the least possible dimension. Suppose that some $t_e$ is fractional. If no set $S$ with equality contains $e$, we can move $t_e$ alone in one of the two directions without increasing the sum, until a new
-constraint is tight. Otherwise let $S_e$ be the smallest set with equality that contains $e$; it exists, because the sets with equality are closed under intersection. Choose $e$ such that $S_e$ is minimal. The sum over $S_e$ is an integer, so $S_e$ contains another fractional $t_f$, and $S_f=S_e$ by minimality. So every set with equality contains both or neither. We can move $t_e$ and $t_f$ in opposite directions both ways, and by concavity one of them does not increase
-the sum until a new constraint is tight. Both cases contradict the choice of the face. So the minimum is attained at an integral point.\pmark
+Suppose that some $t_e$ is fractional. If no set $S$ with equality contains $e$, a small change of $t_e$ alone is allowed in both directions. Otherwise take a smallest set $S$ with equality that contains a fractional $e$. The sum inside $S$ is an integer, so $S$ contains another fractional $t_f$. The sets with equality are closed under intersection. So by minimality each of them contains both $e$ and $f$ or neither, and small opposite changes of $t_e$ and $t_f$ are allowed in both directions.
 
-If each label has total conflict at most $1$, the hypothesis holds, and this case also follows from Lemma~8.3. The rounding is ordinary pipage rounding. We found no source for the statement, but it may be known.
+\emph{Clauses.} Now each conflict $1$ is a clause that forbids one pair of labels, and we have the first form. We use induction on~$n$; for $n=1$ there is no clause. Let $n\ge2$. If a variable $r$ occurs with at most one sign, make this literal true and remove $r$ with its clauses. Otherwise all $2n$ literals occur in the at most $n$ clauses, so each occurs exactly once. Let $r\vee u$ and $\neg r\vee v$ be the clauses with~$r$.
+
+If $u$ and $v$ have different variables, replace both clauses by $u\vee v$ and remove~$r$. A set $S$ that contains the variables of $u$ and $v$ had, together with $r$, at most $|S|+1$ clauses; it loses two and gains one. Every solution of the new formula extends to~$r$. If $u$ and $v$ have the same variable $s$, then $v=\neg u$. The two clauses have two solutions in $r$ and $s$, and no other clause contains $r$ or~$s$. If there are other variables, combine them with a solution for those.\pmark
+
+If each label has total conflict at most $1$, the hypothesis holds, and this case also follows from Lemma~8.3. The rounding is a form of pipage rounding. We found no source for the statement, but it may be known.
 
 
 

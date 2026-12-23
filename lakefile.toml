@@ -17,4 +17,4 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "IndependentTransversals"
-roots = ["IndependentTransversals", "Catalogue", "Transversals", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "ShortRows"]
+roots = ["IndependentTransversals", "Catalogue", "Transversals", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "ShortRows", "TwoChoices"]

@@ -17,10 +17,12 @@ project:
     adjacent, when the parts without a twin half form at most two groups
     joined by dense links, and when all but seven parts split into halves
     with nested neighbourhoods; counts for parts with fewer than 2d vertices
-    and for the transversals through one vertex; the asymptotic base of the count under conditions on the
-    average degrees and on the degrees between two parts, which is best
-    possible; a lower bound by entropies for blocks of parts with weak links
-    between them, and from it 2 d^n for more than k parts in groups of at most
+    and for the transversals through one vertex; a weighted count for parts of
+    two vertices, and two solutions of a 2-CNF formula with at most as many
+    clauses as variables inside every set of variables; the asymptotic base of
+    the count under conditions on the average degrees and on the degrees
+    between two parts, which is best possible; a lower bound by entropies for
+    blocks of parts with weak links between them, and from it 2 d^n for more than k parts in groups of at most
     k parts, if the links between different groups are weak and the links
     inside each group that are not weak form a forest after contracting the
     dense ones; a coin inequality and a weighted elimination step; and, for d = 2,
@@ -255,5 +257,13 @@ alignment:
     - source: "paper, Theorem 10.1"
       lean: "PinExample.counterexample"
       module: "PinExample"
+      status: proved
+    - source: "paper, Theorem E.1"
+      lean: "TwoChoices.two_choices"
+      module: "TwoChoices"
+      status: proved
+    - source: "paper, Theorem E.1"
+      lean: "TwoChoices.two_solutions"
+      module: "TwoChoices"
       status: proved
 acknowledgements: "Pjotr Buys, Ross J. Kang and Kenta Ozeki for the conjecture; Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for its counting form and the cases n <= 3; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."

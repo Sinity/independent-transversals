@@ -19,6 +19,7 @@ public import NestedHalves
 public import TwinHalves
 public import WeakLinks
 public import ShortRows
+public import TwoChoices
 
 @[expose] public section
 
@@ -51,6 +52,8 @@ their definitions, in `Challenge.lean`.
   for small groups of rows with weak links between them.
 * `ShortRows`: a count for rows with fewer than `2 * d` labels, and for the independent
   transversals through any one label.
+* `TwoChoices`: a weighted count for rows of two labels, and two solutions of a 2-CNF formula, if
+  every set of rows or variables contains at most as many conflicts or clauses.
 * `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
   ways.
 -/
@@ -140,5 +143,8 @@ their definitions, in `Challenge.lean`.
 #print axioms NestedHalves.nested_halves
 #print axioms ShortRows.short_rows
 #print axioms ShortRows.through_every_label
+-- Two labels in every row
+#print axioms TwoChoices.two_choices
+#print axioms TwoChoices.two_solutions
 -- A prescribed label need not extend
 #print axioms PinExample.counterexample

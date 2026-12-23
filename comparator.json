@@ -35,6 +35,8 @@
     "NestedHalves.nested_halves",
     "ShortRows.short_rows",
     "ShortRows.through_every_label",
+    "TwoChoices.two_choices",
+    "TwoChoices.two_solutions",
     "PinExample.counterexample"
   ],
   "definition_names": [],
