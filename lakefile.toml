@@ -1,0 +1,25 @@
+name = "LocalLemma"
+version = "0.1.0"
+defaultTargets = ["LocalLemma", "Check"]
+moreLeanArgs = ["-j2"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[require]]
+name = "IndependentTransversals"
+git = "https://github.com/Sinity/independent-transversals.git"
+rev = "2c30a603d66b839a8f24078b7e4a5068df4bd287"
+
+[[lean_lib]]
+name = "LocalLemma"
+roots = ["LocalLemma"]
+
+[[lean_lib]]
+name = "Check"
+roots = ["Check"]
