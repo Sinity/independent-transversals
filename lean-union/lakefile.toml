@@ -1,0 +1,19 @@
+name = "UnionCondition"
+version = "0.1.0"
+defaultTargets = ["FourRows", "EqualRows", "Check"]
+moreLeanArgs = ["-j2"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "FourRows"
+
+[[lean_lib]]
+name = "EqualRows"
+
+[[lean_lib]]
+name = "Check"
+roots = ["CheckFourRows", "CheckEqualRows"]

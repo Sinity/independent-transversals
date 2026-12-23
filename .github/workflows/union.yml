@@ -31,6 +31,11 @@ jobs:
         run: |
           python3 four_rows_check.py four_rows_certificate.json | tee out.txt
           grep -q "identity: proved" out.txt
+      - name: Four rows, the short certificate
+        run: |
+          python3 four_rows_short_check.py four_rows_short_certificate.json | tee out.txt
+          grep -q "that differ 0$" out.txt
+          grep -q "^PROVED" out.txt
       - name: Five rows, signs and all coefficients
         run: |
           python3 symbolic5.py five_rows_certificate.json | tee out.txt

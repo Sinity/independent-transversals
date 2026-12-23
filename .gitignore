@@ -1,6 +1,7 @@
 /.lake/
 /lean-few-rows/.lake/
 /lean-three-rows/.lake/
+/lean-union/.lake/
 /computations/union/tests/search
 /computations/union/tests/search85
 /paper/*.aux
