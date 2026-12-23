@@ -21,6 +21,7 @@ public import RingExamples.Small
 | Rows made of four classes                                     | `four_classes`         |
 
 The last two take the bound for maximum degree two, `DegreeTwoBound`, as a hypothesis.
+`DegreeTwo.larger_rows` and `DegreeTwo.four_classes` have no such hypothesis.
 -/
 
 #print axioms RingExamples.ring_count

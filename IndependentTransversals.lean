@@ -82,6 +82,8 @@ their definitions, in `Challenge.lean`.
 #print axioms DegreeTwo.degreeTwoBound
 #print axioms DegreeTwo.listColouring_lower
 #print axioms DegreeTwo.listColouring_gt
+#print axioms DegreeTwo.larger_rows
+#print axioms DegreeTwo.four_classes
 #print axioms DegreeTwo.ring_sharp
 #print axioms DegreeTwo.Entropy.finiteChecks
 #print axioms DegreeTwo.boundAt_small

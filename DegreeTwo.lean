@@ -2,6 +2,7 @@ module
 
 public import DegreeTwo.Theorems
 public import DegreeTwo.Catalogue
+public import DegreeTwo.Consequences
 
 @[expose] public section
 
@@ -11,6 +12,7 @@ public import DegreeTwo.Catalogue
 A graph on `n ≥ 1` rows of four labels, in which every label has at most two neighbours, has at
 least `2 ^ (n + 1)` independent transversals. For `n ≥ 3` equality holds exactly for the rings.
 The statements are in `Theorems.lean`; the definitions they use are in `Basic.lean`.
+`Consequences.lean` has bounds for larger rows and for rows made of four classes.
 
 The proof considers a smallest counterexample.
 

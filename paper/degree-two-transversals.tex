@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals at maximum degree two},pdfsubject={The sharp lower bound for the number of independent transversals at maximum degree two},pdfkeywords={independent transversals, counting, maximum degree two, Lean, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 1}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 2}\paperdate{23 December 2026}
 \shorttitle{Independent transversals at maximum degree two}
 \footlinks{\hyperref[sec:7]{What Lean checks}\slashsep\hyperref[sec:A]{Reproduction}}
 \setlength{\bibwidth}{3.3em}
@@ -229,9 +229,9 @@ The ring is described by Cames van Batenburg, Haxell, Kang and Wdowinski \cite[E
 Theorem~1.1 is the case $d=2$ of a conjecture of Buys, Kang and Ozeki \cite{BKO}: for $n$ rows of $2d$ labels and maximum degree at most $d$ there are at least
 $2d^n$ independent transversals \cite[Conjecture 4]{CHKW}. For $d=1$ the graph is a matching, and the conjecture is easy. For general $d$ it is open. What we know about it is in the companion paper \cite{AD}.
 
-\lead{Two consequences.} The first allows larger rows, the second treats some graphs with larger $d$. Both have written proofs and are not in Lean.
+\lead{Two consequences.} The first allows larger rows, the second treats some graphs with larger $d$. Both are proved in Lean too.
 
-\wthm{1.2}
+\thm{1.2}{larger_rows, four_classes}
 \textup{(a)} If the rows have sizes $r_i\ge4$ and every label has at most two neighbours, then $\IT(G)\ge2^{n+1}\prod_i(r_i/4)$.
 
 \textup{(b)} Let $d$ be even, let the rows have $2d$ labels, and let every label have at most $d$ neighbours. Suppose that every row is split into four classes of $d/2$ labels, and that every
@@ -437,16 +437,17 @@ This proof uses Theorem~1.1 with equality for $n\le12$ and the constant in (5.1)
 Theorem~1.1 is proved in Lean for all $n$, both the bound and the case of equality. The theorems depend only on the axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. There is no \lean{sorry}, no added axiom and no \lean{native_decide}.
 All names are in the namespace \lean{DegreeTwo}.
-The complete project, including the finite checks, compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates $12$ theorems for the tool Comparator, six of them about $d=2$, among them Theorem~1.1. Runs of Comparator and of independent proof checkers on this version have not finished yet; the README of the repository will give their results.
+The complete project, including the finite checks, compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates $12$ theorems for the tool Comparator, six of them about $d=2$, among them Theorem~1.1. The README of the repository lists which outside checkers have accepted which statements.
 
 In Lean a graph is a symmetric relation on \lean{R}${}\times{}$\lean{Fin 4} for a finite type \lean{R} of rows, without edges inside a row and with at most two neighbours for each label. \lean{Bound G} says $2^{|R|+1}\le\IT(G)$. The theorem \lean{catalogue} is
 the formal statement of the conjecture on the Left to Solve page \cite{LTS} for $d=2$. The table also names a form for list colouring: if a graph with $n$ vertices has lists of four colours, and each colour in the list of a vertex is in the lists of at most two of its neighbours, then there are at least $2^{n+1}$ proper colourings from the lists, and more for $n\ge3$.
 
-Not in Lean: Theorems~1.2 and~6.2, and the second proof for $n\le8$ in Section~5.1.
+Not in Lean: Theorem~6.2, and the second proof for $n\le8$ in Section~5.1.
 
 \begin{leantable}
 \lean{boundAt_small}, \lean{sharp_iff_ring_small} & Thm.~1.1, $n\le12$\\
 \lean{Entropy.finiteChecks}, \lean{bound}, \lean{sharp_iff_ring} & Theorem 1.1\\
+\lean{larger_rows}, \lean{four_classes} & Theorem 1.2\\
 \lean{ring_sharp} & the ring has $2^{n+1}$\\
 \lean{Delete.deletion}, \lean{GroupedDeletion.deletion_grouped} & Lemma 4.1\\
 \lean{Cert.sound} & certificates\\
