@@ -1,7 +1,7 @@
-"""Test, in integers, of Question 8.6, a smaller cap on the union:
+"""Test, in integers, of Question 9.6, a smaller cap on the union:
 if |N(x) u N(y)| <= C <= r for all conflicts xy in n rows of r labels, are there at least prod_{j<n} (r - jC/n) independent transversals?
 Random graphs to which no conflict can be added; half of them are grown from random classes.
-Usage: python3 question_8_6.py [SECONDS] [SEED]. Standard library only."""
+Usage: python3 question_9_6.py [SECONDS] [SEED]. Standard library only."""
 import random, sys, time
 from fractions import Fraction
 from math import prod

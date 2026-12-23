@@ -1,6 +1,6 @@
-"""Search for a counterexample to Question 8.4: random graphs on rows of different sizes with no independent transversal law
+"""Search for a counterexample to Question 9.4: random graphs on rows of different sizes with no independent transversal law
 that is uniform in every row. Mode U: condition (6.1). Mode K: at most min(k,|V_i|-k) conflicts at each label, as in Corollary 6.4.
-A linear program decides each graph. Usage: python3 question_8_4.py   (NumPy and SciPy, 90 seconds)"""
+A linear program decides each graph. Usage: python3 question_9_4.py   (NumPy and SciPy, 90 seconds)"""
 import random,itertools,sys,time
 import numpy as np
 from scipy.optimize import linprog

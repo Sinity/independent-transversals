@@ -163,9 +163,9 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 7}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 8}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
-\footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:8]{What is open}}
+\footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:9]{What is open}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\IT}{\operatorname{IT}}
 \newcommand{\PP}{\mathbf P}
@@ -179,7 +179,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $r$ labels, with conflicts between some labels of different rows, and choose one label from every row without a conflict. Haxell's theorem gives such a choice if every label has at most $r/2$ conflicts. We assume less: any two
-labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too.\par}
+labels in conflict together block at most $r$ labels. We conjecture that there are then at least $r^n\,n!/n^n$ choices. This contains van der Waerden's bound for permanents. We prove it for at most five rows and determine the cases of equality. For every $n$ we prove the analogous sharp bounds for the average over all sets of three and of four rows. These proofs are verified in Lean. Four and five rows follow from one inequality for all conflict graphs, whose analogue fails for ten or more rows. For all $n$ we prove at least $(c'r)^n$ choices if no label has more than $(1-c)r$ conflicts, where $c'>0$ is explicit and depends only on $c$. We also find a random choice that is uniform in every row, and prove an entropy form of the conjecture for two rows and for any number of equal rows. These three results are verified in Lean too. The sharp bound for the mean number of rows without a conflict has a written proof.\par}
 
 \stitle{1}{The conjecture}
 
@@ -239,13 +239,15 @@ the analogue of this inequality is false for $n\ge10$ & Prop.~3.4 & \SL\\
 at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
 at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
 at least $(c'r)^n$ if at most about $nr/\log n$ labels, in any rows, have more than $(1-c)r$ conflicts & Thm.~5.5 & \SH\\
-$(c'r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows, with $c'$ depending on $\varepsilon$ & Thm.~5.4 & \SL\\
+$(c'(\varepsilon)\,r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows & Thm.~5.4 & \SL\\
 a random independent transversal that is uniform in every row & Thm.~6.1 & \SL\\
 rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & 6.2, 6.3 & \SL\\
-an entropy form of the conjecture (Question~8.5) for equal rows and for $n=2$ & 7.1, 7.2 & \SL\\
-the bound $n!/n^n$ for random vertices of a graph with claw-free components, if all rows have the same distribution inside each component & Thm.~7.3 & \SL\\
+an entropy form (Question~9.5) for equal rows and for $n=2$ & 7.1, 7.2 & \SL\\
+the bound $n!/n^n$ for random vertices of a graph with claw-free components, with one distribution inside each component & Thm.~7.3 & \SL\\
+the sharp bound for the mean number of rows without a conflict & Thm.~8.2 & \SH\\
+the same for sets of $k$ rows, for $n$ classes of weight~$1$ (known) & Thm.~8.1 & \SL\\
 the inequality (2.1), a possible step to the conjecture, is false & Section~2 & \SC\\
-at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Section~8 & open\\
+at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Section~9 & open\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -402,7 +404,7 @@ $\{1c,4c\}$ and $\{2b,3b\}$; $\{2a,2c\}$ and $\{3a,3c\}$; $\{1a,1b\}$ and $\{4a,
 
 So the new left side is not negative near $\frac1n$, and at $\frac1n$ it is $0$. Hence its derivative $-n^2(h_n-1)\,n!/n^n+n\sum_ic_i\,\mathbf P_n(H_i)$ at $\frac1n$ is~$0$.\pmark
 
-The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$. In (3.2) the pattern of the union term has $\mathbf P_n(H_1)=n^{-2}$. So in a proof of (3.2) by a certificate (3.3) with at most $n+1$ labels in every term, $\kappa$ has to be $n^3(h_n-1)\,n!/n^n$. These are the two factors in Theorem~3.2. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~8.6.
+The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$. In (3.2) the pattern of the union term has $\mathbf P_n(H_1)=n^{-2}$. So in a proof of (3.2) by a certificate (3.3) with at most $n+1$ labels in every term, $\kappa$ has to be $n^3(h_n-1)\,n!/n^n$. These are the two factors in Theorem~3.2. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~9.6.
 
 \lead{More rows.} For disjoint cliques (3.3) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, and verified it in Lean. A proof for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$. But the single union term of (3.2) is not enough for $n\ge10$.
 
@@ -773,7 +775,7 @@ King \cite[version~1, Theorem~5]{Ki} announced this for all $k$, but withdrew it
 
 \stitle{7}{Entropy}
 
-Independent choices with probabilities $q$ avoid all conflicts with probability at least $n!/n^n$ if there is a random independent transversal whose law $\mu$ has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$. Indeed, the relative entropy of a law on an event of probability $p$ is at least $\log(1/p)$. Can $\mu$ also choose every label $v$ with probability $q(v)$ (Question~8.5)? We prove two cases.
+Independent choices with probabilities $q$ avoid all conflicts with probability at least $n!/n^n$ if there is a random independent transversal whose law $\mu$ has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$. Indeed, the relative entropy of a law on an event of probability $p$ is at least $\log(1/p)$. Can $\mu$ also choose every label $v$ with probability $q(v)$ (Question~9.5)? We prove two cases.
 
 \lead{Splitting one measure into rows.} Let a label occur in several rows and be in conflict with its own copies. Then the conjecture reads as follows. Let $q$ be weights of total $n$ on the vertices of a graph and $N[x]=N(x)\cup\{x\}$. Let $q(N[x]\cup N[y])\le1$ for $x,y$ in conflict and $q(N[x])\le1$ for all $x$. However we write $q=q_1+\dots+q_n$ with rows $q_i$ of weight $1$, independent choices from the rows have no conflict with probability at least $n!/n^n$. This is equivalent: copies of $x$ and $y$ in two rows block only copies of members of $N[x]\cup N[y]$, and conversely every label can be a vertex of its own.
 
@@ -836,31 +838,79 @@ For complete components this is Theorem~2.1, and for one component it is the cas
 
 \lead{Related results.} We found no earlier statement of Theorems~7.1 to~7.3. Lee and Seo \cite[Theorem~1.1]{LeS} bound the weighted number of independent sets of all sizes from below by the degrees, with a separate weight for every vertex; Theorem~7.1 is of this kind for sets of one size. Theorem~7.3 with the weaker bound $e^{-n}$ follows from published results: replace every vertex by a clique, and combine the bound of Lee and Seo with \cite[Theorem~2.5]{En} and Gurvits's theorem on strongly log-concave functions \cite[Theorem~3.5]{GuL}.
 
-\stitle{8}{What is open}
+\stitle{8}{Rows without a conflict}
 
-\lead{Question 8.1.} \emph{Is there an absolute constant $c'>0$ such that the union condition implies at least $(c'r)^n$ independent transversals?}
+Let every row choose a label as in Section~1, with weights of sum $1$, and let $u$ be the number of rows whose label is in conflict with no other chosen label. Conjecture~1.1 bounds the probability of $u=n$. For $n$ equal classes the mean number of sets of $k$ such rows is
+\[
+\mathbf E\binom uk=\binom nk\,\pi_k,\qquad \pi_k=\frac{n(n-1)\cdots(n-k+1)\,(n-k)^{n-k}}{n^n}\qquad(0^0=1).\tag{8.1}
+\]
+Is this the least value under the union condition? For $k=n$ this is Conjecture~1.1. So it is for $k=n-1$: a conflict spoils two rows, so $u=n-1$ is impossible, and $\pi_{n-1}=\pi_n$. By Theorem~1.2 the answer is yes in these two cases if $n\le5$. We prove it for $k=1$ and every $n$. If the labels fall into $n$ classes of weight~$1$, it is true for all $k\le n$ by known results on permanents:
+
+\thm{8.1}{private_set, private_rows} Let row $i$ choose the colour $v$ with probability $a_{iv}$, independently of the other rows. If $C$ is a set of $k\le n$ colours with $\sum_ia_{iv}=1$ for every $v\in C$, then every colour of $C$ is chosen by exactly one row with probability at least $\pi_k$. So if $(a_{iv})$ is a doubly stochastic $n\times n$ matrix and $u$ is the number of rows whose colour no other row has, then $\mathbf E\binom uk\ge\binom nk\pi_k$ for every $k\le n$.\upr
+
+\pf Let $r_i=1-\sum_{v\in C}a_{iv}$ be the probability that row $i$ chooses outside $C$. Let $B$ be the $n\times n$ matrix with the $k$ columns of $C$ and $n-k$ columns equal to $\frac1{n-k}(r_i)_i$. Its rows have sum $1$. So do its columns, because $\sum_ir_i=n-k$. For $k=n$ all $r_i$ are $0$, and no column is added. In the permanent of $B$ the columns of $C$ select the rows that choose these colours, and the other $n-k$ rows can be matched with the equal columns in $(n-k)!$ ways. Hence the probability in question is
+\[
+\frac{(n-k)^{n-k}}{(n-k)!}\,\operatorname{per}B\ \ge\ \frac{(n-k)^{n-k}}{(n-k)!}\cdot\frac{n!}{n^n}=\pi_k
+\]
+by van der Waerden's bound. For the second claim sum over all sets $C$ of $k$ colours: $\binom uk$ is the number of sets of $k$ colours that are each chosen exactly once.\pmark
+
+For $k\ge1$ the first bound is attained if and only if $a_{iv}=\frac1n$ for all $i$ and all $v\in C$. Indeed, in van der Waerden's bound equality holds only if all entries of $B$ are $\frac1n$; and if the columns of $C$ are of this kind, then $r_i=\frac{n-k}n$, so all entries of $B$ are $\frac1n$. This is not in Lean.
+
+\lead{Sources.} For $k=n$ Theorem~8.1 is van der Waerden's bound. For $k=1$ it is a case of a theorem of Hoeffding \cite[Theorem 5]{Ho}, with the case of equality. For doubly stochastic matrices all cases are contained in Gurvits's proof of van der Waerden's bound: differentiate $\prod_i\sum_va_{iv}x_v$ once in each $x_v$ with $v\in C$ and put these variables equal to~$0$. The probability in question is the value of the result where all other variables are~$1$, and $k$ steps of \cite[(14)]{LaS} bound it by~$\pi_k$; see also \cite[Theorem 4.10]{GuS}. We found no earlier form of Theorem~8.2 for the union condition.
+
+If the classes have weight less than $1$, the columns of $B$ no longer have sum $1$, and our proof of Theorem~8.1 stops.
+
+\wthm{8.2} Under the union condition $\mathbf E\,u\ge n\bigl(1-\frac1n\bigr)^{n-1}$ for every $n\ge2$. For $n\ge3$ equality holds if and only if the labels fall into $n$ classes, each with weight $\frac1n$ in every row, and two labels of different rows are in conflict exactly if they are in the same class.\upr
+
+\pf We use the notation of Section~3.3; all labels have positive weight. The label $x$ meets no conflict with probability $\psi(x)=\prod_i(1-m_i(x))$, and $\mathbf E\,u=\langle\psi\rangle$.
+
+Let $x\sim y$ with $y$ in row $i$. By (3.5), with $x$ and $y$ exchanged, $m_i(x)\le1-d(y)$. Here $m_i(x)>0$ and $d(y)>0$, so both sides lie in $(0,1)$. The function $\frac{\log(1-m)}m=-1-\frac m2-\frac{m^2}3-\cdots$ is strictly decreasing, so
+\[
+\log(1-m_i(x))\ \ge\ m_i(x)\,\frac{\log d(y)}{1-d(y)} .
+\]
+Take the weighted mean over the labels $y$ of $N(x)$ in row $i$, whose weight is $m_i(x)$, and sum over $i$. Then $\log\psi(x)$ is at least the weighted sum of $\frac{\log d(y)}{1-d(y)}$ over $y\in N(x)$. Now sum over $x$ and exchange the sums:
+\[
+\langle\log\psi\rangle\ \ge\ \langle c(d)\rangle,\qquad c(s)=\frac{s\log s}{1-s},\quad c(0)=0 .
+\]
+The function $c$ is continuous on $[0,1)$. It is strictly decreasing and strictly convex there, since on $(0,1)$
+\[
+c'(s)=\frac{\log s+1-s}{(1-s)^2}<0,\qquad c''(s)=\frac{\frac1s-s+2\log s}{(1-s)^3}>0 .
+\]
+The last numerator is $0$ at $s=1$ and has the derivative $-(1-\frac1s)^2$. By (3.6) the mean $\frac tn$ of $d$ is at most $\frac{n-1}n$. So Jensen's inequality, for $c$ and then for the exponential function, gives
+\[
+\tfrac1n\langle c(d)\rangle\ge c\bigl(\tfrac{n-1}n\bigr)=(n-1)\log\bigl(1-\tfrac1n\bigr),\qquad
+\tfrac1n\langle\psi\rangle\ge\exp\bigl(\tfrac1n\langle\log\psi\rangle\bigr)\ge\bigl(1-\tfrac1n\bigr)^{n-1}.
+\]
+
+\emph{Equality.} Then $d=\frac{n-1}n$ for every label, and $m_i(x)=1-d(y)=\frac1n$ for every conflict $x\sim y$ with $y$ in row $i$. So every label has neighbours of weight $\frac1n$ in each other row, and by (3.5) $h=s=0$ for all conflicts. As in the proof of Theorem~3.5, Lemma~3.1 gives the classes. Conversely, for such classes $\psi=(1-\frac1n)^{n-1}$ for every label.\pmark
+
+For $n=2$ there are other cases of equality, such as the cycle of eight labels in Section~2. For $2\le k\le n-2$ the question is open. The proof does not extend to $k=2$: for two labels $x,x'$ without a conflict, $N(x)\cup N(x')$ can contain a whole row, and then the logarithm is not finite.
+
+\stitle{9}{What is open}
+
+\lead{Question 9.1.} \emph{Is there an absolute constant $c'>0$ such that the union condition implies at least $(c'r)^n$ independent transversals?}
 
 Conjecture~1.1 would give this with $c'=1/e$. Theorems~5.2 and~5.5 leave open only the case in which labels with nearly $r$ conflicts occur in many rows, and more than about $nr/\log n$ of them. If every row has at most $(1-c)r$ conflicts per label on average and every label has few in each single row, halving (Section~5.4) with \cite[Theorem~1.2]{GS} gives it. By Theorem~5.4 the difficulty lies in the last few rows.
 
-\lead{Question 8.2.} \emph{Is Conjecture~1.1 true for $n=6$, where it claims $\frac5{324}r^6$? Is there an argument like that of Section~3 for all $n$ at once? Is \textup{(3.4)} true for $5\le k<n$?}
+\lead{Question 9.2.} \emph{Is Conjecture~1.1 true for $n=6$, where it claims $\frac5{324}r^6$? Is there an argument like that of Section~3 for all $n$ at once? Is \textup{(3.4)} true for $5\le k<n$?}
 
-\lead{Question 8.3.} \emph{For given $n$ and $r$, is the minimum always attained by a disjoint union of cliques?}
+\lead{Question 9.3.} \emph{For given $n$ and $r$, is the minimum always attained by a disjoint union of cliques?}
 
-\lead{Question 8.4.} \emph{Let the rows have different sizes, and assume (6.1). Is there a random independent transversal that is uniform in every row?}
+\lead{Question 9.4.} \emph{Let the rows have different sizes, and assume (6.1). Is there a random independent transversal that is uniform in every row?}
 
 Theorem~6.1 settles equal sizes, Theorem~6.3 small rows with at most one conflict per label, and Theorem~6.2 gives half of the probabilities. Corollary~6.4 is open for $k\ge3$.
 
 In general Step~3 of Theorem~6.1 fails: it uses that $p(N(x)\cup N(y))\le1$, and this can fail if $x$ and $y$ have conflicts in smaller rows. A random search and a partial search with a SAT solver, both for a few small rows, found no counterexample.
 
-\lead{Question 8.5.} \emph{Let every row carry weights $q\ge0$ of sum $1$ with $q(N(x)\cup N(y))\le1$ for all $x,y$ in conflict. Is there a distribution $\mu$ on the independent transversals that chooses every label $v$ with probability $q(v)$ and has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$?}
+\lead{Question 9.5.} \emph{Let every row carry weights $q\ge0$ of sum $1$ with $q(N(x)\cup N(y))\le1$ for all $x,y$ in conflict. Is there a distribution $\mu$ on the independent transversals that chooses every label $v$ with probability $q(v)$ and has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$?}
 
 The relative entropy is taken with respect to independent choices with the probabilities $q$. By Section~7 a positive answer would imply Conjecture~1.1, and the answer is yes for $n=2$, and for equal rows in the splitting form. Without the bound on the entropy, $\mu$ exists by Theorem~6.1. Otherwise we have only tests in floating point, for $n\le5$ and at most five labels in each row. They found no violation, but skipped graphs with slow convergence.
 
-\lead{Question 8.6.} \emph{Let $0<D\le1$, let the rows have weight $1$, and let $m(N(x)\cup N(y))\le D$ for all $x,y$ in conflict. Is there no conflict with probability at least $\prod_{j=1}^{n-1}(1-jD/n)$?}
+\lead{Question 9.6.} \emph{Let $0<D\le1$, let the rows have weight $1$, and let $m(N(x)\cup N(y))\le D$ for all $x,y$ in conflict. Is there no conflict with probability at least $\prod_{j=1}^{n-1}(1-jD/n)$?}
 
 For $D=1$ this is Conjecture~1.1, and for $n=2$ the proof in Section~2 gives it. If $n/D$ is an integer, $n/D$ disjoint cliques of equal weights give equality. Otherwise we have only tests: no violation in about $555{,}000$ random graphs with $n\le5$ and equal weights.
 
-\stitle{9}{Earlier work}
+\stitle{10}{Earlier work}
 
 \lead{Existence.} Haxell \cite{H01} proved that rows of $r\ge2d$ labels have an independent transversal if every label has at most $d$ conflicts. For the union condition see the end of Section~4. Haxell and Wdowinski \cite{HW} determine which pairs of bounds on the maximum degree and on the average degree in the rows are sufficient. For degree sums $|N(x)|+|N(y)|\le2(1-\varepsilon)r$ on conflicts, Zhang \cite{Zh} divides all labels into $r$ disjoint independent transversals,
 if $r$ is large and every label has few conflicts in each single row.
@@ -879,7 +929,7 @@ The case of equality in Theorem~1.2 is \lean{three_rows_classes}, \lean{four_row
 
 For $n=2$ the theorems are \lean{two_rows_count}, \lean{two_weighted_rows}, \lean{two_rows_count_equality} and \lean{two_weighted_rows_equality}. Theorem~3.5 is stated for the mean number of sets of three or four rows without a conflict, and its case of equality by the two properties in Lemma~3.1. The other theorems with the tag ``Lean'' are in the same project, under the names printed with them; Corollary~6.4 is \lean{few_conflicts}, and \lean{equal_rows_entropy} is the entropy form for $n$ equal rows.
 
-The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
+The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. Van der Waerden's bound follows from it there and is used for Theorem~8.1. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
 
 For Theorem~7.3 Lean has a longer but self-contained and elementary proof. It uses neither zeros of polynomials nor Lorentzian polynomials. The log-concavity of $k!\,i_k$ for claw-free graphs, \lean{claw_free_log_concave}, comes from an exchange. In the graph on the symmetric difference of two independent sets every component is a path or a cycle, and exchanging the sets inside one component makes their sizes more equal. An inequality of Alexandrov--Fenchel type follows by induction, and then the rows are treated one at a time, as in Gurvits's proof. In Lean the $G_j$ need not be connected.
 
@@ -905,8 +955,10 @@ All these theorems use only the three standard axioms and are checked by Lean's 
 \bibentry{GuL}{L.~Gurvits, \emph{On multivariate Newton-like inequalities}, \href{https://arxiv.org/abs/0812.3687}{arXiv:0812.3687}, version 3, 2009.}
 \bibentry{GuS}{L.~Gurvits, \href{https://doi.org/10.37236/790}{\emph{Van der Waerden/Schrijver--Valiant like conjectures and stable (aka hyperbolic) homogeneous polynomials: one theorem for all}}, Electron.\ J.\ Combin.\ \textbf{15} (2008), R66; \href{https://arxiv.org/abs/0711.3496}{arXiv:0711.3496}.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{Ho}{W.~Hoeffding, \href{https://doi.org/10.1214/aoms/1177728178}{\emph{On the distribution of the number of successes in independent trials}}, Ann.\ Math.\ Statist.\ \textbf{27} (1956), 713--721.}
 \bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
 \bibentry{Ki}{A.~D.~King, \emph{A stronger result on fractional strong colourings}, \href{https://arxiv.org/abs/1010.0032}{arXiv:1010.0032}, 2010; withdrawn.}
+\bibentry{LaS}{M.~Laurent and A.~Schrijver, \href{https://homepages.cwi.nl/~lex/files/perma5.pdf}{\emph{On Leonid Gurvits's proof for permanents}}, Amer.\ Math.\ Monthly \textbf{117} (2010), 903--911; we use the numbering of the authors' preprint.}
 \bibentry{LeS}{J.~Lee and J.~Seo, \emph{Lower bounds for multivariate independence polynomials and their generalisations}, \href{https://arxiv.org/abs/2602.02450}{arXiv:2602.02450}, version 2, 2026.}
 \bibentry{LR}{J.~Leake and N.~Ryder, \emph{Generalizations of the matching polynomial to the multivariate independence polynomial}, \href{https://arxiv.org/abs/1610.00805}{arXiv:1610.00805}, version 4, 2019.}
 \bibentry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{\emph{Independent transversals in locally sparse graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}

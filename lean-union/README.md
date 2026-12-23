@@ -51,6 +51,7 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | the constant in it | | `two_rows_sharp` | The constant log 2 is best possible: with two labels of weight 1/2 in each row and conflicts between equal labels, the relative entropy is always log 2. |
 | Theorem 7.3 | [`CheckClawFree`](CheckClawFree.lean) | `claw_free` | Let a graph without claws be divided into parts with no edges between them, for example its components, with a probability distribution ν<sub>*j*</sub> on every part. Choose *n* vertices independently: the *i*-th lies in part *j* with probability *a*<sub>*ij*</sub> and then has the distribution ν<sub>*j*</sub>. For every vertex *v* let the expected number of chosen vertices equal or adjacent to *v* be at most 1. Then with probability at least *n*!/*n*<sup>*n*</sup> the vertices are different and no two are adjacent. |
 | used in its proof | | `claw_free_log_concave` | For a claw-free graph with weights ν ≥ 0 let *i*<sub>*k*</sub> be the weighted number of independent sets of *k* vertices. Then (*k*+2) *i*<sub>*k*+2</sub> *i*<sub>*k*</sub> ≤ (*k*+1) *i*<sub>*k*+1</sub>². |
+| Theorem 8.1 | [`CheckPrivateColours`](CheckPrivateColours.lean) | `private_set`, `private_rows` | Rows choose colours independently. If *k* colours each have total probability 1, each of them is chosen by exactly one row with probability at least *n*(*n* − 1)⋯(*n* − *k* + 1)(*n* − *k*)<sup>*n*−*k*</sup>/*n*<sup>*n*</sup>. For a doubly stochastic matrix, the mean number of sets of *k* rows whose colours no other row has is at least C(*n*, *k*) times this. |
 
 The theorems with names in `_equality` state the case of equality by two properties of the conflicts, those in `_classes` by the classes of Theorem 1.2. Lemma 3.1 connects the two forms.
 
@@ -65,6 +66,7 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 
 - Three rows are in `lean-three-rows`, except for the form with classes. The cases *n* = 3 and *n* = 4 of Theorem 3.5 for sets of all *n* rows are Theorem 1.2.
 - Theorem 5.5, on few labels with many conflicts, has a written proof in the paper.
+- Theorem 8.2, on the mean number of rows without a conflict, and the case of equality in Theorem 8.1 have written proofs in the paper.
 - The example with 59,960 rows in Section 2 is checked by the program [`route_example.py`](../computations/union/route_example.py).
 
 The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….lean`. The counterparts of the first two are `exists_stuck` in `ShortRows/Search.lean` and `Joint.coverage` in `ShortRows/Union.lean`. In place of Lemma 5.1, `sum_prob_certified_le` in `ShortRows/Certificate.lean` has a slightly larger bound, with up to (4e²)<sup>*n*</sup> instead of (4e)<sup>*n*</sup>. The constants in Theorems 5.2 to 5.4 are still those of the paper.
@@ -97,6 +99,8 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 `ClawFree` proves Theorem 7.3. `Switch` gets the inequality of `claw_free_log_concave` by exchanging two independent sets on one component of their symmetric difference; real zeros of the independence polynomial are not used. `Eigen` and `Mixed` prove an inequality of Alexandrov–Fenchel type for a multilinear form that `Factor` identifies with the probability in the theorem. `Capacity` bounds the form one vector at a time, as in Gurvits's proof, `Limit` allows zeros, and `Main` puts this together with Theorem 7.1.
 
+`PrivateColours` proves Theorem 8.1 as in the paper, from van der Waerden's bound in `Gurvits`.
+
 ## Checking it
 
     lake exe cache get
@@ -104,7 +108,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the four theorems in `CheckFreeSets`, which are new in version 7. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the six theorems in `CheckFreeSets` and `CheckPrivateColours`, which came later. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 

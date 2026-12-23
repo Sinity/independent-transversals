@@ -54,14 +54,15 @@ The programs in `tests` are not part of any proof. They run the steps of the wri
 | `python3 theorem_6_3_direct.py` | Theorem 6.3, any row sizes | exact | `no violation` | 45 s |
 | `python3 section_7.py` | Theorems 7.1 and 7.2 | floating point | `no violation` | 25 s |
 | `python3 theorem_7_3.py` | Theorem 7.3 | exact | `no violation` | 15 s |
-| `python3 question_8_4.py` | Question 8.4, random graphs | floating point | `failures 0` twice | 90 s |
-| `python3 question_8_4_sat.py K 2 3 60 4,4,3/4,3,3` | Question 8.4, partial search | SAT solver | no `COUNTEREXAMPLE` | 3 s |
-| `python3 question_8_5.py 40` | Question 8.5, random graphs | floating point | `no violation` | 40 s |
-| `g++ -O2 -std=c++20 question_8_5_search.cpp -o search85`, then `./search85 1 20 3 3` | Question 8.5, search for bad graphs | floating point | `no violation` | 20 s |
-| `python3 question_8_6.py 60 1` | Question 8.6 | exact | `violations 0` in every line | 60 s |
+| `python3 section_8.py` | Theorems 8.1 and 8.2 | exact | `no violation` | 5 s |
+| `python3 question_9_4.py` | Question 9.4, random graphs | floating point | `failures 0` twice | 90 s |
+| `python3 question_9_4_sat.py K 2 3 60 4,4,3/4,3,3` | Question 9.4, partial search | SAT solver | no `COUNTEREXAMPLE` | 3 s |
+| `python3 question_9_5.py 40` | Question 9.5, random graphs | floating point | `no violation` | 40 s |
+| `g++ -O2 -std=c++20 question_9_5_search.cpp -o search95`, then `./search95 1 20 3 3` | Question 9.5, search for bad graphs | floating point | `no violation` | 20 s |
+| `python3 question_9_6.py 60 1` | Question 9.6 | exact | `violations 0` in every line | 60 s |
 | `g++ -O2 -std=c++20 -march=native search.cpp -o search`, then `./search 4 4 4 0 7 20 1 0.3` | Conjecture 1.1, simulated annealing | exact counts | no `COUNTEREXAMPLE` | 20 s |
 
-`section_7.py` and `question_8_4.py` need NumPy and SciPy, `question_8_5.py` NumPy, `question_8_4_sat.py` the SAT solver CaDiCaL (program `cadical`), and the two C++ programs a C++20 compiler. The number of graphs given in the paper for Question 8.6 comes from longer runs. The probabilities in Section 5 were not simulated.
+`section_7.py` and `question_9_4.py` need NumPy and SciPy, `question_9_5.py` NumPy, `question_9_4_sat.py` the SAT solver CaDiCaL (program `cadical`), and the two C++ programs a C++20 compiler. The number of graphs given in the paper for Question 9.6 comes from longer runs. The probabilities in Section 5 were not simulated.
 
 ## Values found by the search for counterexamples
 

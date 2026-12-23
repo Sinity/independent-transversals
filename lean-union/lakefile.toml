@@ -1,8 +1,9 @@
 name = "UnionCondition"
-version = "0.5.0"
+version = "0.6.0"
 defaultTargets = [
   "TwoRows", "FourRows", "FiveRows", "RowClasses", "EqualRows", "ShortRows", "Prescribed",
   "Gurvits", "Pieces", "ClawFree", "OneTerm", "UnionWeight", "FreeSets",
+  "PrivateColours",
   "Check",
 ]
 moreLeanArgs = ["-j2"]
@@ -62,9 +63,13 @@ name = "UnionWeight"
 name = "FreeSets"
 
 [[lean_lib]]
+name = "PrivateColours"
+
+[[lean_lib]]
 name = "Check"
 roots = [
   "CheckPieces", "CheckTwoRows", "CheckFourRows", "CheckFiveRows", "CheckRowClasses",
   "CheckShortRows", "CheckPrescribed", "CheckEqualRows", "CheckClawFree",
   "CheckOneInequality", "CheckOneTerm", "CheckUnionWeight", "CheckFreeSets",
+  "CheckPrivateColours",
 ]

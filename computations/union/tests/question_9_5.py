@@ -1,6 +1,6 @@
-"""Random tests of Question 8.5 in floating point: the least relative entropy D(mu || q) of a law mu on the independent transversals
+"""Random tests of Question 9.5 in floating point: the least relative entropy D(mu || q) of a law mu on the independent transversals
 that chooses every label v with probability q(v), against log(n^n/n!). Iterative scaling; graphs with slow convergence are skipped.
-Usage: python3 question_8_5.py [SECONDS]   (NumPy, 40 seconds by default)"""
+Usage: python3 question_9_5.py [SECONDS]   (NumPy, 40 seconds by default)"""
 import itertools, math, sys, time
 import numpy as np
 

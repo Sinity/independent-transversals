@@ -1,7 +1,7 @@
-// Search for a counterexample to Question 8.5, in floating point: hill climbing on graphs and weights q, n rows of k labels.
+// Search for a counterexample to Question 9.5, in floating point: hill climbing on graphs and weights q, n rows of k labels.
 // The value is the least relative entropy D(mu || q) minus log(n^n/n!); a positive value would be a counterexample.
 // Graphs with slow convergence count as "skipped". Usage: search SEED SECONDS n k [n]; with a last argument n only graphs
-// that are not disjoint unions of cliques. Compile: g++ -O2 -std=c++20 question_8_5_search.cpp -o search
+// that are not disjoint unions of cliques. Compile: g++ -O2 -std=c++20 question_9_5_search.cpp -o search
 #include <bits/stdc++.h>
 using namespace std; typedef vector<double> V; mt19937_64 R; double U(){return uniform_real_distribution<>(0,1)(R);}
 int n,k,N; typedef vector<char> G;

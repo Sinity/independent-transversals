@@ -1,9 +1,9 @@
-"""Partial search with a SAT solver for Question 8.4, for fixed row sizes and fixed integer costs (least cost 0 in every row): is there
+"""Partial search with a SAT solver for Question 9.4, for fixed row sizes and fixed integer costs (least cost 0 in every row): is there
 a graph that satisfies the hypothesis and in which every independent transversal costs more than the sum of the averages of the rows?
 A solution would be a counterexample. Costs run over the integer vectors with values 0..D up to symmetry; dominated ones are skipped.
 Mode K: at most min(k,|V_i|-k) conflicts at each label. Mode U: condition (6.1); k is ignored.
 Needs the SAT solver CaDiCaL: the program `cadical` on the PATH, or its path in the variable CADICAL.
-Usage: python3 question_8_4_sat.py MODE k D SECONDS SIZES[/SIZES...], e.g. K 2 3 100 4,4,3/4,3,3"""
+Usage: python3 question_9_4_sat.py MODE k D SECONDS SIZES[/SIZES...], e.g. K 2 3 100 4,4,3/4,3,3"""
 import itertools,subprocess,sys,os
 from fractions import Fraction as F
 CAD=os.environ.get('CADICAL','cadical')
