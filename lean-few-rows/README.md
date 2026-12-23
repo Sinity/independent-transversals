@@ -30,4 +30,4 @@ The certificates are in the folder `certificates`. Section 5 of the note describ
 
 With Mathlib already compiled, the files of this project took 19 minutes and at most 3.4 GB of memory on our computer, when at most two of the large modules `FewRows.Data.Rows6.*` were built at the same time and the files `Piece*.lean` had no other large modules beside them. A plain `lake build` may build more modules at once and need more memory. The build ends with the axiom report of `Check.lean`. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-The proof is checked by Lean's own kernel. Independent checkers have not been run on it. It was written by an AI agent, and no person has reviewed it.
+The proof is checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 16 theorems in `Check.lean`. Comparator has not been run. The proof was written by an AI agent, and no person has reviewed it.

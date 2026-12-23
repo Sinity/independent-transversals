@@ -23,6 +23,10 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | Theorem 1.2, equality with classes | [`CheckRowClasses`](CheckRowClasses.lean) | `three_rows_classes`, `four_rows_classes`, `five_rows_classes` | There are exactly 2*r*³/9, 3*r*⁴/32 or 24*r*⁵/625 independent transversals if and only if the labels fall into *n* classes, each with *r*/*n* labels in every row, and two labels of different rows are in conflict exactly if they are in the same class. |
 | the same, weighted | | `three_weighted_rows_classes`, `four_weighted_rows_classes`, `five_weighted_rows_classes` | Every class has weight 1/*n* in every row. Labels of weight 0 are in some class, but nothing is said about their conflicts. |
 | Lemma 3.1 | | `RowClasses.weighted_iff`, `RowClasses.count_iff` | For *n* ≥ 3 rows: the two properties hold if and only if there are such classes. |
+| Theorem 3.2 | [`CheckOneInequality`](CheckOneInequality.lean) | `OneInequalityCheck.four_rows`, `OneInequalityCheck.five_rows` | Inequality (3.2) for *n* = 4 and *n* = 5, with the constants of the paper, for all weights and all conflicts. The union condition is not assumed. |
+| Lemma 3.3 | [`CheckUnionWeight`](CheckUnionWeight.lean) | `union_weight` | Let *n* ≥ 1, and let a certificate of the form (3.3) hold for all weights and all conflicts on *n* rows. Then the coefficients of its union terms, each times the density of its pattern in *n* disjoint cliques, have the sum *n*(*h*<sub>*n*</sub> − 1) *n*!/*n*<sup>*n*</sup>. The coefficients may have any sign. |
+| Proposition 3.4 | [`CheckOneTerm`](CheckOneTerm.lean) | `one_term_fails` | Let *n* ≥ 10. For some weights and conflicts on *n* rows, inequality (3.2) is false with ε = 0 and κ = *n*³(*h*<sub>*n*</sub> − 1) *n*!/*n*<sup>*n*</sup>, where *h*<sub>*n*</sub> is the harmonic number. |
+| | | `one_term_fails_all` | For *n* ≥ 13 and every κ ≥ 0 there are such weights and conflicts. |
 | Theorem 2.1 | [`CheckPieces`](CheckPieces.lean) | `factorial_div_pow_le_sum_no_conflict` | If conflicts occur only inside pieces of weight at most 1, independent choices have no conflict with probability at least *n*!/*n*<sup>*n*</sup>. |
 | the same, counted | | `pow_mul_factorial_div_pow_le_card` | At least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals for pieces of at most *r* labels. |
 | the case of *n* pieces | | `factorial_div_pow_le_permanent` | Van der Waerden's bound for permanents. `factorial_div_pow_mul_prod_le_permanent` and `factorial_div_pow_mul_prod_le_sum_injective` are forms with weights. |
@@ -42,6 +46,8 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 | the bound for equal rows | | `equal_rows`, `equal_rows_weighted` | The bounds *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> and *n*!/*n*<sup>*n*</sup> under the same assumption, counted and weighted. |
 | Theorem 7.2 | | `two_rows` | For two rows with positive weights, under the union condition: a random independent transversal with the prescribed probabilities, density ρ with E ρ² ≤ 2, and relative entropy at most log 2. |
 | the constant in it | | `two_rows_sharp` | The constant log 2 is best possible: with two labels of weight 1/2 in each row and conflicts between equal labels, the relative entropy is always log 2. |
+| Theorem 7.3 | [`CheckClawFree`](CheckClawFree.lean) | `claw_free` | Let a graph without claws be divided into parts with no edges between them, for example its components, with a probability distribution ν<sub>*j*</sub> on every part. Choose *n* vertices independently: the *i*-th lies in part *j* with probability *a*<sub>*ij*</sub> and then has the distribution ν<sub>*j*</sub>. For every vertex *v* let the expected number of chosen vertices equal or adjacent to *v* be at most 1. Then with probability at least *n*!/*n*<sup>*n*</sup> the vertices are different and no two are adjacent. |
+| used in its proof | | `claw_free_log_concave` | For a claw-free graph with weights ν ≥ 0 let *i*<sub>*k*</sub> be the weighted number of independent sets of *k* vertices. Then (*k*+2) *i*<sub>*k*+2</sub> *i*<sub>*k*</sub> ≤ (*k*+1) *i*<sub>*k*+1</sub>². |
 
 The theorems with names in `_equality` state the case of equality by two properties of the conflicts, those in `_classes` by the classes of Theorem 1.2. Lemma 3.1 connects the two forms.
 
@@ -54,10 +60,7 @@ Two more theorems in `CheckShortRows` are not in this paper. They use the same s
 
 ## Not proved here
 
-- Lemma 3.3 and Proposition 3.4.
-- Theorem 3.2 for all graphs. Lean checks its certificates, but states only the bound and the case of equality under the union condition.
 - Three rows are in `lean-three-rows`, except for the form with classes.
-- Theorem 7.3, on graphs with claw-free components. It has only a written proof.
 
 The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….lean`. The counterparts of the first two are `exists_stuck` in `ShortRows/Search.lean` and `Joint.coverage` in `ShortRows/Union.lean`. In place of Lemma 5.1, `sum_prob_certified_le` in `ShortRows/Certificate.lean` has a slightly larger bound, with up to (4e²)<sup>*n*</sup> instead of (4e)<sup>*n*</sup>. The constants in Theorems 5.2 to 5.4 are still those of the paper.
 
@@ -65,11 +68,15 @@ The lemmas of Sections 4 and 5 (4.1, 4.2 and 5.1) are not stated in `Check….le
 
 `Conflicts` defines the conflicts of a graph on the labels: its edges between different rows. `ShortRows` and `Prescribed` use it.
 
-`Rows` is for any number of rows. `Checker` defines the check of a certificate for an inequality as in Theorem 3.2, and `Soundness` proves what a successful check means, with the random labels of `Sample`. `Bound` and `Equality` go from there to the bounds and to the two properties of the conflicts; `Classes` contains the converse.
+`Rows` is for any number of rows. `Checker` defines the check of a certificate for an inequality as in Theorem 3.2, and `Soundness` proves what a successful check means, with the random labels of `Sample`. `Bound` and `Equality` go from there to the bounds and to the two properties of the conflicts; `Classes` contains the converse. The identity of a certificate does not use the union condition, which is needed only to drop the union term. `General` keeps this term and the last one, and so proves the inequality for all graphs.
 
 `FourRows` and `FiveRows` apply this to the certificates [`four_rows_short_certificate.json`](../computations/union/four_rows_short_certificate.json) and [`five_rows_short_certificate.json`](../computations/union/five_rows_short_certificate.json) behind Theorem 3.2, which `scripts/generate.py` writes as Lean data. The script takes a small multiple of one more square out of the first quadratic form. That square vanishes only if every label has conflicts of weight 1/*n* in each other row, and the case of equality follows from it. Lean's kernel multiplies out all terms and compares the coefficients in integers. Neither the data nor the script is trusted, and `native_decide` is not used.
 
 The comparison for five rows has 125,171 products in 28 parts. Every part imports the one before, only so that Lake checks one part at a time: this takes about five minutes and at most 4 GB of memory.
+
+`UnionWeight` proves Lemma 3.3. `Colours` defines the mean of a function of random colours for a real *t* in place of 1/*k*, by drawing one colour after the other. `Certificate` computes the terms of (3.3) for *k* disjoint cliques, and `Main` compares the derivatives at *t* = 1/*n*.
+
+`OneTerm` proves Proposition 3.4 with two examples in which labels are in conflict if they are in the same class. In `Many`, for *n* ≥ 13, no choice is without conflict. In `Few`, for *n* = 10, 11 and 12, `Count` bounds the number of choices without conflict, and Lean's kernel compares the fractions.
 
 `RowClasses` proves Lemma 3.1. `TwoRows` averages the union condition over the conflicts.
 
@@ -81,6 +88,8 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 `EqualRows` follows the proofs of Theorems 7.1 and 7.2 in the paper.
 
+`ClawFree` proves Theorem 7.3. `Switch` gets the inequality of `claw_free_log_concave` by exchanging two independent sets on one component of their symmetric difference; real zeros of the independence polynomial are not used. `Eigen` and `Mixed` prove an inequality of Alexandrov–Fenchel type for a multilinear form that `Factor` identifies with the probability in the theorem. `Capacity` bounds the form one vector at a time, as in Gurvits's proof, `Limit` allows zeros, and `Main` puts this together with Theorem 7.1.
+
 ## Checking it
 
     lake exe cache get
@@ -88,7 +97,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. It also prints many warnings that some files import Mathlib without the module system. They have no effect on the proofs.
 
-The proofs are checked by Lean's own kernel. Independent checkers have not been run on them. They were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted 42 statements of this project as it was for version 5 of the paper: all in `Check….lean` then, except the two forms of Lemma 3.1 (`RowClasses.count_iff` and `RowClasses.weighted_iff`). They have not been run on the project for version 6, in which Theorems 3.2 and 7.3, Lemma 3.3 and Proposition 3.4 are new and the files in `Rows` have changed. Comparator has not been run. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 

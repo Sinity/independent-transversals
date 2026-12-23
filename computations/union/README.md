@@ -1,6 +1,6 @@
 # Independent transversals under a union condition
 
-Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The cases *n* = 3, 4, 5 are proved in Lean, with the case of equality ([`lean-three-rows`](../../lean-three-rows/) and [`lean-union`](../../lean-union/)). The programs here check the certificates for *n* = 4 and 5 without Lean. They prove Theorem 3.2, a stronger inequality for all conflict graphs. Most of the results for all *n* are also proved in `lean-union`; its README lists them.
+Certificates and programs for the paper *Independent transversals under a union condition* ([PDF](../../paper/union-transversals.pdf)). There are *n* rows of *r* labels, with conflicts between labels of different rows, and for every two labels *x*, *y* in conflict |N(*x*) ∪ N(*y*)| ≤ *r*. Conjecture 1.1 says that there are at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals. The cases *n* = 3, 4, 5 are proved in Lean, with the case of equality ([`lean-three-rows`](../../lean-three-rows/) and [`lean-union`](../../lean-union/)). The programs here check the certificates for *n* = 4 and 5 without Lean. They prove Theorem 3.2, a stronger inequality for all conflict graphs, which is also proved in Lean. Most of the results for all *n* are also proved in `lean-union`; its README lists them.
 
 ## The certificates
 
@@ -18,13 +18,13 @@ Version 4 of the paper used two other certificates, with 86 and 847 terms for th
 
 ## Checks
 
-These commands check Theorem 3.2 and two cases of Proposition 3.4. They use exact arithmetic and need only the standard library of Python 3. Run them in this folder.
+These commands check Theorem 3.2 and the examples of Proposition 3.4, which is also proved in Lean. They use exact arithmetic and need only the standard library of Python 3. Run them in this folder.
 
 | Command | What it checks | The output must contain | Time |
 |---|---|---|---|
 | `python3 four_rows_short_check.py four_rows_short_certificate.json` | four rows: the matrices are positive definite, all signs, and all 116 coefficients agree; for equality, that the square of *D*(*x*) can be taken out | `that differ 0` and `PROVED` | 1 s |
 | `python3 five_rows_short_check.py five_rows_short_certificate.json` | the same for five rows, with 1,518 coefficients and the square of *D*(*x*) + *D*(*x′*) | `that differ 0` and `PROVED` | 5 s |
-| `python3 proposition_3_4.py` | Proposition 3.4: the analogue of (3.2) is false for *n* = 10 and 11; also tested for 12 to 16 | `all inequalities are false` | 1 s |
+| `python3 proposition_3_4.py` | Proposition 3.4: the analogue of (3.2) is false for *n* = 10 to 16 | `all inequalities are false` | 1 s |
 
 ## Who checked what
 
@@ -33,7 +33,7 @@ All agents are AI systems. No person has checked these files.
 - One agent found the certificate for four rows and wrote `four_rows_short_check.py`. A further agent confirmed it with an exact program of its own, which is not included here.
 - Another agent found the certificate for five rows and proved both cases in Lean. The further agent confirmed this certificate too, with an exact program of its own, which is not included here.
 - The agent who wrote the paper wrote `five_rows_short_check.py`. It follows `four_rows_short_check.py` and shares no code with the Lean project or its script.
-- The agent who found the examples for 10 and 11 rows checked them with a program of its own. The agent who wrote the paper wrote `proposition_3_4.py`.
+- The agent who proved Proposition 3.4 in Lean found the present examples; the one for 11 rows is from version 5 of the paper. The agent who wrote the paper wrote `proposition_3_4.py`.
 
 ## Tests of the written proofs
 

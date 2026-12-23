@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 5}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 6}\paperdate{23 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:8]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -233,20 +233,20 @@ at least $r^n\,n!/n^n$ independent transversals & Conj.~1.1 & open\\
 the same for $n=2$, with the case of equality & Section~2 & \SL\\
 the same for $n=3,4,5$, with the case of equality & Thm.~1.2 & \SL\\
 the same if all conflicts lie inside pieces of at most $r$ labels; a corollary of Gurvits's theorem & Thm.~2.1 & \SL\\
-a stronger inequality for $n=4,5$, for all conflict graphs & Thm.~3.2 & \SC\\
-the analogue of this inequality is false for $n\ge10$ & Prop.~3.4 & \SC\\
+a stronger inequality for $n=4,5$, for all conflict graphs & Thm.~3.2 & \SL\\
+the analogue of this inequality is false for $n\ge10$ & Prop.~3.4 & \SL\\
 at least $(c'r)^n$, with $c'$ depending on $c$, if every label has at most $(1-c)r$ conflicts, and also if about $n/\log n$ rows are exempt from this & Thm.~5.2 & \SL\\
 at least $0.98\,\bigl(r/(12n(1+\log n))\bigr)^n$, no further condition & Thm.~5.3 & \SL\\
 $(c'r)^{(1-\varepsilon)n}$ partial transversals that miss at most $\varepsilon n$ rows, with $c'$ depending on $\varepsilon$ & Thm.~5.4 & \SL\\
 a random independent transversal that is uniform in every row & Thm.~6.1 & \SL\\
 rows of different sizes, under (6.1): half of the uniform probabilities; all of them if labels outside the largest rows have at most one conflict & Thms.~6.2, 6.3 & \SL\\
 an entropy form of the conjecture (Question~8.5) for equal rows and for $n=2$ & Thms.~7.1, 7.2 & \SL\\
-the bound $n!/n^n$ for random vertices of a graph with claw-free components, if all rows have the same distribution inside each component & Thm.~7.3 & \SH\\
+the bound $n!/n^n$ for random vertices of a graph with claw-free components, if all rows have the same distribution inside each component & Thm.~7.3 & \SL\\
 at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Section~8 & open\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1}{The results. \textcolor{clay}{\sffamily\bfseries Hand} means a written proof, read by a second AI agent but not by a person. \textcolor{lacquer}{\sffamily\bfseries Computer}: the proof uses an exact computation, and a program written separately confirms it. \SL: there is a proof in Lean (Appendix~A).}
+\tabcap{1}{The results. \SL: there is a proof in Lean (Appendix~A).}
 
 \subsection*{1.2\quad How strong is the condition?}
 
@@ -279,7 +279,7 @@ If there are exactly $n$ pieces, the matrix $(a_{ij})$ is doubly stochastic and 
 
 \lead{Independence is needed.} Choose four bits $X_1,\dots,X_4$ uniformly among those with odd sum, and let $X_1=X_2$ and $X_3=X_4$ be the conflicts. Any three of the bits are independent, every label has conflicts of weight $\frac12$, and the union condition holds. But exactly one of the two conflicts always occurs. So a proof for $n\ge4$ has to use more than the independence of any three rows.
 
-\lead{Search for counterexamples.} In $37$ runs of simulated annealing with exact counting, for $3\le n\le6$ and from starts of several kinds, no count went below the conjecture, and every run ended in a disjoint union of cliques, that is, in the case of Theorem~2.1. For three labels in each row the least counts found were $6,9,12,17$ for $n=3,4,5,6$, with the bounds $6$, $7.6$, $9.3$, $11.3$. The search was not exhaustive for any size. The table of values is in the README of the programs (Appendix~A).
+\lead{Search for counterexamples.} In $37$ runs of simulated annealing with exact counting, for $3\le n\le6$ and from starts of several kinds, no count went below the conjecture. Every run ended in a disjoint union of cliques, the case of Theorem~2.1. For three labels in each row the least counts found were $6,9,12,17$ for $n=3,4,5,6$, with the bounds $6$, $7.6$, $9.3$, $11.3$. The search was not exhaustive for any size. The table of values is in the README of the programs (Appendix~A).
 
 \stitle{3}{Three, four and five rows}
 
@@ -345,7 +345,7 @@ For $n=4$ and $n=5$ there is an inequality for all weighted conflict graphs in w
 \begin{equation}\tag{3.2}
 p\ \ge\ \frac{n!}{n^n}+\kappa\,\mathbf E\bigl[\mathbf 1[x\sim y,\ x'\sim y]\,\bigl(1-m(N(x)\cup N(y))\bigr)\bigr]+\varepsilon\,\mathbf E\,D(x)^2.
 \end{equation}
-\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily computer-assisted}]}
+\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean: \lean{OneInequalityCheck.four_rows}, \lean{five_rows}}]}
 
 Under the union condition the last two terms are not negative, and $p\ge n!/n^n$.
 
@@ -381,32 +381,37 @@ $\{1c,4c\}$ and $\{2b,3b\}$; $\{2a,2c\}$ and $\{3a,3c\}$; $\{1a,1b\}$ and $\{4a,
 \[
 \sum_ic_i\,\mathbf P_n(H_i)=n(h_n-1)\,\frac{n!}{n^n}.
 \]
+\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean: \lean{UnionWeightCheck.union_weight}}]}
 
-\pf Take $k$ disjoint cliques with weight $t=\frac1k$ in every row. Both sides of (3.3) are then polynomials in $t$. They agree at $t=\frac1k$ for every $k\ge1$, so they are equal, and we compare their derivatives at $t=\frac1n$. The left side is $\prod_{j<n}(1-jt)-n!/n^n$, with derivative
+\pf Take $k$ disjoint cliques with weight $t=\frac1k$ in every row. Both sides of (3.3) are then polynomials in $t$. They agree at $t=\frac1k$ for every $k\ge1$, so they are equal, for real $t$ too. The left side is $\prod_{j<n}(1-jt)-n!/n^n$, with derivative at $t=\frac1n$
 \[
 -\frac{n!}{n^n}\sum_{j<n}\frac{j}{1-j/n}=-n^2(h_n-1)\,\frac{n!}{n^n}.
 \]
-At $t=\frac1n$ the left side is $0$ and no term on the right is negative, so all of them are $0$.
+\emph{Union terms.} For $x_i,y_i$ in one clique, $N(x_i)\cup N(y_i)$ is the whole clique, of weight $nt$. So these terms are $c_i\,\mathbf P(H_i)(1-nt)$, where $\mathbf P(H_i)$ is a polynomial in $t$. Move them to the left side.
 
-\emph{Densities.} A pattern that leaves pairs open is a sum of patterns that do not, so let every pair be prescribed. If a pattern has positive density for some $k$, its labels lie in at most $n+1$ cliques. If they lie in $n+1$ different ones, the pattern has no conflicts. Two of its labels share a row, and with these two in one clique the same pattern occurs with $n$ cliques. So a term $c'_j\,\mathbf P(H'_j)$ with $c'_j>0$, which is $0$ for $k=n$, is $0$ for every $k$.
+\emph{The other terms are not negative for all real $t$ near $\frac1n$.} The probability that some labels fall into cliques according to a given partition with $m$ parts is a power of $t$ times $\prod_{j<m}(1-jt)$. For $m\le n$ this is positive near $\frac1n$. A root has at most $n-1$ labels, since each $\varphi_s$ needs a further label. So the squares, split according to the partition of the root, are not negative. The density of a pattern that leaves pairs open is a sum of densities of patterns that do not, so let $H'_j$ prescribe every pair. Only the partition of $n+1$ labels into $n+1$ parts has the factor $1-nt$. If it fits $H'_j$, there are no conflicts in $H'_j$. Two of the labels share a row, and with these two in one part the partition fits too. The two probabilities have the sum $\bigl(1-(n-1)t\bigr)\prod_{j<n}(1-jt)>0$.
 
-\emph{Squares.} Split the term according to the partition of the root labels into cliques. For each partition its probability and the vector $\varphi_s$ are polynomials in $t$. A root has at most $n-1$ labels, since each $\varphi_s$ needs a further label. So each partition that occurs has positive probability for $k=n$. Hence $Y_s\varphi_s=0$ at $t=\frac1n$, and $\varphi_s^{\mathsf T}Y_s\,\varphi_s$ vanishes there to second order.
-
-\emph{Union terms.} For $x_i,y_i$ in one clique, $N(x_i)\cup N(y_i)$ is the whole clique, of weight $nt$. So the term is $c_i\,\mathbf P(H_i)(1-nt)$, with derivative $-n\,c_i\,\mathbf P_n(H_i)$ at $t=\frac1n$. Comparing the two sides gives the claim.\pmark
+So the new left side is not negative near $\frac1n$, and at $\frac1n$ it is $0$. Hence its derivative $-n^2(h_n-1)\,n!/n^n+n\sum_ic_i\,\mathbf P_n(H_i)$ at $\frac1n$ is~$0$.\pmark
 
 The values are $\frac{13}{32}$ for $n=4$ and $\frac{154}{625}$ for $n=5$. In (3.2) the pattern of the union term has $\mathbf P_n(H_1)=n^{-2}$. So in a proof of (3.2) by a certificate (3.3) with at most $n+1$ labels in every term, $\kappa$ has to be $n^3(h_n-1)\,n!/n^n$. These are the two factors in Theorem~3.2. In (3.1) the weight of the term $\frac{20}{36}\sigma$, in the same sense, is $\frac59$, the number of the formula for $n=3$. Also, $\prod_{j<n}(1-jD/n)$ grows at this rate when $D$ decreases from~$1$. This suggests Question~8.6.
 
-\lead{More rows.} For disjoint cliques (3.3) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, which they verified in Lean; a proof of Dittert's conjecture for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$. But the single union term of (3.2) is not enough for $n\ge10$.
+\lead{More rows.} For disjoint cliques (3.3) contains a proof of van der Waerden's bound for $4\times4$ and $5\times5$ matrices. For $4\times4$ it is due to Eberlein and Mudholkar \cite{EM}. Li, Xiong and Yang \cite{LXY} recently proved a more general inequality, Dittert's conjecture for $n=4$, also with an exact certificate of squares, and verified it in Lean. A proof for all $n$ is announced in \cite{DDSWY}. We do not know whether $n+1$ labels at a time are enough for every $n$. But the single union term of (3.2) is not enough for $n\ge10$.
 
-\stmt{PROPOSITION 3.4} \emph{Let $n\ge10$ and $\varepsilon=0$. If $\kappa=n^3(h_n-1)\,n!/n^n$, there is a weighted conflict graph on $n$ rows for which (3.2) is false. For $n\ge13$ there is one for every $\kappa\ge0$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof; $n=10,11$ by an exact computation}]}
+\stmt{PROPOSITION 3.4} \emph{Let $n\ge10$ and $\varepsilon=0$. If $\kappa=n^3(h_n-1)\,n!/n^n$, there is a weighted conflict graph on $n$ rows for which (3.2) is false. For $n\ge13$ there is one for every $\kappa\ge0$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean: \lean{one_term_fails}, \lean{one_term_fails_all}}]}
 
-\pf In all examples the labels fall into classes, and labels are in conflict if they are in the same class and in different rows. First let $n\ge12$. Take $k+1$ rows with $k$ classes of weight $\frac1k$ in each, and $q$ pairs of rows with three classes of weight $\frac13$ in each. Let $k=7$ and $n=8+2q$, or $k=8$ and $n=9+2q$, with $q\ge2$. Two of the first $k+1$ rows always share a class, so $p=0$. In a class of $k+1$ rows $m(N(x)\cup N(y))=\frac{k+1}k$, and in a pair of rows it is $\frac23$. So the expectation in (3.2) is
+\pf In all examples the labels fall into classes, and labels are in conflict if they are in the same class and in different rows.
+
+Let $n\ge13$. Nine rows have eight classes of weight $\frac18$, two pairs of rows have three classes of weight $\frac13$ each, and every other row is a single label without conflicts. Two of the nine rows always share a class, so $p=0$. For $x,y$ in conflict $m(N(x)\cup N(y))$ is the weight of their class, $\frac98$ in the nine rows and $\frac23$ in a pair. So the expectation in (3.2) is
 \[
-\frac1{n(n-1)}\Bigl(-\frac{k+1}{k^2}+\frac{2q}{27}\Bigr).
+\frac1{n(n-1)}\Bigl(-\frac9{64}+\frac4{27}\Bigr)>0,
 \]
-For $n\ge13$ this is positive, so the right side of (3.2) is at least $n!/n^n$. For $n=12$ it is negative, but with the given $\kappa$ the right side is still more than $\frac12\cdot12!/12^{12}$.
+and the right side of (3.2) is at least $n!/n^n$ for every $\kappa\ge0$.
 
-For $n=10$ take nine classes that meet all rows and one more class. Three rows have weight $\frac3{10}$ in the extra class and $\frac7{90}$ in each of the nine, and seven rows have weight $\frac19$ in each of the nine. For $n=11$ take nine such classes and two more. Four rows have weight $\frac9{40}$ in the first extra class, four others have weight $\frac9{40}$ in the second, and all eight have $\frac{31}{360}$ in each of the nine; three rows have $\frac19$ in each of the nine. A computation in fractions shows that $p$ is smaller than the right side of (3.2), by more than $0.005\,n!/n^n$ and $0.05\,n!/n^n$.\pmark
+Let $n=9+e$ with $e=1,2,3$. Nine classes meet all rows, and there are $e$ more. Each of these has four rows of its own, with weight $\frac9{40}$ in it and $\frac{31}{360}$ in each of the nine. The other $9-3e$ rows have weight $\frac19$ in each of the nine. A choice without conflict is a bijection between the rows and the classes, so
+\[
+p=9!\,\Bigl(4\cdot\frac9{40}\Bigr)^e\Bigl(\frac{31}{360}\Bigr)^{3e}\Bigl(\frac19\Bigr)^{9-3e}.
+\]
+With the given $\kappa$ the right side of (3.2) is larger, by more than $0.009$, $0.05$ and $0.15$ times $n!/n^n$ for $n=10,11,12$.\pmark
 
 For $6\le n\le9$ we do not know whether (3.2) holds with this $\kappa$ and $\varepsilon=0$.
 
@@ -599,10 +604,9 @@ King \cite[version~1, Theorem~5]{Ki} announced this for all $k$, but withdrew it
 
 \stitle{7}{Entropy}
 
-Independent choices with probabilities $q$ avoid all conflicts with probability at least $n!/n^n$ if there is a random independent transversal whose law $\mu$ has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$: the relative entropy of a law on an event of probability $p$ is at least $\log(1/p)$. Can $\mu$ also choose every label $v$ with probability $q(v)$ (Question~8.5)? We prove two cases.
+Independent choices with probabilities $q$ avoid all conflicts with probability at least $n!/n^n$ if there is a random independent transversal whose law $\mu$ has relative entropy $D(\mu\,\|\,q)\le\log(n^n/n!)$. Indeed, the relative entropy of a law on an event of probability $p$ is at least $\log(1/p)$. Can $\mu$ also choose every label $v$ with probability $q(v)$ (Question~8.5)? We prove two cases.
 
-\lead{Splitting one measure into rows.} Let a label occur in several rows and be in conflict with its own copies. Then the conjecture reads: let $q$ be weights of total $n$ on the vertices of a graph, let $N[x]=N(x)\cup\{x\}$, and let $q(N[x]\cup N[y])\le1$ for $x,y$ in conflict and $q(N[x])\le1$ for all $x$;
-then for every way to write $q=q_1+\dots+q_n$ with rows $q_i$ of weight $1$, independent choices from the rows have no conflict with probability at least $n!/n^n$. This is equivalent: copies of $x$ and $y$ in two rows block only copies of members of $N[x]\cup N[y]$, and conversely every label can be a vertex of its own.
+\lead{Splitting one measure into rows.} Let a label occur in several rows and be in conflict with its own copies. Then the conjecture reads as follows. Let $q$ be weights of total $n$ on the vertices of a graph and $N[x]=N(x)\cup\{x\}$. Let $q(N[x]\cup N[y])\le1$ for $x,y$ in conflict and $q(N[x])\le1$ for all $x$. However we write $q=q_1+\dots+q_n$ with rows $q_i$ of weight $1$, independent choices from the rows have no conflict with probability at least $n!/n^n$. This is equivalent: copies of $x$ and $y$ in two rows block only copies of members of $N[x]\cup N[y]$, and conversely every label can be a vertex of its own.
 
 If all rows are equal, $q_i=q/n$, this is true, and $q(N[x])\le1$ is enough: choose the labels one after the other; each blocks at most the share $\frac1n$ of every row, so the probability is at least $\prod_{j<n}(1-\frac jn)=n!/n^n$. We extend this greedy bound to all weights $w\ge0$. Let $i_n(w)$ be the sum of $\prod_{x\in S}w(x)$ over the independent sets $S$ of size $n$.
 
@@ -647,13 +651,17 @@ Neither proof covers three different rows: the first averages over the rows, and
 
 \lead{Claw-free components.} In the splitting form, Theorem~7.1 and the proof of Theorem~2.1 have a common extension. A graph is \emph{claw-free} if no vertex has three neighbours without edges between them.
 
-\wthm{7.3} Let $G$ be a graph with claw-free components $G_1,\dots,G_k$, and let $\nu_j$ be a probability distribution on the vertices of $G_j$. Choose $n$ vertices independently: the $i$-th lies in $G_j$ with probability $a_{ij}$ and then has the distribution $\nu_j$. For every vertex $v$ let the expected number of chosen vertices in $N[v]$ be at most~$1$. Then with probability at least $n!/n^n$ the $n$ vertices are different and no two are adjacent.\upr
+\thm{7.3}{claw_free} Let $G$ be a graph with claw-free components $G_1,\dots,G_k$, and let $\nu_j$ be a probability distribution on the vertices of $G_j$. Choose $n$ vertices independently: the $i$-th lies in $G_j$ with probability $a_{ij}$ and then has the distribution $\nu_j$. For every vertex $v$ let the expected number of chosen vertices in $N[v]$ be at most~$1$. Then with probability at least $n!/n^n$ the $n$ vertices are different and no two are adjacent.\upr
 
 \pf Let $q_i(v)=a_{ij}\nu_j(v)$ for $v\in G_j$, $q=\sum_iq_i$ and $L_v(x)=\sum_iq_i(v)x_i$, and let $Q$ be the sum of $\prod_{v\in S}L_v$ over the independent sets $S$ of $n$ vertices. The probability in question is the coefficient of $x_1\cdots x_n$ in $Q$. By Theorem~7.1 and the inequality of the means,
 \[
 Q(x)\ \ge\prod_{v:\,q(v)>0}\Bigl(\sum_i\frac{q_i(v)}{q(v)}\,x_i\Bigr)^{q(v)}\ge\ \prod_v\prod_ix_i^{q_i(v)}=x_1\cdots x_n\qquad(x>0).
 \]
-For stability let $I_j(z)$ be the sum of $\prod_{v\in S}\nu_j(v)z$ over the independent sets $S$ of $G_j$. All zeros of $I_j$ are real, by a theorem of Chudnovsky and Seymour, which Engstr\"om \cite[Theorem~2.5]{En} extended to weights (another proof is in \cite[Theorem~3.5]{LR}). The coefficients are nonnegative and $I_j(0)=1$, so $I_j(z)=\prod_l(1+r_{jl}z)$ with $r_{jl}>0$. Now $L_v=\nu_j(v)z_j$ for $v\in G_j$, with $z_j=\sum_ia_{ij}x_i$. So $Q$, the part of degree $n$ of $\prod_jI_j(z_j)$, is $e_n$ of the linear forms $r_{jl}z_j$. The proof of Theorem~2.1 shows that it is stable, and gives the bound.\pmark
+It remains to pass from this bound to the coefficient. Let $i_k(j)$ be the sum of $\prod_{v\in S}\nu_j(v)$ over the independent sets $S$ of $G_j$ with $k$ vertices, and $c_j(k)=k!\,i_k(j)$. All zeros of $\sum_ki_k(j)z^k$ are real, by a theorem of Chudnovsky and Seymour, which Engstr\"om \cite[Theorem~2.5]{En} extended to weights (another proof is in \cite[Theorem~3.5]{LR}). So Newton's inequalities show that the sequence $c_j$ is log-concave. It has no internal zeros, since subsets of independent sets are independent.
+
+With $z_j=\sum_ia_{ij}x_i$ and $c(\alpha)=\prod_jc_j(\alpha_j)$ we have $Q=\sum_{|\alpha|=n}c(\alpha)\prod_jz_j^{\alpha_j}/\alpha_j!$. Let $|\alpha|=|\beta|=n$ and $\alpha_i>\beta_i$. Then $\alpha_j<\beta_j$ for some~$j$, and since $c_i$ and $c_j$ are log-concave, $c(\alpha)\,c(\beta)\le c(\alpha-e_i+e_j)\,c(\beta+e_i-e_j)$, where $e_i$ is the $i$-th unit vector. This means that $\log c$ is M-concave. By Br\"and\'en and Huh \cite[Corollary~3.16 and Theorem~2.10]{BH} $Q$ is then a Lorentzian polynomial, first in $z$ and so also in~$x$, and these are the strongly log-concave homogeneous polynomials \cite[Theorem~2.30]{BH}. For them Gurvits \cite[Theorem~3.5(2)]{GuL} proved that the coefficient of $x_1\cdots x_n$ is at least $n!/n^n$ times the infimum of $Q(x)/(x_1\cdots x_n)$ over $x>0$. This infimum is at least~$1$.\pmark
+
+The proof uses that the components are claw-free only for the log-concavity of $k!\,i_k(j)$. So the theorem holds for all graphs and distributions $\nu_j$ with this property.
 
 For complete components this is Theorem~2.1, and for one component it is the case of equal rows for claw-free graphs. By the hexagon in Section~2 it fails if the distributions inside a component may differ.
 
@@ -704,13 +712,16 @@ For $n=2$ the theorems are \lean{two_rows_count}, \lean{two_weighted_rows}, \lea
 
 The Lean proofs follow the paper with these differences. In Theorem~2.1 the capacity step uses Theorem~7.1 for the graph without edges in place of \cite{MaL}. Gurvits's inequality was formalized by the authors of \href{https://github.com/cslib-community/cslib-frontier}{cslib-frontier}; the project contains shortened copies of two of their files. For Theorems~6.1 and~6.3 Lean has a direct proof of the search lemma. In Section~5 the bound of Lemma~5.1 is replaced by a slightly weaker one, which still gives the constants of the theorems. In Theorem~6.2(b) the two quoted theorems are replaced by their homological forms modulo~$2$, which are proved there.
 
-All these theorems use only the three standard axioms and are checked by Lean's own kernel; independent checkers have not been run. Not in Lean are Lemma~3.3, Proposition~3.4 and Theorem~7.3. Of Theorem~3.2 Lean checks the certificates, but it states only the bound and the case of equality under the union condition.
+For Theorem~7.3 Lean has a longer but self-contained and elementary proof. It uses neither zeros of polynomials nor Lorentzian polynomials. The log-concavity of $k!\,i_k$ for claw-free graphs, \lean{claw_free_log_concave}, comes from an exchange. In the graph on the symmetric difference of two independent sets every component is a path or a cycle, and exchanging the sets inside one component makes their sizes more equal. An inequality of Alexandrov--Fenchel type follows by induction, and then the rows are treated one at a time, as in Gurvits's proof. In Lean the $G_j$ need not be connected.
 
-\lead{Exact programs.} Theorem~3.2, for all conflict graphs, is also checked by exact programs outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and checks all signs, in a few seconds. Another program checks the examples for $n=10,11$ in Proposition~3.4. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
+All these theorems use only the three standard axioms and are checked by Lean's own kernel. The README files of the two projects list which outside checkers have accepted which statements. In Lean the coefficients $c_i$ in Lemma~3.3 may have any sign.
+
+\lead{Exact programs.} Theorem~3.2, for all conflict graphs, is also checked by exact programs outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and checks all signs, in a few seconds. Another program checks the examples in Proposition~3.4 for $10\le n\le16$. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
 
 \references
 \bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}, Combinatorica \textbf{27} (2007), 253--267; \href{http://math.haifa.ac.il/berger/weightedisrs.ps}{authors' preprint}, whose numbering we use.}
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{BH}{P.~Br\"and\'en and J.~Huh, \emph{Lorentzian polynomials}, \href{https://arxiv.org/abs/1902.03719}{arXiv:1902.03719}, version 8, 2024, whose numbering we use.}
 \bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
 \bibentry{BSTT}{A.~Bondy, J.~Shen, S.~Thomass\'e and C.~Thomassen, \href{https://doi.org/10.1007/s00493-006-0009-y}{\emph{Density conditions for triangles in multipartite graphs}}, Combinatorica \textbf{26} (2006), 121--131.}
 \bibentry{BW}{BeiningWu, notes 2903030, 2903033 and 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}

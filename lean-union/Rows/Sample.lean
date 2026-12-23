@@ -15,16 +15,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Random labels in rows
 
-A conflict graph has labels `V` with weights, in `n` rows of total weight `1`. The assumption
-`union_le` says: for two labels in conflict, the labels in conflict with one of them have total
-weight at most `1`. We draw labels `y p` independently for the places `p`. A place consists of a
-part (`0`, `1` or `2`), a row and a position. The rows are permuted at random, and `mean` sums over
-all permutations and all draws, so `mean 1 = n!`.
+A conflict graph has labels `V` with weights, in `n` rows of total weight `1`. We draw
+labels `y p` independently for the places `p`. A place consists of a part (`0`, `1` or `2`), a row
+and a position. The rows are permuted at random, and `mean` sums over all permutations and all
+draws, so `mean 1 = n!`.
 
 * `ConflictGraph.mean_comp`: the mean does not change if the places are permuted along the rows.
 * `ConflictGraph.mean_square`: a product of two expectations is a mean over two independent copies
   (parts `1` and `2`) of the labels that are integrated out.
-* `ConflictGraph.mean_slack_nonneg`: the only use of the assumption `union_le`.
+* `ConflictGraph.mean_slack_eq`: the mean of the slack term, for every conflict graph.
+* `ConflictGraph.mean_slack_nonneg`: it is not negative under the union condition
+  `ConflictGraph.Union`: for two labels in conflict, the labels in conflict with one of them have
+  total weight at most `1`.
 -/
 
 open Finset
@@ -41,7 +43,6 @@ structure ConflictGraph (n : ℕ) (V : Type*) [Fintype V] where
   sum_row : ∀ r, ∑ v, (if row v = r then weight v else 0) = 1
   c_eq : ∀ u v, c u v = 0 ∨ c u v = 1
   c_symm : ∀ u v, c u v = c v u
-  union_le : ∀ u v, c u v = 1 → ∑ t, weight t * (c u t + c v t - c u t * c v t) ≤ 1
 
 /-- The places of one part: a row and a position. -/
 abbrev Part (n : ℕ) := Fin n × Fin 2
@@ -57,6 +58,11 @@ lemma sum_swap {ι β γ : Type*} [Fintype β] [Fintype γ] (s : Finset ι) (f :
 namespace ConflictGraph
 
 variable {n : ℕ} {V : Type*} [Fintype V] (G : ConflictGraph n V)
+
+/-- The union condition: the neighbourhoods of two labels in conflict have weight at most `1`
+together. -/
+def Union : Prop :=
+  ∀ u v, G.c u v = 1 → ∑ t, G.weight t * (G.c u t + G.c v t - G.c u t * G.c v t) ≤ 1
 
 /-- The probability of `v` in row `r`. -/
 noncomputable def prob (r : Fin n) (v : V) : ℝ := if G.row v = r then G.weight v else 0
@@ -206,36 +212,39 @@ lemma mean_square {m : ℕ} (M : ℕ → ℕ → ℝ) {w : (Place n → V) → �
 
 end ConflictGraph
 
+/-- The weight of the labels in conflict with `x` or `z`, if `x` is in the row `π 0` and `z` in the
+row `π 1`. A conflict inside a row is left out. -/
+noncomputable def ConflictGraph.nearWeight {n : ℕ} {V : Type*} [Fintype V]
+    (G : ConflictGraph (n + 2) V) (π : Equiv.Perm (Fin (n + 2))) (x z : V) : ℝ :=
+  ∑ v, G.prob (π 0) v * G.c z v + ∑ v, G.prob (π 1) v * G.c x v +
+    ∑ r : Fin n, ∑ v, G.prob (π r.succ.succ) v * (G.c x v + G.c z v - G.c x v * G.c z v)
+
 /-- Two labels `x`, `x'` of one row in conflict with a label `z` of the next row, times the weight
-that is missing to `1` in the union of the neighbourhoods of `x` and `z`. A conflict inside a row is
-left out. -/
-lemma ConflictGraph.mean_slack_nonneg {n : ℕ} {V : Type*} [Fintype V]
-    (G : ConflictGraph (n + 2) V) : 0 ≤ G.mean fun y ↦
+that is missing to `1` in the union of the neighbourhoods of `x` and `z`. -/
+lemma ConflictGraph.mean_slack_eq {n : ℕ} {V : Type*} [Fintype V] (G : ConflictGraph (n + 2) V) :
+    (G.mean fun y ↦
       G.c (y (0, 0, 0)) (y (0, 1, 0)) * G.c (y (0, 0, 1)) (y (0, 1, 0)) *
         (1 - (G.c (y (0, 1, 0)) (y (1, 0, 0)) + G.c (y (0, 0, 0)) (y (1, 1, 0)) +
           ∑ r : Fin n, (G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) +
             G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0)) -
             G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) *
-              G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0))))) := by
-  refine sum_nonneg fun π _ ↦ ?_
+              G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0)))))) =
+      ∑ π, ∑ a, G.partProb π a * (G.c (a (0, 0)) (a (1, 0)) * G.c (a (0, 1)) (a (1, 0)) *
+        (1 - G.nearWeight π (a (0, 0)) (a (1, 0)))) := by
+  refine sum_congr rfl fun π _ ↦ ?_
   rw [sum_drawProb]
-  refine sum_nonneg fun a _ ↦ ?_
+  refine sum_congr rfl fun a _ ↦ ?_
   let x := a (0, 0)
   let z := a (1, 0)
   let u (t : V) : ℝ := G.c x t + G.c z t - G.c x t * G.c z t
   let K : ℝ := G.partProb π a * (G.c x z * G.c (a (0, 1)) z)
-  have hK : 0 ≤ K :=
-    mul_nonneg (G.partProb_nonneg π a) (mul_nonneg (G.c_nonneg _ _) (G.c_nonneg _ _))
   have sum_eq : ∑ b, ∑ c, G.partProb π a * (G.partProb π b * (G.partProb π c *
       (G.c x z * G.c (a (0, 1)) z * (1 - (G.c z (b (0, 0)) + G.c x (b (1, 0)) +
-        ∑ r : Fin n, u (b (r.succ.succ, 0))))))) =
-      K * (1 - (∑ v, G.prob (π 0) v * G.c z v + ∑ v, G.prob (π 1) v * G.c x v +
-        ∑ r : Fin n, ∑ v, G.prob (π r.succ.succ) v * u v)) := by
-    have e : 1 - (∑ v, G.prob (π 0) v * G.c z v + ∑ v, G.prob (π 1) v * G.c x v +
-        ∑ r : Fin n, ∑ v, G.prob (π r.succ.succ) v * u v) =
+        ∑ r : Fin n, u (b (r.succ.succ, 0))))))) = K * (1 - G.nearWeight π x z) := by
+    have e : 1 - G.nearWeight π x z =
         ∑ b, G.partProb π b * (1 - (G.c z (b (0, 0)) + G.c x (b (1, 0)) +
           ∑ r : Fin n, u (b (r.succ.succ, 0)))) := by
-      rw [← G.sum_partProb_mul π (0, 0), ← G.sum_partProb_mul π (1, 0),
+      rw [nearWeight, ← G.sum_partProb_mul π (0, 0), ← G.sum_partProb_mul π (1, 0),
         sum_congr rfl fun r _ ↦ (G.sum_partProb_mul π (Fin.succ (Fin.succ r), 0) u).symm, sum_comm]
       simp only [mul_sub, mul_one, mul_add, mul_sum, sum_sub_distrib, sum_add_distrib,
         sum_partProb]
@@ -246,15 +255,17 @@ lemma ConflictGraph.mean_slack_nonneg {n : ℕ} {V : Type*} [Fintype V]
     rw [inner]
     simp only [K]
     ring
-  refine le_of_le_of_eq ?_ sum_eq.symm
-  rcases G.c_eq x z with h | h
-  · simp [K, h]
-  refine mul_nonneg hK (sub_nonneg.mpr (le_trans ?_ (G.union_le x z h)))
+  exact sum_eq.trans (mul_assoc _ _ _)
+
+lemma ConflictGraph.nearWeight_le {n : ℕ} {V : Type*} [Fintype V] (G : ConflictGraph (n + 2) V)
+    (π : Equiv.Perm (Fin (n + 2))) (x z : V) :
+    G.nearWeight π x z ≤ ∑ t, G.weight t * (G.c x t + G.c z t - G.c x t * G.c z t) := by
+  let u (t : V) : ℝ := G.c x t + G.c z t - G.c x t * G.c z t
   have hx t : G.c x t ≤ u t := by
     nlinarith [mul_nonneg (G.c_nonneg z t) (sub_nonneg.mpr (G.c_le_one x t))]
   have hz t : G.c z t ≤ u t := by
     nlinarith [mul_nonneg (G.c_nonneg x t) (sub_nonneg.mpr (G.c_le_one z t))]
-  rw [sum_comm, ← sum_add_distrib, ← sum_add_distrib]
+  rw [nearWeight, sum_comm, ← sum_add_distrib, ← sum_add_distrib]
   refine sum_le_sum fun t _ ↦ ?_
   rw [← G.sum_prob_perm π t, Fin.sum_univ_succ, Fin.sum_univ_succ, ← sum_mul]
   have h0 := mul_le_mul_of_nonneg_left (hz t) (G.prob_nonneg (π 0) t)
@@ -262,5 +273,20 @@ lemma ConflictGraph.mean_slack_nonneg {n : ℕ} {V : Type*} [Fintype V]
   change _ ≤ _ * u t
   rw [Fin.succ_zero_eq_one]
   linarith
+
+lemma ConflictGraph.mean_slack_nonneg {n : ℕ} {V : Type*} [Fintype V]
+    (G : ConflictGraph (n + 2) V) (union : G.Union) : 0 ≤ G.mean fun y ↦
+      G.c (y (0, 0, 0)) (y (0, 1, 0)) * G.c (y (0, 0, 1)) (y (0, 1, 0)) *
+        (1 - (G.c (y (0, 1, 0)) (y (1, 0, 0)) + G.c (y (0, 0, 0)) (y (1, 1, 0)) +
+          ∑ r : Fin n, (G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) +
+            G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0)) -
+            G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) *
+              G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0))))) := by
+  rw [mean_slack_eq]
+  refine sum_nonneg fun π _ ↦ sum_nonneg fun a _ ↦ mul_nonneg (G.partProb_nonneg π a) ?_
+  rcases G.c_eq (a (0, 0)) (a (1, 0)) with h | h
+  · simp [h]
+  exact mul_nonneg (mul_nonneg (G.c_nonneg _ _) (G.c_nonneg _ _))
+    (sub_nonneg.mpr ((G.nearWeight_le π _ _).trans (union _ _ h)))
 
 end Rows

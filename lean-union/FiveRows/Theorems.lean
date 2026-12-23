@@ -8,6 +8,7 @@ import FiveRows.Certificate
 * `twentyFour_mul_pow_le_count`: at least `24 * r ^ 5 / 625` independent transversals, if every row
   has `r` labels and the neighbourhoods of two labels in conflict cover at most `r` labels.
 * `eq_twentyFour_div_iff`, `count_eq_iff`: the bound is attained exactly for five equal classes.
+* `add_terms_le`: the inequality with two more terms, for every graph.
 -/
 
 open Finset Rows
@@ -42,6 +43,17 @@ theorem eq_twentyFour_div_iff (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       (by exact_mod_cast eq)
   · rw [sum_eq_prod_of_classes nonneg total h.1 h.2]
     norm_num [prod_range_succ]
+
+open scoped Classical in
+/-- **Five rows, for every graph.** -/
+theorem add_terms_le :
+    24 / 625 + 154 / 25 * unionTerm w H + 65536 / 256111875 * spread w H ≤
+      ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
+  have h := Rows.add_terms_le (m := 3) nonneg total H (by decide +kernel) add_deviation_le
+  have h1 : (slack / scale : ℝ) = 154 / 25 := by norm_num [slack, scale]
+  have h2 : ((8796093022208 * 5 ^ 4 * 2 : ℕ) / scale : ℝ) = 65536 / 256111875 := by norm_num [scale]
+  rw [h1, h2] at h
+  exact_mod_cast h
 
 end
 

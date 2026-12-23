@@ -3,11 +3,12 @@ import Rows.Bound
 /-!
 # The case of equality
 
-* `ConflictGraph.sum_prob_mul_c_eq`: one block of the certificate is the square of the deviation of
-  the conflict masses from `1 / n`. If its mean is zero, every label of positive weight is in
-  conflict with weight `1 / n` in each other row.
-* `ConflictGraph.c_trans`: then conflict is transitive between different rows. Otherwise the union
-  of two neighbourhoods has weight more than `1`.
+* `ConflictGraph.mul_deviation_le_total`: one block of the certificate is the square of the
+  deviation of the conflict masses from `1 / n`.
+* `ConflictGraph.sum_prob_mul_c_eq`: if the mean of this block is zero, every label of positive
+  weight is in conflict with weight `1 / n` in each other row.
+* `ConflictGraph.c_trans`: under the union condition, conflict is then transitive between
+  different rows. Otherwise the union of two neighbourhoods has weight more than `1`.
 * `classes_of_eq`: the same for a graph on the labels, if the bound is attained.
 * `count_eq_iff`: the case of equality for counts, from the case of equality for weights.
 -/
@@ -36,13 +37,13 @@ lemma sum_partProb_mul_mul (π : Equiv.Perm (Fin n)) {q q' : Part n} (hq : q ≠
   exact h.symm
 
 /-- **Equal conflict masses and the union condition force transitivity.** -/
-theorem c_trans [NeZero n] (inside : ∀ u v, G.row u = G.row v → G.c u v = 0)
+theorem c_trans [NeZero n] (union : G.Union) (inside : ∀ u v, G.row u = G.row v → G.c u v = 0)
     (mass : ∀ v, 0 < G.weight v → ∀ r, r ≠ G.row v → ∑ t, G.prob r t * G.c v t = 1 / n)
     {x y z : V} (hx : 0 < G.weight x) (hy : 0 < G.weight y) (hz : 0 < G.weight z)
     (hxy : G.c x y = 1) (hyz : G.c y z = 1) (hxz : G.row x ≠ G.row z) : G.c x z = 1 := by
   classical
   refine (G.c_eq x z).resolve_left fun h0 ↦ ?_
-  have union := G.union_le x y hxy
+  have union := union x y hxy
   have hrow : G.row x ≠ G.row y := fun h ↦ by simp [inside x y h] at hxy
   have m1 : ∑ t, G.weight t * G.c x t = 1 - 1 / n := by
     have h (r : Fin n) : ∑ t, G.prob r t * G.c x t = if r = G.row x then 0 else (1 / n : ℝ) := by
@@ -147,22 +148,49 @@ lemma partMean_massOf (π : Equiv.Perm (Fin (m + 1))) (a : Part (m + 1) → V) {
   field_simp
   ring
 
-lemma le_partMean_massPoly (π : Equiv.Perm (Fin (m + 1))) (a : Part (m + 1) → V) {k : ℕ}
-    (hk : 0 < k) (hk' : k ≤ 2) : (m + 1 : ℕ) ^ 2 * G.deviation π (a (0, 0)) ≤
-      G.partMean π a (eval G (massPoly (m + 1) k)) := by
+lemma partMean_massPoly (π : Equiv.Perm (Fin (m + 1))) (a : Part (m + 1) → V) {k : ℕ}
+    (hk : k ≤ 2) : G.partMean π a (eval G (massPoly (m + 1) k)) =
+      (m + 1 : ℕ) ^ 2 * ∑ p : Fin k, G.deviation π (a (0, p.castLE hk)) := by
   have sum_eq : G.partMean π a (eval G (massPoly (m + 1) k)) =
       ∑ p : Fin k, G.partMean π a (eval G (massOf (m + 1) p)) := by
     simp only [partMean, massPoly, Poly.eval_flatMap, sum_map_range', zero_add, mul_sum]
     exact sum_comm
-  have first := G.partMean_massOf π a (p := 0) (by omega)
-  rw [show (place 0 : Place (m + 1)).2 = (0, 0) by simp [place]] at first
-  rw [sum_eq, ← first]
-  have nonneg (p : Fin k) : 0 ≤ G.partMean π a (eval G (massOf (m + 1) p)) := by
-    rw [G.partMean_massOf π a (by omega)]
-    exact mul_nonneg (sq_nonneg _) (G.deviation_nonneg _ _)
-  generalize G.partMean π a = f at *
-  exact single_le_sum (f := fun p : Fin k ↦ f (eval G (massOf (m + 1) p)))
-    (fun p _ ↦ nonneg p) (mem_univ ⟨0, hk⟩)
+  rw [sum_eq, mul_sum]
+  refine sum_congr rfl fun p _ ↦ ?_
+  have hp : (place p : Place (m + 1)) = (0, 0, p.castLE hk) := by
+    rw [← place_placeNum (0, 0, p.castLE hk)]
+    simp [placeNum]
+  rw [G.partMean_massOf π a (by omega), hp]
+
+/-- The block `massPoly` is at least a multiple of the mean of the squared deviation. -/
+theorem mul_deviation_le_total {b : Block (m + 1)} (hb : b.valid = true) {k : ℕ} (hk : k ≤ 2)
+    (base : b.base = []) (avoid : b.avoid = []) (funs : b.funs = [massPoly (m + 1) k])
+    (pos : 0 ≤ entry b.form 0 0) :
+    entry b.form 0 0 * (m + 1 : ℕ) ^ 4 * k *
+      ∑ π, ∑ x, G.prob (π 0) x * G.deviation π x ^ 2 ≤ b.total G := by
+  have pos : (0 : ℝ) ≤ entry b.form 0 0 := by exact_mod_cast pos
+  let K : ℝ := entry b.form 0 0 * (m + 1 : ℕ) ^ 4
+  have e2 : b.funs.length = 1 := by rw [funs]; rfl
+  have e3 : b.fn 0 = massPoly (m + 1) k := by rw [Block.fn, funs]; rfl
+  rw [Block.total_eq G hb, mul_sum]
+  refine sum_le_sum fun π _ ↦ ?_
+  have single (p : Fin k) :=
+    G.sum_partProb_mul π (0, p.castLE hk) fun x ↦ K * G.deviation π x ^ 2
+  calc _ = ∑ p : Fin k, ∑ a, G.partProb π a * (K * G.deviation π (a (0, p.castLE hk)) ^ 2) := by
+        simp only [single]
+        rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_sum, mul_sum]
+        exact sum_congr rfl fun x _ ↦ by simp only [K]; ring
+    _ = ∑ a, G.partProb π a * (K * ∑ p : Fin k, G.deviation π (a (0, p.castLE hk)) ^ 2) := by
+        rw [sum_comm]
+        simp only [mul_sum]
+    _ ≤ _ := sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left ?_ (G.partProb_nonneg π a)
+  have e1 : eval G (Poly.pattern b.base b.avoid) (join a a a) = 1 := by
+    rw [Poly.eval_pattern, base, avoid]
+    simp [pairProd]
+  rw [e1, e2, sum_range_one, sum_range_one, e3, one_mul, G.partMean_massPoly π a hk]
+  refine (mul_le_mul_of_nonneg_left (sum_sq_le_sq_sum_of_nonneg fun p _ ↦
+    G.deviation_nonneg π (a (0, p.castLE hk))) (mul_nonneg pos (by positivity))).trans_eq ?_
+  ring
 
 /-- **Equality forces equal conflict masses.** -/
 theorem sum_prob_mul_c_eq {b : Block (m + 1)} (hb : b.valid = true) (zero : b.total G = 0) {k : ℕ}
@@ -170,41 +198,24 @@ theorem sum_prob_mul_c_eq {b : Block (m + 1)} (hb : b.valid = true) (zero : b.to
     (funs : b.funs = [massPoly (m + 1) k]) (pos : 0 < entry b.form 0 0) {v : V}
     (hv : 0 < G.weight v) {r : Fin (m + 1)} (hr : r ≠ G.row v) :
     ∑ t, G.prob r t * G.c v t = 1 / (m + 1 : ℕ) := by
-  rw [Block.total_eq G hb] at zero
-  have pos : (0 : ℝ) < entry b.form 0 0 := by exact_mod_cast pos
-  let D (π : Equiv.Perm (Fin (m + 1))) (x : V) : ℝ :=
-    entry b.form 0 0 * ((m + 1 : ℕ) ^ 2 * G.deviation π x) ^ 2
-  have hD (π : Equiv.Perm (Fin (m + 1))) (x : V) : 0 ≤ D π x := mul_nonneg pos.le (sq_nonneg _)
-  have le (π : Equiv.Perm (Fin (m + 1))) (a : Part (m + 1) → V) : D π (a (0, 0)) ≤
-      eval G (Poly.pattern b.base b.avoid) (join a a a) *
-        ∑ i ∈ range b.funs.length, ∑ j ∈ range (i + 1), (entry b.form i j : ℝ) *
-          (G.partMean π a (eval G (b.fn i)) * G.partMean π a (eval G (b.fn j))) := by
-    have e1 : eval G (Poly.pattern b.base b.avoid) (join a a a) = 1 := by
-      rw [Poly.eval_pattern, base, avoid]
-      simp [pairProd]
-    have e2 : b.funs.length = 1 := by rw [funs]; rfl
-    have e3 : b.fn 0 = massPoly (m + 1) k := by rw [Block.fn, funs]; rfl
-    rw [e1, e2, sum_range_one, sum_range_one, e3, one_mul, ← sq]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-      (mul_nonneg (sq_nonneg _) (G.deviation_nonneg _ _)) (G.le_partMean_massPoly π a hk hk') 2)
-      pos.le
-  have zero' : ∑ π, ∑ a, G.partProb π a * D π (a (0, 0)) = 0 :=
-    le_antisymm (le_of_le_of_eq (sum_le_sum fun π _ ↦ sum_le_sum fun a _ ↦
-      mul_le_mul_of_nonneg_left (le π a) (G.partProb_nonneg π a)) zero)
-      (sum_nonneg fun π _ ↦ sum_nonneg fun a _ ↦ mul_nonneg (G.partProb_nonneg π a) (hD π _))
+  have pos' : (0 : ℝ) < entry b.form 0 0 := by exact_mod_cast pos
+  have nonneg (π : Equiv.Perm (Fin (m + 1))) (x : V) :
+      0 ≤ G.prob (π 0) x * G.deviation π x ^ 2 := mul_nonneg (G.prob_nonneg _ _) (sq_nonneg _)
+  have zero' : ∑ π, ∑ x, G.prob (π 0) x * G.deviation π x ^ 2 = 0 := by
+    refine le_antisymm (le_of_mul_le_mul_left ?_
+      (by positivity : (0 : ℝ) < entry b.form 0 0 * (m + 1 : ℕ) ^ 4 * k))
+      (sum_nonneg fun π _ ↦ sum_nonneg fun x _ ↦ nonneg π x)
+    rw [mul_zero, ← zero]
+    exact G.mul_deviation_le_total hb hk' base avoid funs pos.le
   let π : Equiv.Perm (Fin (m + 1)) := Equiv.swap 0 (G.row v)
   have hπ : π 0 = G.row v := Equiv.swap_apply_left _ _
-  have h1 := (sum_eq_zero_iff_of_nonneg fun π _ ↦ sum_nonneg fun a _ ↦
-    mul_nonneg (G.partProb_nonneg π a) (hD π _)).mp zero' π (mem_univ _)
-  rw [G.sum_partProb_mul π (0, 0) (D π)] at h1
-  have h2 := (sum_eq_zero_iff_of_nonneg fun x _ ↦
-    mul_nonneg (G.prob_nonneg _ _) (hD π x)).mp h1 v (mem_univ _)
+  have h1 := (sum_eq_zero_iff_of_nonneg fun π _ ↦ sum_nonneg fun x _ ↦ nonneg π x).mp zero' π
+    (mem_univ _)
+  have h2 := (sum_eq_zero_iff_of_nonneg fun x _ ↦ nonneg π x).mp h1 v (mem_univ _)
   have h3 : G.deviation π v = 0 := by
     have hp : G.prob (π 0) v = G.weight v := by rw [hπ]; simp [prob]
     rw [hp] at h2
-    have := pow_eq_zero_iff two_ne_zero |>.mp
-      ((mul_eq_zero.mp ((mul_eq_zero.mp h2).resolve_left hv.ne')).resolve_left pos.ne')
-    exact (mul_eq_zero.mp this).resolve_left (by positivity)
+    exact pow_eq_zero_iff two_ne_zero |>.mp ((mul_eq_zero.mp h2).resolve_left hv.ne')
   obtain ⟨s, hs⟩ := Fin.exists_succ_eq.mpr
     (show π.symm r ≠ 0 from fun h ↦ hr (by rw [← hπ, ← h, Equiv.apply_symm_apply]))
   have := (sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp h3 s (mem_univ _)
@@ -226,12 +237,13 @@ open scoped Classical in
 theorem classes_of_mass (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1)
     {H : SimpleGraph (Σ i, L i)} (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1)
-    (mass : ∀ v, 0 < w v → ∀ r, r ≠ v.1 → ∑ t, (ofSimpleGraph nonneg total union).prob r t *
-      (ofSimpleGraph nonneg total union).c v t = 1 / n) :
+    (mass : ∀ v, 0 < w v → ∀ r, r ≠ v.1 → ∑ t, (ofSimpleGraph nonneg total H).prob r t *
+      (ofSimpleGraph nonneg total H).c v t = 1 / n) :
     (∀ i j, i ≠ j → ∀ a, 0 < w ⟨i, a⟩ → ∑ b with H.Adj ⟨i, a⟩ ⟨j, b⟩, w ⟨j, b⟩ = 1 / n) ∧
     ∀ x : ∀ i, L i, (∀ i, 0 < w ⟨i, x i⟩) → ∀ i j k, i ≠ j → i ≠ k → j ≠ k →
       H.Adj ⟨i, x i⟩ ⟨j, x j⟩ → H.Adj ⟨i, x i⟩ ⟨k, x k⟩ → H.Adj ⟨j, x j⟩ ⟨k, x k⟩ := by
-  set G := ofSimpleGraph nonneg total union
+  have hG := ofSimpleGraph_union nonneg total union
+  set G := ofSimpleGraph nonneg total H
   have hc (u v : Σ i, L i) : G.c u v = if v.1 ≠ u.1 ∧ H.Adj u v then 1 else 0 := rfl
   constructor
   · intro i j hij a ha
@@ -246,7 +258,7 @@ theorem classes_of_mass (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ l, w ⟨
     rw [this, hc]
     simp [hij.symm]
   · intro x hx i j k hij hik hjk h1 h2
-    have := G.c_trans (fun u v h ↦ ite_eq_right fun h' ↦ h'.1 h.symm) mass (x := ⟨j, x j⟩)
+    have := G.c_trans hG (fun u v h ↦ ite_eq_right fun h' ↦ h'.1 h.symm) mass (x := ⟨j, x j⟩)
       (y := ⟨i, x i⟩) (z := ⟨k, x k⟩) (hx j) (hx i) (hx k) (ite_eq_left ⟨hij, h1.symm⟩)
       (ite_eq_left ⟨hik.symm, h2⟩) hjk
     by_contra h
@@ -258,7 +270,7 @@ open scoped Classical in
 theorem classes_of_eq {a b : ℕ} (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1)
     {H : SimpleGraph (Σ i, L i)} (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1)
-    (mass : ∀ G : ConflictGraph n (Σ i, L i),
+    (mass : ∀ G : ConflictGraph n (Σ i, L i), G.Union →
       G.mean (eval G (goalPoly n)) = a / b * G.mean (fun _ ↦ 1) → ∀ v, 0 < G.weight v →
         ∀ r, r ≠ G.row v → ∑ t, G.prob r t * G.c v t = 1 / n)
     (eq : ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩,
@@ -266,8 +278,8 @@ theorem classes_of_eq {a b : ℕ} (nonneg : ∀ v, 0 ≤ w v) (total : ∀ i, �
     (∀ i j, i ≠ j → ∀ a, 0 < w ⟨i, a⟩ → ∑ b with H.Adj ⟨i, a⟩ ⟨j, b⟩, w ⟨j, b⟩ = 1 / n) ∧
     ∀ x : ∀ i, L i, (∀ i, 0 < w ⟨i, x i⟩) → ∀ i j k, i ≠ j → i ≠ k → j ≠ k →
       H.Adj ⟨i, x i⟩ ⟨j, x j⟩ → H.Adj ⟨i, x i⟩ ⟨k, x k⟩ → H.Adj ⟨j, x j⟩ ⟨k, x k⟩ :=
-  classes_of_mass nonneg total union (mass _ (by
-    rw [mean_goalPoly nonneg total union, ConflictGraph.mean_one, eq, mul_comm]))
+  classes_of_mass nonneg total union (mass _ (ofSimpleGraph_union nonneg total union) (by
+    rw [mean_goalPoly nonneg total, ConflictGraph.mean_one, eq, mul_comm]))
 
 end
 

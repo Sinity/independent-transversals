@@ -1,5 +1,5 @@
 import FiveRows.Data.Part27
-import Rows.Equality
+import Rows.General
 
 /-!
 # The certificate for five rows
@@ -9,6 +9,7 @@ memory: so Lake checks one part at a time.
 
 * `identity`: all terms together have mean zero.
 * `le_mean`: the lower bound for the mean of `goalPoly 5`.
+* `add_deviation_le`: a lower bound with two more terms, for every graph.
 * `mass_eq`: if the bound is attained, all conflict masses are `1 / 5`.
 -/
 
@@ -34,16 +35,24 @@ theorem identity : block0.total G + block1.total G + block2.total G + block3.tot
   simp only [meanSum_append] at this
   exact this
 
-/-- The squares are at most the distance to the bound. -/
-lemma total_blocks_le : block0.total G + block1.total G + block2.total G + block3.total G +
-    block4.total G ≤
-    scale * (G.mean (eval G (goalPoly 5)) - ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1) :=
-  le_distance (n := 3) G (by norm_num) (by decide +kernel) (identity G)
+/-- The squares and the slack term are at most the distance to the bound, for every graph. -/
+lemma total_blocks_add_le :
+    block0.total G + block1.total G + block2.total G + block3.total G +
+        block4.total G + slack * G.mean (eval G (slackPoly 5)) ≤
+      scale * (G.mean (eval G (goalPoly 5)) - ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1) :=
+  add_slack_le_distance (n := 3) G (by norm_num) (by decide +kernel) (identity G)
+
+/-- Under the union condition the squares are at most the distance to the bound. -/
+lemma total_blocks_le (union : G.Union) :
+    block0.total G + block1.total G + block2.total G + block3.total G +
+        block4.total G ≤
+      scale * (G.mean (eval G (goalPoly 5)) - ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1) :=
+  le_distance (n := 3) G union (total_blocks_add_le G)
 
 /-- **The bound for the mean.** -/
-theorem le_mean : ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean (fun _ ↦ 1) ≤
+theorem le_mean (union : G.Union) : ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean (fun _ ↦ 1) ≤
     G.mean (eval G (goalPoly 5)) := by
-  have h := total_blocks_le G
+  have h := total_blocks_le G union
   have h0 := Block.total_nonneg G block0_valid
   have h1 := Block.total_nonneg G block1_valid
   have h2 := Block.total_nonneg G block2_valid
@@ -54,11 +63,29 @@ theorem le_mean : ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean (fun _ ↦ 1) ≤
     exact_mod_cast this
   exact sub_nonneg.mp (nonneg_of_mul_nonneg_right (by linarith) hs)
 
+/-- **The bound with two more terms**, for every graph. -/
+theorem add_deviation_le :
+    (8796093022208 * 5 ^ 4 * 2 : ℕ) * ∑ π, ∑ x, G.prob (π 0) x * G.deviation (m := 4) π x ^ 2 +
+        slack * G.mean (eval G (slackPoly 5)) ≤
+      scale * (G.mean (eval G (goalPoly 5)) - ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1) := by
+  have h := total_blocks_add_le G
+  have h0 := Block.total_nonneg G block0_valid
+  have h1 := Block.total_nonneg G block1_valid
+  have h2 := Block.total_nonneg G block2_valid
+  have h3 := Block.total_nonneg G block3_valid
+  have e : entry block4.form 0 0 = 8796093022208 := by decide +kernel
+  have h4 := G.mul_deviation_le_total (m := 4) (k := 2) block4_valid (by norm_num) rfl rfl rfl
+    (by rw [e]; norm_num)
+  rw [e] at h4
+  norm_num at h4 ⊢
+  linarith
+
 /-- If the bound is attained, all conflict masses are `1 / 5`. -/
-theorem mass_eq (eq : G.mean (eval G (goalPoly 5)) = ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1)
+theorem mass_eq (union : G.Union)
+    (eq : G.mean (eval G (goalPoly 5)) = ((24 : ℕ) / (625 : ℕ) : ℝ) * G.mean fun _ ↦ 1)
     (v : V) (hv : 0 < G.weight v) (r : Fin 5) (hr : r ≠ G.row v) :
     ∑ t, G.prob r t * G.c v t = 1 / (5 : ℕ) := by
-  have h := total_blocks_le G
+  have h := total_blocks_le G union
   rw [eq, sub_self, mul_zero] at h
   have h0 := Block.total_nonneg G block0_valid
   have h1 := Block.total_nonneg G block1_valid

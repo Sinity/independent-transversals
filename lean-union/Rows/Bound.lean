@@ -6,8 +6,9 @@ import Rows.Soundness
 /-!
 # From the certificate to independent transversals
 
-* `le_distance`: if the identity holds, the squares are at most the distance of the probability of
-  no conflict to the bound `a / b`.
+* `add_slack_le_distance`: if the identity holds, the squares and the slack term are at most the
+  distance of the probability of no conflict to the bound `a / b`. This holds for every graph.
+* `le_distance`: under the union condition, the squares alone are at most this distance.
 * `div_le_of_mean`: the bound for the probability that one label from each of `n` weighted rows,
   chosen independently, are free of conflicts.
 * `mul_pow_le_count`: the bound for the number of independent transversals, if every row has `r`
@@ -64,9 +65,14 @@ lemma eval_goalPoly [NeZero n] (y : Place n → V) : eval G (goalPoly n) y =
 
 end Terms
 
-lemma mean_slackPoly_nonneg (G : ConflictGraph (n + 2) V) :
-    0 ≤ G.mean (eval G (slackPoly (n + 2))) := by
-  refine G.mean_slack_nonneg.trans_eq (congrArg _ (funext fun y ↦ ?_))
+lemma eval_slackPoly (G : ConflictGraph (n + 2) V) (y : Place (n + 2) → V) :
+    eval G (slackPoly (n + 2)) y =
+      G.c (y (0, 0, 0)) (y (0, 1, 0)) * G.c (y (0, 0, 1)) (y (0, 1, 0)) *
+        (1 - (G.c (y (0, 1, 0)) (y (1, 0, 0)) + G.c (y (0, 0, 0)) (y (1, 1, 0)) +
+          ∑ r : Fin n, (G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) +
+            G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0)) -
+            G.c (y (0, 0, 0)) (y (1, r.succ.succ, 0)) *
+              G.c (y (0, 1, 0)) (y (1, r.succ.succ, 0))))) := by
   have at_place (a : Place (n + 2)) {p : ℕ} (h : placeNum a = p) : place p = a := by
     rw [← h, place_placeNum]
   have e0 := at_place (0, 0, 0) (p := 0) (by simp [placeNum])
@@ -92,14 +98,18 @@ lemma mean_slackPoly_nonneg (G : ConflictGraph (n + 2) V) :
     exact sum_congr rfl fun r _ ↦ by ring]
   ring
 
-/-- The squares are at most the distance to the bound. -/
-lemma le_distance (G : ConflictGraph (n + 2) V) {S : ℝ} {a b scale slack : ℕ} {l : List Density}
+lemma mean_slackPoly_nonneg (G : ConflictGraph (n + 2) V) (union : G.Union) :
+    0 ≤ G.mean (eval G (slackPoly (n + 2))) :=
+  (G.mean_slack_nonneg union).trans_eq (congrArg _ (funext fun y ↦ (eval_slackPoly G y).symm))
+
+/-- The squares and the slack term are at most the distance to the bound. -/
+lemma add_slack_le_distance (G : ConflictGraph (n + 2) V) {S : ℝ} {a b scale slack : ℕ}
+    {l : List Density}
     (hb : 0 < b) (hs : b * (scale / b) = scale)
     (h : S + meanSum G (headTerms (n + 2) a b scale slack) + meanSum G (l.map Density.poly) = 0) :
-    S ≤ scale * (G.mean (eval G (goalPoly (n + 2))) - a / b * G.mean fun _ ↦ 1) := by
+    S + slack * G.mean (eval G (slackPoly (n + 2))) ≤
+      scale * (G.mean (eval G (goalPoly (n + 2))) - a / b * G.mean fun _ ↦ 1) := by
   have h1 := meanSum_densities_nonneg G l
-  have h2 : (0 : ℝ) ≤ slack * G.mean (eval G (slackPoly (n + 2))) :=
-    mul_nonneg (by positivity) (mean_slackPoly_nonneg G)
   have const (a : ℕ) : G.mean (eval G [((a : ℤ), [])]) = a * G.mean fun _ ↦ 1 := by
     rw [← G.mean_mul_left]
     exact congrArg _ (funext fun y ↦ by simp [eval, pairProd])
@@ -118,6 +128,11 @@ lemma le_distance (G : ConflictGraph (n + 2) V) {S : ℝ} {a b scale slack : ℕ
     ring
   rw [head] at h
   linarith
+
+/-- Under the union condition the squares are at most the distance to the bound. -/
+lemma le_distance (G : ConflictGraph (n + 2) V) (union : G.Union) {S D : ℝ} {slack : ℕ}
+    (h : S + slack * G.mean (eval G (slackPoly (n + 2))) ≤ D) : S ≤ D :=
+  (le_add_of_nonneg_right (mul_nonneg (by positivity) (mean_slackPoly_nonneg G union))).trans h
 
 /-! ### The probability of no conflict -/
 
@@ -182,9 +197,7 @@ variable {L : Fin n → Type*} {a b : ℕ}
 open scoped Classical in
 /-- The weighted conflict graph of a graph on the labels. Edges inside a row are left out. -/
 noncomputable def ofSimpleGraph [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ} (nonneg : ∀ v, 0 ≤ w v)
-    (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1) {H : SimpleGraph (Σ i, L i)}
-    (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
-      ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
+    (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1) (H : SimpleGraph (Σ i, L i)) :
     ConflictGraph n (Σ i, L i) where
   row := Sigma.fst
   weight := w
@@ -195,13 +208,6 @@ noncomputable def ofSimpleGraph [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ}
     simpa using total r
   c_eq := fun u v ↦ by split_ifs <;> simp
   c_symm := fun u v ↦ if_congr (by rw [H.adj_comm, ne_comm]) rfl rfl
-  union_le := fun u v huv ↦ by
-    have huv : v.1 ≠ u.1 ∧ H.Adj u v := by
-      by_contra h
-      simp [h] at huv
-    refine le_of_eq_of_le ?_ (union u v huv.1.symm huv.2)
-    rw [sum_filter]
-    exact sum_congr rfl fun x _ ↦ mul_indicator_or _ _ _
 
 section
 
@@ -209,13 +215,31 @@ variable [∀ i, Fintype (L i)] {w : (Σ i, L i) → ℝ} (nonneg : ∀ v, 0 ≤
   (total : ∀ i, ∑ l, w ⟨i, l⟩ = 1) {H : SimpleGraph (Σ i, L i)}
 
 open scoped Classical in
-/-- The mean of the goal is `n!` times the probability of no conflict. -/
-lemma mean_goalPoly [NeZero n] (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
+/-- The weight of the union of two neighbourhoods. -/
+lemma sum_union_eq (u v : Σ i, L i) :
+    ∑ t, (ofSimpleGraph nonneg total H).weight t * ((ofSimpleGraph nonneg total H).c u t +
+      (ofSimpleGraph nonneg total H).c v t -
+        (ofSimpleGraph nonneg total H).c u t * (ofSimpleGraph nonneg total H).c v t) =
+      ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x := by
+  rw [sum_filter]
+  exact sum_congr rfl fun x _ ↦ mul_indicator_or _ _ _
+
+open scoped Classical in
+lemma ofSimpleGraph_union (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1) :
-    (ofSimpleGraph nonneg total union).mean (eval (ofSimpleGraph nonneg total union) (goalPoly n)) =
+    (ofSimpleGraph nonneg total H).Union := fun u v huv ↦ by
+  have huv : v.1 ≠ u.1 ∧ H.Adj u v := by
+    by_contra h
+    simp [ofSimpleGraph, h] at huv
+  exact (sum_union_eq nonneg total u v).trans_le (union u v huv.1.symm huv.2)
+
+open scoped Classical in
+/-- The mean of the goal is `n!` times the probability of no conflict. -/
+lemma mean_goalPoly [NeZero n] :
+    (ofSimpleGraph nonneg total H).mean (eval (ofSimpleGraph nonneg total H) (goalPoly n)) =
       n.factorial * ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩,
         ∏ i, w ⟨i, x i⟩ := by
-  set G := ofSimpleGraph nonneg total union with hG
+  set G := ofSimpleGraph nonneg total H with hG
   let f (z : Fin n → Σ i, L i) : ℝ := if ∀ i j, i ≠ j → G.c (z i) (z j) = 0 then 1 else 0
   have hf z (π : Equiv.Perm (Fin n)) : f (z ∘ π) = f z := by
     refine if_congr ⟨fun h i j hij ↦ ?_, fun h i j hij ↦ h _ _ (π.injective.ne hij)⟩ rfl rfl
@@ -248,10 +272,10 @@ include nonneg total in
 /-- **Rows with weights.** -/
 theorem div_le_of_mean [NeZero n] (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       ∑ x with (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x), w x ≤ 1)
-    (bound : ∀ G : ConflictGraph n (Σ i, L i),
+    (bound : ∀ G : ConflictGraph n (Σ i, L i), G.Union →
       a / b * G.mean (fun _ ↦ 1) ≤ G.mean (eval G (goalPoly n))) :
     a / b ≤ ∑ x : ∀ i, L i with ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩, ∏ i, w ⟨i, x i⟩ := by
-  have bound := bound (ofSimpleGraph nonneg total union)
+  have bound := bound _ (ofSimpleGraph_union nonneg total union)
   rw [mean_goalPoly, ConflictGraph.mean_one, mul_comm] at bound
   exact le_of_mul_le_mul_left bound (by exact_mod_cast n.factorial_pos)
 
@@ -287,7 +311,7 @@ theorem mul_pow_le_count [NeZero n] [∀ i, Finite (L i)] (hb : 0 < b) (r : ℕ)
     (size : ∀ i, Nat.card (L i) = r) (H : SimpleGraph (Σ i, L i))
     (union : ∀ u v, u.1 ≠ v.1 → H.Adj u v →
       {x | (x.1 ≠ u.1 ∧ H.Adj u x) ∨ (x.1 ≠ v.1 ∧ H.Adj v x)}.ncard ≤ r)
-    (bound : ∀ [Fintype (Σ i, L i)] (G : ConflictGraph n (Σ i, L i)),
+    (bound : ∀ [Fintype (Σ i, L i)] (G : ConflictGraph n (Σ i, L i)), G.Union →
       a / b * G.mean (fun _ ↦ 1) ≤ G.mean (eval G (goalPoly n))) :
     a * r ^ n ≤ b * {x : ∀ i, L i | ∀ i j, i ≠ j → ¬ H.Adj ⟨i, x i⟩ ⟨j, x j⟩}.ncard := by
   classical
