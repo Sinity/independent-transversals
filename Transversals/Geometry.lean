@@ -4,7 +4,7 @@ public import Transversals.Basic
 
 @[expose] public section
 
-/-! Counting unblocked vertices and preserving all occupied rows under a change. -/
+/-! Counting unblocked vertices, and the full states of a family. -/
 namespace Transversals
 open Finset
 open scoped Classical
@@ -38,24 +38,6 @@ theorem state_card (hF : Closed G F) {X : State n d} (hx : X ∈ F) : X.card ≤
 
 /-- The full states of F. -/
 def full (F : Finset (State n d)) := F.filter fun X => X.card = n
-
-theorem closed_full (hF : Closed G F) : Closed G (full F) := by
-  constructor
-  · intro X hx
-    exact hF.inj X (mem_filter.mp hx).1
-  intro X hx v hv
-  obtain ⟨hX,hcard⟩ := mem_filter.mp hx
-  have hY := hF.change X hX v hv
-  have sub : rows X ⊆ rows (put X v) := by
-    intro i hi
-    obtain ⟨w,hw,rfl⟩ := mem_image.mp hi
-    by_cases he : w.1 = v.1
-    · exact mem_image.mpr ⟨v,mem_insert_self _ _, he.symm⟩
-    · exact mem_image.mpr ⟨w,mem_insert_of_mem (mem_filter.mpr ⟨hw,he⟩),rfl⟩
-  have hm := card_le_card sub
-  unfold rows at hm
-  rw [card_image_of_injOn (hF.inj X hX), card_image_of_injOn (hF.inj _ hY)] at hm
-  exact mem_filter.mpr ⟨hY, le_antisymm (state_card hF hY) (hcard.symm.trans_le hm)⟩
 
 end
 end Transversals

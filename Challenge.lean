@@ -31,7 +31,7 @@ This file states, with `sorry`, every theorem that `comparator.json` checks
 against the proofs in the module tree `IndependentTransversals`. Each
 definition below is copied verbatim from the development.
 
-* **Uniform count.** At least `(d/20)^n` independent transversals, and the same
+* **Uniform count.** At least `(d/10)^n` independent transversals, and the same
   number inside every component of the graph whose vertices are the independent
   transversals and whose edges change a single row.
 * **Sharp count in two special cases.** The conjectured `2 d^n` holds when every
@@ -130,14 +130,27 @@ def component (G : SimpleGraph (V n d)) (X : State n d) : Finset (State n d) :=
   (full (allStates G)).filter (Joined G X)
 
 /-- **Uniform count.** With `n ≥ 1` rows of `2d` labels and maximum degree at
-most `d` there are at least `(d/20)^n` independent transversals. -/
+most `d` there are at least `(d/10)^n` independent transversals. -/
+theorem uniform_count_ten (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (G : SimpleGraph (Fin n × Fin (2*d))) (hdeg : ∀ v, degree G v ≤ d) :
+    ((d : ℝ) / 10)^n ≤ (transversalCount n d G : ℝ) := by
+  sorry
+
+/-- **Componentwise count.** The same lower bound holds for the independent
+transversals reachable from any one of them by changing one row at a time. -/
+theorem component_count_ten (hn : 1 ≤ n) (hd : 1 ≤ d)
+    (G : SimpleGraph (Fin n × Fin (2*d))) (hdeg : ∀ v, degree G v ≤ d)
+    (X : State n d) (hX : X ∈ full (allStates G)) :
+    ((d : ℝ) / 10)^n ≤ ((component G X).card : ℝ) := by
+  sorry
+
+/-- The uniform count with the weaker constant 20. -/
 theorem uniform_count (hn : 1 ≤ n) (hd : 1 ≤ d)
     (G : SimpleGraph (Fin n × Fin (2*d))) (hdeg : ∀ v, degree G v ≤ d) :
     ((d : ℝ) / 20)^n ≤ (transversalCount n d G : ℝ) := by
   sorry
 
-/-- **Componentwise count.** The same lower bound holds for the independent
-transversals reachable from any one of them by changing one row at a time. -/
+/-- The componentwise count with the weaker constant 20. -/
 theorem component_count (hn : 1 ≤ n) (hd : 1 ≤ d)
     (G : SimpleGraph (Fin n × Fin (2*d))) (hdeg : ∀ v, degree G v ≤ d)
     (X : State n d) (hx : X ∈ full (allStates G)) :

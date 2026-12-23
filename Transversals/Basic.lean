@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 @[expose] public section
 
 /-!
-# A uniform lower bound for independent transversals
+# Partial transversals and closed families
 
 A state records at most one choice in each row. A closed collection of
 states allows a single choice to be replaced by any unblocked vertex.
@@ -56,28 +56,10 @@ def Bounded (G : SimpleGraph (V n d)) : Prop :=
 def uncovered (G : SimpleGraph (V n d)) (S : Finset (Fin n)) (D : State n d) : State n d :=
   univ.filter fun v => v.1 ∈ S ∧ Free G D v
 
-def rate (j : ℕ) : ℝ := 180 * 3 ^ j
-def delta (j : ℕ) : ℝ := (1/2 : ℝ) ^ (j+1) / 3
-def err (j : ℕ) : ℝ := (1/6 : ℝ) * (1/2 : ℝ) ^ j
-def prob (d j : ℕ) : ℝ := 1 - Real.exp (-(rate j / (2 * d)))
-
 def bern {α : Type} [Fintype α] (p : ℝ) (P : Finset α) : ℝ :=
   p ^ P.card * (1-p) ^ (Fintype.card α - P.card)
 
 def Reach (P X Y : State n d) : Prop := Y \ P ⊆ X
-
-def Good (F : Finset (State n d)) (X : State n d) (j : ℕ) (P : State n d) : Prop :=
-  ∃ Y ∈ F, Reach P X Y ∧ ((Y \ P).card : ℝ) ≤ delta j * n
-
-def mass (F : Finset (State n d)) (w : V n d → ℝ) : ℝ :=
-  ∑ T ∈ F, ∏ v ∈ T, w v
-
-def mark (w : V n d → ℝ) (P : State n d) (v : V n d) : ℝ :=
-  if v ∈ P then 1 else w v / 6
-
-def offset (d : ℕ) : ℕ → ℝ
-  | 0 => 0
-  | j+1 => 6 * (prob d j + offset d j)
 
 end
 end Transversals

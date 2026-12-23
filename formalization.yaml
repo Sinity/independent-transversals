@@ -18,7 +18,7 @@ project:
     lists of at most two of its neighbours, then there are at least 2^(n+1)
     proper colourings from the lists, and more than that for n >= 3.
 
-    All graphs. For every d >= 1 and n >= 1 there are at least (d/20)^n, and
+    All graphs. For every d >= 1 and n >= 1 there are at least (d/10)^n, and
     as many in every component of the graph in which one step changes the
     vertex in a single part. Every vertex lies in at least (d/14000)^(n-1)
     independent transversals. There is also a bound for parts with fewer than
@@ -91,7 +91,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.05701"
-    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 11."
+    note: "Called \"paper\" in the alignment below; also paper/independent-transversals.pdf. The theorem numbers are those of version 12."
   - title: "Counting independent transversals: maximum degree two, or at most seven rows"
     authors: ["Sinity"]
     type: paper
@@ -169,9 +169,10 @@ fidelity:
     The degree-two development uses its own graph type (rows of four labels,
     symmetric conflicts between rows, at most two neighbours per label);
     DegreeTwo.catalogue states the bound in the Left to Solve definitions. The
-    uniform count works with states (finite sets of labels) and closed
-    families; uniform_count and component_count are stated with the
-    catalogue's degree and transversalCount. The paper's proofs are informal
+    uniform count works with closed families of functions that choose one
+    label per row; uniform_count_ten and component_count_ten are stated with
+    the catalogue's degree and transversalCount, and with states (finite sets
+    of labels) for the components. The paper's proofs are informal
     summaries of the Lean proofs where they are marked as Lean-verified.
 review:
   status: agent-reviewed
@@ -181,10 +182,18 @@ alignment:
   namespace: "Transversals"
   statements:
     - source: "paper, Theorem 3.1"
+      lean: "Transversals.uniform_count_ten"
+      module: "ConstantTen.Main"
+      status: proved
+    - source: "paper, Theorem 3.2"
+      lean: "Transversals.component_count_ten"
+      module: "ConstantTen.Main"
+      status: proved
+    - source: "paper, Theorem 3.1, with d/20 in place of d/10"
       lean: "Transversals.uniform_count"
       module: "Transversals"
       status: proved
-    - source: "paper, Theorem 3.2"
+    - source: "paper, Theorem 3.2, with d/20 in place of d/10"
       lean: "Transversals.component_count"
       module: "Transversals"
       status: proved

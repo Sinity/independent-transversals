@@ -2,6 +2,7 @@ module
 
 public import Catalogue
 public import Transversals
+public import ConstantTen
 public import Transversals.Corollaries
 public import Transversals.Elimination
 public import Transversals.LoadMoment
@@ -31,10 +32,11 @@ public import TwoChoices
 Root of the development and axiom report. The statements are restated, with
 their definitions, in `Challenge.lean`.
 
-* `Transversals`: the uniform count `(d/20)^n`, in total and in every
+* `Transversals`: the uniform count `(d/10)^n`, in total and in every
   component under single-row changes; the sharp count under a small local
   degree; independent halves; the coin inequality and binary elimination; the
   conditional moment bounds of the batch argument; simultaneous switches.
+* `ConstantTen`: the proof of the uniform count.
 * `DegreeTwo`: at maximum degree two, at least `2 ^ (n + 1)` independent transversals for every
   `n ≥ 1`, with equality for `n ≥ 3` exactly for the rings, and at least the factor `1 + 2 ^ (-13)`
   more for every other graph. Finite checks run in the kernel.
@@ -66,6 +68,8 @@ their definitions, in `Challenge.lean`.
 -/
 
 -- Uniform and sharp counts in the catalogue's terms
+#print axioms Transversals.uniform_count_ten
+#print axioms Transversals.component_count_ten
 #print axioms Transversals.uniform_count
 #print axioms Transversals.component_count
 #print axioms Transversals.full_exists

@@ -2,6 +2,8 @@
   "challenge_module": "Challenge",
   "solution_module": "IndependentTransversals",
   "theorem_names": [
+    "Transversals.uniform_count_ten",
+    "Transversals.component_count_ten",
     "Transversals.uniform_count",
     "Transversals.component_count",
     "Transversals.sparse_count",

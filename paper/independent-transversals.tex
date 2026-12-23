@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 11}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 12}\paperdate{23 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -176,7 +176,7 @@
 {\small
 \lead{Abstract.}
 Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. An independent transversal chooses one label from every row with no two chosen labels adjacent. Buys, Kang and Ozeki
-conjectured that there are always at least $2d^n$. We prove at least $(d/20)^n$ in general, and the sharp bound $2d^n$ for several large classes of graphs: if the conflicts lie in $n$ pieces of $2d$ labels, placed anywhere, each contained in a $d$-regular graph on its labels; if
+conjectured that there are always at least $2d^n$. We prove at least $(d/10)^n$ in general, which for $d\ge197$ is more than the known bound (Section~1), and the sharp bound $2d^n$ for several large classes of graphs: if the conflicts lie in $n$ pieces of $2d$ labels, placed anywhere, each contained in a $d$-regular graph on its labels; if
 the strongly linked groups of rows form a forest; if one row is arbitrary and the others form a forest or separate groups of three; if every label has few neighbours in each single row; and for at most seven rows. The general bound and all these cases are verified in Lean. A table in Section~1 gives the status of each theorem. The case $d=2$ is treated in a separate paper.\par}
 
 \stitle{1}{Introduction}
@@ -244,7 +244,7 @@ Every result in Table~1.1, and also Theorem~E.1, is proved in Lean: the Lean ker
 \midrule
 $\IT(G)\ge2^{n+1}$ for $d=2$ and all $n$; for $n\ge3$ equality only for the ring & paper \cite{SR} & \SL\\
 \midrule
-$\IT(G)\ge(d/20)^n$ for all graphs, also in every component of the reconfiguration graph & Thms.~3.1, 3.2 & \SL\\
+$\IT(G)\ge(d/10)^n$ for all graphs, also in every component of the reconfiguration graph & Thms.~3.1, 3.2 & \SL\\
 every label lies in at least $(d/14000)^{n-1}$ of them; a version for shorter rows & Thm.~3.3 & \SL\\
 \midrule
 \multicolumn{3}{@{}l}{\textsf{\textbf{The sharp bound $\IT(G)\ge2d^n$ holds in the following cases, for all $n$}}}\\
@@ -270,7 +270,7 @@ a label that extends in fewer than $d^{n-1}$ ways & Thm.~10.1 & \SL\\
 \end{center}
 \tabcap{1.1}{The results. The Lean proofs for $d=2$ and of Theorems~4.1, 6.2, 6.4, 6.6, 8.4 and~9.1 contain numbers or certificates that were found by computer; the kernel of Lean checks them.}
 
-The general bound has the right exponent $n$ with an absolute constant; for rows of $2d$ labels, earlier bounds that hold for all $n$ and $d$ have an exponent of about $n/2$. For rows of $4d$ labels a bound with exponent $n$ was known (Section~3). If no label has more than $\lambda d$ neighbours in any single row, for a small absolute constant $\lambda>0$, a bound $(c'd)^n$ with an unspecified $c'>0$ follows from known tools: random halving of the rows, the Lov\'asz local lemma and a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}. Theorem~3.1 needs no such condition, and its constant is explicit. The base $d/20$ is far from $d$.
+The general bound has the right exponent $n$ with an absolute constant; for rows of $2d$ labels, earlier bounds that hold for all $n$ and $d$ have an exponent of about $n/2$. The bound of \cite[Theorem~3]{CHKW} quoted above is the larger one for $d\le196$, and ours for $d\ge197$, whatever $n$ is. For $d\le10$ ours says no more than Haxell's theorem. For rows of $4d$ labels a bound with exponent $n$ was known (Section~3). If no label has more than $\lambda d$ neighbours in any single row, for a small absolute constant $\lambda>0$, a bound $(c'd)^n$ with an unspecified $c'>0$ follows from known tools: random halving of the rows, the Lov\'asz local lemma and a theorem of Loh and Sudakov \cite[Theorem~1.1]{LS}. Theorem~3.1 needs no such condition, and its constant is explicit. The base $d/10$ is still far from $d$.
 
 \lead{What was known.} Parts of the table are due to others. science-prince proved, in writing, the case of Theorem~5.1 without dense links, most of the case of Theorem~6.2 in which the other rows form a forest, and Theorem~8.7 for maximum degree at most $d$. BeiningWu proved the case of Theorem~8.5 in which every label has neighbours in at most one other row. For $n=4$ and $n=5$ the bound of Theorem~9.1 is due to BeiningWu and the case of equality to science-prince. The example in Theorem~10.1 is due to hjamet. Each section gives the references and compares the results.
 
@@ -297,11 +297,11 @@ one row.
 
 \stitle{3}{A uniform count}
 
-\thm{3.1}{Transversals.uniform_count}
+\thm{3.1}{Transversals.uniform_count_ten}
 Let $n,d\ge1$. Every graph of maximum degree at most $d$ with $n$ rows of $2d$
-labels has at least $(d/20)^n$ independent transversals.\upr
+labels has at least $(d/10)^n$ independent transversals.\upr
 
-\thm{3.2}{Transversals.component_count}
+\thm{3.2}{Transversals.component_count_ten}
 The same lower bound holds for the number of independent transversals in every
 component of the reconfiguration graph.\upr
 
@@ -315,53 +315,17 @@ That at least one such transversal exists is known. In (a), any $k\ge1$ rows hav
 \[
 |\mathcal T|\ \ge\ (2d)^{((n-2+\varepsilon)d-n)/(2d-1)}.
 \]
-For (b) replace $n$ by $n-1$ and $\varepsilon$ by $1$. For large $n$ and $d$ this is roughly $(2d)^{n/2}$, which is more than $(d/3000)^n$ as long as $d$ is below about $2\cdot3000^2=1.8\cdot10^7$ ($3.9\cdot10^8$ with the constant $14000$). What Theorem~3.3 adds is the full exponent. In the same way, for large $n$ Theorem~3.1 improves the bound of \cite{CHKW} only for $d$ above about $800$.
+For (b) replace $n$ by $n-1$ and $\varepsilon$ by $1$. For large $n$ and $d$ this is roughly $(2d)^{n/2}$, which is more than $(d/3000)^n$ as long as $d$ is below about $2\cdot3000^2=1.8\cdot10^7$ ($3.9\cdot10^8$ with the constant $14000$). What Theorem~3.3 adds is the full exponent. In the same way Theorem~3.1 improves the bound of \cite{CHKW} only for $d\ge197$.
 
-\lead{Earlier bounds.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{WW} proved at least $(2d)^n$ independent transversals. Tang and Zhao \cite[Section~6]{TZ} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~3.1 gives this with $d/20$ in place of $d$. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture. For a fixed number $n$ of rows and large $d$, Tang and Zhao proved at least $c_nd^n$, with an unspecified $c_n>0$ \cite[Corollary~6.1]{TZ}. For all $n$ and $d$, \cite{CHKW} has the bound with about half the exponent quoted in Section~1.
+\lead{Earlier bounds.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{WW} proved at least $(2d)^n$ independent transversals. Tang and Zhao \cite[Section~6]{TZ} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~3.1 gives this with $d/10$ in place of $d$. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture. For a fixed number $n$ of rows and large $d$, Tang and Zhao proved at least $c_nd^n$, with an unspecified $c_n>0$ \cite[Corollary~6.1]{TZ}. For all $n$ and $d$, \cite{CHKW} has the bound with about half the exponent quoted in Section~1.
 
-\lead{The proof of Theorems 3.1 and 3.2.} Both theorems follow from one statement about a nonempty closed family $\mathcal F$ of
-states: it contains at least $(d/20)^n$ full states. Lean also proves that a
-nonempty closed family contains a full state (\lean{Transversals.full_exists}),
-which is Haxell's theorem \cite{H01} for closed families. Here is the
-structure of the proof; the Lean modules are named in brackets.
+\lead{The idea of the proof of Theorems 3.1 and 3.2.} The full proof is in Appendix~G. It constructs an independent transversal at random, inside a given component, such that every fixed one is the result only with small probability.
 
-\lead{1. An obstruction.} \textup{[\lean{Obstruction}]} Fix a state $X$ in a
-closed family and a set $P$ of \emph{marked} labels. Some state $Y$ of the
-family with $Y\setminus P\subseteq X$ admits a row set $S$ and label sets
-$U\subseteq X$, $T\subseteq P$ with $|U\cup T|+h\le2|S|$, where $h$ counts the
-rows without a marked choice in $Y$, such that every marked label on the rows of
-$S$ has a neighbour in $U\cup T$. In particular at least $dh$ unmarked labels on
-$S$ have no neighbour in $U\cup T$. This is a static form of the alternating
-tree argument of Haxell and of Aharoni and Berger \cite{AB}. Marking every
-label gives $h=0$, hence a full state.
+First, random labels are marked, in stages with fewer and fewer marks. An alternating tree argument shows that changes of single rows lead to a transversal in which most labels have a mark from one of the last stages, although few labels have such a mark. A fixed set of labels has such marks only with small probability. This controls the result on a quarter of the rows, and it alone would give a worse constant, a larger number in place of~$10$.
 
-\lead{2. Counting agreements.} \textup{[\lean{MeanFree}, \lean{LayerReverse},
-\lean{Start}]} Fix $X\in\mathcal F$ and let $A_k$ count pairs (state, $k$-subset
-of $X$ contained in it). A double-counting argument, in which one helper row may
-change its choice, gives
-\[
-d(3k-n)A_k\le3(n-k+1)A_{k-1},\qquad 1\le k\le n.
-\]
-Iterating down from $A_n=1$ controls the states agreeing with $X$ on about two
-thirds of the rows.
+Then the other three quarters of the rows get new labels, one row at a time. A row may take a free label. It may also take a label that is blocked by one or two rows that have been treated already, if these \emph{helper rows} can move out of the way, possibly after another row that has been treated. The weights of these steps are chosen such that few steps lead to any given transversal. The proof does not run this second part as a random process. It counts, for a fixed $X$, the pairs of a set of $r$ rows and a transversal of the component that agrees with $X$ there, and compares $r$ with $r-1$.
 
-\lead{3. A random palette.} \textup{[\lean{Union}, \lean{Rates}]} Mark each
-label independently with probability $p_j=1-e^{-a_j/(2d)}$, $a_j=180\cdot3^j$.
-By the obstruction and a union bound over its at most $4^n$ supports, with
-probability at least $1-2^{-j}/6$ some state of $\mathcal F$ leaves at most a
-$3^{-1}2^{-j-1}$ fraction of rows unmarked while agreeing with $X$ elsewhere.
-
-\lead{4. Combining scales.} \textup{[\lean{Iteration}, \lean{Factor},
-\lean{Uniform}]} A weighted version of step~2, applied along $d$ successive
-palettes with weights $w_v\in[0,1]$ that are reset to one on marked labels and
-divided by six elsewhere, yields
-$\tfrac23d^n\le C_n\binom nm180^m6^{\max(0,m-1)}|\mathcal F|$ with $m=\lfloor
-n/3\rfloor$ and $C_n\le 1+2n$; elementary estimates turn this into
-$|\mathcal F|\ge(d/20)^n$.
-
-\notebox{sea}{\textbf{Lean.} Theorems 3.1 and 3.2 are stated with the catalogue's
-\lean{degree} and \lean{transversalCount}; only the upper degree bound is
-assumed. With two helper rows in step~2 and a finer count in step~3 the constant $20$ can be improved to $10$, in both theorems. This has a written proof, in the file \lean{notes/two-helper-rows.md} of the repository; it is not formalized.}
+The estimates lose a factor that is polynomial in $n$. It disappears when one applies the bound to many disjoint copies of the graph. The proof gives the constant $9.99895$; we do not know what the method can give at best.
 
 
 \providecommand{\RP}{9}
@@ -1640,6 +1604,8 @@ component have at least $d^n$ members? This would improve Theorem~3.2 to the bes
 
 It is false for an arbitrary row. Let $d=3$, let row $i\in\mathbb Z/6$ consist of sets $X_i,Y_i,Y_i'$ of $3,2,1$ labels, and let a seventh row have the labels $r_0,\dots,r_5$. Join $X_i$ completely to $r_i$ and to $Y_{i+1}$. If the seventh row is deleted, then $C(G)<d\,C(G')$ for every choice of the new conflicts; each of the other six rows can be deleted. This was found and proved by computer, with exact certificates for all $392$ cases (Appendix~C). It is no counterexample to the conjecture, since $\IT(G)=33{,}696$ and $2d^n=4374$. If one only asks that all degrees in $G'$ are at most $d$, then the seventh row can be deleted too.
 
+\lead{Lifts.} A \emph{$2$-lift} of $G$ has two copies of every label, and for every edge $uv$ it has two edges, which join the copies of $u$ to those of $v$ straight or crossed. The two copies of a row form two rows. So the lift has $2n$ rows of $2d$ labels and the same maximum degree. For matchings in bipartite graphs, Csikv\'ari \cite[Lemma~4.2]{CsL} showed that a $2$-lift has at most as many matchings of each size as two disjoint copies of the graph. By repeated lifts he passes to graphs of large girth, and so he proves sharp lower bounds; Lelarge \cite{Le} extends this method. It fails here, because $\IT$ of a $2$-lift can be larger than $\IT(G)^2$. For example, let $d=2$, let three rows consist of the same four colours, and let equal colours be in conflict. Then $\IT(G)=4\cdot3\cdot2=24$ is the number of proper colourings of a triangle with four colours. Cross exactly the edges between the first two rows. This $2$-lift gives a hexagon in place of the triangle, with $3^6+3=732>24^2$ colourings.
+
 \lead{Weighted switches.} Cameron-Lyons \cite{CL} reduced the full conjecture, in Lean, to an inequality between weighted counts of switches; science-prince \cite{SPd} calls it H2. It is a polynomial inequality in a variable $t\in(0,1)$. It is false in general, and so is the weaker inequality through which the reduction uses it. Both statements are proved in Lean (\lean{NotH2.not_H2}, \lean{NotH2.not_secondCondition}, in the repository \href{https://github.com/Sinity/weighted-switches}{weighted-switches}). The conjecture itself is not affected.
 
 For small $t$ only the coefficients of $t^2$ matter. Let $N_0$ and $N_1$ be the numbers of choices with no conflict and with exactly one. The weaker inequality then requires
@@ -1705,12 +1671,12 @@ BeiningWu \cite{BW} proved the conjectured bound for all $n$ if every label has 
 
 A companion paper \cite{CR} chooses the labels at random and counts the rows whose label has no chosen neighbour. We conjecture there that the expected number of sets of $m$ such rows is at least $\binom nm/2^m$ for $1\le m\le n-1$. For $m=n-1$ this is the conjecture here, for labels with weights. The paper proves it for $n\ge3000m$, for $m\le4$, and in several other cases, among them graphs close to the ring.
 
-The random palettes of Section~3 are related to the selector argument
+The random marks of Appendices~F and~G are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 11}
+\subsection*{Changes in version 12}
 
-Section~11: the inequality H2 is false in general, with a proof. Earlier versions called it open. Section~9 is shorter, since \cite{SR} has the details; the theorem has not changed. The repository lists the changes in earlier versions.
+Theorems~3.1 and~3.2 have $d/10$ in place of $d/20$, with a new proof (Appendix~G), which is in Lean. The proof for $d/20$ is in version~11. Section~11 says why lifts do not help. The other theorems have not changed.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -2076,7 +2042,6 @@ The theorems in the first table were proved in version~3, with Lean~4.37.1 and M
 \lean{native_decide}. Starred theorems are restated in \lean{Challenge.lean}.
 
 \begin{leantable}
-\lean{Transversals.uniform_count}$^{*}$, \lean{component_count}$^{*}$ & Theorems 3.1, 3.2\\
 \lean{Transversals.sparse_count}$^{*}$ & Theorem 7.1\\
 \lean{Transversals.independent_half_count}$^{*}$, \lean{Half.with_correction} & Theorem 8.1\\
 \lean{Transversals.coins}$^{*}$, \lean{Elimination.eliminate} & Thm.~8.2, Lem.~8.3\\
@@ -2134,6 +2099,18 @@ The ring has exactly $2d^n$ independent transversals, every label lies in $d^{n-
 \textbf{Added in version~10.} Theorem~6.6 is \lean{MergeDense.bound_of_merges}. It allows every merge by a function $\tau$ that satisfies the conditions in the proof, along any link. That the links in Table~6.1 have such functions is \lean{merge_of_complete}, \lean{merge_of_regular}, \lean{merge_of_le} (third line), \lean{merge_of_cut} and \lean{merge_of_le_three} (fourth line) and \lean{merge_of_dense} (last line). Lemma~6.5 is contained in \lean{count_merge}, and the inequalities of Lemma~6.7 are \lean{cut_min}, \lean{cut_of_eq}, \lean{cut_of_le} and \lean{cut_two_rpow}. In Lean the fourth line may also be used in trees, at cost $E-1$; by Lemma~6.7(b) this is never less than $\varphi$. Not in Lean as statements of their own are the remark that the condition on $R$ may be checked before the merges, for which Lean has the step for one merge (\lean{nbr_update_le}), and the examples in Section~6.4.
 
 The Lean proof of Theorem~7.4 follows Appendix~B. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
+
+\textbf{Added in version~12.} Theorems~3.1 and~3.2 with $d/10$, again with the same three axioms. The proof is in the folder \lean{ConstantTen}, and Appendix~G follows it. In Lean the stages of Section~G.5 are an induction on~$J$, and labels are counted without division by~$d$. The older names \lean{Transversals.uniform_count} and \lean{component_count} stay for the bounds with $d/20$, which are now corollaries.
+
+\begin{leantable}
+\lean{Transversals.uniform_count_ten}$^{*}$, \lean{component_count_ten}$^{*}$ & Theorems 3.1, 3.2\\
+\lean{ConstantTen.Closed.direct_rule}, \lean{single_rule}, \lean{allSteps_rule} & Lemma G.1\\
+\lean{ConstantTen.Closed.agree_ge} & Lemma G.2\\
+\lean{ConstantTen.Closed.search} & Lemma G.3\\
+\lean{ConstantTen.Closed.bad_le}, \lean{ConstantTen.exponent_le} & Lemma G.4, $E_j$\\
+\lean{ConstantTen.Closed.iterate}, \lean{half_le} & Lemma G.5\\
+\lean{ConstantTen.Closed.approx}, \lean{Closed.count} & Section G.6\\
+\end{leantable}
 
 All results in Table~1.1, and Theorem~E.1, are in Lean.
 
@@ -2219,6 +2196,209 @@ Summing over $r,s$ we see that $T$ is the result with probability at most
 \]
 The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot468^2)<0.312$ and $0.312\,n^6\le6.2^n$ for $n\ge3$, we get $M\ge\varepsilon\,(d/(6.2\cdot468))^n\ge\varepsilon\,(d/3000)^n$.\pmark
 
+\parttitle{G}{A choice in every row: proof of Theorems 3.1 and 3.2}
+
+The proof follows the Lean proof (namespace \lean{ConstantTen}). Edges inside rows are discarded. Let $\mathcal F$ be a nonempty family of independent transversals that is \emph{closed}: a label without neighbours in $X\in\mathcal F$ may be written into its row, and the result is again in $\mathcal F$. We show $|\mathcal F|\ge(d/10)^n$. For Theorem~3.2 let $\mathcal F$ be a component of the reconfiguration graph. Theorem~3.1 follows, since there is an independent transversal by Haxell's theorem.
+
+The \emph{mass} of a set of labels is its size divided by $d$. So a row has mass $2$, and the neighbours of a label have mass at most $1$. We write $\int f(u)\,du$ for the sum of $f$ over labels, divided by $d$. Let $\beta(u)$ be the set of the rows whose label in $X$ is a neighbour of $u$, and $b(u)=|\beta(u)|$. These rows \emph{block} $u$; the row of $u$ is never one of them. If $b(u)=0$, then $u$ is \emph{free}. A row blocks labels of mass at most $1$, so for every function $\psi\ge0$ on the rows
+\begin{equation}\tag{G.1}
+\int\sum_{j\in\beta(u)}\psi_j\,du\ \le\ \sum_j\psi_j ,\qquad\text{in particular}\quad\int b(u)\,du\le n .
+\end{equation}
+
+\subsection*{G.1\quad Local steps}
+
+Let $D$ be a set of $r$ rows, the \emph{unfinished} rows, and $X_0\in\mathcal F$. Let $N_D$ be the number of $X\in\mathcal F$ that agree with $X_0$ on $D$.
+
+\lem{G.1}{direct_rule, single_rule, allSteps_rule}
+For every $D$ and $X_0$
+\begin{align*}
+(2r-n)\,d\,N_D&\le\sum_{i\in D}N_{D\setminus i}, &
+(3r-n)\,d\,N_D&\le3\sum_{i\in D}N_{D\setminus i}, &
+(4r-n)\,d\,N_D&\le\frac{99}{16}\sum_{i\in D}N_{D\setminus i}.
+\end{align*}\upr
+
+A \emph{step} from $X$ writes a new label $u$ into a row of $D$, the \emph{root}. Before that it may change the labels of one or two finished rows, the \emph{helpers}. There are four kinds (Figure~G.1).
+
+\begin{itemize}
+\item \emph{Direct}: $u$ is free.
+\item \emph{Single}: $\beta(u)=\{j\}$, and $y$ is a free label of row $j$.
+\item \emph{Fork}: $\beta(u)=\{j,k\}$, and $y$, $z$ are free labels of the rows $j$ and $k$.
+\item \emph{Chain}: $\beta(u)=\{j\}$, $y$ is a label of row $j$ with $\beta(y)=\{k\}$, and $z$ is a free label of row $k$.
+\end{itemize}
+Here $j,k\notin D$, and the new labels $u,y,z$ are pairwise not adjacent. We write $z$, $y$, $u$ in this order. Each of them is free when its turn comes, so the result is in $\mathcal F$.
+
+\fig{G.1}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\sffamily\footnotesize}]
+\newcommand{\steprow}[4]{\fill[#4] (#1,#2) rectangle ++(17,5);\node[text=muted,anchor=west] at (#1+17.6,#2+2.5) {#3};}
+\newcommand{\newlab}[3]{\fill[ink] (#1,#2) circle(1);\node[anchor=south,inner sep=1.4pt] at (#1,#2+2.4) {$#3$};}
+\newcommand{\oldlab}[2]{\draw[clay,fill=white,line width=.8pt] (#1,#2) circle(1);}
+\newcommand{\blockline}[4]{\draw[clay,line width=.8pt] (#1,#2)--(#3,#4);}
+\steprow{0}{0}{root}{jade!30}\newlab{4}{2.5}{u}
+\begin{scope}[xshift=36mm]\steprow{0}{0}{root}{jade!30}\steprow{0}{-13}{$j$}{thinrule!45}
+\blockline{4}{2.5}{12}{-10.5}\newlab{4}{2.5}{u}\oldlab{12}{-10.5}\newlab{4}{-10.5}{y}\end{scope}
+\begin{scope}[xshift=72mm]\steprow{0}{0}{root}{jade!30}\steprow{0}{-13}{$j$}{thinrule!45}\steprow{0}{-26}{$k$}{thinrule!45}
+\blockline{4}{2.5}{12}{-10.5}\draw[clay,line width=.8pt] (4,2.5) .. controls (-5,-8) and (-3,-20) .. (12,-23.5);\newlab{4}{2.5}{u}\oldlab{12}{-10.5}\newlab{6}{-10.5}{y}\oldlab{12}{-23.5}\newlab{6}{-23.5}{z}\end{scope}
+\begin{scope}[xshift=110mm]\steprow{0}{0}{root}{jade!30}\steprow{0}{-13}{$j$}{thinrule!45}\steprow{0}{-26}{$k$}{thinrule!45}
+\blockline{4}{2.5}{12}{-10.5}\blockline{4}{-10.5}{12}{-23.5}\newlab{4}{2.5}{u}\oldlab{12}{-10.5}\newlab{4}{-10.5}{y}\oldlab{12}{-23.5}\newlab{4}{-23.5}{z}\end{scope}
+\node at (8,-33) {direct};\node at (44,-33) {single};\node at (80,-33) {fork};\node at (118,-33) {chain};
+\end{tikzpicture}}{The four kinds of steps. Black labels are new, white ones are old and will be replaced, and a line means that the old label blocks the new one.}
+
+Each step gets a weight. A step with $m$ new labels has the factor $d^{-m}$ in addition to the number given below. For a label $u$ let $s_j=s_j(u)$ be the mass of its neighbours in row $j$; so $\sum_js_j\le1$.
+
+\lead{Bounds from below.} Fix $X$, a member of $\mathcal F$ that agrees with $X_0$ on $D$. For a finished row $k$ let $\ell_k$ be the mass of its blocked labels; put $\ell_k=0$ for $k\in D$, and $L=\sum_k\ell_k$. Let $h(u)=1$ if some unfinished row blocks $u$, otherwise $h(u)=0$. Let $c(u)=\sum_{k\in\beta(u)}\ell_k$. By (G.1), $\int h\le r$ and $\int c\le L$. We write $\int_D$ and $\int_{D^c}$ for the parts of these integrals over the labels in unfinished and in finished rows. So $\int_D1=2r$. A blocked label has $b\ge1$, hence $L\le\int_{D^c}b$.
+
+\emph{First rule.} Direct steps have weight $1$. Their total weight is at least $\int_D(1-b)\ge2r-n$.
+
+\emph{Second rule.} Direct steps have weight $2$ and singles weight $1$. The steps with the new label $u$ in the root have total weight at least $2-b(u)-h(u)-c(u)$, apart from the factor $1/d$ for~$u$. This is clear if $u$ is free, if $h(u)=1$, or if $b(u)\ge2$. If $\beta(u)=\{j\}$ with $j\notin D$, then the labels $y$ have mass at least $2-\ell_j-s_j\ge1-\ell_j$. So the total weight is at least
+\[
+4r-\int_Db-\int_Dh-\int_Dc\ \ge\ 4r-\int_Db-r-L\ \ge\ 3r-\int b\ \ge\ 3r-n .
+\]
+
+\emph{Third rule.} The weights are $3$ for a direct step, $1+\frac1{2-s_j}$ for a single, $\frac2{2-s_j-s_k}$ for a fork, and $1$ for a chain. For a finished row $j$ let
+\[
+\omega_j=\int_{\text{row }j}\bigl(h(y)+b(y)-[\,b(y)\ge1\,]\bigr)dy,\qquad \kappa_j=\int_{\text{row }j}c(y)\,dy,
+\]
+and put $\omega_j=\kappa_j=0$ for $j\in D$. We claim that the steps with the new label $u$ in the root have total weight at least
+\begin{equation}\tag{G.2}
+3-b(u)-2h(u)-c(u)-\sum_{j\in\beta(u)}(\omega_j+\kappa_j),
+\end{equation}
+again apart from the factor $1/d$ for $u$. This is clear if $u$ is free, if $h(u)=1$, or if $b(u)\ge3$. The other two cases are as follows.
+
+\emph{Two blockers $j,k\notin D$.} Put $s=s_j+s_k\le1$ and $\ell=\ell_j+\ell_k$. We show that the forks have weight at least $1-\ell$. We may assume $\ell<1$. The free labels of row $j$ that are not adjacent to $u$ have a mass $x$, those of row $k$ a mass $x'$, and we may assume $x\le x'\le2$. Then $x+x'\ge P:=4-s-\ell\ge2$. The pairs $(y,z)$ that are not adjacent have mass at least $x(x'-1)\ge(P-x')(x'-1)$. This is concave in $x'$ and $\frac P2\le x'\le2$. At the two ends it is $\frac P4(P-2)$ and $P-2$, and both are at least $\frac12(P-2)$. Finally $P-2=2-s-\ell\ge(2-s)(1-\ell)$. After multiplication by $\frac2{2-s}$ we get at least $1-\ell$.
+
+\emph{One blocker $j\notin D$.} The singles with the weight $\frac1{2-s_j}$ alone give at least $\frac{2-\ell_j-s_j}{2-s_j}\ge1-\ell_j$. We show that singles with weight $1$ and chains together give at least $1-\omega_j-\kappa_j$. The labels $y$ of row $j$ that are not adjacent to $u$ have mass $2-s_j$. A free one counts $1$ as a single. If $y$ is blocked by an unfinished row or by at least two rows, it counts $0$, but its contribution to $\omega_j$ is at least $1$. Otherwise $\beta(y)=\{k\}$ with $k\notin D$, and the labels $z$ have mass at least $2-\ell_k-s_k(u)-s_k(y)\ge1-c(y)-s_k(u)$. So the sum over $y$ is at least
+\[
+2-s_j-\omega_j-\kappa_j-\int_{\text{row }j}\sum_{k\in\beta(y)}s_k(u)\,dy\ \ge\ 2-s_j-\omega_j-\kappa_j-\sum_{k\ne j}s_k(u)\ \ge\ 1-\omega_j-\kappa_j,
+\]
+by the argument for (G.1). This proves (G.2).
+
+Now integrate (G.2) over the labels in $D$. By (G.1) the last sum contributes at most $\sum_j(\omega_j+\kappa_j)$. Here $\sum_j\kappa_j=\int_{D^c}c$ and $\sum_j\omega_j=\int_{D^c}h+\int_{D^c}b-L$. So the total weight of all steps from $X$ is at least
+\[
+6r-\int b-2\int h-\int c+L\ \ge\ 6r-n-2r-L+L\ =\ 4r-n .
+\]
+
+\lead{Bounds from above.} Now we add over all $X$ that agree with $X_0$ on $D$. A step with the root $i$ leads to some $Z\in\mathcal F$ that agrees with $X_0$ on $D\setminus i$. We fix $i$ and $Z$ and count the steps that lead there. The new label is $u=Z_i$, and the old label of row $i$ was that of $X_0$. There is at most one direct step. For a single, the old label of the helper is a neighbour of $u$, and it determines the step. For a fork, the two old labels of the helpers are neighbours of $u$ in different rows. For a chain, the old label of row $j$ is a neighbour of $u$, and the old label of row $k$ is a neighbour of $y=Z_j$. The factors $d^{-m}$ turn these numbers into masses, with one factor $1/d$ left for $u$. So $d$ times the total weight of the steps to $Z$ is at most $1$ in the first rule and $2+1$ in the second. In the third rule it is at most
+\[
+3+1+1+\sum_j\frac{s_j}{2-s_j}+\sum_{j\ne k}\frac{s_js_k}{2-s_j-s_k}\ \le\ 5+\frac{19}{16}=\frac{99}{16},
+\]
+where the last sum is over ordered pairs. To see this, use $\frac1{2-a}\le\frac{1+a}2$ for $0\le a\le1$. With $S=\sum s_j\le1$, $q=\sum s_j^2$ and $t=\sum s_j^3$ the last sum is at most
+\[
+\tfrac12\sum_{j\ne k}s_js_k(1+s_j+s_k)=\tfrac12(S^2-q)+Sq-t\ \le\ \tfrac12+\tfrac12q-t .
+\]
+It remains to see that $\frac a{2-a}+\frac{a^2}2-a^3\le\frac{11}{16}a$ for $0\le a\le1$. This holds because
+\[
+(2-a)\bigl(\tfrac{11}{16}-\tfrac a2+a^2\bigr)-1=(1-a)\bigl(a-\tfrac12\bigr)^2+\tfrac12\bigl(a-\tfrac7{16}\bigr)^2+\tfrac{15}{512}>0 .
+\]
+The bounds from below and from above together give Lemma~G.1.\pmark
+
+\subsection*{G.2\quad Counting agreements}
+
+For $X\in\mathcal F$ let $A_r(X)$ be the number of pairs $(D,Y)$ of a set $D$ of $r$ rows and a $Y\in\mathcal F$ that agrees with $X$ on $D$. So $A_n(X)=1$.
+
+\lem{G.2}{agree_ge}
+Let $n=24m$. Every $X\in\mathcal F$ satisfies
+\[
+A_{6m}(X)\ \ge\ a_m:=d^{18m}\Bigl(\frac{64}{99}\Bigr)^{6m}2^{8m}\,\frac{(6m)!\,(8m)!\,(12m)!}{(18m)!\,(4m)!^2}.
+\]\upr
+
+\pf Add the inequalities of Lemma~G.1 over all $D$ with $r$ rows. Every set of $r-1$ rows arises from $n-r+1$ sets $D$. So, with $A'=(n-r+1)A_{r-1}$,
+\[
+(2r-n)\,d\,A_r\le A',\qquad (3r-n)\,d\,A_r\le3A',\qquad (4r-n)\,d\,A_r\le\tfrac{99}{16}A'.
+\]
+Go down from $r=n$. Use the first inequality for $r>16m$, the second for $16m\ge r>12m$ and the third for $12m\ge r>6m$. The products of the factors on the left, without $d$ and after division by $3$ and $\frac{99}{16}$, are
+\[
+2^{8m}\frac{(12m)!}{(4m)!},\qquad \frac{(8m)!}{(4m)!},\qquad \Bigl(\frac{64}{99}\Bigr)^{6m}(6m)! ,
+\]
+and the factors $n-r+1$ have the product $(18m)!$.\pmark
+
+\subsection*{G.3\quad A search for marked labels}
+
+Let $P$ be a set of \emph{marked} labels.
+
+\lem{G.3}{search}
+For every $X\in\mathcal F$ there are a $Y\in\mathcal F$, a set $S$ of rows and a set $A\subseteq P$ with the following properties. Let $R$ be the set of the rows whose label in $Y$ is not marked.\\
+\textup{(a)} $Y$ agrees with $X$ on $R$, and $R\subseteq S$.\\
+\textup{(b)} A row whose label in $Y$ has a neighbour in $A$ lies in $S\setminus R$. Every row of $S\setminus R$ has a label in $Y$ with exactly one neighbour in $A$. Every element of $A$ has a neighbour in $Y$.\\
+\textup{(c)} Every marked label in the rows of $S$ has a neighbour in $A$ or among the labels of $Y$ in $S$.\upr
+
+This is a form of the alternating tree argument of Haxell and of Aharoni and Berger \cite{AB}. If $R$ is empty, the lemma holds with $S=A=\emptyset$.
+
+\pf Consider the $Y\in\mathcal F$ that agree with $X$ in all rows where the label of $Y$ is not marked; $X$ is one of them. Let $R$ be a smallest set of unmarked rows of such a $Y$, and let $\mathcal H_0$ be the set of those $Y$ whose set of unmarked rows is $R$. We look at triples $(S,A,\mathcal H)$ with $R\subseteq S$, $A\subseteq P$ and $\emptyset\ne\mathcal H\subseteq\mathcal H_0$ such that all $Y\in\mathcal H$ have the same labels in $S$, all satisfy (b), and
+\begin{itemize}
+\item[$(*)$] whenever $Y\in\mathcal H$ and $v$ is a marked label that is free for $Y$ and has no neighbour in $A$, then its row is not in $S$, and writing $v$ into $Y$ gives an element of $\mathcal H$ again.
+\end{itemize}
+The triple $(R,\emptyset,\mathcal H_0)$ is one: writing $v$ into a row of $R$ would make the set of unmarked rows smaller. Take a triple with $|S|$ as large as possible, and any $Y\in\mathcal H$. We claim (c).
+
+Suppose that a marked label $a$ in a row of $S$ has no neighbour in $A$ or among the common labels in $S$. Choose $Z\in\mathcal H$ such that $a$ has as few neighbours in $Z$ as possible, and let $Q$ be the set of their rows. By $(*)$, $Q$ is not empty, and it is disjoint from $S$. Let $\mathcal H'$ be the set of all $Y\in\mathcal H$ that agree with $Z$ on $Q$ and in which the neighbours of $a$ lie exactly in the rows of $Q$. Then $(S\cup Q,A\cup\{a\},\mathcal H')$ is a larger triple. Property (b) holds, because the labels of $Y$ in $Q$ have no neighbour in $A$. For $(*)$ let $v$ be marked, free for $Y\in\mathcal H'$ and without a neighbour in $A\cup\{a\}$. Its row is not in $S$, and writing $v$ gives $Y'\in\mathcal H$. As $v$ is not adjacent to $a$, the neighbours of $a$ in $Y'$ lie in the rows of $Q$ other than that of $v$. By the choice of $Z$, the row of $v$ is not in $Q$. So $Y'\in\mathcal H'$. This contradicts the choice of $S$.\pmark
+
+\subsection*{G.4\quad Random marks}
+
+Let $k\ge11$. Mark every label independently with probability $p=1-e^{-k/(2d)}$; then $2dp\le k$. Let $0<\delta<1$. A \emph{stage} with the parameters $k$ and $\delta$ starts with some $X\in\mathcal F$ that does not depend on these marks. It \emph{succeeds} if there is a $Y\in\mathcal F$ that agrees with $X$ in all rows where the label of $Y$ is not marked, and there are at most $\delta n$ such rows.
+
+\lem{G.4}{bad_le}
+A stage fails with probability at most $e^{nE}$, where
+\[
+E=-\frac{k\delta}2+(1-\delta)\log\frac{k^2}2+\delta\log\frac{51}{50}+1+\frac1k .
+\]\upr
+
+\pf Suppose that it fails, and take $Y,R,S,A$ from Lemma~G.3. Then $|R|>\delta n$. Let $B$ be the set of the labels of $Y$ in $S\setminus R$, and $b=|B|$. Let $f$ map every element of $A$ to the set of its neighbours in $Y$, and every other label to the empty set. By (b) the sets $f(a)$ with $a\in A$ are nonempty and form a partition of $B$; so $|A|\le b$. Labels in $A$ have neighbours in $Y$ and labels in $B$ do not, so $A$ and $B$ are disjoint. The $|A|+b$ labels of $A\cup B$ are marked. The rows of $S$ have $2d(|R|+b)$ labels, and at most $d(|R|+b+|A|)\le d(|R|+2b)$ of them have a neighbour in $A$ or among the labels of $Y$ in $S$. So at least $d|R|$ labels in $S$ have none. By (c) they are not marked. None of them is in $A\cup B$, since labels in $A$ have neighbours in $B$ and conversely.
+
+All these sets are determined by $R$ and $f$, since $Y=X$ on $R$. So for given $R$ and $f$ the probability is at most $p^{|A|+b}(1-p)^{d|R|}=p^{|A|+b}e^{-k|R|/2}$. We add over all pairs $(R,f)$ that arise in this way from some set of marks. For these, $B$ consists of $b$ labels in $b$ different rows outside $R$, and $|R|>\delta n$. Put $\lambda=k^2/102\ge1$. As $|R|\ge\delta n$ and $b\le n-|R|\le(1-\delta)n$,
+\[
+e^{-k|R|/2}\ \le\ e^{-k\delta n/2}\,50^{|R|-\delta n}\,\lambda^{(1-\delta)n-b}.
+\]
+For given $f$ the set $R$ avoids the $b$ rows of $B$, so the sum of $50^{|R|}$ is at most $51^{n-b}$. Since $51\lambda=k^2/2$, the sum of all bounds is at most
+\[
+e^{-k\delta n/2}\,50^{-\delta n}\lambda^{(1-\delta)n}\,51^n\sum_fp^{|A|+b}\Bigl(\frac2{k^2}\Bigr)^b .
+\]
+Here $f$ maps every label $v$ to a subset of its at most $d$ neighbours, $A$ is the set of labels with $f(v)\ne\emptyset$, and $b=\sum_v|f(v)|$. We may let $f$ run over all functions of this kind, since the additional terms are not negative. Then the last sum is a product over the $2dn$ labels, and it is at most
+\[
+\Bigl(1+p\Bigl[\Bigl(1+\frac{2p}{k^2}\Bigr)^d-1\Bigr]\Bigr)^{2dn}\le\exp\bigl(2dnp\,(e^{2dp/k^2}-1)\bigr)\le\exp\bigl(nk(e^{1/k}-1)\bigr)\le e^{n(1+1/k)} .
+\]
+Finally $\lambda^{1-\delta}\,51\cdot50^{-\delta}=(k^2/2)^{1-\delta}(51/50)^\delta$.\pmark
+
+\subsection*{G.5\quad All stages}
+
+For $j=0,1,2,\dots$ let
+\[
+\delta_j=\frac1{12\cdot3^j},\qquad z_0=10.53,\quad z_j=3j+10.75\ (j\ge1),\qquad k_j=\frac{2z_j}{\delta_j}=24\cdot3^jz_j ,
+\]
+and let $E_j$ be the exponent $E$ for $\delta_j$ and $k_j$. Then $E_j\le-(j+1)/250$. For $j=0$ and $j=1$ the values are about $-0.017$ and $-0.010$. For $j\ge2$ we have $\log(k_j^2/2)\le z_j-1.03-(j-2)/250$: for $j=2$ this is $15.694\ldots<15.72$, and from $j$ to $j+1$ the left side grows by $2\log\bigl(3(1+3/z_j)\bigr)<2.56$ and the right side by more than $2.99$. The other terms are $\delta_j\log\frac{51}{50}+1+1/k_j<1.002$.
+
+Now let $n\ge500$. Then stage $j$ fails with probability at most $e^{-2(j+1)}\le4^{-(j+1)}$. Fix a large number $J$ and run the stages $j=J-1,\dots,1,0$ with independent marks. The first starts with any element of $\mathcal F$, each later one with the result of the one before. If a stage succeeds, its result is a $Y$ as above, chosen by a fixed rule from $X$ and the marks of this stage; if it fails, its result is $X$. So the start of a stage depends only on the marks of the stages before it, and Lemma~G.4 applies. All succeed with probability at least $1-\sum_j4^{-(j+1)}\ge\frac23$.
+
+Give every label the \emph{score} $w(v)=11^{-\sigma(v)}$, where $\sigma(v)$ is the least $j$ such that $v$ was marked in stage $j$, or $J$ if there is none. So the scores are $1$ at the start, and every stage sets the scores of the marked labels to $1$ and divides the others by $11$. If a stage succeeds, the product of the scores of the current transversal loses at most a factor $11^{\delta_jn}$: a marked label has the score $1$ afterwards, and the at most $\delta_jn$ rows without a mark keep their labels, whose scores are divided by $11$. As $\sum_j\delta_j=\frac18$, the final transversal $X$ satisfies $\prod_iw(X_i)\ge11^{-n/8}$, if all stages succeed.
+
+\Needspace{9\baselineskip}
+\lem{G.5}{iterate, half_le}
+Let $n=24m\ge500$. Then
+\[
+\tfrac12a_m\ \le\ 11^{n/8}\,|\mathcal F|\,\binom n{6m}\Bigl(\frac{193.3}d\Bigr)^{6m}.
+\]\upr
+
+\pf Let $\Psi=\sum_{Y\in\mathcal F}\sum_{|D|=6m}\prod_{i\in D}w(Y_i)$. If all stages succeed, keep only the pairs in which $Y$ agrees with $X$ on $D$. All scores are at most $1$, so $\Psi\ge A_{6m}(X)\prod_iw(X_i)\ge a_m11^{-n/8}$ by Lemma~G.2. Hence the mean of $\Psi$ is at least $\frac23a_m11^{-n/8}$.
+
+The scores of different labels are independent. Stage $j$ marks $v$ with probability at most $k_j/(2d)$, so
+\[
+\mathbb E\,w(v)\ \le\ 11^{-J}+\frac1d\sum_{j\ge0}\frac{k_j}{2\cdot11^j}=11^{-J}+\frac{12}d\Bigl(10.53+\sum_{j\ge1}(3j+10.75)\Bigl(\frac3{11}\Bigr)^j\Bigr)=11^{-J}+\frac{193.2975}d .
+\]
+For large $J$ this is at most $193.3/d$. So the mean of $\Psi$ is at most $|\mathcal F|\binom n{6m}(193.3/d)^{6m}$.\pmark
+
+\subsection*{G.6\quad The end of the proof}
+
+Let $n=24m\ge500$. Insert $a_m$ into Lemma~G.5 and use $\binom{24m}{6m}(6m)!\,(18m)!=(24m)!$. This gives
+\[
+d^{24m}\Bigl(\frac{64}{99}\Bigr)^{6m}2^{8m}\,(6m)!^2\,(8m)!\,(12m)!\ \le\ 2\cdot11^{3m}\cdot193.3^{6m}\,(24m)!\,(4m)!^2\,|\mathcal F| .
+\]
+Use $(k/e)^k\le k!\le ek\,(k/e)^k$ for every factorial. The powers of $m/e$ cancel, and we get
+\[
+\Bigl(\frac d{10}\Bigr)^{24m}\theta^m\ \le\ 768\,e^3m^3\,|\mathcal F|,\qquad
+\theta=\frac{10^{24}\,(64/99)^6\,2^8\,6^{12}\,8^8\,12^{12}}{11^3\cdot193.3^6\cdot24^{24}\cdot4^8}=1.0025\ldots
+\]
+
+It remains to remove the error factor. Now let $n\ge1$ be arbitrary, and suppose that $|\mathcal F|<(d/10)^n$. Take $24s$ disjoint copies of $G$ and the family of all choices of one element of $\mathcal F$ in every copy. This family is closed. It has $24sn$ rows and $|\mathcal F|^{24s}<(d/10)^{24sn}$ elements. The last inequality with $m=sn$ gives $\theta^{sn}\le768\,e^3(sn)^3$ for all large $s$. This is false, since $\theta>1$.\pmark
+
+The same proof gives the constant $9.99895$ in place of $10$.
+
 \references
 \bibentry{AB}{R.~Aharoni and E.~Berger, \href{https://doi.org/10.1090/S0002-9947-06-03833-5}{\emph{The intersection of a matroid and a simplicial complex}}, Trans.\ Amer.\ Math.\ Soc. \textbf{358} (2006), 4895--4917.}
 \bibentry{AO}{N.~Anari and S.~Oveis Gharan, \emph{A generalization of permanent inequalities and applications in counting and optimization}, \href{https://arxiv.org/abs/1702.02937}{arXiv:1702.02937}, 2017.}
@@ -2232,6 +2412,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{Cs}{P.~Csikv\'ari, \emph{Matchings in vertex-transitive bipartite graphs}, \href{https://arxiv.org/abs/1407.5409}{arXiv:1407.5409}, 2014.}
 \bibentry{CSV}{R.~Cominetti, J.~A.~Soto and J.~Vaisman, \emph{On the rate of convergence of Krasnosel'ski\u{\i}--Mann iterations and their connection with sums of Bernoullis}, \href{https://arxiv.org/abs/1206.4195}{arXiv:1206.4195}; Israel J.\ Math.\ \textbf{199} (2014), 757--772.}
 \bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}.}
+\bibentry{CsL}{P.~Csikv\'ari, \href{https://doi.org/10.4171/jems/706}{\emph{Lower matching conjecture, and a new proof of Schrijver's and Gurvits's theorems}}, J.\ Eur.\ Math.\ Soc. \textbf{19} (2017), 1811--1844; \href{https://arxiv.org/abs/1406.0766}{arXiv:1406.0766}.}
 \bibentry{FS}{H.~Fleischner and M.~Stiebitz, \href{https://doi.org/10.1016/0012-365X(92)90588-7}{\emph{A solution to a colouring problem of P.~Erd\H{o}s}}, Discrete Math. \textbf{101} (1992), 39--48.}
 \bibentry{GH}{A.~Graf and P.~Haxell, \emph{Finding independent transversals efficiently}, \href{https://arxiv.org/abs/1811.02687}{arXiv:1811.02687}, 2020.}
 \bibentry{Go}{C.~D.~Godsil, \href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v2i1r8}{\emph{Algebraic matching theory}}, Electronic Journal of Combinatorics \textbf{2} (1995), R8.}
@@ -2245,6 +2426,7 @@ The sum over all $M$ transversals is at least $\frac34$. As $51200/(\frac34\cdot
 \bibentry{Ho}{W.~Hoeffding, \href{https://doi.org/10.1214/aoms/1177728178}{\emph{On the distribution of the number of successes in independent trials}}, Ann.\ Math.\ Statist.\ \textbf{27} (1956), 713--721. Cited after \cite{CSV}.}
 \bibentry{KK}{R.~J.~Kang and T.~Kelly, \href{https://doi.org/10.1002/rsa.21051}{\emph{Colorings, transversals, and local sparsity}}, Random Structures Algorithms \textbf{61} (2022), 173--192; \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
 \bibentry{LaS}{M.~Laurent and A.~Schrijver, \href{https://doi.org/10.4169/000298910X523380}{\emph{On Leonid Gurvits's proof for permanents}}, Amer.\ Math.\ Monthly \textbf{117} (2010), 903--911.}
+\bibentry{Le}{M.~Lelarge, \href{https://doi.org/10.1137/1.9781611974782.146}{\emph{Counting matchings in irregular bipartite graphs and random lifts}}, Proc.\ 28th ACM--SIAM Symposium on Discrete Algorithms, 2017, 2230--2237; \href{https://arxiv.org/abs/1507.04739}{arXiv:1507.04739}.}
 \bibentry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{\emph{Independent transversals in locally sparse graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
 \bibentry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, problem statement and Lean formalization, 2026.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}

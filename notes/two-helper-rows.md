@@ -1,6 +1,8 @@
 # Theorems 3.1 and 3.2 with d/10 in place of d/20
 
-This note belongs to the paper "Counting independent transversals at twice the maximum degree". It has a written proof, not formalized, of the following statement.
+This note belongs to the paper "Counting independent transversals at twice the maximum degree". It has a written proof of the following statement.
+
+This theorem is now proved in Lean (`Transversals.uniform_count_ten`, `component_count_ten`), and version 12 of the paper has a proof in Appendix G that follows the Lean proof. The note is kept as it was.
 
 **Theorem.** Let $G$ be a graph of maximum degree at most $d$ with $n$ rows of $2d$ labels. Every nonempty component of the reconfiguration graph has at least $(d/10)^n$ independent transversals.
 
