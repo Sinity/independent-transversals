@@ -37,7 +37,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06371"
-    note: "The paper of this project, also in paper/. Theorems 1 and 5 and the general bounds of Theorems 7 and 8 are formalized in LocalLemmaSolution.lean."
+    note: "The paper of this project, also in paper/. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1 and the general bounds of Theorems 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n. The paper has 20^(-n), (d/10)^n and ((D-1)/5)^n."
   - title: "Counting independent transversals at twice the maximum degree"
     authors: ["Sinity"]
     type: paper
@@ -63,9 +63,11 @@ status:
     for fixed d, two bounds under stronger assumptions, the counts 2^(n+1) for
     d = 2 and D = 2, and the examples showing that 1/4 (for averages) and 1/2
     cannot be increased (Propositions 3 and 6 of the paper). Not formalized:
-    the bound of Wanless and Wood for averages (Proposition 2) and the version
-    of the colouring theorem for lists of different sizes (a remark in
-    Section 5).
+    the constants of version 5 of the paper in Theorems 1, 7 and 8, the bounds
+    for averages (Propositions 2 and 2'), Corollary 5', Theorem 9 and
+    Corollary 10, all of Section 7 with Proposition 11, the strict inequality
+    in Theorem 7, and the version of the colouring theorem for lists of
+    different sizes (a remark in Section 5).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
