@@ -42,15 +42,26 @@ sources:
     relationship: background
     id: "https://arxiv.org/abs/2407.04367"
     note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
-  - title: "Notes on the Left to Solve problem board"
-    authors: ["BeiningWu", "science-prince"]
+  - title: "Notes 2903030 (n = 4) and 2903033 (n = 5) on the Left to Solve problem board"
+    authors: ["BeiningWu"]
     type: other
-    relationship: background
+    relationship: independently-proves
     id: "https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree"
     note: >-
-      BeiningWu first proved the bound for n = 4 and n = 5, science-prince the
-      case of equality for both; for n = 4 there was an earlier Lean proof of
-      the count by science-prince.
+      First proofs of the bound for n = 4 and n = 5. The theorems four_rows,
+      five_rows and their forms with weights prove these bounds again, by
+      certificates instead of the argument of the notes.
+  - title: "ai-math-research-2026, pull request 288: the case of equality for four and five rows"
+    authors: ["science-prince"]
+    type: other
+    relationship: independently-proves
+    id: "https://github.com/science-prince/ai-math-research-2026/pull/288"
+    note: >-
+      First proofs of the case of equality for n = 4 and n = 5, and another
+      proof of the bound for n = 4. The theorems four_rows_eq_iff,
+      five_rows_eq_iff and their forms with weights prove the cases of
+      equality again, from the certificates. The earlier Lean proof of the
+      count for n = 4 is listed under related_formalizations.
 related_formalizations:
   - id: "https://github.com/science-prince/ai-math-research-2026/pull/288"
     relationship: independent
