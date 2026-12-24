@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Four rows: a bound that grows with the number of missing edges"
+  description: >-
+    There are four rows of 2d labels and a graph on the labels in which every
+    label has at most d neighbours in other rows. If there are E edges between
+    different rows, the number Z of choices of one label from every row
+    without an edge between them satisfies Z >= (10 - 2E/d^2) d^4 for d > 0.
+    Proved here with weights on the labels as well, together with an exact
+    formula for three rows of any weights, the lower bounds for three rows
+    that follow from it, and the step from n rows to n+1 rows.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers the
+    papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See ../NOTICE.
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C69", "05C35", "82B20", "68V05", "68V20"]
+sources:
+  - title: "Counting independent transversals: maximum degree two, or at most seven rows"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06302"
+    note: "Version 5; also paper/degree-two-or-seven-rows.pdf. The bound (6.1') in Section 6."
+  - title: "Counting independent transversals at twice the maximum degree"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.05701"
+    note: "Version 13, called \"counting paper\" in the alignment; also paper/independent-transversals.pdf. Identity (9.4) and the case chi >= 0 of Lemma 9.3."
+status:
+  scope: >-
+    The eight theorems in Check.lean, listed in comparator.json: the bound
+    (6.1') for four rows, for labels and for weights, the identity and the
+    bounds for three rows, and the step from n to n+1 rows, which assumes the
+    bound for n rows. The conjecture that there are always at least 2 d^n
+    choices is not proved here for any new case.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Fable 5.2 found the argument, building on an identity by
+        Claude Opus 5.6. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. four_row_count is stated
+    in integers, d^2 Z >= (10 d^2 - 2E) d^4. The theorems in Check.lean are
+    names for the propositions written out in ThreeRows/Statement.lean.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  statements:
+    - source: "paper, bound (6.1'), for numbers of labels"
+      lean: "four_row_count"
+      module: "Check"
+      status: proved
+    - source: "paper, bound (6.1'), for weights"
+      lean: "four_row_bound"
+      module: "Check"
+      status: proved
+    - source: "counting paper, identity (9.4)"
+      lean: "three_row_identity"
+      module: "Check"
+      status: proved
+    - source: "counting paper, Lemma 9.3, case chi >= 0"
+      lean: "three_row_bound"
+      module: "Check"
+      status: proved
+    - source: "consequence of the bound for three rows"
+      lean: "three_row_u_plus"
+      module: "Check"
+      status: proved
+    - source: "consequence of the bound for three rows"
+      lean: "three_row_u"
+      module: "Check"
+      status: proved
+    - source: "the condition of the bounds in terms of unused degrees"
+      lean: "surplus_condition"
+      module: "Check"
+      status: proved
+    - source: "step from n to n+1 rows"
+      lean: "full_row_step"
+      module: "Check"
+      status: proved
