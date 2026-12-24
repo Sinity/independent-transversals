@@ -1,8 +1,0 @@
-The weighted switching inequality H2 is false, in Lean
-Author: Sinity
-
-The project is licensed under the Apache License, Version 2.0. See LICENSE.
-
-OMAStatements/ and OMAReductions/ contain unchanged copies of two files of open-math-agents
-(https://github.com/lefttosolve2/open-math-agents), commit bdddf435f54568627d7737f53fabe1b240dd3ca7,
-Apache License 2.0, Copyright 2026 Guillaume Baud and the Left to Solve contributors.
