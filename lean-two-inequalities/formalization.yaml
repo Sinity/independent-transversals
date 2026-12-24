@@ -52,9 +52,9 @@ status:
   scope: >-
     The theorems in comparator.json, stated in TwoInequalitiesChallenge.lean:
     all theorems of the paper, Corollary 1.2, Proposition 6.6 with the remark
-    after it, Lemma 5.2, and Haxell's theorem with masses. Not formalized: the path identity in Lemma
-    6.5, of which only a sign is proved, two remarks (after Theorems 6.7 and
-    6.10), and Section 7.
+    after it, Lemma 5.2, and Haxell's theorem with masses. Not formalized:
+    the path identity in Lemma 6.5, of which only a sign is proved, two
+    remarks (after Theorems 6.7 and 6.10), and Section 7.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -248,6 +248,74 @@ alignment:
       status: proved
     - source: "paper, the remark after Proposition 6.6, for graphs"
       lean: "transversals_of_critical"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, the link masses with equality for four rows"
+      lean: "links_for_equality"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, the simple condition gives the numbers x"
+      lean: "exists_of_sqrt"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, remark after Theorem 6.3, rows with conflicts that form a forest"
+      lean: "smallParts_of_forest"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, remark after Theorem 6.3, partners in any one part of mass at most 1"
+      lean: "smallParts_of_mass"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, remark after Theorem 6.3, the inequality (6.4) for a forest"
+      lean: "forest_sum"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, remark after Theorem 6.3, one good row for a forest"
+      lean: "forest_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, remark after Theorem 6.3, the lower bound for Z for a forest"
+      lean: "forest_prod"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, the bounds that follow from the inequality"
+      lean: "two_le_of_ringIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, the bounds that follow from the inequality"
+      lean: "one_le_of_goodRow"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, the bounds that follow from the inequality"
+      lean: "two_le_of_sharpIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, for graphs"
+      lean: "transversals_of_goodRow"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, for graphs"
+      lean: "transversals_of_pathIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, for graphs"
+      lean: "transversals_of_ringIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6, for graphs"
+      lean: "transversals_of_sharpIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.1, the quotient of Z for two sets of rows"
+      lean: "count_eq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Section 6.2, one good row from (6.4)"
+      lean: "goodRow_of_pathIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, the remark after Proposition 6.6, without free labels"
+      lean: "one_le_of_critical"
       module: "TwoInequalitiesSolution"
       status: proved
 acknowledgements: "The Lean and Mathlib communities."
