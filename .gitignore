@@ -16,3 +16,4 @@
 /paper/*.out
 __pycache__/
 /computations/few-rows/full_7.json
+.lake/
