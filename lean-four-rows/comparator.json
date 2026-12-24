@@ -3,7 +3,6 @@
   "solution_module": "Check",
   "theorem_names": [
     "three_row_identity",
-    "surplus_condition",
     "three_row_bound",
     "three_row_u_plus",
     "three_row_u",

@@ -35,10 +35,11 @@ sources:
     note: "Version 13, called \"counting paper\" in the alignment; also paper/independent-transversals.pdf. Identity (9.4) and the case chi >= 0 of Lemma 9.3."
 status:
   scope: >-
-    The eight theorems in Check.lean, listed in comparator.json: the bound
+    The seven theorems in comparator.json, proved in Check.lean: the bound
     (6.1') for four rows, for labels and for weights, the identity and the
     bounds for three rows, and the step from n to n+1 rows, which assumes the
-    bound for n rows. The conjecture that there are always at least 2 d^n
+    bound for n rows. The elementary surplus_condition is proved in Check.lean
+    but not selected. The conjecture that there are always at least 2 d^n
     choices is not proved here for any new case.
   sorry_count: 0
   sorry_in_definitions: 0

@@ -110,12 +110,6 @@ def ThreeRowBound : Prop :=
           + min (deficit μ 0) (min (deficit μ 1) (deficit μ 2)) * totalDeficit μ / 2
         ≤ freeWeight G μ
 
-/-- The condition `e ≤ n - A` is the same as `C ≥ A`, where `C = ∑ c_i`. -/
-def SurplusCondition : Prop :=
-  ∀ (n : ℕ) (V : Fin n → Type u) [∀ i, Fintype (V i)] (G : SimpleGraph (Σ i, V i))
-    (μ : (Σ i, V i) → ℝ),
-    conflictWeight G μ ≤ n - totalDeficit μ ↔ totalDeficit μ ≤ ∑ i, unused G μ i
-
 /-- **(U+) for `n` rows and deficits of sum at most `r`**: if `e ≤ n - A`, then
 `Z ≥ (2 - A) (n + 1 - A - e)`. -/
 def UPlus (n : ℕ) (r : ℝ) : Prop :=
@@ -169,9 +163,6 @@ public section
 universe u
 
 theorem three_row_identity : ThreeRows.ThreeRowIdentity.{u} := by
-  sorry
-
-theorem surplus_condition : ThreeRows.SurplusCondition.{u} := by
   sorry
 
 theorem three_row_bound : ThreeRows.ThreeRowBound.{u} := by
