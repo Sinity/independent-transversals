@@ -62,9 +62,11 @@ status:
     Check.lean states and proves them again, together with seven more: a version
     for fixed d, two bounds under stronger assumptions, the counts 2^(n+1) for
     d = 2 and D = 2, and the examples showing that 1/4 (for averages) and 1/2
-    cannot be increased (Propositions 3 and 6 of the paper). Not formalized:
-    the constants of version 5 of the paper in Theorems 1, 7 and 8, the bounds
-    for averages (Propositions 2 and 2'), Corollary 5', Theorem 9 and
+    cannot be increased (Propositions 3 and 6 of the paper). CheckAverage.lean
+    proves Proposition 2 for any probability space, stated in
+    AverageChallenge.lean (comparator-average.json). Not formalized:
+    the constants of version 5 of the paper in Theorems 1, 7 and 8, the better
+    bound for averages (Proposition 2'), Corollary 5', Theorem 9 and
     Corollary 10, all of Section 7 with Proposition 11, the strict inequality
     in Theorem 7, and the version of the colouring theorem for lists of
     different sizes (a remark in Section 5).
@@ -111,5 +113,9 @@ alignment:
     - source: "paper, Theorem 8, the bound ((D-1)/10)^n"
       lean: "Main.rainbowMatchings_uniform"
       module: "LocalLemmaSolution"
+      status: proved
+    - source: "paper, Proposition 2"
+      lean: "Check.average_local_lemma"
+      module: "CheckAverage"
       status: proved
 acknowledgements: "The Lean and Mathlib communities."

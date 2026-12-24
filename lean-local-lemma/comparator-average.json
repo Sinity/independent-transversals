@@ -1,0 +1,15 @@
+{
+  "challenge_module": "AverageChallenge",
+  "solution_module": "CheckAverage",
+  "theorem_names": [
+    "Check.average_local_lemma",
+    "Check.average_local_lemma'"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
