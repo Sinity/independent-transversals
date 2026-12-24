@@ -165,7 +165,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals with soft conflicts: the ring bound for weak conflicts},pdfsubject={A sharp lower bound for a partition function of the independent transversal problem at weak interaction},pdfkeywords={independent transversals, partition function, extremal graphs, weak interaction, stability, Lean}}
-\field{GRAPH THEORY}\version{}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 2}\paperdate{24 December 2026}
 \shorttitle{Soft conflicts}
 \footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:8]{Earlier work}\slashsep\hyperref[sec:9]{Lean}}
 \setlength{\bibwidth}{3.6em}
@@ -183,7 +183,7 @@ There are $n$ \emph{rows} of $2d$ \emph{labels}, and a graph $G$ on the labels i
 \[
 Z_G(u)=\sum_x(1-u)^{h(x)} .
 \]
-So $Z_G(0)=(2d)^n$, and $Z_G(1)$ is the number of choices without conflict, the \emph{independent transversals}. In between, a conflict is not forbidden but costs a factor $1-u$. In statistical physics $Z_G$ is a partition function, and small $u$ means weak interaction. It is also a mean: if every edge of $G$ is kept independently with probability~$u$, then $Z_G(u)$ is the expected number of independent transversals.
+So $Z_G(0)=(2d)^n$, and $Z_G(1)$ is the number of choices without conflict, the \emph{independent transversals}. In between, a conflict is not forbidden but costs a factor $1-u$. In statistical physics $Z_G$ is a partition function, and small $u$ means weak interaction. It is also a mean: if every edge of $G$ is kept independently with probability~$u$, then $Z_G(u)$ is the expected number of independent transversals (\lean{total_eq_expected}).
 
 \thmbox{THEOREM 1.1 (THE RING BOUND FOR WEAK CONFLICTS)}{Let $n\ge3$ and $d\ge1$, let $G$ have $n$ rows of $2d$ labels, and let every label have at most $d$ neighbours. Let $0\le u\le\frac1{220}$ and $s=\sqrt{1-u}$. Then
 \[
@@ -248,7 +248,7 @@ Let $n\ge3$, let the conflicts satisfy (1.1), and let $0\le u\le\frac1{100}$. Th
 
 The two gains measure how far $c$ is from a union of rings: $\frac n4-\mu$ counts missing conflicts, and the defects vanish only if all conflicts are between halves. A single ring is singled out by the term $b^n$. For $u\le\frac1{220}$ both gains are at least $0$, and Theorem~1.1 follows, except for the case of equality (Section~7). The case of equality also holds for conflicts with values in $[0,1]$.
 
-\lead{A simple bound for comparison.} By Jensen's inequality $Z_G(u)\ge(2d)^n(1-u)^\mu\ge(2d)^n(1-u)^{n/4}$ for a graph and every $u<1$. Per row the logarithm of this bound is $\log(2d)-\frac u4-\frac{u^2}8-\dots$, and that of the ring is $\log(2d)-\frac u4-\frac{3u^2}{32}-\dots$. So the first order is easy, and the work begins with the second.
+\lead{A simple bound for comparison.} By Jensen's inequality $Z_G(u)\ge(2d)^n(1-u)^\mu$ for a graph and $u<1$. For $0\le u<1$ this is at least $(2d)^n(1-u)^{n/4}$, as $\mu\le\frac n4$ (\lean{jensen}, \lean{simple_bound}). Per row the logarithm of this bound is $\log(2d)-\frac u4-\frac{u^2}8-\dots$, and that of the ring is $\log(2d)-\frac u4-\frac{3u^2}{32}-\dots$. So the first order is easy, and the work begins with the second.
 
 \stitle{2}{Plan of the proof}
 
@@ -452,7 +452,7 @@ since $2.6\cdot42=109.2$. The first two terms are $\log(a^n+b^n)$, and $109.2<11
 
 \lead{Equality in Theorem 1.1.} The ring attains the bound by Section~6. Conversely let $0<u\le\frac1{220}$ and $F(c)=a^n+b^n$. The factor of $\sum\Delta_{ij}$ in the last display is positive, also for $u=\frac1{220}$. So $\mu=\frac n4$ and all defects are~$0$. Then $c$ is a system of halves, and it has $n$ links, because each contributes $\frac14$ to~$\mu$. So every row has two links, and all components are rings. If there are two or more rings, with $k_1,k_2,\dots<n$ rows, then $\prod(1+\rho^{k_i})>1+\rho^{n}$. So there is only one.\pmark
 
-\lead{Two rows.} For $n=2$ the situation is different. If every load is $\frac12$, then $F(c)=1-\frac u2=a^2+b^2$ for every such~$c$. So the bound of Theorem~1.1 holds with equality for many graphs, and Theorem~1.2 fails if in addition $\Delta_{12}>0$. The proof uses $n\ge3$ in $\rho^3\ge\rho^n$.
+\lead{Two rows.} For $n=2$ the situation is different. If every load is $\frac12$, then $F(c)=1-\frac u2=a^2+b^2$ for every such~$c$ (\lean{two_rows}). So the bound of Theorem~1.1 holds with equality for many graphs, and Theorem~1.2 fails if in addition $\Delta_{12}>0$. The proof uses $n\ge3$ in $\rho^3\ge\rho^n$.
 
 \lead{Weighted labels.} The labels of a row may also have different rational weights with sum~$1$, if all loads are at most~$\frac12$ in these weights: choose a common denominator $2D$ and replace a label of weight $w$ by $2Dw$ copies.
 
@@ -470,7 +470,7 @@ What is different here is the problem and the shape of its answer. As a graph th
 
 \lead{Near a constant function.} If $W_{ij}=1-u\,c_{ij}$, then $F$ is the density of complete graphs $K_n$ in a system of functions close to~$1$. Lov\'asz \cite{L} proved Sidorenko's conjecture for functions close to~$1$, with a range that depends on the number of edges, and Cs\'oka, Hubai and Lov\'asz \cite{CHL} study locally common graphs. There the constant function is the minimiser under a condition on the mean. Here the condition is on every label, and the minimiser is not constant: its $W_{ij}$ take the values $1$ and $1-u$.
 
-\lead{Independent transversals.} Haxell \cite{H01} proved that an independent transversal exists for rows of $2d$ labels. The conjectured bound $2d^n$ is from \cite{BKO}; Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} describe the ring, prove the case $n\le3$ and give exponential lower bounds. For all graphs $(d/20)^n$ is known \cite{AD}. Haxell and Wdowinski \cite[Theorem~11]{HW} show that a graph without an independent transversal, with rows of slightly less than twice the maximum degree, is close to a union of complete bipartite graphs on some of its rows. Lemma~4.2 is similar in spirit, but there the assumption is that no independent transversal exists, and here it is that the second-order term is almost least.
+\lead{Independent transversals.} Haxell \cite{H01} proved that an independent transversal exists for rows of $2d$ labels. The conjectured bound $2d^n$ is from \cite{BKO}; Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} describe the ring, prove the case $n\le3$ and give exponential lower bounds. For all graphs $(d/10)^n$ is known \cite{AD}. Haxell and Wdowinski \cite[Theorem~11]{HW} show that a graph without an independent transversal, with rows of slightly less than twice the maximum degree, is close to a union of complete bipartite graphs on some of its rows. Lemma~4.2 is similar in spirit, but there the assumption is that no independent transversal exists, and here it is that the second-order term is almost least.
 
 \stitle{9}{What Lean checks}
 
@@ -486,12 +486,15 @@ Theorems~1.1 and~1.2 are proved in Lean~4 with Mathlib \cite{ML}, with the const
 \lean{abs_rest_sub_le}&Lemma 5.2\\
 \lean{third_le}, \lean{le_log_ends}, \lean{ratio_cube_le}&Lemma 6.1\\
 \lean{lower_bound}&Lemma 6.2\\
+\lean{total_eq_expected}&Section 1, mean\\
+\lean{jensen}, \lean{simple_bound}&Section 1, bound\\
+\lean{two_rows}&Section 7, two rows\\
 \end{leantable}
-\tabcap{1}{Lean names. Namespaces: \lean{SoftConflictsCheck} for the first two, \lean{SoftConflicts} for the others.}
+\tabcap{1}{Lean names. Namespaces: \lean{SoftConflictsCheck} for the first two, \lean{CheckRemarks} for the last four, \lean{SoftConflicts} for the others.}
 
 The Lean proof differs from the text in some places. It defines $L$ by variances and sums over ordered pairs of rows; that this equals (2.1) is shown only in the text. In \lean{link_bounds} the number $T$ is only said to exist. The number $\Gamma$ is replaced by $1.53$. For Lemma~6.2 Lean needs no product over components: (6.1), summed over the links of one row, gives a recursion for $F_S$, from which paths and rings are split off one at a time. So \lean{lower_bound} is a product inequality for all functions with this recursion, and the form of Lemma~6.2 appears inside the proof of \lean{log_bound}. For conflicts with values in $[0,1]$, \lean{exists_ring_of_le} says that equality forces a ring, and \lean{mean_ring} that a ring gives equality; neither is in \lean{Check.lean}.
 
-Not in Lean are the comparison with Jensen's inequality in Section~1 and the remarks in Section~7 on two rows, weighted labels and the reach of the method.
+The last four statements are in the file \lean{CheckRemarks.lean}. Not in Lean are the expansions of the two logarithms in Section~1 and the remarks in Section~7 on weighted labels and the reach of the method.
 
 \references
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}

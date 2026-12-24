@@ -164,7 +164,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Clear rows: a counting conjecture for independent transversals},pdfsubject={Lower bounds for the expected number of sets of clear rows},pdfkeywords={independent transversals, counting, stability, matching polynomial, Chebyshev polynomial, list colouring, Lean}}
-\field{GRAPH THEORY}\version{Version 5}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 6}\paperdate{24 December 2026}
 \shorttitle{Clear rows}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:6]{The structure}\slashsep\hyperref[sec:13]{$k$ of $n$ rows}\slashsep\hyperref[sec:14]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -281,9 +281,9 @@ $\Cm m$ for $n\ge3000m$, with the case of equality & Thm.~1.2 & \SL\\
 stability for $\EE u\ge\frac n2$, all $n$ & Thm.~1.3 & \SL\\
 $\Cm m$ up to the factor $640000^{-m^2/n}$ for all $m$, and $4^{-m^2/n}$ for $m\le\frac n2$ & Thm.~2.1 & \SL\\
 $\Cm2$, $\Cm3$ and $\Cm4$, for all $n>m$ & 5.1, 5.3, 5.5 & \SL\\
-$\Cm3$ without a certificate for $n\ge9$; equality for $n\ge10$ & Thm.~5.4 & \SH\\
-$\EE u=\frac n2$ only for unions of rings and full pairs & Cor.~6.1 & \SH\\
-$\kappa_j\ge0$, and so $\Cm m$, if every label has conflicts in at most one other row, along links of weight at most $\frac12$ & Prop.~7.3 & \SH\\
+equality in $\Cm3$ for $n\ge7$, only for unions of rings & Thm.~5.4 & \SL\\
+$\EE u=\frac n2$ only for unions of rings and full pairs & Cor.~6.1 & \SL\\
+$\kappa_j\ge0$, and so $\Cm m$, if every label has conflicts in at most one other row, along links of weight at most $\frac12$ & Prop.~7.3 & \SL\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{All $m\le n-1$, for special systems}}\\
 all rows are simple & Thm.~3.1 & \SL\\
@@ -445,7 +445,7 @@ For a set $S$ of rows let $U_S$ be the set of all pairs that meet~$S$. Then $N(U
 \[
 \sum_M(-1)^{|M|}x^{n-2|M|}\prod_{ij\in M}b_{ij}^2\ \ge\ 2^{1-n}\,T_n(x),
 \]
-where $T_n$ is the Chebyshev polynomial, with equality for the cycle with all $b_{ij}=\frac12$. To see this put $a_{ij}=b_{ij}^2$ and $\alpha_{ij}=b_{ij}$ in $\mu\ge R_n$, divide by $(w^2-1)^{n/2}$, and let $x=w/\sqrt{w^2-1}$; for $x=1$ take the limit.
+where $T_n$ is the Chebyshev polynomial, with equality for the cycle of $n\ge3$ points with all $b_{ij}=\frac12$ (\lean{chebyshev_le}, \lean{chebyshev_eq}). To see this put $a_{ij}=b_{ij}^2$ and $\alpha_{ij}=b_{ij}$ in $\mu\ge R_n$, divide by $(w^2-1)^{n/2}$, and let $x=w/\sqrt{w^2-1}$; for $x=1$ take the limit.
 
 Condition (4.1) does not cover all systems. Let $n\ge4$. If all $a_{ij}$ are equal, loads at most $\frac12$ allow $a_{ij}=\frac1{2(n-1)}$, while (4.1) needs $a_{ij}\le(n-1)^{-2}$. The next condition is on the average load of each row.
 
@@ -538,7 +538,9 @@ This proves (5.2). The full list is the file \lean{lean-free-rows/certificates/t
 
 \lead{Three rows without a certificate.} The identity (5.3) was found by a computer, and we cannot say more about its $68$ terms. The next proof shows why large $n$ is easy, and it gives the case of equality. We write $s(x)=\frac12-(\text{load of }x)$ as above.
 
-\stmt[clay]{THEOREM 5.4} \emph{Let $n\ge9$. Then $\EE\binom u3\ge\frac18\binom n3$. For $n\ge10$ equality holds exactly for the unions of rings of length at least~$4$.}\hand
+\thm{5.4}{three_eq_iff} \emph{For $n\ge7$ equality $\EE\binom u3=\frac18\binom n3$ holds exactly for the unions of rings of length at least~$4$.}\upr
+
+The proof below needs no certificate. It gives the bound again for $n\ge9$, and the case of equality for $n\ge10$. For all $n\ge7$ the theorem is proved in Lean, with a second identity like (5.3), which has $59$ terms and was also found by a computer. If equality holds, all its terms with a positive coefficient are~$0$. Two of them show that every label has conflicts of weight~$\frac12$, all in one row, and from there the rings are found as at the end of this proof.
 
 \pf As in the proof of Theorem~5.3 it is enough to bound $\EE(n-2h)_3$ from below. The goal is (5.6).
 
@@ -743,7 +745,7 @@ A good row $i$ with the big rows $j$ and $k$ pays for its edges at most
 \]
 by (6.8), seen from its own side, and at most $4\theta_i$ for big rows in heavy pairs. So no row pays more than $8\theta_i$. This proves (6.7), and with (6.2) the theorem.\pmark
 
-\stmt[clay]{COROLLARY 6.1} \emph{$\EE u=\frac n2$ holds exactly for the systems that are unions of rings and full pairs.}\hand
+\stmt{COROLLARY 6.1} \emph{$\EE u=\frac n2$ holds exactly for the systems that are unions of rings and full pairs.}\leanend{mean_eq_iff}
 
 \pf In such a union every label has load $\frac12$, with all its conflicts in one row. So $P_i=\frac12$ for every row. Conversely, let $X=0$. Then nothing is removed in Theorem~1.3, and the system, after splitting, is $R$ itself. All $P_i$ are $\frac12$. In $R$ each label has conflicts in at most one row, so $1-P_i$ is the mean load of row~$i$. Hence all loads are~$\frac12$, and the matched pairs are full. Along an edge the conflicts have total weight at most~$\frac14$. So every other row has two edges, and along each of them the two halves are completely in conflict. The graph is then a union of cycles with at least three rows, and these rows form rings. Finally undo the splitting. The parts of one label have the same conflicts, and the two halves of a row of a ring have different ones. So the parts lie in the same half, and the original system is a union of rings and full pairs.\pmark
 
@@ -803,7 +805,7 @@ while $D$ grows at rate~$1$. Integrate.\pmark
 \end{equation}
 Here $\kappa_0=1$. So $\Cm m$ holds if $\kappa_1,\dots,\kappa_m\ge0$.
 
-\stmt[clay]{PROPOSITION 7.3} \emph{Suppose that every label has conflicts in at most one other row, and that for all $i\ne j$ the labels of row $i$ with conflicts in row $j$ have total weight at most~$\frac12$. Then all $\kappa_j\ge0$. The same is true if separate pairs of rows with loads at most $\frac12$ are added, and so for the system $R$ of Theorem~1.3.}\hand
+\stmt{PROPOSITION 7.3} \emph{Suppose that every label has conflicts in at most one other row, and that for all $i\ne j$ the labels of row $i$ with conflicts in row $j$ have total weight at most~$\frac12$. Then all $\kappa_j\ge0$. The same is true if separate pairs of rows with loads at most $\frac12$ are added, and so for the system $R$ of Theorem~1.3.}\leanend{signs_nonneg}
 
 \pf Let $w_{ij}$ be the weight of the labels of row $i$ with conflicts in row~$j$. The conflicts between the two rows have weight $a_{ij}=\lambda_{ij}w_{ij}w_{ji}$ with $0\le \lambda_{ij}\le1$. Formula (3.3) holds here too, with all pairs of rows as edges. The right sides of (3.3) and (7.3) are homogeneous of degree $n$ in $a$ and~$b$. They agree for $a-b=1$, so they are equal as polynomials. We put $a=1$ and $b=y$ and get
 \[
@@ -1815,7 +1817,7 @@ Theorems 8.1 to 8.3&12.1 to 12.3&Lemmas 6.1, 6.2&9.1, 9.2\\
 \end{leantable}}
 \tabcap{4}{The theorems in \lean{lean-free-rows}. The kernel also checks the certificates for Theorems~5.2, 5.3 and~12.2.}
 
-\emph{The project \lean{lean-clear-sets}} has Theorem~1.3 (\lean{pairs_and_rings}); there $X$ is the sum over the rows of the formula for $P_i-\frac12$ from Section~2. It has Theorem~1.2 (\lean{choose_le}), with the case of equality (\lean{choose_eq_iff}). For equality the Lean proof takes $X=0$ from (10.1), as here, but then derives the rings directly from $X=0$, without Corollary~6.1. Theorem~5.5 is \lean{choose_four_le}; the kernel checks the certificates there for all $n\ge4$. Theorem~5.4, Corollary~6.1, Proposition~7.3 and Section~13 are not in Lean. Inequality (2.2) is \lean{succ_le}, the bound with $40^{-n}$ in the proof of Theorem~2.1 is \lean{choose_mul_pow_le}.
+\emph{The project \lean{lean-clear-sets}} has Theorem~1.3 (\lean{pairs_and_rings}); there $X$ is the sum over the rows of the formula for $P_i-\frac12$ from Section~2. It has Theorem~1.2 (\lean{choose_le}), with the case of equality (\lean{choose_eq_iff}). For equality the Lean proof takes $X=0$ from (10.1), as here, but then derives the rings directly from $X=0$, without Corollary~6.1. Theorem~5.5 is \lean{choose_four_le}; the kernel checks the certificates there for all $n\ge4$. The file \lean{CheckMoreClearRows.lean} states the bound with the Chebyshev polynomial in Section~4 (\lean{chebyshev_le}, \lean{chebyshev_eq}), Theorem~5.4 (\lean{three_eq_iff}), Corollary~6.1 (\lean{mean_eq_iff}) and Proposition~7.3 (\lean{signs_nonneg}), in the namespace \lean{MoreClearRowsCheck}. The proof of Theorem~5.4 by hand is not in Lean, and neither is Section~13. Inequality (2.2) is \lean{succ_le}, the bound with $40^{-n}$ in the proof of Theorem~2.1 is \lean{choose_mul_pow_le}.
 
 The other files are in the folder \lean{computations/sets-of-rows}.
 
@@ -1833,7 +1835,7 @@ The other files are in the folder \lean{computations/sets-of-rows}.
 \bibentry{GKTW}{C.~Groenland, T.~Kaiser, O.~Treffers and M.~Wales, \emph{Graphs of low average degree without independent transversals}, J.~Graph Theory \textbf{102} (2023), 374--387; numbers as in \href{https://arxiv.org/abs/2106.15175}{arXiv:2106.15175}.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
 \bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
-\bibentry{LL}{Sinity, \emph{Avoiding conflicts up to load one half}, 2026, \href{https://github.com/Sinity/local-lemma-one-half}{paper and code}.}
+\bibentry{LL}{Sinity, \emph{Avoiding conflicts up to load one half}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/local-lemma.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06371}{Hexagon 2612.06371}.}
 \bibentry{LS}{J.~Lee and J.~Seo, \emph{Lower bounds for multivariate independence polynomials and their generalisations}, \href{https://arxiv.org/abs/2602.02450}{arXiv:2602.02450}, 2026.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, 2021.}
 \bibentry{SP}{science-prince, ai-math-research-2026, pull requests \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{\#275}, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{\#288} and \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{\#296} (open, with the folder \lean{apex-forest-bound}), folder \href{https://github.com/science-prince/ai-math-research-2026/tree/main/research/independent-transversals/2026-12-21-cycle-stability}{\lean{cycle-stability}}, 2026.}

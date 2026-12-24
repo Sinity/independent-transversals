@@ -29,7 +29,7 @@ In `pairs_and_rings` and `choose_four_le` all rows take their labels from one co
 | Section 4 | `MoreClearRowsCheck.chebyshev_le` | The pairs of *n* ≥ 1 points have weights in [0, 1/2], of sum at most 1 at every point. For *x* ≥ 1 the weighted matching polynomial, with the squares of the weights, is at least *T*<sub>*n*</sub>(*x*)/2<sup>*n*−1</sup>, where *T*<sub>*n*</sub> is the Chebyshev polynomial. |
 | | `MoreClearRowsCheck.chebyshev_eq` | Equality for the cycle of *n* ≥ 3 points with weights 1/2, for all *x*. |
 | Corollary 6.1 | `MoreClearRowsCheck.mean_eq_iff` | The mean number of clear rows is *n*/2 exactly for the unions of rings and pairs of rows in which every label has conflicts of weight 1/2 in the other row of its pair. |
-| Theorem 5.4, equality | `MoreClearRowsCheck.three_eq_iff` | For *n* ≥ 7 the mean number of sets of three clear rows is C(*n*, 3)/8 exactly for the unions of rings with at least four rows each. The paper states this for *n* ≥ 10. |
+| Theorem 5.4, equality | `MoreClearRowsCheck.three_eq_iff` | For *n* ≥ 7 the mean number of sets of three clear rows is C(*n*, 3)/8 exactly for the unions of rings with at least four rows each. The proof by hand in the paper, without a certificate, gives equality for *n* ≥ 10. |
 | Proposition 7.3 | `MoreClearRowsCheck.signs_nonneg` | Every label has conflicts in at most one other row. Under a condition on each pair of rows, the mean of every elementary symmetric function of the signs of the rows (1 if clear, −1 if not) is nonnegative. |
 
 The bounds for sets of two and three clear rows are in [`lean-free-rows`](../lean-free-rows/).

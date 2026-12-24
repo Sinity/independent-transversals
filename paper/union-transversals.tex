@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Independent transversals under a union condition},pdfsubject={Lower bounds for the number of independent transversals when two conflicting labels together block at most one row's worth of labels},pdfkeywords={independent transversals, permanents, van der Waerden conjecture, triangle density, entropy, counting, Lean}}
-\field{GRAPH THEORY}\version{Version 11}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 12}\paperdate{24 December 2026}
 \shorttitle{Independent transversals under a union condition}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:9]{What is open}}
 \setlength{\bibwidth}{3.6em}
@@ -215,7 +215,7 @@ is the whole class of $x$ and $y$ whenever these are in conflict.
 \pagebreak
 \thmbox{THEOREM 1.2}{The conjecture holds for $n=3,4,5$: under the union condition there are at least $\frac29r^3$, $\frac3{32}r^4$ and $\frac{24}{625}r^5$ independent transversals. Equality holds if and only if the labels fall into $n$ classes, each with $r/n$ labels in every row, and two labels of different rows conflict exactly if they are in the same class.\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily Lean}]}}
 
-Such classes give equality for every $n$: they satisfy the union condition, and an independent transversal takes its labels from $n$ different classes, which leaves $n!\,(r/n)^n$ choices. The work is in the bound and in the other direction.
+Such classes give equality for every $n$: they satisfy the union condition, and an independent transversal takes its labels from $n$ different classes, which leaves $n!\,(r/n)^n$ choices (\lean{classes_count}). The work is in the bound and in the other direction.
 
 It is often convenient to give weights to the labels. Let every row be a finite set with positive weights of sum~$1$, and write $m(A)$ for the total weight of a set $A$ of labels, over all rows. The union condition becomes $m(N(x)\cup N(y))\le1$ for all $x,y$ in conflict. Choose one label from each row at random with these
 probabilities, independently. The conjecture then says that there is no conflict with probability at least $n!/n^n$. Equal weights $1/r$ give the first form. Conversely, the first form implies the second: for rational weights replace each label by several copies, and note that rational weights are dense among those allowed for a given graph.
@@ -271,7 +271,7 @@ at least $(c'r)^n$ with an absolute constant $c'$, no further condition & Sectio
 \[
 \sum_xm(\{x\})\bigl(f(x)-\tfrac12\bigr)^2\le\tfrac12-e .
 \]
-Hence the probability $1-e$ of no conflict is at least $\frac12$, and it is $\frac12$ exactly if every label has conflicts of weight~$\frac12$. There need not be two classes then: take a cycle of eight labels of weight $\frac14$, alternately in the two rows. The bound and the case of equality are in Lean too, for weights and for counts; the example is not.
+Hence the probability $1-e$ of no conflict is at least $\frac12$, and it is $\frac12$ exactly if every label has conflicts of weight~$\frac12$. There need not be two classes then: take a cycle of eight labels of weight $\frac14$, alternately in the two rows. The bound and the case of equality are in Lean too, for weights and for counts, and so is the example (\lean{octagon}).
 
 \thm{2.1}{factorial_div_pow_le_sum_no_conflict} Let the labels be divided into pieces of weight at most~$1$, each spread over the rows in any way, such that conflicts occur only inside pieces. Then the probability of no conflict is at least $n!/n^n$.\upr
 
@@ -320,7 +320,7 @@ where the second step says $g(a+j-g)\le a+gj-g$, that is, $g(a-g)\le a-g$.\pmark
 
 For $D=1$ this is a second proof of the capacity step in Theorem~2.1. For disjoint cliques Theorem~2.2 answers Question~9.6 in the positive. (A label without conflicts may be divided into several labels of weight at most~$D$.) If $n/D$ is not an integer, we do not know the best bound.
 
-\emph{What is missing for other conflicts.} Let $Q(x)$ be the sum of $\prod_{v\in S}m(v)x_{i(v)}$ over all sets $S$ of $n$ labels without conflicts, where $i(v)$ is the row of $v$; several labels of $S$ may lie in one row. The coefficient of $x_1\cdots x_n$ is again the probability of no conflict. Under the union condition a label together with its conflicts has weight at most~$1$, so Theorem~7.1 below gives $Q(x)\ge x_1\cdots x_n$ in every case. But $Q$ need not be stable, not even for disjoint cliques, since labels of one clique in the same row do not exclude each other here, as they do in the proof above. For example, two rows of four labels and two classes, each with two labels in every row, give $Q=\frac18(3x_1^2+4x_1x_2+3x_2^2)$. If only the weight of a label together with its conflicts is bounded by $1$, the bound is false: take a cycle of six labels of weight $\frac13$, alternately in two rows. Then $Q=\frac13(x_1^2+x_1x_2+x_2^2)$, and the probability is $\frac13<\frac12$.
+\emph{What is missing for other conflicts.} Let $Q(x)$ be the sum of $\prod_{v\in S}m(v)x_{i(v)}$ over all sets $S$ of $n$ labels without conflicts, where $i(v)$ is the row of $v$; several labels of $S$ may lie in one row. The coefficient of $x_1\cdots x_n$ is again the probability of no conflict. Under the union condition a label together with its conflicts has weight at most~$1$, so Theorem~7.1 below gives $Q(x)\ge x_1\cdots x_n$ in every case. But $Q$ need not be stable, not even for disjoint cliques, since labels of one clique in the same row do not exclude each other here, as they do in the proof above. For example, two rows of four labels and two classes, each with two labels in every row, give $Q=\frac18(3x_1^2+4x_1x_2+3x_2^2)$ (\lean{two_classes_not_stable}). If only the weight of a label together with its conflicts is bounded by $1$, the bound is false: take a cycle of six labels of weight $\frac13$, alternately in two rows. Then $Q=\frac13(x_1^2+x_1x_2+x_2^2)$, and the probability is $\frac13<\frac12$ (\lean{hexagon}, \lean{hexagon_Q}).
 
 \lead{A route that fails.} Let $G(x)$ be the sum of $\prod_{v\in S}m(v)x_{i(v)}$ over the sets $S$ without conflicts of \emph{all} sizes. If the conflicts are those of disjoint cliques, each with at most one label in every row, then $G=\prod_j(1+L_j)$ with the linear forms $L_j$ of the cliques, and Gurvits's theorem gives
 \begin{equation}\tag{2.1}
@@ -328,7 +328,7 @@ p\ \ge\ e^{-n}\inf_{x>0}\frac{G(x)}{x_1\cdots x_n}.
 \end{equation}
 Under the union condition alone (2.1) can fail. Take $n=59{,}960$ rows of $n$ labels of weight $\frac1n$. Label $j\le n-1$ of every row belongs to clique~$j$, and the last label is \emph{free}. Divide the rows into $724$ clusters of $17$ rows and $57$ clusters of $836$ rows. Two free labels are in conflict if their rows are in the same cluster or in clusters of different sizes. The union condition holds, since there are only $n$ free labels. But $p$ is less than $0.201$ times the right side of (2.1). A choice with $k$ free labels leaves $k-1$ cliques empty, and a set of free labels without conflicts uses clusters of one size only. So the typical number of empty cliques is different for the two sizes, and no single $x$ fits both. This refutes (2.1) and not the conjecture: here $p\ge n!/n^n$ holds, since the choices with exactly one free label have this probability. A short program proves the bound $0.201$ with explicit rational weights in the inequality of the means (Appendix~A).
 
-\lead{Independence is needed.} Choose four bits $X_1,\dots,X_4$ uniformly among those with odd sum, and let $X_1=X_2$ and $X_3=X_4$ be the conflicts. Any three of the bits are independent, every label has conflicts of weight $\frac12$, and the union condition holds. But exactly one of the two conflicts always occurs. So a proof for $n\ge4$ has to use more than the independence of any three rows.
+\lead{Independence is needed.} Choose four bits $X_1,\dots,X_4$ uniformly among those with odd sum, and let $X_1=X_2$ and $X_3=X_4$ be the conflicts. Any three of the bits are independent, every label has conflicts of weight $\frac12$, and the union condition holds. But exactly one of the two conflicts always occurs (\lean{four_bits}). So a proof for $n\ge4$ has to use more than the independence of any three rows.
 
 \lead{Search for counterexamples.} In $37$ runs of simulated annealing with exact counting, for $3\le n\le6$ and from starts of several kinds, no count went below the conjecture. Every run ended in a disjoint union of cliques, the case of Theorem~2.1. For three labels in each row the least counts found were $6,9,12,17$ for $n=3,4,5,6$, with the bounds $6$, $7.6$, $9.3$, $11.3$. The search was not exhaustive for any size. The table of values is in the README of the programs (Appendix~A).
 
@@ -1068,13 +1068,15 @@ For Theorem~7.3 Lean has a longer but self-contained and elementary proof. It us
 
 All these theorems use only the three standard axioms and are checked by Lean's own kernel. The README files of the two projects list which outside checkers have accepted which statements. In Lean the coefficients $c_i$ in Lemma~3.3 may have any sign.
 
+The examples in Sections~1 and~2 with a Lean name are in the file \lean{CheckExamples.lean} of \lean{lean-union}, in the namespace \lean{UnionExamples}. For the classes with equality it states the count for rows of $ns$ labels, with $s$ labels of each of the $n$ classes in every row.
+
 \lead{Not in Lean.} Theorems~2.2, 3.6 and~5.6 have written proofs. For $n=3$ Theorem~3.6 rests on a certificate with $62$ terms, \lean{hd3_certificate.json}, and the program \lean{hd3_check.py}. With exact fractions the program expands every term into the densities of patterns of five labels and compares the coefficients. It also computes the rank that is used in the case of equality, and tests every term on $22$ systems.
 
 \lead{Exact programs.} Theorem~3.2, for all conflict graphs, is also checked by exact programs outside Lean. The certificates and programs are in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/union}{\lean{computations/union}}. For each certificate one program compares all coefficients and checks all signs, in a few seconds. Another program checks the examples in Proposition~3.4 for $10\le n\le16$. The program \lean{route_example.py} proves the bound for the example after (2.1). It evaluates logarithms with $60$ digits, and the bound has a margin of more than $10^{-4}$ in the logarithm. Other programs tested the written proofs, some in floating point, or searched for counterexamples. All tests passed.
 
 \references
 \bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}, Combinatorica \textbf{27} (2007), 253--267; \href{http://math.haifa.ac.il/berger/weightedisrs.ps}{authors' preprint}, whose numbering we use.}
-\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, version~12, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
 \bibentry{Al}{D.~J.~Aldous, \href{https://doi.org/10.1002/rsa.1015}{\emph{The $\zeta(2)$ limit in the random assignment problem}}, Random Structures Algorithms \textbf{18} (2001), 381--418.}
 \bibentry{BH}{P.~Br\"and\'en and J.~Huh, \emph{Lorentzian polynomials}, \href{https://arxiv.org/abs/1902.03719}{arXiv:1902.03719}, version 8, 2024, whose numbering we use.}
 \bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}

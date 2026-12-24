@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals: maximum degree two, or at most seven rows},pdfsubject={The conjecture of Buys, Kang and Ozeki for maximum degree two, and for at most seven rows},pdfkeywords={independent transversals, counting, maximum degree two, linear programming certificate, Lean, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 4}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 5}\paperdate{24 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:2]{Maximum degree two}\slashsep\hyperref[sec:6]{At most seven rows}\slashsep\hyperref[sec:10]{What Lean checks}}
 \setlength{\bibwidth}{3.6em}
@@ -440,7 +440,7 @@ Then $G$ also has the transversals that use a label of $U$ and a label of $V$ wi
 So $G$ has no complete link. A deletion of $k=1,2,3$ rows in Section~3 adds at most $4,8,9$ edges, because the deletions of three rows that we use have at least three edges inside. A ring on the remaining $n-k\ge12,11,10$ rows would need a new edge in each of its links. So $G_M$ is never a ring, and it satisfies the bound of the theorem. Hence all arguments of Sections~3
 and~4.2 apply to $G$ with $(1+2^{-13})2^{n+1}$ in place of $2^{n+1}$. But (4.1) gives $\IT(G)\ge2^n e^{0.05334n}$, which is more than $1.0002\cdot2^{n+1}$ for $n\ge13$.\pmark
 
-The Lean proof excludes complete links in another way: it strengthens Lemma~5.1, which then holds for $\IT(G)<2^{n+1}+2^{n-5}$. For the deletions of two and three rows it checks only that at most $10$ and $9$ edges are added, which is enough. The true gap is probably larger. For every $n\ge4$ there are graphs with exactly $\frac54\cdot2^{n+1}$ transversals, by the second paragraph of the printed proof, and a local search for small $n$ found no smaller value except for rings. Is $\frac54$ the right factor for all $n\ge4$?
+The Lean proof excludes complete links in another way: it strengthens Lemma~5.1, which then holds for $\IT(G)<2^{n+1}+2^{n-5}$. For the deletions of two and three rows it checks only that at most $10$ and $9$ edges are added, which is enough. The true gap is probably larger. For every $n\ge3$ there are graphs with exactly $\frac54\cdot2^{n+1}$ transversals (\lean{exists_five_quarters}); for $n\ge4$ they come from the second paragraph of the printed proof. A local search for small $n$ found no smaller value except for rings. Is $\frac54$ the right factor for all $n\ge4$?
 
 \stitle{6}{Four and five rows by hand}
 
@@ -481,6 +481,24 @@ Take the mean of Step~1. The squares of $q_{ij}$ and of $r_{ij}$ cancel, and
 p\ \ge\ 1-\tfrac98Q+\tfrac12Q^2-\tfrac12\sum_i\mu_i^2+\tfrac14\sum_i\mathbf E\,m_i^2.
 \]
 Since $\mathbf E\,m_i^2\ge\mu_i^2$ and $\mu_i^2\le\frac12\mu_i$, the last two sums together are at least $-\frac14\sum_i\mu_i^2\ge-\frac14Q$. What remains is $1-\frac{11}8Q+\frac12Q^2$, the right side of~(6.1).\pmark
+
+\lead{A second bound for four rows.} We also have
+\begin{equation}\tag{6.1$'$}
+p\ \ge\ \tfrac18+\tfrac12(1-Q).
+\end{equation}
+For labels of equal weight and $E$ edges between different rows this says $d^2\,\IT(G)\ge(10d^2-2E)\,d^4$. It is better than (6.1) exactly for $\frac34<Q<1$, that is, for $3d^2<E<4d^2$. For $Q=\frac34$ and $Q=1$ the two bounds agree, and for $Q<\frac34$ (6.1) is better.
+
+\emph{Three rows.} Multiply all weights by~$2$. Then a full row has weight $2$, and the neighbours of a label have weight at most~$1$. Take three rows of weights $2-a_i$ with $a_i\ge0$ and $A=\sum a_i\le1$. Let $e$ be the total weight of the adjacent pairs, and $c_i\ge0$ the weight $2-a_i$ of row $i$ minus the weight of the adjacent pairs that meet it. The total weight $Z$ of the choices without adjacent labels is
+\[
+Z=(2-A)(4-A-e)+\sum_ia_ic_i-a_1a_2a_3+X,
+\]
+where $X\ge0$ is the sum over all choices of the weight times $\max(h-1,0)$, for a choice with $h$ adjacent pairs. To see this, use $\mathbf 1[h=0]=1-h+\max(h-1,0)$ and expand. For three full rows the identity is in the proof of \cite[Lemma~20]{CHKW}. If $e\le3-A$, then $\sum c_i=6-A-2e\ge A$. So $\sum a_ic_i\ge A\min a_i\ge a_1a_2a_3$, and $Z\ge(2-A)(4-A-e)$.
+
+\emph{Four full rows.} Now $e=4Q\le4$ and $Z=16p$. Let $s$ be the least of the four numbers $c_i$, and let it belong to row~$1$. Since $\sum c_i=8-2e$, we have $e\le4-2s$. Fix a label $x$ of row $1$ whose neighbours have weight~$t$, and remove these neighbours from the other rows. This leaves three rows with $A=t$, and their adjacent pairs have weight at most $e-(2-s)\le3-t$. So the choices with $x$ contribute at least $(2-t)(q-t)$ times the weight of $x$, where $q=6-e-s$. Add this over the labels of row~$1$. Their weights have sum $2$, the mean of $t$ is $1-\frac s2$, and the mean of $t^2$ is at least $(1-\frac s2)^2$. Hence
+\[
+Z\ \ge\ (2+s)\bigl(5-e-\tfrac s2\bigr)\ =\ 10-2e+s\bigl(4-e-\tfrac s2\bigr)\ \ge\ 10-2e,
+\]
+which is (6.1$'$).\leanend{four_row_bound, four_row_count, three_row_identity}
 
 \subsection*{6.2\quad Five rows}
 
@@ -607,7 +625,7 @@ Let $p=2/2^n$, with positive weights. We need three facts.
 
 \stitle{10}{What Lean checks}
 
-Theorems 1.1 and 1.2 are proved in Lean with the case of equality, and so is Theorem~1.3. There is no \lean{sorry}, no added axiom and no \lean{native_decide}. The \href{https://github.com/Sinity/independent-transversals}{repository} has a project for each. The proof for four to seven rows is the folder \lean{lean-few-rows}, described in Section~8; its certificates and programs are in \lean{computations/few-rows}. Theorem~1.2 is \lean{four_rows} to \lean{seven_rows} and \lean{four_weighted_rows} to \lean{seven_weighted_rows}, and the same names with \lean{_eq_iff} for equality; \lean{FewRowsChallenge.lean} restates them. The READMEs say which outside checkers have accepted which statements. The proofs by hand in Sections 6 and~9 and the identities of Section~7 for four to six rows are not in Lean as written; Lean proves the same theorems with the certificates of Section~8.
+Theorems 1.1 and 1.2 are proved in Lean with the case of equality, and so is Theorem~1.3. There is no \lean{sorry}, no added axiom and no \lean{native_decide}. The \href{https://github.com/Sinity/independent-transversals}{repository} has a project for each. The proof for four to seven rows is the folder \lean{lean-few-rows}, described in Section~8; its certificates and programs are in \lean{computations/few-rows}. The bound (6.1$'$) is in the folder \lean{lean-four-rows}. Theorem~1.2 is \lean{four_rows} to \lean{seven_rows} and \lean{four_weighted_rows} to \lean{seven_weighted_rows}, and the same names with \lean{_eq_iff} for equality; \lean{FewRowsChallenge.lean} restates them. The READMEs say which outside checkers have accepted which statements. The proofs by hand in Sections 6 and~9 and the identities of Section~7 for four to six rows are not in Lean as written; Lean proves the same theorems with the certificates of Section~8.
 
 \lead{Maximum degree two.} All names are in the namespace \lean{DegreeTwo} of the main project. The complete project, including the finite checks, compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the main theorems, among them Theorem~1.1 but not Theorem~1.3.
 
@@ -631,11 +649,12 @@ Not in Lean for maximum degree two: the second proof for $n\le8$ in Section~4.1.
 \lean{Entropy.Layout.Checks.log_count} & (4.1)\\
 \lean{Equality.ring_of_delete}, \lean{Equality.not_tight} & Section 5\\
 \lean{gap} & Theorem 5.2\\
+\lean{CheckFiveQuarters.exists_five_quarters} & Section 5, $\frac54\cdot2^{n+1}$\\
 \lean{catalogue} & form of \cite{LTS}\\
 \lean{listColouring_lower}, \lean{listColouring_gt} & list colouring\\
 \end{leantable}
 
-\lead{Old numbers.} This is version~4 of \emph{Counting independent transversals of up to seven rows}, \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}, under a new title. It contains the paper \emph{Independent transversals at maximum degree two}, \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326}, marked T in the table. The theorems have not changed.
+\lead{Old numbers.} Versions 1 to~3 of this paper, \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}, had the title \emph{Counting independent transversals of up to seven rows}. Since version~4 it contains the paper \emph{Independent transversals at maximum degree two}, \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326}, marked T in the table. The theorems have not changed.
 
 \begin{center}\small\renewcommand{\arraystretch}{1.1}
 \begin{tabular}{@{}ll@{\qquad\quad}ll@{}}
@@ -658,7 +677,7 @@ Tables 2, 3&T, Tables 1, 2&&\\
 Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO} conjectured that disjoint copies of $K_{d,d}$ give the least number. For general $d$, \cite{CHKW} gives a lower bound with an exponent of about $n/2$. The counting in Section~4.1 builds on an idea in
 \cite{BW}, to count subgraphs on a random choice. Tang and Zhao \cite{TZ} treat fixed $n$ and large $d$.
 
-Cameron-Lyons \cite{CL} reduced the whole conjecture to an inequality between weighted counts, called H2 in \cite{SPd}. It is false in general: the repository \href{https://github.com/Sinity/weighted-switches}{weighted-switches} has a Lean proof, with a graph for $d=16$. For $d=2$ it would imply the bound of Theorem~1.1; we do not know whether it holds there.
+Cameron-Lyons \cite{CL} reduced the whole conjecture to an inequality between weighted counts, called H2 in \cite{SPd}. It is false in general: the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-weighted-switches}{\lean{lean-weighted-switches}} of the repository has a Lean proof, with a graph for $d=16$. For $d=2$ it would imply the bound of Theorem~1.1; we do not know whether it holds there.
 
 A first version of Theorem~1.1, with the Python checks and without most of the Lean proof, appeared in version~3 of \cite{AD}. That version credited the inequality H2 to science-prince; it is due to Cameron-Lyons.
 
@@ -693,7 +712,7 @@ lake build                             # prints the axiom report
 For four to seven rows see the READMEs in \lean{lean-few-rows} and \lean{computations/few-rows}. The Lean build of the main project needs about $7.3$~GB of memory for the largest module, and about four hours of computing time in total.
 
 \references
-\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
 \bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
 \bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
 \bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}

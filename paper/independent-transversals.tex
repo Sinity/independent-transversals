@@ -163,7 +163,7 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Counting independent transversals at twice the maximum degree},pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 12}\paperdate{23 December 2026}
+\field{GRAPH THEORY}\version{Version 13}\paperdate{24 December 2026}
 \shorttitle{Counting independent transversals}
 \footlinks{\hyperref[sec:1]{Results and status}\slashsep\hyperref[sec:D]{Lean}}
 \setlength{\bibwidth}{3.3em}
@@ -317,7 +317,7 @@ That at least one such transversal exists is known. In (a), any $k\ge1$ rows hav
 \]
 For (b) replace $n$ by $n-1$ and $\varepsilon$ by $1$. For large $n$ and $d$ this is roughly $(2d)^{n/2}$, which is more than $(d/3000)^n$ as long as $d$ is below about $2\cdot3000^2=1.8\cdot10^7$ ($3.9\cdot10^8$ with the constant $14000$). What Theorem~3.3 adds is the full exponent. In the same way Theorem~3.1 improves the bound of \cite{CHKW} only for $d\ge197$.
 
-\lead{Earlier bounds.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{WW} proved at least $(2d)^n$ independent transversals. Tang and Zhao \cite[Section~6]{TZ} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~3.1 gives this with $d/10$ in place of $d$. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture. For a fixed number $n$ of rows and large $d$, Tang and Zhao proved at least $c_nd^n$, with an unspecified $c_n>0$ \cite[Corollary~6.1]{TZ}. For all $n$ and $d$, \cite{CHKW} has the bound with about half the exponent quoted in Section~1.
+\lead{Earlier bounds.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{WW} proved at least $(2d)^n$ independent transversals, and Harris and Srinivasan \cite[Proposition~7.5]{HS} at least $(8d/3)^n$. Tang and Zhao \cite[Section~6]{TZ} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~3.1 gives this with $d/10$ in place of $d$. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture. For a fixed number $n$ of rows and large $d$, Tang and Zhao proved at least $c_nd^n$, with an unspecified $c_n>0$ \cite[Corollary~6.1]{TZ}. For all $n$ and $d$, \cite{CHKW} has the bound with about half the exponent quoted in Section~1.
 
 \lead{The idea of the proof of Theorems 3.1 and 3.2.} The full proof is in Appendix~G. It constructs an independent transversal at random, inside a given component, such that every fixed one is the result only with small probability.
 
@@ -1384,7 +1384,7 @@ that within each half the neighbourhoods are nested by inclusion, then $\IT(G)\g
 \[
 \prod_j(1-a_{x_j})+\prod_j(1-b_{x_j})\ \ge\ \prod_{i<j}\bigl(1-a_{x_i}b_{x_j}-b_{x_i}a_{x_j}\bigr).
 \]
-So we may delete the row and replace $t$ by $t'$ with $1-t'_{xy}=(1-t_{xy})(1-a_xb_y-b_xa_y)$, as in Lemma~8.3: the weighted count $Z$ does not increase, and the degrees stay at most one, because $\sum_ym_yb_y$, the mean over $p\in B$ of the degrees of $p$ into one row, is at most $1$, and so is $\sum_ym_ya_y$.
+So we may delete the row and replace $t$ by $t'$ with $1-t'_{xy}=(1-t_{xy})(1-a_xb_y-b_xa_y)$, as in Lemma~8.3: the weighted count $Z$ does not increase, and the degrees stay at most one, because $\sum_ym_yb_y$, summed over the labels $y$ of all other rows, is the mean over $p\in B$ of the total degrees of $p$, so at most $1$, and so is $\sum_ym_ya_y$.
 
 \emph{The other rows stay nested.} Let $x,x'$ be labels of one half with $t_{xy}\ge t_{x'y}$ for all $y$. Then $a_x\ge a_{x'}$ and $b_x\ge b_{x'}$, and hence $t'_{xy}\ge t'_{x'y}$ for all $y$.
 
@@ -1517,7 +1517,7 @@ No bound on the degrees is assumed.
 
 \pf Different components have no conflicts, so their numbers multiply, and the rows left over have at least $\prod_C2d^{|C|}\ge2d^m$ independent transversals, where $m\ge1$ is their number. Put the other rows back in the reverse order. Each time, every independent transversal of the rows present blocks at most $d$ labels of the new row, so it extends in at least $2d-d=d$ ways. The last claim is clear.\pmark
 
-Let now all rows have $2d$ labels and all degrees be at most $d$. Then a row may be removed if it is linked to at most one remaining row. Remove such rows as long as there are any, but keep the last row of each component. By Theorems~6.2 and~9.1 the conjecture holds for $G$ if every component that is left has at most seven rows or contains a row whose removal leaves a forest of rows, as in a cycle of rows. This combination has only the written proof given here; the theorems used are in Lean. Rows with several links can be removed too, if the numbers $D_j$ are small enough.
+Let now all rows have $2d$ labels and all degrees be at most $d$. Then a row may be removed if it is linked to at most one remaining row. Remove such rows as long as there are any, but keep the last row of each component. By Theorems~6.2 and~9.1 the conjecture holds for $G$ if every component that is left has at most seven rows or contains a row whose removal leaves a forest of rows, as in a cycle of rows. This is \lean{OneLinkRowsCheck.bound_of_one_link}. Rows with several links can be removed too, if the numbers $D_j$ are small enough.
 
 \lead{Earlier work.} The step for a row with one link is due to science-prince, and so is the bound if every component of the graph of rows has at most one cycle, with the cases of equality (\cite{SPa}, \lean{PROGRESS.md}, written proof). Their theorem on cactus graphs contains this case.
 
@@ -1548,6 +1548,89 @@ If $p=2/2^n$, then all terms of (9.1) vanish. Among them are enough patterns to 
 The paper \cite{SR} has the details: the size of the identities, the two ways to check them, the Lean proof, and the case of equality (Sections~7 to~9 there).\pmark
 
 Version~3 of this paper proved the case $n=6$ with inequalities between counts of small subgraphs and a much longer computation. With semidefinite programming and other terms the method also gives bounds for four and five rows in which the hypothesis on single labels is replaced by one on the union of the neighbourhoods of two adjacent labels \cite{UC}.
+
+
+\subsection*{One label in every row}
+\providecommand{\hand}{\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}}
+
+A single label can lie in fewer than $d^{n-1}$ independent transversals (Theorem~10.1). Now take one label in \emph{every} row and add up. \emph{This part has written proofs. Only identity \textup{(9.4)} and the case $\chi\ge0$ of Lemma~\textup{9.3} are in Lean} (\cite[Section~6.1]{SR}, folder \lean{lean-four-rows}). Units are those of Section~6. Let $\ell(x)\le1$ be the mass of the neighbours of~$x$, and $\nu(x)=N_x/d^{n-1}$, where $N_x$ is the number of independent transversals through $x$ (for other masses, the sum of the products of the masses of the other labels). Let $c_i\ge0$ be the integral of $1-\ell$ over row $i$, so $\sum_ic_i=2(n-e)$, where $e$ is the mass of the conflicts.
+
+\stmt[clay]{THEOREM 9.2} \emph{Let the labels have any masses, as in Section~6, and let $x_i$ be a label of row $i$ for $i=1,\dots,n$. If $n=3$ or $n=4$, or if $n\ge3$ and $d=1$, then}
+\begin{equation}\tag{9.2}
+\sum_{i=1}^n\nu(x_i)\ \ge\ n+(n-2)(n-e).
+\end{equation}
+\hand
+
+If each $x_i$ is chosen at random in its row, the mean of $\nu(x_i)$ is $\frac12Z(G)$. So (9.2) for some $n$ and all choices of labels implies $Z(G)\ge2+\frac{2(n-2)}n(n-e)\ge2$, the conjecture for these~$n$. For four rows this is a short proof by hand of a known case (BeiningWu \cite{BW}); there \cite[(6.1$'$)]{SR} has the stronger bound $Z(G)\ge2+2(4-e)$. We do not know whether (9.2) holds for $n\ge5$ and $d\ge2$. Heuristic searches with exact counts, up to nine rows, found no exception; for $n=5$, (9.2) would follow from (9.3) for four rows.
+
+\lead{One label.} Fix $x$ in row $i$. Remove row $i$ and the neighbours of $x$, and let $\mu_x\ge0$ be the mass of the conflicts between neighbours of $x$ and rows other than~$i$. The $n-1$ other rows have lost the mass $\ell(x)$ and keep conflicts of mass $e'=e-(2-c_i)-\mu_x$. For $k$ rows of masses $2-a_i$ with $A=\sum a_i$ and conflicts of mass $e'$ put $\chi=k-A-e'$. Here $k=n-1$, $A=\ell(x)$ and $\chi=(n-e)-c_i+(1-\ell(x))+\mu_x$. Suppose that for $k=n-1$ rows
+\begin{equation}\tag{9.3}
+A\le1\quad\text{implies}\quad Z\ge1+\chi .
+\end{equation}
+Then $\nu(x)\ge1+(n-e)-c_i+(1-\ell(x))+\mu_x$. The sum over the $x_i$ gives (9.2), because $\sum_i(n-e-c_i)=(n-2)(n-e)$. For two rows (9.3) holds, as $Z=(2-a_1)(2-a_2)-e'=2-A+\chi+a_1a_2\ge1+\chi$. This proves (9.2) for $n=3$. For $n=4$ we need (9.3) for three rows. The next lemma contains it, since $2-A\ge1$, and since (9.3) is trivial for $\chi\le-1$.
+
+\stmt[clay]{LEMMA 9.3} \emph{Take three rows of masses $2-a_i$, $a_i\ge0$, with loads at most~$1$. If $A\le1$, or if $A\le2$ and $\chi\ge0$, then $Z\ge(2-A)(1+\chi)$.}\hand
+
+\pf Let $c_i$ be the integral of $1-\ell$ over row $i$ and $C=\sum c_i$. As $2e'=6-A-C$, we have $\chi=\frac12(C-A)$. Let $V$ be the sum over all labels of the mass times the product of the loads from the two other rows, and $\Delta$ the mass of the triples of labels that are pairwise in conflict. Each triple occurs three times in~$V$, so $V-\Delta\ge\frac23V$. Inclusion and exclusion, with $2e_{ij}=(2-a_i-c_i)+(2-a_j-c_j)-(2-a_k-c_k)$ for the conflicts between rows $i$ and~$j$, gives
+\begin{equation}\tag{9.4}
+Z=(2-A)(1+\chi)+\sum_ia_ic_i-a_1a_2a_3+V-\Delta .
+\end{equation}
+So we have to show $\sum a_ic_i+V-\Delta\ge a_1a_2a_3$. Let $a_1\ge a_2\ge a_3=:\alpha$. We may assume $\alpha>0$.
+
+\emph{Case $\chi\ge0$, $A\le2$.} Then $C\ge A$, and $\sum a_ic_i\ge\alpha C\ge\alpha A\ge\alpha\frac{A^2}4\ge\alpha a_1a_2$.
+
+\emph{Case $A\le1$.} We first show for a link of mass $m$ between two rows, with loads $p$ and $q$ of the labels of its two sides from the other side,
+\begin{equation}\tag{9.5}
+\int p(1-p)+\int q(1-q)\ \ge\ m(1-m).
+\end{equation}
+Since $\int p=\int q=m$, the difference of the two sides is $\int p(1-p)+\int_yq_y(m-q_y)$. Let $u_{xy}\in\{0,1\}$ say whether $x\sim y$. Then $m-q_y=\int_x(p_x-u_{xy})\ge-\int_xu_{xy}(1-p_x)$, and as $q_y\le1$ and $\int_yq_yu_{xy}\le p_x$, the second integral is at least $-\int_x(1-p_x)p_x$.
+
+Put $c=c_1+c_2$, $c_3=\varrho a_1a_2$ and $c^*=(1-\varrho)a_1\alpha$. If $\varrho\ge1$ or $c\ge c^*$, then $\sum a_ic_i\ge a_2c+\alpha c_3\ge a_1a_2\alpha$, and we are done. Otherwise the link between rows $1$ and $2$ has mass $1-\vartheta$ with $\vartheta=\frac12(a_1+a_2-\alpha+c-c_3)$, and $0\le\vartheta\le\frac12$, because $c_3\le a_1a_2\le a_1$, $c\le a_1\alpha\le\alpha$ and $a_1+a_2\le1-\alpha$. If a label of row~$1$ has load $p$ from row~$2$, its load from row $3$ is $\ell-p$, and $\int p(\ell-p)\ge\int p(1-p)-c_1$. The same holds for row~$2$. So by (9.5) $V\ge\vartheta(1-\vartheta)-c$. Let $\vartheta_0=\frac12(a_1+a_2-\alpha-c_3)$; then $0\le\vartheta_0\le\vartheta$. With $K=\vartheta_0(1-\vartheta_0)$ it is enough that
+\[
+a_2c+\tfrac23(K-c)\ \ge\ (1-\varrho)a_1a_2\alpha=a_2c^*\qquad\text{for }0\le c\le c^* .
+\]
+As $a_2\le\frac12$, the left side decreases in $c$, and at $c=c^*$ the inequality says $K\ge c^*$. In $\varrho\in[0,1]$, $K$ is concave and $c^*$ is linear. For $\varrho=1$, $c^*=0\le K$. For $\varrho=0$ we have $\vartheta_0=\frac12(a_1+a_2-\alpha)\ge\frac12a_1$ and $1-\vartheta_0\ge\frac12+\alpha$. So $K\ge\frac12a_1(\frac12+\alpha)\ge a_1\alpha$, because $\alpha\le\frac12$.\pmark
+
+Lemma~9.3 does not replace Lemma~6.3(a) for three rows: for $A=1$ and $\chi<0$ the bound $1+\chi$ is smaller than $2^{\chi}$. For four rows it gives $N_x+N_y\ge2d^3$ for labels in different rows by hand, but not the product in Theorem~6.4.
+
+\lead{The case $d=1$.} The rows with their conflicts form rings (a full pair counts as a ring of two rows) and paths. In a path of $n$ rows the transversals are $A\cdots AB\cdots B$ in a suitable notation, so a label of row $i$ lies in at least $\min(i,n+1-i)$ of them, and $\sum\nu(x_i)\ge\lfloor\frac14(n+1)^2\rfloor\ge2n-2$ for $n\ge3$. This is (9.2), as $n-e=1$. In a ring $\nu=1$ for all labels. The rest is the next statement.
+
+\stmt[clay]{PROPOSITION 9.4} \emph{If the graph is the union of two systems without conflicts between them, with $n_1,n_2\ge1$ rows, and (9.2) holds for each of them that has at least three rows, then it holds for the union, with strict inequality if $n_1+n_2\ge3$.}\hand
+
+\pf Let $S_i$ be the sums, $Z_i$ the counts and $g_i=n_i-e_i\in[0,n_i]$. The sum for the union is $S=S_1Z_2+S_2Z_1$. For $n_i\ge3$ we have $S_i\ge n_i+(n_i-2)g_i$ and, by averaging, $Z_i\ge\frac2{n_i}(n_i+(n_i-2)g_i)$. For $n_i=2$ we have $Z_i=2+g_i$ and $S_i\ge2$; for $n_i=1$ we have $Z_i=2$, $S_i=1$, $g_i=1$. Put $n=n_1+n_2$; the claim is $S\ge n+(n-2)(g_1+g_2)$.
+
+\emph{Both $n_i\ge3$.} Dropping the product of the two terms with $g_i$, $S\ge2n\bigl(1+\sum_i\frac{n_i-2}{n_i}g_i\bigr)$. So the claim follows from $n>\sum_ik_ig_i$ with $k_i=(n-2)-2n\frac{n_i-2}{n_i}=\frac{4n}{n_i}-n-2$. This is negative for $n_i\ge4$, and for $n_i=3$ it is $\frac n3-2$, so $k_ig_i\le n-6$. If $n_1=n_2=3$, both $k_i$ are~$0$.
+
+\emph{$n_1=2$, $n_2\ge3$.} $S\ge2\cdot\frac2{n_2}(n_2+(n_2-2)g_2)+(n_2+(n_2-2)g_2)(2+g_1)$, and $n=n_2+2$. The constant terms differ by $n_2+2$, the coefficients of $g_1$ are both $n_2$, and that of $g_2$ is $(n_2-2)(2+\frac4{n_2})\ge n_2$ for $n_2\ge3$. \emph{$n_1=n_2=2$.} $S\ge2(2+g_2)+2(2+g_1)=8+2(g_1+g_2)$, and $n+(n-2)(g_1+g_2)=4+2(g_1+g_2)$.
+
+\emph{$n_1=1$.} $S=Z_2+2S_2$ and $n=n_2+1$, $g_1=1$. For $n_2\ge3$, $S\ge(2+\frac2{n_2})(n_2+(n_2-2)g_2)$, while the claim needs $2n_2+(n_2-1)g_2$. The constant terms differ by $2$, and $(n_2-2)(2+\frac2{n_2})\ge n_2-1$. For $n_2=2$, $S\ge6+g_2$ and the claim needs $4+g_2$. For $n_2=1$, $S=4$ and $n=2$.\pmark
+
+\stmt[clay]{THEOREM 9.5} \emph{Let $n=3$ or $n=4$, and let $\sum_i\nu(x_i)=n$ in Theorem~\textup{9.2}.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{If $n=4$, the system is the ring.}
+\item \emph{If $n=3$, either the system is the ring, or all loads are $1$ and, after renumbering, rows $1$ and $3$ have halves $U_1,U_3$ of mass $1$ that are completely in conflict, the other halves $O_1,O_3$ have conflicts only with row~$2$, and $x_1\in U_1$, $x_3\in U_3$, and the neighbours of $x_2$ are exactly $O_1$ or exactly~$O_3$.}
+\end{itemize}
+\emph{Conversely, in these cases the sum is $n$.}\hand
+
+The second case for $n=3$ contains systems with $Z(G)>2$. For example, let $d=2$. Of the four labels of row~$2$ let one be in conflict with both labels of $O_1$, one with both of $O_3$, and each of the other two with one label of $O_1$ and one of $O_3$, not the same ones. Then $\IT(G)=4+4+5+5=18$ instead of $16$. If $e<n$, then the sum is larger than $n$ by (9.2); (9.2) itself is an equality also for some systems with $e<n$, for example for the ring without one conflict, with suitable labels.
+
+\pf By (9.2) $e=n$, so all $c_i=0$ and all loads are~$1$. Write $D_i$ for the set of the neighbours of~$x_i$; it has mass~$1$.
+
+\emph{Three rows.} If $x_i$ has loads $p_i,q_i$ from the other rows, then $\nu(x_i)=1+p_iq_i+\mu_{x_i}$ exactly, by the formula for two rows. So $p_iq_i=\mu_{x_i}=0$: the set $D_i$ lies in one row $f(i)$, and its labels have neighbours only in row~$i$. As the row sums are $2$, the three links have mass~$1$. So $D_i$ takes all conflicts between $i$ and $f(i)$, and the rest of row $f(i)$ has neighbours only in the third row. If $f$ is a cyclic permutation, every row consists of two halves, one for each other row, and the links are complete: the ring. Otherwise $f$ exchanges two rows, say $1$ and~$3$, and $f(2)$ is one of them. Then $U_3=D_1$ and $U_1=D_3$ are completely in conflict, $x_1\in U_1$, $x_3\in U_3$, and $D_2$ is $O_1$ or~$O_3$. The converse follows from the same formula, and for the ring from $\nu=1$ for all labels.
+
+\emph{Four rows.} Each $\nu(x_i)\ge1+\mu_{x_i}$, so $\nu(x_i)=1$ and $\mu_{x_i}=0$. Remove row $i$ and $D_i$. For the three other rows we have equality in Lemma~9.3 with $A=1$ and $\chi=0$. Their unused loads $c'_j$ have the sum $A+2\chi=1$, and $\sum a_jc'_j+V-\Delta=a_1a_2a_3$. With $\alpha=\min a_j$ the left side is at least $\alpha$, and the right side at most $\frac\alpha4$. So $\alpha=0$, all $a_jc'_j=0$, and $V=0$. This means:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(i)] the labels of $D_i$ have neighbours only in row $i$, and $D_i$ misses one of the other rows;
+\item[(ii)] a label outside row $i$ and $D_i$ has neighbours in at most one row besides~$i$;
+\item[(iii)] if $D_i$ meets row $j$, then the part of $D_i$ in row $j$ consists of all labels of row $j$ with neighbours in row~$i$, and its mass is~$e_{ij}$.
+\end{itemize}
+The row sums are $2$, so $e_{12}=e_{34}$, $e_{13}=e_{24}$ and $e_{14}=e_{23}$.
+
+\emph{Each $D_i$ lies in one row.} Suppose that $D_i$ meets rows $j$ and $k$ with masses $a$ and $1-a$, $0<a<1$, and let $l$ be the fourth row. Then $e_{ij}=e_{kl}=a$, $e_{ik}=e_{jl}=1-a$ and $e_{il}=e_{jk}=1$. The set $D_j$ does not meet row~$i$: by (i) and (iii) its labels there would have load $1$ from the labels of row $j$ with neighbours in row $i$, which have mass only~$a$. By (iii) its mass in row $l$ is $0$ or $1-a$, and in row $k$ it is $0$ or $1$. So $D_j$ lies in row~$k$. In the same way $D_k$ lies in row~$j$. By (iii) $D_l$ is either contained in row~$i$, or meets $j$ and~$k$.
+
+If $D_l$ is in row $i$, no label of row $l$ is in $D_i$, $D_j$ or~$D_k$. By (ii) for $i,j,k$ each label of row $l$ has neighbours in only one row. As $e_{jl}>0$, some of them have load $1$ from row~$j$. But row $j$ contains the disjoint sets $D_k$, of mass $1$ and with neighbours only in row $k$, and $D_i\cap\text{row }j$, of mass $a$ and with neighbours only in row~$i$. Only the mass $1-a<1$ is left, a contradiction. If $D_l$ meets $j$ and $k$, no label of row $i$ is in $D_j$, $D_k$ or~$D_l$. So by (ii) each label of row $i$ has neighbours in one row only, and some have load $1$ from row~$j$. By (iii) only the mass $a<1$ of row $j$ has neighbours in row~$i$, again a contradiction.
+
+\emph{The end.} So $D_i$ lies in one row $f(i)$, and $e_{i\,f(i)}=1$. The six links form three classes of two opposite links, and the masses of the classes add up to~$2$. If $f$ uses links of two classes, the third class is empty, and the graph of the rows is a $4$-cycle. Let $r$ be a row and $o$ the opposite one. Then $D_o$ does not meet~$r$, and by (ii) for $o$ each label of row $r$ has neighbours in one row only. All links have mass $1$, so they are complete between halves: the ring. If $f$ uses only one class, let $f$ exchange $1$ and $2$, and $3$ and~$4$. By (iii) $D_2$ is the set of the labels of row $1$ with neighbours in row $2$. By (ii) for row $2$ the other half of row $1$ consists of labels with neighbours in one row only, row $3$ or row~$4$; and similarly for the other rows. The labels of row $1$ with neighbours in row $3$ have mass $e_{13}$, and so have those of row $3$ with neighbours in row~$1$. As the loads are $1$, $e_{13}$ is $0$ or at least~$1$. So it is $0$ or $1$, and we have again a ring. The converse is clear.\pmark
 
 
 \stitle{10}{A prescribed label need not extend}
@@ -1674,9 +1757,9 @@ A companion paper \cite{CR} chooses the labels at random and counts the rows who
 The random marks of Appendices~F and~G are related to the selector argument
 of \cite{OAI}. Each section names further sources. Our searches were limited, and we claim no priority beyond them.
 
-\subsection*{Changes in version 12}
+\subsection*{Changes in version 13}
 
-Theorems~3.1 and~3.2 have $d/10$ in place of $d/20$, with a new proof (Appendix~G), which is in Lean. The proof for $d/20$ is in version~11. Section~11 says why lifts do not help. The other theorems have not changed.
+New is the last part of Section~9, on one label in every row (Theorems~9.2 and~9.5), with written proofs. The remark after Theorem~8.8 is now in Lean. The other theorems have not changed.
 
 \providecommand{\FR}{10}\providecommand{\FRA}{A}
 \parttitle{\FRA}{Trees and three rows after deletions}
@@ -2028,6 +2111,7 @@ the same & \lean{few-rows/check_full.py} & both sides of (9.1) on random graphs;
 Theorem 9.1, equality & \lean{few-rows/equality.py} & all signs, and the two facts used for equality\\
 Theorem 9.1, seven rows & \lean{few-rows/check_compact.py} & the calculation for seven rows, from \lean{compact_7_equality.json}; it also writes out (9.1) in full, and then the programs above apply to it\\
 the same & \lean{few-rows/second_}\newline\lean{check_compact.py} & the same; an independent program\\
+Section 9, one label & \lean{one-label/check_one_label.py} & (9.4), (9.5), 9.2, 9.3 on random systems\\
 Section 11, weighted switches & \lean{weighted-switches/check.py} & $N_0$, $N_1$ and $S$ for the graphs with $975$ and $991$ rows\\
 Section 11, deleting a row & \lean{deleting-a-row/graphb.py} & exact certificates for $392$ classes of graphs $G'$\\
 \bottomrule
@@ -2092,7 +2176,7 @@ The complete project compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build
 \lean{TwoChoices.two_choices}$^{*}$, \lean{two_solutions}$^{*}$ & Theorem E.1\\
 \end{leantable}
 
-\textbf{Added in version~9.} Theorem~8.8 is \lean{CoreRows.bound_of_core}, and its last claim is \lean{CoreRows.blocked_le}. The remark after it, which combines it with Theorems~6.2 and~9.1, is not in Lean as a statement of its own.
+\textbf{Added in version~9.} Theorem~8.8 is \lean{CoreRows.bound_of_core}, and its last claim is \lean{CoreRows.blocked_le}. The remark after it, which combines it with Theorems~6.2 and~9.1, is \lean{OneLinkRowsCheck.bound_of_one_link}, in the file \lean{CheckOneLinkRows.lean}, since version~13.
 
 The ring has exactly $2d^n$ independent transversals, every label lies in $d^{n-1}$ of them, and there are two components: \lean{RingExamples.ring_count}, \lean{ring_count_through} and \lean{ring_reachable}.
 
@@ -2411,7 +2495,7 @@ The same proof gives the constant $9.99895$ in place of $10$.
 \bibentry{CN}{P.~Csikv\'ari and Z.~L.~Nagy, \emph{The density Tur\'an problem}, \href{https://arxiv.org/abs/1407.7873}{arXiv:1407.7873}; Combin.\ Probab.\ Comput. \textbf{21} (2012), 531--553.}
 \bibentry{Cs}{P.~Csikv\'ari, \emph{Matchings in vertex-transitive bipartite graphs}, \href{https://arxiv.org/abs/1407.5409}{arXiv:1407.5409}, 2014.}
 \bibentry{CSV}{R.~Cominetti, J.~A.~Soto and J.~Vaisman, \emph{On the rate of convergence of Krasnosel'ski\u{\i}--Mann iterations and their connection with sums of Bernoullis}, \href{https://arxiv.org/abs/1206.4195}{arXiv:1206.4195}; Israel J.\ Math.\ \textbf{199} (2014), 757--772.}
-\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}.}
+\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06839}{Hexagon 2612.06839}.}
 \bibentry{CsL}{P.~Csikv\'ari, \href{https://doi.org/10.4171/jems/706}{\emph{Lower matching conjecture, and a new proof of Schrijver's and Gurvits's theorems}}, J.\ Eur.\ Math.\ Soc. \textbf{19} (2017), 1811--1844; \href{https://arxiv.org/abs/1406.0766}{arXiv:1406.0766}.}
 \bibentry{FS}{H.~Fleischner and M.~Stiebitz, \href{https://doi.org/10.1016/0012-365X(92)90588-7}{\emph{A solution to a colouring problem of P.~Erd\H{o}s}}, Discrete Math. \textbf{101} (1992), 39--48.}
 \bibentry{GH}{A.~Graf and P.~Haxell, \emph{Finding independent transversals efficiently}, \href{https://arxiv.org/abs/1811.02687}{arXiv:1811.02687}, 2020.}
@@ -2419,6 +2503,7 @@ The same proof gives the constant $9.99895$ in place of $10$.
 \bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
 \bibentry{Gu}{L.~Gurvits, \emph{Unleashing the power of Schrijver's permanental inequality with the help of the Bethe approximation}, \href{https://arxiv.org/abs/1106.2844}{arXiv:1106.2844}, 2011.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{HS}{D.~G.~Harris and A.~Srinivasan, \emph{Algorithmic and enumerative aspects of the Moser--Tardos distribution}, ACM Trans.\ Algorithms \textbf{13} (2017), no.~3, 33; numbers as in \href{https://arxiv.org/abs/1507.02674}{arXiv:1507.02674v4}.}
 \bibentry{HWc}{P.~Haxell and R.~Wdowinski, \emph{Constructing graphs with no independent transversals}, \href{https://arxiv.org/abs/2309.12150}{arXiv:2309.12150v2}, 2026.}
 \bibentry{He}{K.~He, L.~Li, X.~Liu, Y.~Wang and M.~Xia, \emph{Variable version Lov\'asz local lemma: beyond Shearer's bound}, \href{https://arxiv.org/abs/1709.05143}{arXiv:1709.05143}, 2017.}
 \bibentry{Hj}{hjamet, note 2885512 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
