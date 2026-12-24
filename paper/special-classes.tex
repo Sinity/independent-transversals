@@ -312,7 +312,7 @@ All columns were checked with exact fractions. In Lean is a slightly weaker form
 
 \lead{The limit of the method.} If all $D_{ji}$ are equal to $c/(n-1)$, all orders give the same product in (3.1), and $\frac1n\log\prod(2-S_i)$ tends to $\frac1c\int_0^c\log(2-u)\,du$, which is negative for $c\ge1.74$. So for larger $c$ no choice of the order, and no other distribution on the orders, proves $2d^n$ by (3.1) for all patterns.
 
-\lead{The theorem of Lin and Mudrock.} Let $M_{ij}=d\max(D_{ij},D_{ji})$. By K\H onig's theorem the conflicts between the rows $i$ and $j$ are a union of $M_{ij}$ matchings. So $G$ is a cover, in the sense of DP-colouring, of the multigraph that has the rows as vertices and $M_{ij}$ edges between $i$ and~$j$. Let $q$ be the number of its edges, and suppose that the rows can be ordered such that each has at most $k$ edges to the rows before it, with $1\le k<2d$. Then
+\lead{The theorem of Lin and Mudrock.} Let $M_{ij}=d\max(D_{ij},D_{ji})$. By K\H onig's theorem the conflicts between the rows $i$ and $j$ are a union of $M_{ij}$ matchings, which we may extend to perfect ones, since this only adds conflicts. So $G$ is a cover, in the sense of DP-colouring, of the multigraph that has the rows as vertices and $M_{ij}$ edges between $i$ and~$j$. Let $q$ be the number of its edges, and suppose that the rows can be ordered such that each has at most $k$ edges to the rows before it, with $1\le k<2d$. Then
 \begin{equation}
 \IT(G)\ \ge\ (2d)^{\,n-q/k}\,(2d-k)^{q/k} \tag{3.2}
 \end{equation}
@@ -320,7 +320,7 @@ by \cite[Theorem~1]{LM}. The proof there chooses greedily in this one order: if 
 \[
 \IT(G)\ \ge\ (4-2c)^{n/2}\,d^n .
 \]
-If $D_{ij}=D_{ji}$ for all pairs, this is a bound under the hypothesis of Theorem~3.1. It is larger than $2d^n$ for $c=1.47$ and $n\ge24$, since $1.06^{12}>2$, and for every $c<\frac32$ if $n$ is large. So this part of Theorem~3.1 is contained in the theorem of Lin and Mudrock, and needs no random order. Not contained are the general case, in which only the numbers $D_{ji}$ into row~$i$ are bounded, the bound $2d^n$ for smaller~$n$, and the range $\frac32\le c\le1.58$. For $1<c<2$ the number $e^{2g(c)}$ is larger than $4-2c$; for $c=1$ both are~$2$. In the other direction, (3.2) also applies if the sums are large for some rows, where Theorem~3.1 says nothing.
+If $D_{ij}=D_{ji}$ for all pairs, this is a bound under the hypothesis of Theorem~3.1. It is larger than $2d^n$ for $c=1.47$ and $n\ge24$, since $1.06^{12}>2$, and for every $c<\frac32$ if $n$ is large. For odd $n$ one $a_i$ in the worst case is $\frac12cd$, and $1.06^8\cdot1.265>2$ gives $2d^n$ also for odd $n\ge17$. So this part of Theorem~3.1 is contained in the theorem of Lin and Mudrock, and needs no random order. Not contained are the general case, in which only the numbers $D_{ji}$ into row~$i$ are bounded, the bound $2d^n$ for small~$n$, and the range $\frac32\le c\le1.58$. For $1<c<2$ the number $e^{2g(c)}$ is larger than $4-2c$; for $c=1$ both are~$2$. In the other direction, (3.2) also applies if the sums are large for some rows, where Theorem~3.1 says nothing.
 
 \subsection*{3.1\quad A core of arbitrary rows}
 
