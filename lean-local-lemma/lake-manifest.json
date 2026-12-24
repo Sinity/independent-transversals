@@ -3,15 +3,21 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "url": "https://github.com/Sinity/independent-transversals.git",
-   "type": "git",
-   "subDir": null,
+   "type": "path",
    "scope": "",
-   "rev": "2c30a603d66b839a8f24078b7e4a5068df4bd287",
    "name": "IndependentTransversals",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "2c30a603d66b839a8f24078b7e4a5068df4bd287",
    "inherited": false,
+   "dir": "..",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
+   "name": "FewRows",
+   "manifestFile": "lake-manifest.json",
+   "inherited": true,
+   "dir": "../lean-few-rows",
    "configFile": "lakefile.toml"
   },
   {

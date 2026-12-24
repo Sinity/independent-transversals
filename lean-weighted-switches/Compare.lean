@@ -1,5 +1,7 @@
+module
+
 import NotH2
-import OMAReductions.R_independent_transversals_count_at_twice_maximum_degree_R1
+import all OMAReductions.R_independent_transversals_count_at_twice_maximum_degree_R1
 import Batteries.Tactic.OpenPrivate
 
 /-! Compares the statements copied into `NotH2.lean` with the published reduction. -/

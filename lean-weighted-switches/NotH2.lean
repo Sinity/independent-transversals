@@ -1,16 +1,18 @@
-import OMAStatements.S_independent_transversals_count_at_twice_maximum_degree
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Topology.Algebra.Polynomial
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import OMAStatements.S_independent_transversals_count_at_twice_maximum_degree
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # The weighted switching inequality `H2` is false
@@ -30,6 +32,8 @@ or at both. At each free end half hang 16 hubs, which make this half unlikely: e
 factor of at least 2. With one conflict the choice can avoid both free halves. So `N₁ / N₀` is
 larger than `n * (n - 1) / 2`.
 -/
+
+@[expose] public section
 
 namespace OMA.NotH2
 

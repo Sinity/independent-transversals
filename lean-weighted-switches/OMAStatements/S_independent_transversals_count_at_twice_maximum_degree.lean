@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Counting independent transversals at twice the maximum degree
@@ -15,6 +17,8 @@ vertices within each part by `Fin (2 * d)`. The first coordinate records the
 part, so a choice of a second coordinate for each part represents a unique
 transversal, and all transversals are represented this way.
 -/
+
+@[expose] public section
 
 namespace OMA.S_independent_transversals_count_at_twice_maximum_degree
 

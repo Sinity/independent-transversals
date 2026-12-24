@@ -13,8 +13,7 @@ rev = "v4.37.1"
 
 [[require]]
 name = "IndependentTransversals"
-git = "https://github.com/Sinity/independent-transversals.git"
-rev = "2c30a603d66b839a8f24078b7e4a5068df4bd287"
+path = ".."
 
 [[lean_lib]]
 name = "LocalLemma"

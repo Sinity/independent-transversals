@@ -1,5 +1,9 @@
-import OMAStatements.S_independent_transversals_count_at_twice_maximum_degree
-import Mathlib
+module
+
+public import OMAStatements.S_independent_transversals_count_at_twice_maximum_degree
+public import Mathlib
+
+@[expose] public section
 
 namespace OMA.R_independent_transversals_count_at_twice_maximum_degree_R1
 
