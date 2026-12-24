@@ -130,6 +130,7 @@ structure Good (e : R → R → ℝ) (A : Finset R) : Prop where
   two_le : 2 ≤ μ e A
   pos : ∀ b ∈ A, 0 < μ e (A.erase b)
   sum_le : ∑ b ∈ A, 1 / μ e (A.erase b) ≤ 1
+  le_sum : 2 ≤ ∑ b ∈ A, μ e A / μ e (A.erase b)
 
 /-- A ring with at least three rows. -/
 theorem good_of_ring {n : ℕ} {r : ZMod (n + 3) → R} (h : Thin e (univ.image r)) (hr : Injective r)
@@ -173,15 +174,14 @@ theorem good_of_ring {n : ℕ} {r : ZMod (n + 3) → R} (h : Thin e (univ.image 
     rw [h2]
     field_simp
     ring
-  obtain ⟨h4, h5⟩ := sum_one_div_chain_le (n := n + 2) (a := a) (a' := fun k ↦ 2 - b k)
+  obtain ⟨h4, h5, h6⟩ := sum_one_div_chain_le (n := n + 2) (a := a) (a' := fun k ↦ 2 - b k)
     (fun k ↦ (ha k).1) (fun k ↦ (ha k).2) (fun k ↦ by linarith [hb k])
     fun k ↦ (h1 k).symm.trans (h1' k)
   have herase : ∀ v, μ e ((univ.image r).erase (r v)) = chain a (v + 1) (n + 2) := by
     intro v
     rw [← segment_self v, segment_erase_front hr (by lia),
       matchingSum_segment h.symm hr far h1 _ _ (by lia)]
-  refine ⟨?_, ?_, ?_⟩
-  · refine (two_le_prod_add_prod fun k ↦ (ha k).1).trans_eq ?_
+  have hall : μ e (univ.image r) = ∏ k, a k + ∏ k, (2 - a k) := by
     have h0 : (-1 : ZMod (n + 3)) = 0 + ((n + 1 : ℕ) : ZMod (n + 3)) + 1 := by
       have := ZMod.natCast_self (n + 3)
       push_cast at this ⊢
@@ -227,7 +227,7 @@ theorem good_of_ring {n : ℕ} {r : ZMod (n + 3) → R} (h : Thin e (univ.image 
           0 + ((n + 1 : ℕ) : ZMod (n + 3)) + 1 := by ring
       rw [e7, ← h0] at e3
       rw [← h0] at e1
-      linear_combination e1 - e2 - (2 - a 0) * e3 - e5
+      linear_combination e2 - e1 + (2 - a 0) * e3 + e5
     · intro c hc hc'
       obtain ⟨i, hi, rfl⟩ := mem_image.mp hc
       have hi := mem_range.mp hi
@@ -241,19 +241,25 @@ theorem good_of_ring {n : ℕ} {r : ZMod (n + 3) → R} (h : Thin e (univ.image 
         refine hc'.1 (congrArg r ?_)
         rw [hlast, h0] at h9
         exact (add_right_cancel h9).symm
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hall]
+    exact two_le_prod_add_prod fun k ↦ (ha k).1
   · intro b hb
     obtain ⟨v, -, rfl⟩ := mem_image.mp hb
     rw [herase]
     exact h4 v
   · rw [sum_image hr.injOn]
     simpa only [herase] using h5
+  · rw [sum_image hr.injOn, hall]
+    simpa only [herase] using h6
 
 /-! ### Unions -/
 
-theorem Good.sum_union_le (hB : Good e B) (hC : Good e C) (symm : ∀ b c, e b c = e c b)
+theorem Good.union_left (hB : Good e B) (hC : Good e C) (symm : ∀ b c, e b c = e c b)
     (hd : Disjoint B C) (h : ∀ b ∈ B, ∀ c ∈ C, e b c = 0) :
     (∀ b ∈ B, 0 < μ e ((B ∪ C).erase b)) ∧
-      ∑ b ∈ B, 1 / μ e ((B ∪ C).erase b) ≤ 1 / 2 := by
+      ∑ b ∈ B, 1 / μ e ((B ∪ C).erase b) ≤ 1 / 2 ∧
+      2 ≤ ∑ b ∈ B, μ e (B ∪ C) / μ e ((B ∪ C).erase b) := by
   have hC2 : 0 < μ e C := by linarith [hC.two_le]
   have h1 : ∀ b ∈ B, μ e ((B ∪ C).erase b) =
       μ e (B.erase b) * μ e C := by
@@ -261,23 +267,27 @@ theorem Good.sum_union_le (hB : Good e B) (hC : Good e C) (symm : ∀ b c, e b c
     rw [erase_union_distrib, erase_eq_of_notMem (disjoint_left.mp hd hb),
       matchingSum_union symm (hd.mono_left (erase_subset b B))
         fun c hc ↦ h c (mem_of_mem_erase hc)]
-  refine ⟨fun b hb ↦ by rw [h1 b hb]; exact mul_pos (hB.pos b hb) hC2, ?_⟩
-  rw [sum_congr rfl fun b hb ↦ by rw [h1 b hb, ← div_div], ← sum_div]
-  exact div_le_div₀ zero_le_one hB.sum_le two_pos hC.two_le
+  refine ⟨fun b hb ↦ by rw [h1 b hb]; exact mul_pos (hB.pos b hb) hC2, ?_, ?_⟩
+  · rw [sum_congr rfl fun b hb ↦ by rw [h1 b hb, ← div_div], ← sum_div]
+    exact div_le_div₀ zero_le_one hB.sum_le two_pos hC.two_le
+  · refine hB.le_sum.trans_eq (sum_congr rfl fun b hb ↦ ?_)
+    rw [h1 b hb, matchingSum_union symm hd h, mul_div_mul_right _ _ hC2.ne']
 
 theorem Good.union (hB : Good e B) (hC : Good e C) (symm : ∀ b c, e b c = e c b)
     (hd : Disjoint B C) (h : ∀ b ∈ B, ∀ c ∈ C, e b c = 0) : Good e (B ∪ C) := by
-  obtain ⟨h1, h2⟩ := hB.sum_union_le hC symm hd h
-  obtain ⟨h3, h4⟩ := hC.sum_union_le hB symm hd.symm fun c hc b hb ↦ (symm c b).trans (h b hb c hc)
-  rw [union_comm C B] at h3 h4
-  refine ⟨?_, fun b hb ↦ (mem_union.mp hb).elim (h1 b) (h3 b), ?_⟩
+  obtain ⟨h1, h2, h5⟩ := hB.union_left hC symm hd h
+  obtain ⟨h3, h4, h6⟩ := hC.union_left hB symm hd.symm fun c hc b hb ↦ (symm c b).trans (h b hb c hc)
+  rw [union_comm C B] at h3 h4 h6
+  refine ⟨?_, fun b hb ↦ (mem_union.mp hb).elim (h1 b) (h3 b), ?_, ?_⟩
   · rw [matchingSum_union symm hd h]
     nlinarith [hB.two_le, hC.two_le]
   · rw [sum_union hd]
     linarith
+  · rw [sum_union hd]
+    linarith
 
 theorem good_singleton (b : R) : Good e {b} := by
-  refine ⟨?_, ?_, ?_⟩ <;> simp [matchingSum_singleton, matchingSum_empty]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [matchingSum_singleton, matchingSum_empty]
 
 theorem good_pair (h : Thin e A) {b c : R} (hb : b ∈ A) (hc : c ∈ A) (hne : b ≠ c) :
     Good e {b, c} := by
@@ -287,7 +297,7 @@ theorem good_pair (h : Thin e A) {b c : R} (hb : b ∈ A) (hc : c ∈ A) (hne : 
     rw [erase_insert (by simpa using hne)]
   have h4 : ({b, c} : Finset R).erase c = {b} := by
     rw [pair_comm, erase_insert (by simpa using hne.symm)]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [matchingSum_pair h.symm hne]
     linarith
   · intro x hx
@@ -296,6 +306,9 @@ theorem good_pair (h : Thin e A) {b c : R} (hb : b ∈ A) (hc : c ∈ A) (hne : 
     · simp [mem_singleton.mp hx, h4, matchingSum_singleton]
   · rw [sum_pair hne, h3, h4, matchingSum_singleton, matchingSum_singleton]
     norm_num
+  · rw [sum_pair hne, h3, h4, matchingSum_singleton, matchingSum_singleton,
+      matchingSum_pair h.symm hne]
+    linarith
 
 /-- **Rows with links to at most two others.** -/
 theorem Thin.good (h : Thin e A) (hA : A.Nonempty) : Good e A :=

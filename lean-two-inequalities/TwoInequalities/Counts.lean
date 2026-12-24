@@ -104,7 +104,8 @@ theorem count_map_succ {L : Fin (n + 1) → Type*} [∀ r, Fintype (L r)]
       count (G.comap (succLabel L)) (m ∘ succLabel L) 0 A := by
   have h0 : (0 : Fin (n + 1)) ∉ A.map (Fin.succEmb n) := by simp [Fin.succ_ne_zero]
   simp only [count, total, mul_one]
-  rw [decidableEq_fin, decidableEq_fin, ← (Fin.consEquiv fun r ↦ Option (L r)).sum_comp, Fintype.sum_prod_type, Fintype.sum_option,
+  rw [decidableEq_fin, decidableEq_fin, ← (Fin.consEquiv fun r ↦ Option (L r)).sum_comp,
+    Fintype.sum_prod_type, Fintype.sum_option,
     sum_eq_zero (s := univ) (f := fun a : L 0 ↦ _) fun a _ ↦ sum_eq_zero fun x _ ↦ ?_, add_zero]
   · refine sum_congr rfl fun x _ ↦ ?_
     have h1 : Compatible G (Fin.cons none x : ∀ r, Option (L r)) ↔

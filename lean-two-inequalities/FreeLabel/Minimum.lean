@@ -238,25 +238,6 @@ theorem sum_le_log_count {φ φ' : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
   · obtain ⟨i, hi, h⟩ := good A hA z hz
     exact ⟨i, hi, by rwa [inv_mul_eq_div]⟩
 
-/-- If the lower bound is attained, every row is at least as good as in the bound. -/
-theorem le_of_log_count_eq {φ φ' : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
-    (hφ : ∀ t, c ≤ t → HasDerivAt φ (φ' t) t) (hm : ∀ v, 0 ≤ m v)
-    (hle : ∀ w : R → ℝ, (∀ r, c ≤ w r) → ∑ r ∈ A, φ (w r) ≤ Real.log (count G m w A))
-    (hz : ∀ r, c ≤ z r) (heq : Real.log (count G m z A) = ∑ r ∈ A, φ (z r)) {i : R} (hi : i ∈ A) :
-    φ' (z i) ≤ count G m z (A.erase i) / count G m z A := by
-  have hZ := count_pos (G := G) hm (fun r ↦ hc.trans_le (hz r)) A
-  rw [← inv_mul_eq_div]
-  refine le_of_minimum (hφ _ (hz i)) (Real.hasDerivAt_log hZ.ne') hi (lt_add_one (z i))
-    fun t h1 _ ↦ ?_
-  have h2 := hle (Function.update z i t) fun r ↦ by
-    by_cases hr : r = i
-    · subst hr
-      simpa using (hz r).trans h1.le
-    · simpa [hr] using hz r
-  rw [sum_apply_update hi] at h2
-  rw [heq, ← add_sum_erase _ _ hi]
-  linarith
-
 /-- A continuous lower bound for all positive free masses also holds for free masses `0`. -/
 theorem le_count_of_pos {f : (R → ℝ) → ℝ} (hf : Continuous f)
     (h : ∀ z : R → ℝ, (∀ r, 0 < z r) → f z ≤ count G m z univ) (hz : ∀ r, 0 ≤ z r) :

@@ -9,10 +9,12 @@ project:
     proves that two inequalities together give it, and that the second alone
     gives more than d^n. They concern the weighted count Z for all rows and
     the counts Z_r for all rows but one: the sum of Z/Z_r is at least 2, and
-    the sum of 1/Z_r is at most 1. Both are open in general. The second is
-    proved if every row has conflicts with at most two other rows, if all
-    partners of each label lie in one row, and under a condition on the masses
-    of the conflicts between any two rows. For systems with one more label
+    the sum of 1/Z_r is at most 1. Both are open in general. The first
+    is proved for at most three rows and if the rows with conflicts form a
+    forest; the second for at most four rows, if every row has conflicts with
+    at most two other rows, if all partners of each label lie in one row, for
+    forests of at most five rows, and under a condition on the masses of the
+    conflicts between any two rows. For systems with one more label
     without conflicts in every row, an inequality for all systems is proved, a
     stronger one for forests and some other systems, and lower bounds for the
     count that follow if one of three inequalities holds for a system and
@@ -23,7 +25,7 @@ project:
 related_formalizations:
   - id: "https://github.com/Sinity/independent-transversals"
     relationship: other
-    note: "The main project of the same repository, on the same conjecture. This project uses nothing from it."
+    note: "The main project of the same repository, on the same conjecture. This project imports nothing from it; a part of FreeLabel/Haxell.lean is copied from it."
 classification:
   arxiv: ["math.CO"]
   msc2020: ["05D15", "05C69", "05A20", "05C70", "68V20"]
@@ -33,7 +35,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://github.com/Sinity/independent-transversals/blob/master/paper/two-inequalities.pdf"
-    note: "The paper of this project, version 1."
+    note: "The paper of this project, version 2."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -49,10 +51,10 @@ sources:
 status:
   scope: >-
     The theorems in comparator.json, stated in TwoInequalitiesChallenge.lean:
-    Theorem 1.1, Corollary 1.2, Theorems 3.1, 4.1, 6.1 and 6.3, Proposition 6.6,
-    and the second inequality in Theorem 6.10. Not formalized: Theorems 2.1,
-    2.2, 4.4, 5.1, 5.3, 6.4 and 6.7, the part of Theorem 6.10 with free labels,
-    the remark after Proposition 6.6, and Section 7.
+    all theorems of the paper, Corollary 1.2, Proposition 6.6 with the remark
+    after it, Lemma 5.2, and Haxell's theorem with masses. Not formalized: the path identity in Lemma
+    6.5, of which only a sign is proved, two remarks (after Theorems 6.7 and
+    6.10), and Section 7.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -146,6 +148,106 @@ alignment:
       status: proved
     - source: "paper, Theorem 6.10, the condition with square roots"
       lean: "small_links_of_sqrt"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, the inequality"
+      lean: "at_most_four_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, equality for one or two rows"
+      lean: "equality_one_or_two_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, equality for three rows"
+      lean: "equality_three_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, equality for four rows"
+      lean: "equality_four_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.1, the systems with equality for four rows"
+      lean: "equality_four_rows_systems"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.2 (a)"
+      lean: "first_of_forest"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.2 (b)"
+      lean: "first_of_three_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 2.2 (c)"
+      lean: "first_of_two_labels"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 4.4"
+      lean: "first_of_one_partner_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 5.1"
+      lean: "small_parts"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Lemma 5.2"
+      lean: "count_avoiding"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 5.3"
+      lean: "forest_of_five_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.4, the inequality (6.4)"
+      lean: "blocks_sum"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.4, one good row"
+      lean: "blocks_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.4, the lower bound for Z"
+      lean: "blocks_prod"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, the remark after Theorem 6.4"
+      lean: "oneRowOrBlock_of_partners"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.7, the inequality (6.4)"
+      lean: "two_links_sum"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.7, one good row"
+      lean: "two_links_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.7, the lower bound for Z"
+      lean: "two_links_prod"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, the inequality (6.4)"
+      lean: "small_links_sum"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, one good row"
+      lean: "small_links_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, the lower bound for Z"
+      lean: "small_links_prod"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Section 1, all Z_r are positive (Haxell's theorem with masses)"
+      lean: "plainCount_pos"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, the remark after Proposition 6.6"
+      lean: "path_bound_of_critical"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, the remark after Proposition 6.6, for graphs"
+      lean: "transversals_of_critical"
       module: "TwoInequalitiesSolution"
       status: proved
 acknowledgements: "The Lean and Mathlib communities."

@@ -26,11 +26,27 @@ variable {R : Type*} {L : R → Type*} [Fintype R] [∀ r, Fintype (L r)]
 def OnePartnerRow (G : SimpleGraph (Σ r, L r)) : Prop :=
   ∀ u v w, G.Adj u v → G.Adj u w → v.1 ≠ u.1 → w.1 ≠ u.1 → v.1 = w.1
 
-/-- No choice has two labels in conflict with `v`. -/
-theorem blocked_eq_hits (one : OnePartnerRow G) (v : Σ r, L r) :
+/-- All partners of a label among the rows of `A` are in one row. -/
+def OnePartnerIn (G : SimpleGraph (Σ r, L r)) (A : Finset R) : Prop :=
+  ∀ u v w, u.1 ∈ A → v.1 ∈ A → w.1 ∈ A → G.Adj u v → G.Adj u w → v.1 ≠ u.1 → w.1 ≠ u.1 → v.1 = w.1
+
+omit [Fintype R] [∀ r, Fintype (L r)] in
+theorem OnePartnerRow.onePartnerIn (one : OnePartnerRow G) (A : Finset R) : OnePartnerIn G A :=
+  fun u v w _ _ _ ↦ one u v w
+
+omit [Fintype R] [∀ r, Fintype (L r)] in
+theorem OnePartnerIn.mono {B : Finset R} (one : OnePartnerIn G A) (h : B ⊆ A) : OnePartnerIn G B :=
+  fun u v w hu hv hw ↦ one u v w (h hu) (h hv) (h hw)
+
+/-- No choice in the rows of `A` has two labels in conflict with `v`. -/
+theorem blocked_eq_hits {v : Σ r, L r} (one : ∀ u w, u.1 ∈ A → w.1 ∈ A → G.Adj v u → G.Adj v w →
+    u.1 ≠ v.1 → w.1 ≠ v.1 → u.1 = w.1) :
     blocked G m z A v = hits G m z A v := by
   rw [eq_comm, ← sub_eq_zero, hits_sub_blocked]
-  refine (total_congr (g := fun _ ↦ 0) fun x _ ↦ ?_).trans (by simp [total])
+  refine (total_congr (g := fun _ ↦ 0) fun x hx ↦ ?_).trans (by simp [total])
+  have mem : ∀ s b, x s = some b → s ∈ A := fun s b h ↦ by
+    by_contra hs
+    simp [hx s hs] at h
   rw [sub_eq_zero]
   by_cases hf : Free G x v
   · rw [ite_eq_left hf]
@@ -54,8 +70,11 @@ theorem blocked_eq_hits (one : OnePartnerRow G) (v : Σ r, L r) :
       obtain ⟨h1, h2⟩ := mul_ne_zero_iff.mp h
       obtain ⟨h3, h4⟩ := adj_of_conflict_ne_zero h1
       obtain ⟨t, c⟩ := u
-      obtain rfl : t = s := one v ⟨t, c⟩ ⟨s, b⟩ h4 hadj h3 hs
-      refine h2 (ite_eq_right fun h5 ↦ hu ?_)
+      have h5 : x t = some c := by
+        by_contra h5
+        exact h2 (ite_eq_right h5)
+      obtain rfl : t = s := one ⟨t, c⟩ ⟨s, b⟩ (mem t c h5) (mem s b hb) h4 hadj h3 hs
+      refine hu ?_
       exact congrArg (Sigma.mk t) (Option.some_injective _ (h5.symm.trans hb))
     · exact fun h ↦ absurd (mem_univ _) h
 
@@ -68,25 +87,29 @@ theorem blocked_eq_zero {v : Σ r, L r} (h : ∀ u, u.1 ≠ v.1 → G.Adj v u �
   simp at hb
 
 /-- The expansion of the count is that of the matching sum. -/
-theorem count_eq_of_onePartnerRow (one : OnePartnerRow G) (rows : ∀ r, ∑ a, m ⟨r, a⟩ = 2) {b : R}
+theorem count_eq_of_onePartnerIn (one : OnePartnerIn G A) (rows : ∀ r, ∑ a, m ⟨r, a⟩ = 2) {b : R}
     (hb : b ∈ A) : count G m z A = (z b + 2) * count G m z (A.erase b) -
       ∑ c ∈ A.erase b, link G m b c * count G m z ((A.erase b).erase c) := by
   rw [count_eq_sub rows hb, ← sum_mul_link]
   congr 1
   refine sum_congr rfl fun a _ ↦ ?_
-  rw [blocked_eq_hits one, hits_eq]
+  rw [blocked_eq_hits fun u w hu hw ↦ one ⟨b, a⟩ u w hb (mem_of_mem_erase hu) (mem_of_mem_erase hw),
+    hits_eq]
   congr 1
   refine sum_congr rfl fun c hc ↦ sum_congr rfl fun a' _ ↦ ?_
   by_cases h : conflict G ⟨b, a⟩ ⟨c, a'⟩ = 0
   · rw [h, zero_mul, zero_mul]
   obtain ⟨h1, h2⟩ := adj_of_conflict_ne_zero h
   rw [total_chosen (u := ⟨c, a'⟩) hc, blocked_eq_zero, sub_zero]
-  intro u hu hadj
-  rw [one ⟨c, a'⟩ u ⟨b, a⟩ hadj h2.symm hu h1.symm]
-  simp
+  intro u hu hadj huA
+  have huA := mem_of_mem_erase huA
+  have h3 := one ⟨c, a'⟩ u ⟨b, a⟩ (mem_of_mem_erase hc) (mem_of_mem_erase huA) hb hadj
+    h2.symm hu h1.symm
+  rw [h3] at huA
+  exact notMem_erase b A huA
 
 /-- The count is a polynomial in the link masses. -/
-theorem count_eq_matchingSum (one : OnePartnerRow G) (rows : ∀ r, ∑ a, m ⟨r, a⟩ = 2) :
+theorem count_eq_matchingSum (one : OnePartnerIn G A) (rows : ∀ r, ∑ a, m ⟨r, a⟩ = 2) :
     count G m z A = matchingSum (fun r ↦ z r + 2) (link G m) A := by
   induction hn : #A using Nat.strong_induction_on generalizing A with
   | _ n ih =>
@@ -94,9 +117,11 @@ theorem count_eq_matchingSum (one : OnePartnerRow G) (rows : ∀ r, ∑ a, m ⟨
     obtain rfl | ⟨b, hb⟩ := A.eq_empty_or_nonempty
     · rw [matchingSum_empty, count_empty]
     have hlt := card_erase_lt_of_mem hb
-    rw [count_eq_of_onePartnerRow one rows hb, matchingSum_eq link_symm hb, expansion, ih _ hlt rfl]
+    rw [count_eq_of_onePartnerIn one rows hb, matchingSum_eq link_symm hb, expansion,
+      ih _ hlt (one.mono (erase_subset _ _)) rfl]
     congr 1
-    exact sum_congr rfl fun c hc ↦ by rw [ih _ ((card_erase_lt_of_mem hc).trans hlt) rfl]
+    exact sum_congr rfl fun c hc ↦ by rw [ih _ ((card_erase_lt_of_mem hc).trans hlt)
+      (one.mono ((erase_subset _ _).trans (erase_subset _ _))) rfl]
 
 /-- The mass of the labels of row `b` with a partner in row `c`. -/
 noncomputable def part (G : SimpleGraph (Σ r, L r)) (m : (Σ r, L r) → ℝ) (b c : R) : ℝ :=

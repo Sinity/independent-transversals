@@ -130,6 +130,19 @@ theorem prod_one_add_sub {ι : Type*} (s : Finset ι) (t : ι → ℝ) (h0 : ∀
     have h1 := sum_nonneg fun k (_ : k ∈ s) ↦ h0 k
     constructor <;> nlinarith [h0 j]
 
+theorem prod_sub_le {ι : Type*} (s : Finset ι) (t : ι → ℝ) (h0 : ∀ k, 0 ≤ t k) :
+    ∏ k ∈ s, (1 + t k) - ∏ k ∈ s, (1 - t k) ≤
+      (∑ k ∈ s, t k) * (∏ k ∈ s, (1 + t k) + ∏ k ∈ s, (1 - t k)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => norm_num
+  | insert j s hj ih =>
+    rw [prod_insert hj, prod_insert hj, sum_insert hj]
+    have h1 := sum_nonneg fun k (_ : k ∈ s) ↦ h0 k
+    have h2 : 0 ≤ ∏ k ∈ s, (1 + t k) - ∏ k ∈ s, (1 - t k) :=
+      (mul_nonneg zero_le_two h1).trans (prod_one_add_sub s t h0).1
+    linarith [mul_nonneg (mul_nonneg h1 (h0 j)) h2, mul_nonneg (mul_nonneg (h0 j) (h0 j)) h2]
+
 variable {n : ℕ} {a a' : ZMod (n + 1) → ℝ}
 
 /-- The product of the numbers `a` and the product of the numbers `2 - a`. -/
@@ -137,10 +150,11 @@ theorem two_le_prod_add_prod (h1 : ∀ k, 1 ≤ a k) : 2 ≤ ∏ k, a k + ∏ k,
   have h := (prod_one_add_sub univ (fun k ↦ a k - 1) fun k ↦ sub_nonneg.mpr (h1 k)).2
   convert h using 3 <;> ring
 
-/-- The sum over the rows `v` for the paths without `v`. -/
+/-- The two sums over the rows `v` for the paths without `v`. -/
 theorem sum_one_div_chain_le (h1 : ∀ k, 1 ≤ a k) (h2 : ∀ k, a k ≤ 2) (h1' : ∀ k, a' k ≤ 1)
     (hlink : ∀ k, a k * (2 - a (k + 1)) = a' k * (2 - a' (k + 1))) :
-    (∀ v, 0 < chain a (v + 1) n) ∧ ∑ v, 1 / chain a (v + 1) n ≤ 1 := by
+    (∀ v, 0 < chain a (v + 1) n) ∧ ∑ v, 1 / chain a (v + 1) n ≤ 1 ∧
+      2 ≤ ∑ v, (∏ k, a k + ∏ k, (2 - a k)) / chain a (v + 1) n := by
   have hx : ∀ k, (a (k + 1) - a' (k + 1)) * a' k = (a k - a' k) * (2 - a (k + 1)) :=
     fun k ↦ by linear_combination -hlink k
   by_cases h0 : ∃ k, a k - a' k = 0
@@ -170,11 +184,13 @@ theorem sum_one_div_chain_le (h1 : ∀ k, 1 ≤ a k) (h2 : ∀ k, a k ≤ 2) (h1
         rw [chain, ih]
         simp only [h4]
         norm_num
-    simp only [h5]
-    refine ⟨fun _ ↦ by positivity, le_of_eq ?_⟩
-    rw [sum_const, card_univ, ZMod.card, nsmul_eq_mul]
-    push_cast
-    exact mul_one_div_cancel (by positivity)
+    have h6 : ((n + 1 : ℕ) : ℝ) * (1 / (n + 1)) = 1 := by
+      push_cast
+      exact mul_one_div_cancel (by positivity)
+    simp only [h5, h4, sum_const, card_univ, ZMod.card, nsmul_eq_mul]
+    refine ⟨fun _ ↦ by positivity, h6.le, ?_⟩
+    norm_num [div_eq_mul_one_div (2 : ℝ), mul_left_comm _ (2 : ℝ)]
+    exact (mul_inv_cancel₀ (by positivity)).ge
   · push Not at h0
     have hpos : ∀ k, 0 < a k - a' k := fun k ↦
       lt_of_le_of_ne (by linarith [h1 k, h1' k]) (h0 k).symm
@@ -204,25 +220,33 @@ theorem sum_one_div_chain_le (h1 : ∀ k, 1 ≤ a k) (h2 : ∀ k, a k ≤ 2) (h1
           (2 - a (v + 1)) * (h3 - h4)
       have h6 : 4 - a (v + 1) - a' (v + 1) ≠ 0 := by linarith [h2 (v + 1), h1' (v + 1)]
       exact sub_eq_zero.mp ((mul_eq_zero.mp h5).resolve_left h6)
+    have hx' : ∑ k, (a k - a' k) = ∑ k, (a k - 1) + ∑ k, (1 - a' k) := by
+      rw [← sum_add_distrib]
+      exact sum_congr rfl fun k _ ↦ by ring
+    have e1 : ∀ k, 1 + (a k - 1) = a k := fun k ↦ by ring
+    have e2 : ∀ k, 1 - (a k - 1) = 2 - a k := fun k ↦ by ring
+    have e3 : ∀ k, 1 + (1 - a' k) = 2 - a' k := fun k ↦ by ring
+    have e4 : ∀ k, 1 - (1 - a' k) = a' k := fun k ↦ by ring
     have hsum : ∑ k, (a k - a' k) ≤ D := by
       have h3 := (prod_one_add_sub univ (fun k ↦ a k - 1) fun k ↦ sub_nonneg.mpr (h1 k)).1
       have h4 := (prod_one_add_sub univ (fun k ↦ 1 - a' k) fun k ↦ sub_nonneg.mpr (h1' k)).1
-      have e1 : ∀ k, 1 + (a k - 1) = a k := fun k ↦ by ring
-      have e2 : ∀ k, 1 - (a k - 1) = 2 - a k := fun k ↦ by ring
-      have e3 : ∀ k, 1 + (1 - a' k) = 2 - a' k := fun k ↦ by ring
-      have e4 : ∀ k, 1 - (1 - a' k) = a' k := fun k ↦ by ring
       simp only [e1, e2] at h3
       simp only [e3, e4, hp, ← hp'] at h4
-      have h5 : ∑ k, (a k - a' k) = ∑ k, (a k - 1) + ∑ k, (1 - a' k) := by
-        rw [← sum_add_distrib]
-        exact sum_congr rfl fun k _ ↦ by ring
       linarith
     have hDpos : 0 < D := (sum_pos (fun k _ ↦ hpos k) univ_nonempty).trans_le hsum
     have h3 : ∀ v, 0 < chain a (v + 1) n := fun v ↦
       pos_of_mul_pos_right ((hL v).symm ▸ hDpos) (hpos v).le
-    refine ⟨h3, ?_⟩
-    rw [← div_le_one hDpos, sum_div] at hsum
-    refine le_trans (le_of_eq (sum_congr rfl fun v _ ↦ ?_)) hsum
-    rw [div_eq_div_iff (h3 v).ne' hDpos.ne', one_mul, hL]
+    have h4 : ∀ v, 1 / chain a (v + 1) n = (a v - a' v) / D := fun v ↦ by
+      rw [div_eq_div_iff (h3 v).ne' hDpos.ne', one_mul, hL]
+    refine ⟨h3, ?_, ?_⟩
+    · simp only [h4]
+      rwa [← sum_div, div_le_one hDpos]
+    · have h5 := prod_sub_le univ (fun k ↦ a k - 1) fun k ↦ sub_nonneg.mpr (h1 k)
+      have h6 := prod_sub_le univ (fun k ↦ 1 - a' k) fun k ↦ sub_nonneg.mpr (h1' k)
+      simp only [e1, e2] at h5
+      simp only [e3, e4, hp, ← hp'] at h6
+      rw [sum_congr rfl fun v _ ↦ by rw [← mul_one_div, h4], ← mul_sum, ← sum_div,
+        ← mul_div_assoc, le_div_iff₀ hDpos, hx', hD]
+      linarith
 
 end TwoInequalities

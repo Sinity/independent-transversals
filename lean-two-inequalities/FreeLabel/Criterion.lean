@@ -120,6 +120,28 @@ theorem prod_root_le_count (hm : ∀ v, 0 ≤ m v)
   rwa [← Real.log_prod fun r _ ↦ (hpos r).ne', Real.log_le_log_iff
     (prod_pos fun r _ ↦ hpos r) (count_pos hm hz _)] at h
 
+/-- The same bound from an inequality for the sum over the rows. -/
+theorem prod_root_le_count_of_sum (hm : ∀ v, 0 ≤ m v)
+    (h : ∀ A : Finset R, ∀ z : R → ℝ, (∀ r, 0 < z r) →
+      0 ≤ ∑ i ∈ A, (count G m z A / count G m z (A.erase i) -
+        (z i ^ 2 + 4 * z i) * (count G m z (A.erase i) / count G m z A)))
+    (hz : ∀ r, 0 < z r) : ∏ r, root (z r) ≤ count G m z univ := by
+  refine prod_root_le_count hm (fun A hA w hw ↦ ?_) hz
+  obtain ⟨i, hi, h1⟩ := exists_le_of_sum_le (f := fun _ ↦ (0 : ℝ)) hA
+    (sum_const_zero.trans_le (h A w hw))
+  have hC := count_pos (G := G) hm hw (A.erase i)
+  have hZ := count_pos (G := G) hm hw A
+  have hwi := hw i
+  refine ⟨i, hi, ?_⟩
+  rw [← one_div_div]
+  refine one_div_le_one_div_of_le (by positivity) (Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩)
+  have h2 := div_pos hZ hC
+  rw [← inv_div (count G m w A)] at h1
+  generalize count G m w A / count G m w (A.erase i) = g at h1 h2
+  have h3 := mul_nonneg h1 h2.le
+  rw [sub_mul, mul_assoc, inv_mul_cancel₀ h2.ne', mul_one] at h3
+  linarith
+
 /-- **Comparison with the ring with `n + 1` rows**, for free masses at least `c`. -/
 theorem prod_ringValue_le_count {n : ℕ} {c : ℝ} (hc : 0 < c) (hm : ∀ v, 0 ≤ m v)
     (good : ∀ A : Finset R, A.Nonempty → ∀ z : R → ℝ, (∀ r, c ≤ z r) → ∃ i ∈ A,

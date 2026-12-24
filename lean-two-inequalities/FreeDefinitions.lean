@@ -55,3 +55,13 @@ def GoodRow (G : SimpleGraph (Σ r, L r)) (m : (Σ r, L r) → ℝ) (z : R → �
 def SharpIneq (G : SimpleGraph (Σ r, L r)) (m : (Σ r, L r) → ℝ) (z : R → ℝ) : Prop :=
   0 ≤ ∑ r, (count G m z univ ^ 2 - (z r ^ 2 + 4 * z r) * count G m z (univ.erase r) ^ 2 - 4) /
     count G m z (univ.erase r)
+
+/-- The label `v` lies in a block: any two labels of the block in different rows are in conflict,
+and no label of the block has other partners. -/
+def InBlock (G : SimpleGraph (Σ r, L r)) (v : Σ r, L r) : Prop :=
+  ∃ S : Set (Σ r, L r), v ∈ S ∧ (∀ x ∈ S, ∀ y ∈ S, x.1 ≠ y.1 → G.Adj x y) ∧
+    ∀ x ∈ S, ∀ y, y.1 ≠ x.1 → G.Adj x y → y ∈ S
+
+/-- Every label has all its partners in one row or lies in a block. -/
+def OneRowOrBlock (G : SimpleGraph (Σ r, L r)) : Prop :=
+  ∀ v, (∀ u w, G.Adj v u → G.Adj v w → u.1 ≠ v.1 → w.1 ≠ v.1 → u.1 = w.1) ∨ InBlock G v

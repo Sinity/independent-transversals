@@ -1,6 +1,6 @@
 name = "TwoInequalities"
 version = "0.1.0"
-defaultTargets = ["TwoInequalities", "Check", "CheckFree"]
+defaultTargets = ["TwoInequalities", "Check", "CheckFree", "CheckTwoLinks", "CheckBlocks", "CheckSmallLinks", "CheckCritical", "CheckEquality"]
 moreLeanArgs = ["-j2"]
 
 [[require]]
@@ -32,3 +32,21 @@ name = "TwoInequalitiesChallenge"
 
 [[lean_lib]]
 name = "TwoInequalitiesSolution"
+
+[[lean_lib]]
+name = "CheckTwoLinks"
+
+[[lean_lib]]
+name = "CheckBlocks"
+
+[[lean_lib]]
+name = "CheckSmallLinks"
+
+[[lean_lib]]
+name = "CheckCritical"
+
+[[lean_lib]]
+name = "RingDefinition"
+
+[[lean_lib]]
+name = "CheckEquality"
