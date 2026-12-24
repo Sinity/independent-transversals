@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import PerfectRows.Polytope
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import PerfectRows.Polytope
 
 /-!
 # The largest entropy with given marginals
@@ -9,7 +11,7 @@ semicontinuous for a perfect graph (`lt_entMax`). Near the marginals of a law `Î
 entropy it is bounded above by a smooth function (`ent_le`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology Real
 open scoped Classical
 namespace PerfectRows

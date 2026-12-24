@@ -1,4 +1,6 @@
-import UnusedClasses.SimpleRows
+module
+
+public import UnusedClasses.SimpleRows
 
 /-!
 # Choices through a given label
@@ -10,7 +12,7 @@ treated by a union bound, and each term is a system with fewer rows and another 
 (`union_bound`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open scoped Classical
 namespace UnusedClasses

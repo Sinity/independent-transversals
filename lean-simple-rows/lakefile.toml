@@ -2,7 +2,6 @@ name = "UnusedClasses"
 version = "0.1.0"
 defaultTargets = ["CheckUnusedClasses", "UnusedClassesChallenge"]
 moreLeanArgs = ["-j2"]
-allowNonModules = true
 
 [[require]]
 name = "IndependentTransversals"

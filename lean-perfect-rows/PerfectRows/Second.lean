@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Tactic
 
 /-!
 # Second derivatives at a maximum
@@ -9,7 +11,7 @@ import Mathlib.Tactic
 at `0`. At a local maximum `c ≤ 0` (`Tw.nonpos`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology Real
 namespace PerfectRows
 

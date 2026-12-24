@@ -2,7 +2,6 @@ name = "PerfectRows"
 version = "0.1.0"
 defaultTargets = ["CheckPerfectRows", "PerfectRowsChallenge"]
 moreLeanArgs = ["-j2"]
-allowNonModules = true
 
 [[require]]
 name = "UnusedClasses"

@@ -1,8 +1,10 @@
-import NestedHalves.FewRows
-import UnusedClasses.FreeLabels
-import UnusedClasses.Graph
-import UnusedClasses.Nested
-import UnusedClasses.Rooted
+module
+
+public import NestedHalves.FewRows
+public import UnusedClasses.FreeLabels
+public import UnusedClasses.Graph
+public import UnusedClasses.Nested
+public import UnusedClasses.Rooted
 
 /-!
 # The numbers of transversals
@@ -11,7 +13,7 @@ The results for conflict probabilities, for graphs with `2 * d` labels in every 
 with masses, of sum `2` in every row.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open scoped Classical
 namespace UnusedClasses

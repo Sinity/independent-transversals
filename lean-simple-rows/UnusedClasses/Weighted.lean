@@ -1,4 +1,6 @@
-import NestedHalves.RemoveRow
+module
+
+public import NestedHalves.RemoveRow
 
 /-!
 # Factors for the labels
@@ -7,7 +9,7 @@ import NestedHalves.RemoveRow
 `v` of the rows in `S`. The label of one row can be chosen last (`weighted_insert`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open Transversals (pairProduct pairProduct_insert)
 open scoped Classical

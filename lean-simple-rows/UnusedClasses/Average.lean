@@ -1,4 +1,6 @@
-import UnusedClasses.Weighted
+module
+
+public import UnusedClasses.Weighted
 
 /-!
 # Averaging a row
@@ -10,7 +12,7 @@ not increase (`mean_average_le`). There are three cases: two nested halves (`spl
 partner (`split_one`) and two partners with conflicts of weight at most `1 / 4` (`split_two`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open Transversals (pairProduct pairProduct_insert)
 open scoped Classical

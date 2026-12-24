@@ -1,5 +1,7 @@
-import NestedHalves.Main
-import UnusedClasses.Average
+module
+
+public import NestedHalves.Main
+public import UnusedClasses.Average
 
 /-!
 # Simple rows
@@ -9,7 +11,7 @@ weight at most `1 / 4` each. If one simple row is averaged, the others stay simp
 (`IsSimple.average`). So all simple rows can be averaged, and then removed: `bound_of_simple`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open scoped Classical
 namespace UnusedClasses

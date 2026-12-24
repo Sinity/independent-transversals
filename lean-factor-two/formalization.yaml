@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals: the geometric mean over the labels of a row"
+  description: >-
+    There are n rows of 2d labels and a graph on the labels. For a label a
+    of a row let N(a) be the number of independent transversals that
+    contain a, that is, of choices of one label from every row with no two
+    adjacent. If the geometric mean of N(a) over one row is at least
+    d^(n-1), there are at least 2 d^n independent transversals. Proved
+    here: this holds for every row if there are at most three rows and
+    every label has at most d neighbours in other rows, and for one row if
+    the other rows fall into groups of at most two rows without edges
+    between different groups. If the graph of linked rows is a forest,
+    there are at least 2 d^n independent transversals, also with weights
+    on the labels.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers
+    the papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See
+    ../NOTICE.
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C15", "05C35", "68V20"]
+sources:
+  - title: "When are there at least 2d^n independent transversals?"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06850"
+    note: >-
+      Version 2, also paper/special-classes.pdf. Section 10: (10.1) for
+      n <= 3, Theorem 10.1 for groups of at most two rows, and Theorem
+      10.4 for forests.
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: >-
+      Conjecture 4 is the bound 2 d^n for every graph with these rows
+      and degrees. It is not proved here.
+status:
+  scope: >-
+    The six statements listed in comparator.json: (10.1) for at most three
+    rows, Theorem 10.1 for groups of at most two rows and Theorem 10.4 for
+    forests, each for graphs and with masses. Theorem 10.1 for larger
+    groups and Theorem 10.4 for other graphs of rows are not formalized.
+    Whether (10.1) holds for every number of rows is open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the mathematics and wrote the
+        paper. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. The geometric mean is
+    stated as (d^(n-1))^(2d) <= the product of the N(a) for graphs, and
+    with logarithms for masses.
+review:
+  status: agent-reviewed
+  reviewers: ["AI agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "CheckFactorTwo"
+  statements:
+    - source: "paper, (10.1) for n <= 3"
+      lean: "CheckFactorTwo.geometric_mean"
+      module: "CheckFactorTwo"
+      status: proved
+    - source: "paper, Theorem 10.1, groups of at most two rows"
+      lean: "CheckFactorTwo.hub"
+      module: "CheckFactorTwo"
+      status: proved
+    - source: "paper, Theorem 10.4, forests"
+      lean: "CheckFactorTwo.forest"
+      module: "CheckFactorTwo"
+      status: proved
+    - source: "paper, (10.1) for n <= 3, with masses"
+      lean: "CheckFactorTwo.geometric_mean_masses"
+      module: "CheckFactorTwo"
+      status: proved
+    - source: "paper, Theorem 10.1, groups of at most two rows, with masses"
+      lean: "CheckFactorTwo.hub_masses"
+      module: "CheckFactorTwo"
+      status: proved
+    - source: "paper, Theorem 10.4, forests, with masses and weights"
+      lean: "CheckFactorTwo.forest_masses"
+      module: "CheckFactorTwo"
+      status: proved

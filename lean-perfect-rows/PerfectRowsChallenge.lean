@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
 /-!
 # Independent transversals of systems with a perfect conflict graph
@@ -10,6 +12,8 @@ inside a row play no role. The graph `G ⊔ SimpleGraph.fromRel fun u v => u.1 =
 row made a clique. It is perfect if in every induced subgraph the chromatic number is the size of the
 largest clique. The number of rows is `n = Fintype.card R`. The statements use Mathlib only.
 -/
+
+@[expose] public section
 
 namespace CheckPerfectRows
 

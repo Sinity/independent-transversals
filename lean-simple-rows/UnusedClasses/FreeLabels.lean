@@ -1,5 +1,7 @@
-import UnusedClasses.Weighted
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import UnusedClasses.Weighted
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Labels without conflicts
@@ -17,7 +19,7 @@ the conflicts of `u` in `S` (`exp_mul_mean_le`). Now add the rows one by one, in
 in the reverse order. Every conflict is counted in one of the two orders.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open scoped Classical
 namespace UnusedClasses

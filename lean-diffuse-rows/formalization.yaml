@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals of rows with small links"
+  description: >-
+    There are n rows of 2d labels and a graph in which every label has at
+    most d neighbours in other rows. For two rows j and i let link(j, i)
+    be the largest number of neighbours that a label of row j has in row
+    i. Proved here: if for every row i the numbers link(j, i) add up to at
+    most 1.47 d, there are at least 2 d^n independent transversals, that
+    is, choices of one label from every row with no two adjacent. The more
+    general bound is d^n exp(n g(c)) for sums of at most c d, with c < 2
+    and g(c) = (log 2 + log(2 - c))/3 + log(3 - c)/6.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers
+    the papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See
+    ../NOTICE.
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C15", "05C35", "68V20"]
+sources:
+  - title: "When are there at least 2d^n independent transversals?"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06850"
+    note: >-
+      Version 2, also paper/special-classes.pdf. Theorem 3.1.
+  - title: "Lower Bounds on the DP Color Function via Degeneracy"
+    authors: ["E. Lin", "J. A. Mudrock"]
+    type: paper
+    relationship: independently-proves
+    id: "https://arxiv.org/abs/2612.22875"
+    note: >-
+      Theorem 1 there contains a part of the theorem: the bound with
+      1.47 d for n >= 24, if link(i, j) = link(j, i) for all pairs of
+      rows. Section 3 of the paper compares the two.
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: >-
+      Conjecture 4 is the bound 2 d^n for every graph with these rows
+      and degrees. It is not proved here.
+status:
+  scope: >-
+    Theorem 3.1 of the paper, in the four forms listed in comparator.json.
+    The conjecture that 2 d^n holds without a condition on the links is
+    not proved. Theorem 3.2 of the paper is not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the mathematics and wrote the
+        paper. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. In
+    pow_mul_exp_le_of_link_le the degrees need no bound of their own.
+review:
+  status: agent-reviewed
+  reviewers: ["AI agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "DiffuseRows"
+  statements:
+    - source: "paper, Theorem 3.1, the bound 2 d^n for sums of at most 1.47 d"
+      lean: "DiffuseRows.two_mul_pow_le_of_sum_link_le"
+      module: "CheckDiffuseRows"
+      status: proved
+    - source: "paper, Theorem 3.1, the bound with g(c)"
+      lean: "DiffuseRows.pow_mul_exp_le_of_sum_link_le"
+      module: "CheckDiffuseRows"
+      status: proved
+    - source: "paper, Theorem 3.1, links of at most d/2 and sums of at most 1.5 d"
+      lean: "DiffuseRows.two_mul_pow_le_of_link_le_half"
+      module: "CheckDiffuseRows"
+      status: proved
+    - source: "paper, Theorem 3.1, the bound for links of at most delta d"
+      lean: "DiffuseRows.pow_mul_exp_le_of_link_le"
+      module: "CheckDiffuseRows"
+      status: proved

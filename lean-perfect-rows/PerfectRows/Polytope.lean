@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Tactic
 
 /-!
 # The independent sets of a perfect graph
@@ -11,7 +13,7 @@ For integer weights the proof is an induction like the one for Lovász's replica
 (`exists_cover`); the general case is a limit.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology
 open scoped Classical
 namespace PerfectRows

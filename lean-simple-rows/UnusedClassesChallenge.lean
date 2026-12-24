@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Four classes of systems with many independent transversals
@@ -10,6 +12,8 @@ chosen in every row. Two labels of different rows are in conflict if they are ad
 `G`; edges inside a row play no role. Every row has `2 * d` labels, and every label has at most `d`
 conflicts. The number of rows is `n = Fintype.card R`. The statements use Mathlib only.
 -/
+
+@[expose] public section
 
 namespace CheckUnusedClasses
 

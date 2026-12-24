@@ -25,4 +25,4 @@ Not in Lean: Lemma 9.2, which says that certain graphs are perfect, the gluing o
     lake build
     lake comparator --config comparator.json
 
-The build ends with the axiom report. All theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `native_decide`, and no `sorry` outside [`PerfectRowsChallenge.lean`](PerfectRowsChallenge.lean), which has the statements without proofs. Comparator compared the two files and accepted the proofs with Lean's own kernel and with the independent checker NanoDa, on our own machine, before the project moved here; the Lean files have not changed since. The proofs were written by AI agents, and no person has reviewed them.
+The build ends with the axiom report. All theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `native_decide`, and no `sorry` outside [`PerfectRowsChallenge.lean`](PerfectRowsChallenge.lean), which has the statements without proofs. Comparator compared the two files and accepted the proofs with Lean's own kernel and with the independent checker NanoDa, on our own machine. The proofs were written by AI agents, and no person has reviewed them.

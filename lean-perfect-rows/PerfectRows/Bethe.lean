@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Topology.Semicontinuity.Basic
-import PerfectRows.Entropy
-import PerfectRows.Second
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Topology.Semicontinuity.Basic
+public import PerfectRows.Entropy
+public import PerfectRows.Second
 
 /-!
 # The entropy of a random independent set of a perfect graph
@@ -12,7 +14,7 @@ the second derivatives in all directions, weighted by the covariances, have a su
 negative, by the description of the polytope in `Polytope`; this leaves only the vertices.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology Real
 open scoped Classical
 namespace PerfectRows

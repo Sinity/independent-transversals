@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Tuples divided into two groups
@@ -11,7 +13,7 @@ without a common row in at least two ways, and in at least six ways if there are
 pairs of labels, one from each group.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped Classical
 namespace PerfectRows

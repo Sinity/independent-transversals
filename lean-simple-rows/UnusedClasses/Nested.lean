@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import UnusedClasses.Weighted
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import UnusedClasses.Weighted
 
 /-!
 # Nested neighbourhoods in every row
@@ -11,7 +13,7 @@ of one row after another is averaged, with Chebyshev's inequality `prod_mean_le`
 `i` leaves the factor `1 - load w t v i` for each label `v` of the other rows.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open Transversals (pairProduct pairProduct_insert)
 open scoped Classical

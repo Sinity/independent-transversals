@@ -1,7 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Set.Card
-import Mathlib.Tactic.FieldSimp
-import NestedHalves.RemoveRow
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.FieldSimp
+public import NestedHalves.RemoveRow
 
 /-!
 # Graphs and masses as conflict probabilities
@@ -11,7 +13,7 @@ weight `1 / (2 * d)` for every label (`fractional_graph`). The transversals thro
 are counted by a mean (`mean_graph`).
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset NestedHalves
 open Transversals (pairProduct pairProduct_insert)
 open scoped Classical

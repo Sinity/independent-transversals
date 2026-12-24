@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals in perfect conflict graphs"
+  description: >-
+    There are n rows of 2d labels and a graph in which every label has at
+    most d neighbours in other rows. Let K be this graph with every row
+    made a clique, and suppose that K is perfect. Proved here: there are
+    at least d^n independent transversals, that is, choices of one label
+    from every row with no two adjacent. There are at least 2 d^n if there
+    are at most (n - 1) d^2 edges between different rows, or if no label
+    has more than d/2 neighbours in any one other row. The proof uses
+    Chvatal's theorem on the independent sets of a perfect graph, which is
+    proved here too, and distributions of largest entropy.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers
+    the papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See
+    ../NOTICE.
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C15", "05C35", "68V20"]
+sources:
+  - title: "When are there at least 2d^n independent transversals?"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06850"
+    note: >-
+      Version 2, also paper/special-classes.pdf. Theorem 9.1.
+  - title: "On certain polytopes associated with graphs"
+    authors: ["Vasek Chvatal"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1016/0095-8956(75)90041-6"
+    note: >-
+      The theorem on the polytope of the independent sets of a perfect
+      graph, proved again in PerfectRows/Polytope.lean.
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: >-
+      Conjecture 4 is the bound 2 d^n for every graph with these rows
+      and degrees. It is not proved here.
+status:
+  scope: >-
+    Theorem 9.1 of the paper, in the five statements listed in
+    comparator.json. Not formalized: Lemma 9.2, which says that certain
+    graphs are perfect, the gluing of perfect graphs, and the example.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the mathematics and wrote the
+        paper. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. A finite graph is
+    called perfect if in every induced subgraph the chromatic number is
+    the size of the largest clique. perfect_spread is stated for rows and
+    labels in Type; for at most seven rows it uses ../lean-simple-rows.
+review:
+  status: agent-reviewed
+  reviewers: ["AI agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "CheckPerfectRows"
+  statements:
+    - source: "paper, Theorem 9.1, the bound with the numbers of conflicts"
+      lean: "CheckPerfectRows.perfect_graph"
+      module: "CheckPerfectRows"
+      status: proved
+    - source: "paper, Theorem 9.1, the bound d^n"
+      lean: "CheckPerfectRows.perfect"
+      module: "CheckPerfectRows"
+      status: proved
+    - source: "paper, Theorem 9.1, few conflicts"
+      lean: "CheckPerfectRows.perfect_few_conflicts"
+      module: "CheckPerfectRows"
+      status: proved
+    - source: "paper, Theorem 9.1, at most d/2 neighbours in any one row"
+      lean: "CheckPerfectRows.perfect_spread"
+      module: "CheckPerfectRows"
+      status: proved
+    - source: "paper, Theorem 9.1, with masses"
+      lean: "CheckPerfectRows.perfect_masses"
+      module: "CheckPerfectRows"
+      status: proved

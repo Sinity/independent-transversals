@@ -1,5 +1,7 @@
-import PerfectRows.Series
-import UnusedClasses.Count
+module
+
+public import PerfectRows.Series
+public import UnusedClasses.Count
 
 /-!
 # Independent transversals if the conflict graph is perfect
@@ -9,7 +11,7 @@ gives a lower bound for the weight of all independent transversals (`exp_le_sum`
 bounds for masses (`perfect_masses`) and for graphs with `2 * d` labels in every row.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open UnusedClasses (transversals)
 open scoped Classical

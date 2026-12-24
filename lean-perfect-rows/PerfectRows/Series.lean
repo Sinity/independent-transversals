@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import PerfectRows.Bethe
-import PerfectRows.Tuples
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import PerfectRows.Bethe
+public import PerfectRows.Tuples
 
 /-!
 # The Bethe entropy as a series
@@ -10,7 +12,7 @@ sum of the entropies of the rows and `bethe K x` is a sum over all tuples whose 
 in at least two rows. `entropy_sub_bethe_le` bounds it by the weight of the conflicts.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology Real
 open scoped Classical
 namespace PerfectRows
