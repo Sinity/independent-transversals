@@ -1,0 +1,19 @@
+{
+  "challenge_module": "ExamplesChallenge",
+  "solution_module": "CheckExamples",
+  "theorem_names": [
+    "UnionExamples.classes_count",
+    "UnionExamples.hexagon",
+    "UnionExamples.octagon",
+    "UnionExamples.two_classes_not_stable",
+    "UnionExamples.hexagon_Q",
+    "UnionExamples.four_bits"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

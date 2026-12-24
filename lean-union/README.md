@@ -12,6 +12,11 @@ Theorems 6.2 and 6.3 are about rows of different sizes. Their condition (6.1) sa
 
 | In the paper | File | Lean name | Statement |
 |---|---|---|---|
+| Section 1, *n* classes | [`CheckExamples`](CheckExamples.lean) | `classes_count` | If the labels fall into *n* classes with *s* labels in every row, and conflicts are between equal classes, then the union condition holds for *r* = *ns*, and there are exactly *n*! *s*<sup>*n*</sup> independent transversals, for every *n*. |
+| Section 2, examples | | `hexagon`, `hexagon_Q` | A cycle of six labels in two rows of three: a label with its conflicts has only three labels, but only 3 of the 9 choices are without conflict. |
+| | | `octagon` | A cycle of eight labels in two rows of four: the union condition holds, exactly half of the choices are without conflict, and the conflicts do not come from classes. |
+| | | `two_classes_not_stable` | The polynomial *Q* = (3*x*² + 4*xy* + 3*y*²)/8 of two classes is not stable. |
+| | | `four_bits` | Four bits with odd sum: any three are independent and the union condition holds, but every choice has a conflict. |
 | Section 2, two rows | [`CheckTwoRows`](CheckTwoRows.lean) | `two_rows_count`, `two_weighted_rows` | At least *r*²/2 independent transversals; probability at least 1/2. |
 | the case of equality | | `two_rows_count_equality`, `two_weighted_rows_equality` | Equality holds if and only if every label is in conflict with exactly *r*/2 labels of the other row, or with weight 1/2 for every label of positive weight. |
 | Theorem 1.2, *n* = 4, the bound | [`CheckFourRows`](CheckFourRows.lean) | `four_rows` | At least 3*r*⁴/32 independent transversals. |
@@ -115,7 +120,7 @@ The comparison for five rows has 125,171 products in 28 parts. Every part import
 
 The build ends with the axiom reports. Every theorem uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the thirteen theorems in `CheckFreeSets`, `CheckPrivateColours`, `CheckFewHeavy` and `CheckClearRows`, which came later. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron accepted all 51 theorems whose axioms the files `Check….lean` print, as they were for version 6 of the paper, with everything they depend on, and so did Comparator with Lean's own kernel. They have not been run on the thirteen theorems in `CheckFreeSets`, `CheckPrivateColours`, `CheckFewHeavy` and `CheckClearRows`, which came later. For the six theorems in `CheckExamples` Comparator compared the statements with [`ExamplesChallenge.lean`](ExamplesChallenge.lean) (`lake comparator --config comparator-examples.json`) and checked the proofs with Lean's own kernel and with NanoDa. The proofs were written by AI agents, and no person has reviewed them.
 
 ## Licence
 
