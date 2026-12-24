@@ -1,0 +1,670 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Avoiding conflicts up to load one half},pdfsubject={A lower bound for the probability that independent random variables have no pairwise conflict},pdfkeywords={local lemma, independent transversals, list colouring, rainbow matchings, counting, Lean}}
+\field{PROBABILITY AND COMBINATORICS}\version{Version 5}\paperdate{23 December 2026}
+\shorttitle{Avoiding conflicts up to load one half}
+\footlinks{\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:8]{Earlier results}\slashsep\hyperref[sec:9]{What is open}\slashsep\hyperref[sec:10]{Lean}}
+\setlength{\bibwidth}{2.1em}
+\newcommand{\PP}{\mathbb P}\newcommand{\free}{\PP(\text{no conflict})}
+\begin{document}
+\papertitle[27]{Avoiding conflicts\\up to load one half}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
+{\small\lead{Abstract.} Independent random variables $X_1,\dots,X_n$ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for every value of each variable the probabilities of a conflict with the other variables add up to at most $\frac12$. We prove that with probability at least $20^{-n}$ there is no conflict at all, whatever the distributions are. Above $\frac12$ the probability can be zero. The usual counting argument stops at $\frac14$, because it sees only averages. We pass from $\frac14$ to $\frac12$ by filling a large table with samples, leaving a few positions empty, and applying a counting theorem for independent transversals. If only the average load of every variable is bounded, by $\frac14$, the probability is at least $(\sqrt e/2)^n>0.82^n$. For loads up to $\frac12$ and at most seven variables it is at least $2^{1-n}$, which is best possible. Consequences are exponential lower bounds for list colourings and rainbow matchings. If each value is in conflict with values of only one other variable, we prove a stronger bound for loads up to $\frac1k$, $k>2$, whose base is best possible for every integer~$k\ge3$. Section~10 says which statements are verified in Lean~4.\par}
+
+\parttitle{1}{The result}
+\noindent\begin{minipage}[c]{.68\linewidth}\setlength{\parskip}{4pt}
+At a round table each of $n\ge3$ people looks at the left or the right neighbour, by a fair coin. How likely is it that no two people look at each other? If you look to your right, your right neighbour looks back with probability $\frac12$. So everybody expects half a conflict, wherever they look. There is no conflict only if all look clockwise or all look anticlockwise. The probability is $2^{1-n}$: small, but not zero.
+
+In general, let $X_1,\dots,X_n$ be independent random variables with values in any spaces, and let some pairs of values of different variables be \emph{in conflict}. This relation is symmetric and measurable.
+\end{minipage}\hfill
+\begin{minipage}[c]{.27\linewidth}\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\fill[paper] (0,0) circle (10.5);
+\fill[jade] (0.00,15.50) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},jade,line width=.9pt] (2.30,15.50)--(5.40,15.50);
+\fill[clay] (10.96,10.96) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},clay,line width=.9pt] (12.59,9.33)--(14.78,7.14);
+\fill[clay] (15.50,0.00) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},clay,line width=.9pt] (15.50,2.30)--(15.50,5.40);
+\fill[clay] (10.96,-10.96) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},clay,line width=.9pt] (9.33,-12.59)--(7.14,-14.78);
+\fill[clay] (0.00,-15.50) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},clay,line width=.9pt] (2.30,-15.50)--(5.40,-15.50);
+\fill[jade] (-10.96,-10.96) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},jade,line width=.9pt] (-9.33,-12.59)--(-7.14,-14.78);
+\fill[jade] (-15.50,-0.00) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},jade,line width=.9pt] (-15.50,2.30)--(-15.50,5.40);
+\fill[jade] (-10.96,10.96) circle (2.1);
+\draw[-{Stealth[length=4.6pt]},jade,line width=.9pt] (-9.33,12.59)--(-7.14,14.78);
+\end{tikzpicture}\par\vspace{5pt}
+{\small\raggedright\bd{Figure 1.}\enspace Eight people. The two pairs in clay look at each other.\par}\end{minipage}\par\vspace{5pt}
+The \emph{load} of a value $x$ of $X_i$ is the expected number of conflicts it meets,
+\[
+\ell_i(x)=\sum_{j\ne i}\PP(X_j\text{ is in conflict with }x).
+\]
+At the round table every load is $\frac12$.
+
+\thmbox{THEOREM 1}{Let $n\ge1$. If for every $i$ almost every value of $X_i$ has load at most $\frac12$, then
+\[ \free\ \ge\ 20^{-n}. \]\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily from two theorems in Lean, see Section~10}]}}
+
+The bound does not depend on the distributions, on the number of values or on the way the conflicts are arranged. It was known that the probability is positive, at least for finitely many values, and exponential bounds were known for loads up to~$\frac14$, and for uniform distributions up to~$\frac12$. Section~8 gives the references. Two examples show where the limits are (Figure~2). If the loads are bounded only on average, the probability can be zero as soon as the bound exceeds~$\frac14$. If they are bounded at every value, this happens as soon as it exceeds~$\frac12$.
+
+\fig{2}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+\filldraw[draw=white,fill=jade!55,line width=.8pt] (0.00,13) rectangle (47.58,21);
+\node[text=ink] at (23.79,17) {at least $0.82^n$};
+\filldraw[draw=white,fill=warm,line width=.8pt] (47.58,13) rectangle (118.00,21);
+\node[text=clay] at (82.79,17) {can be $0$};
+\filldraw[draw=white,fill=jade!55,line width=.8pt] (0.00,0) rectangle (47.58,8);
+\node[text=ink] at (23.79,4) {at least $0.82^n$};
+\filldraw[draw=white,fill=jade,line width=.8pt] (47.58,0) rectangle (95.16,8);
+\node[text=white] at (71.37,4) {at least $20^{-n}$};
+\filldraw[draw=white,fill=warm,line width=.8pt] (95.16,0) rectangle (118.00,8);
+\node[text=clay] at (106.58,4) {can be $0$};
+\node[left,align=right,text=ink] at (-1,17) {load at most $s$\\on average};
+\node[left,align=right,text=ink] at (-1,4) {load at most $s$\\at every value};
+\draw[muted,line width=.4pt] (0.00,-1)--(0.00,-2.6) node[below,text=ink] {$0$};
+\draw[muted,line width=.4pt] (47.58,-1)--(47.58,-2.6) node[below,text=ink] {$\frac14$};
+\draw[muted,line width=.4pt] (95.16,-1)--(95.16,-2.6) node[below,text=ink] {$\frac12$};
+\node[below,text=ink] at (114.19,-2.6) {$s$};
+\end{tikzpicture}}{What a bound $s$ on the loads guarantees. Top: the \emph{average} load $\mathbb E\,\ell_i(X_i)$ of every variable is at most $s$. Bottom: \emph{every} load is at most~$s$. For arbitrary distributions the dark part is new.}
+
+\parttitle{2}{Averages stop at one quarter}
+The following argument is due to Wanless and Wood~\cite[Corollary~10]{3}, who state it for graphs and with the bound $2^{-n}$. It adds one variable at a time.
+
+\stmt[clay]{PROPOSITION 2} If $\,\mathbb E\,\ell_i(X_i)\le\frac14$ for every $i$, then $\free\ge2^{1-n}$.\upr
+\pf For a set $S$ of indices let $Q(S)$ be the probability that the variables $X_j$ with $j\in S$ have no conflict among themselves. We show $Q(S\cup\{i\})\ge\frac12Q(S)$ for $i\notin S$, by induction on~$|S|$. Let $p_{ij}$ be the probability that $X_i$ and $X_j$ are in conflict. If $S$ is free of conflicts and $S\cup\{i\}$ is not, then $X_i$ is in conflict with some $X_j$, $j\in S$, and $S\setminus\{j\}$ is free of conflicts. These two events are independent. Hence
+\[
+Q(S\cup\{i\})\ \ge\ Q(S)-\sum_{j\in S}p_{ij}\,Q(S\setminus\{j\})\ \ge\ Q(S)\Bigl(1-2\sum_{j\in S}p_{ij}\Bigr)\ \ge\ \tfrac12\,Q(S).
+\]
+The second step is the induction hypothesis $Q(S\setminus\{j\})\le2Q(S)$, and the third is $\sum_jp_{ij}=\mathbb E\,\ell_i(X_i)\le\frac14$. One variable has $Q=1$, so $n-1$ steps are enough.\pmark
+
+For more than one variable, a finer estimate gives a better base. It uses the same information.
+
+\stmt[clay]{PROPOSITION 2$^\prime$} \emph{Let $0<s\le\frac14$, and let $\mathbb E\,\ell_i(X_i)\le s$ for every~$i$. Put $b=2/(1+\sqrt{1-4s})$. Then}
+\[
+\free\ \ge\ \Bigl(\frac{e^{(b-1)/2}}b\Bigr)^n .
+\]
+\emph{For $s=\frac14$ the base is $\sqrt e/2=0.824\dots$}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+\pf For a set $S$ of indices and $0\le t\le1$ let $Z_S(t)=\mathbb E\,(1-t)^{m_S}$, where $m_S$ is the number of conflicts among the $X_j$ with $j\in S$. So $Z_S(0)=1$, and $Z_S(1)$ is the probability of no conflict in~$S$. Let $b(t)=2/(1+\sqrt{1-4ts})$. This is a solution of $b(1-tsb)=1$, and $b(0)=1$, $b(1)=b$.
+
+\emph{Step 1: $Z_{S\setminus i}(t)\le b(t)\,Z_S(t)$ for $i\in S$.} We use induction on~$|S|$; for one index the left side is $1$ and the right side is $b(t)\ge1$. Give the choices of the $X_j$, $j\in S\setminus i$, the density $(1-t)^{m_{S\setminus i}}/Z_{S\setminus i}(t)$. Under this law $X_j$ lies in a set $A$ with probability at most
+\[
+\PP(X_j\in A)\,\frac{Z_{S\setminus\{i,j\}}(t)}{Z_{S\setminus i}(t)}\ \le\ b(t)\,\PP(X_j\in A),
+\]
+because the factors for the conflicts of $X_j$ are at most~$1$. Now add $X_i$, independent and with its own distribution, and let $m$ be the number of its conflicts. As $(1-t)^m\ge1-tm$,
+\[
+\frac{Z_S(t)}{Z_{S\setminus i}(t)}\ \ge\ 1-t\sum_{j\in S\setminus i}b(t)\,p_{ij}\ \ge\ 1-ts\,b(t)=\frac1{b(t)} .
+\]
+\emph{Step 2: the derivative.} Let $Z=Z_{\{1,\dots,n\}}$. In $-Z'(t)=\mathbb E\,m(1-t)^{m-1}$ every conflict $ij$ contributes the mean of $(1-t)^{m-1}$ on the event that it occurs. Leave out all other factors that involve $i$ or~$j$. By Step~1, used twice,
+\[
+-Z'(t)\ \le\ \sum_{i<j}p_{ij}\,Z_{\{1,\dots,n\}\setminus\{i,j\}}(t)\ \le\ \frac{ns}2\,b(t)^2\,Z(t).
+\]
+\emph{Step 3: integration.} From $ts=\frac1{b(t)}-\frac1{b(t)^2}$ we get $s\,b(t)^2\,dt=\bigl(\frac2{b(t)}-1\bigr)\,db(t)$. Hence $-\log Z(1)\le\frac n2\bigl(2\log b-(b-1)\bigr)$.\pmark
+
+The method is known: this is the estimate behind the cluster expansion form of the local lemma (Bissacot, Fern\'andez, Procacci and Scoppola~\cite{25}), and the only extra step is to keep $b(t)$ under the integral. We did not find the resulting value stated. In counts: $n$ rows of $kd$ labels, $k\ge4$, in which the average number of neighbours in every row is at most $d$, have at least $(\alpha_kd)^n$ independent transversals, with $\alpha_k=k\,e^{(b-1)/2}/b$ for $s=\frac1k$. The table compares $\alpha_k$ with what earlier results give for rows of $kd$ labels and at most $d$ neighbours at every label.
+
+\begin{center}\small\begin{tabular}{@{}l@{\hspace{7mm}}ccc@{}}\toprule
+&$k=4$&$k=5$&$k=10$\\\midrule
+Wanless and Wood \cite[Corollary~10]{3}&$2$&$3.618$&$8.873$\\
+Bissacot et al.\ \cite[Theorem~5]{25}, large $d$&$2.426$&$4.131$&$9.385$\\
+Harris and Srinivasan \cite[Proposition~7.5]{26}&$2.667$&$4.198$&$9.403$\\
+$\alpha_k$, Proposition~2$^\prime$&$3.297$&$4.379$&$9.455$\\
+no larger than (Section~6)&$3.375$&$4.407$&$9.459$\\\bottomrule\end{tabular}\end{center}
+
+The third row is a bound for the min-entropy of a random transversal, which is a bound for their number. For $n=1$ and $s=\frac14$ Proposition~2 is the better one, for $n\ge2$ Proposition~2$^\prime$. The proof uses only the numbers~$p_{ij}$. Numerical values suggest that no better base follows from these numbers alone: for $k=4$ and $1000$ rows, all $p_{ij}$ equal, inclusion and exclusion over matchings gives $3.2995$ in place of~$\alpha_4$.
+
+Can we go beyond $s=\frac14$? With a factor $\beta$ and average loads at most $s$, the induction needs $1-s/\beta\ge\beta$, that is, $s\le\beta(1-\beta)$. The right side is never larger than $\frac14$. This is not a weakness of the proof. Groenland, Kaiser, Treffers and Wales~\cite{4} found examples in which the same recursion runs down to zero. The following is a discrete form of their construction.
+
+\stmt{PROPOSITION 3} For every $s>\frac14$ there are finitely many independent variables with $\mathbb E\,\ell_i(X_i)\le s$ for every $i$ that always have a conflict.\upr
+\pf Let $N=2m-1$. Every variable is uniform on $1,\dots,N$. We build systems with one variable called the \emph{root}. A system is \emph{$t$-bounded} if in every choice of values without conflict the root has a value at most~$t$. A single variable is $N$-bounded.
+
+Let $0\le t<N$. From a $(t+1)$-bounded system we get a $t$-bounded one: take a new root and one copy of the system for each $a=t+1,\dots,N$, and let the value $a$ of the new root be in conflict with the values $1,\dots,t+1$ of the root of copy~$a$. If there is no conflict and the new root has a value $a>t$, then the root of copy $a$ has a value at most $t+1$, a contradiction. After $N$ steps the system is $0$-bounded, so there is always a conflict.
+
+The new root has $(N-t)(t+1)\le m^2$ pairs of values in conflict, since the two factors have the sum~$2m$. Later its variable gets at most $N$ more, from the next root. So all average loads are at most $(m^2+N)/N^2$, which tends to $\frac14$ for $m\to\infty$.\pmark
+
+In this construction a value $a>t$ of the new root has load $(t+1)/N$, which is $1$ in the first step, while the values up to $t$ have load at most~$1/N$. The average hides this. To get beyond $\frac14$, a proof must use the loads of all values.
+
+\parttitle{3}{Every value: up to one half}
+Haxell's theorem~\cite{5} does use all of them. Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. The theorem says that one can choose a label in every row so that no two chosen labels are adjacent. Such a choice is an \emph{independent transversal}. If a random label is drawn from every row, all loads are at most $d/(2d)=\frac12$. We use the counting version.
+
+\stmt{THEOREM 4 {\normalfont\color{muted}(\cite[Theorem 3.1]{1})}} For all $n,d\ge1$, every graph of maximum degree at most $d$ on $n$ rows of $2d$ labels has at least $(d/10)^n$ independent transversals.\upr
+
+Its proof is long, and we use the theorem as it stands. It is verified in Lean. The important point for us is that $(d/10)^n$ is the share $20^{-n}$ of all $(2d)^n$ choices, for every $d$.
+
+\lead{The idea.} Fill a table of $n$ rows with many independent samples, those of $X_i$ in row $i$, and join samples in conflict. A sample with load $\frac12$ in rows of $2d$ positions meets $d$ conflicts on average, so up to about half of the samples would meet more than $d$, and Theorem~4 does not apply. We therefore leave a few positions of each row \emph{empty}. This lowers the average a little below $d$, and now almost no sample exceeds $d$. Theorem~4 finds many transversals. Some of them use an empty position, but these are few, and we subtract them at the end.
+
+\fig{3}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(0.0,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(6.6,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(26.4,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(33.0,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(46.2,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(52.8,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(59.4,-23.3);
+\draw[clay!70,line width=.5pt] (0.0,-15.7)--(72.6,-23.3);
+\node[left,text=muted] at (-4.5,0) {$X_1$};
+\draw[clay,line width=.6pt] (0.0,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,clay,line width=.9pt] (1.7,0)--(-1.6,0);
+\fill[jade] (6.6,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (4.9,0)--(8.2,0);
+\draw[clay,line width=.6pt] (13.2,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,clay,line width=.9pt] (14.9,0)--(11.6,0);
+\fill[jade] (19.8,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (18.1,0)--(21.4,0);
+\fill[jade] (26.4,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (24.7,0)--(28.0,0);
+\fill[jade] (33.0,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (31.3,0)--(34.6,0);
+\draw[clay,line width=.6pt] (39.6,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,clay,line width=.9pt] (41.3,0)--(38.0,0);
+\fill[jade] (46.2,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (44.5,0)--(47.8,0);
+\fill[jade] (52.8,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (51.1,0)--(54.4,0);
+\fill[jade] (59.4,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (57.7,0)--(61.0,0);
+\fill[jade] (66.0,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (64.3,0)--(67.6,0);
+\draw[clay,line width=.6pt] (72.6,0) circle (2.6);
+\draw[{Stealth[length=4pt]}-,clay,line width=.9pt] (74.3,0)--(71.0,0);
+\draw[thinrule,line width=.6pt,dashed] (79.2,0) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (85.8,0) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (92.4,0) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (99.0,0) circle (2.6);
+\node[left,text=muted] at (-4.5,-13) {$X_2$};
+\fill[jade] (0.0,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (1.7,-13)--(-1.6,-13);
+\fill[jade] (6.6,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (4.9,-13)--(8.2,-13);
+\fill[jade] (13.2,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (11.5,-13)--(14.8,-13);
+\fill[jade] (19.8,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (18.1,-13)--(21.4,-13);
+\fill[jade] (26.4,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (28.1,-13)--(24.8,-13);
+\fill[jade] (33.0,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (31.3,-13)--(34.6,-13);
+\fill[jade] (39.6,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (37.9,-13)--(41.2,-13);
+\fill[jade] (46.2,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (44.5,-13)--(47.8,-13);
+\fill[jade] (52.8,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (51.1,-13)--(54.4,-13);
+\fill[jade] (59.4,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (61.1,-13)--(57.8,-13);
+\fill[jade] (66.0,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (64.3,-13)--(67.6,-13);
+\fill[jade] (72.6,-13) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (70.9,-13)--(74.2,-13);
+\draw[thinrule,line width=.6pt,dashed] (79.2,-13) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (85.8,-13) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (92.4,-13) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (99.0,-13) circle (2.6);
+\node[left,text=muted] at (-4.5,-26) {$X_3$};
+\fill[jade] (0.0,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (-1.7,-26)--(1.6,-26);
+\fill[jade] (6.6,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (4.9,-26)--(8.2,-26);
+\fill[jade] (13.2,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (14.9,-26)--(11.6,-26);
+\fill[jade] (19.8,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (21.5,-26)--(18.2,-26);
+\fill[jade] (26.4,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (24.7,-26)--(28.0,-26);
+\fill[jade] (33.0,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (31.3,-26)--(34.6,-26);
+\fill[jade] (39.6,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (41.3,-26)--(38.0,-26);
+\fill[jade] (46.2,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (44.5,-26)--(47.8,-26);
+\fill[jade] (52.8,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (51.1,-26)--(54.4,-26);
+\fill[jade] (59.4,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (57.7,-26)--(61.0,-26);
+\fill[jade] (66.0,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (67.7,-26)--(64.4,-26);
+\fill[jade] (72.6,-26) circle (2.6);
+\draw[{Stealth[length=4pt]}-,white,line width=.9pt] (70.9,-26)--(74.2,-26);
+\draw[thinrule,line width=.6pt,dashed] (79.2,-26) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (85.8,-26) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (92.4,-26) circle (2.6);
+\draw[thinrule,line width=.6pt,dashed] (99.0,-26) circle (2.6);
+\end{tikzpicture}}{The round table with $n=3$ and $d=8$: rows of $16$ positions, $12$ filled with samples and $4$ empty (dashed). Arrows show where people look. The lines are the conflicts of one sample of $X_2$. It has $8$, which is allowed. The clay samples of $X_1$ have $9$ and are crowded. The number $4$ is chosen for the picture; the proof takes a large $d$ and $2d^{2/3}$ empty positions, and then crowded samples are rare.}
+
+\textit{Proof of Theorem 1.}\ Let $N\ge2$ and $d=N^3$. In each of the $n$ rows leave $2N^2$ of the $2d$ positions empty and fill the other $M=2N^3-2N^2$ with samples of $X_i$ in row~$i$, all independent.
+
+\emph{Crowded samples are rare.} Fix a filled position in row $i$ and suppose that its sample is $x$. The number of samples in other rows that are in conflict with $x$ is a sum of independent indicators. Its mean is $M\,\ell_i(x)\le M/2=N^3-N^2=d-N^2$, and its variance is at most its mean, hence at most $N^3$. We call the sample \emph{crowded} if the number exceeds $d$. By Chebyshev's inequality this has probability at most $N^3/N^4=1/N$.
+
+\emph{The graph.} Join two samples in different rows if they are in conflict and neither is crowded. Empty positions and crowded samples have no neighbours. So the maximum degree is at most $d$, and by Theorem~4 at least the share $20^{-n}$ of the $(2d)^n$ transversals of the table is independent, for every outcome of the samples.
+
+\emph{Counting at the end.} An independent transversal uses an empty position, or it uses a crowded sample, or its $n$ samples have no conflict. Choose a transversal at random, independently of the samples. It uses an empty position with probability at most $n\cdot 2N^2/(2N^3)=n/N$, and a crowded sample with probability at most $n/N$. If it uses filled positions only, its samples are independent and distributed as $X_1,\dots,X_n$, so they have no conflict with probability exactly $\free$. Altogether
+\[
+20^{-n}\ \le\ \free+\frac{2n}N .
+\]
+The left side does not depend on $N$. Let $N\to\infty$.\pmark
+
+Only the share in Theorem~4 matters in this proof, so any better share can be used in the same way. Nothing is lost in the other direction either, because uniform labels are a special case.
+
+\thm{5}{share_iff_prob} For every $n\ge1$ and every real $c$ the following two statements are equivalent.
+\entry{(a)}{For every $d\ge1$, every graph of maximum degree at most $d$ on $n$ rows of $2d$ labels has at least $c\,(2d)^n$ independent transversals.}
+\entry{(b)}{For all independent variables $X_1,\dots,X_n$ with conflicts as in Section~1, if almost all values have load at most $\frac12$, then $\free\ge c$.}\upr
+
+Buys, Kang and Ozeki conjectured that there are always at least $2d^n$ independent transversals \cite[Conjecture~4]{9}. By Theorem~5 this says exactly that $\free\ge2^{1-n}$ in Theorem~1, the value at the round table. So the best base lies between $2$ and $20$.
+
+For few variables the conjecture is known, for every $d$: for $n\le3$ in \cite{9}, for $n=4,5$ by BeiningWu~\cite{17}, and for $4\le n\le7$ in \cite[Theorem~1.2]{2}, verified in Lean. With Theorem~5 this gives:
+
+\stmt{COROLLARY 5$^\prime$} \emph{Let $n\le7$. If for every $i$ almost every value of $X_i$ has load at most $\frac12$, then $\free\ge2^{1-n}$. This is best possible for each of these $n$.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily from theorems in Lean for $n\ge4$, see Section~10}]}
+
+\parttitle{4}{One half is the end}
+\stmt{PROPOSITION 6} For every $m\ge1$ there are $2m$ independent variables, each uniform on $2m-1$ values, such that every value has load $\frac m{2m-1}$ and there is always a conflict.\upr
+These examples are due to Szab\'o and Tardos~\cite{10}; we follow the description in~\cite[Construction~2.1]{8}. As $m$ grows, the loads tend to $\frac12$.
+
+\fig{4}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\bfseries\small]
+\node[left,text=muted,font=\sffamily\footnotesize] at (-4,-0.0) {$X_1$};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (0.0,-0.0) {1};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (7.6,-0.0) {1};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (15.2,-0.0) {1};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (22.8,-0.0) {2};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (30.4,-0.0) {2};
+\node[left,text=muted,font=\sffamily\footnotesize] at (-4,-8.2) {$X_2$};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (0.0,-8.2) {2};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (7.6,-8.2) {2};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (15.2,-8.2) {2};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (22.8,-8.2) {3};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (30.4,-8.2) {3};
+\node[left,text=muted,font=\sffamily\footnotesize] at (-4,-16.4) {$X_3$};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (0.0,-16.4) {1};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (7.6,-16.4) {1};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (15.2,-16.4) {1};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (22.8,-16.4) {2};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (30.4,-16.4) {3};
+\node[left,text=muted,font=\sffamily\footnotesize] at (58,-0.0) {$X_4$};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (62.0,-0.0) {5};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (69.6,-0.0) {5};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (77.2,-0.0) {5};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (84.8,-0.0) {4};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (92.4,-0.0) {4};
+\node[left,text=muted,font=\sffamily\footnotesize] at (58,-8.2) {$X_5$};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (62.0,-8.2) {4};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (69.6,-8.2) {4};
+\node[circle,fill=white,draw=ink,text=ink,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (77.2,-8.2) {4};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (84.8,-8.2) {3};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (92.4,-8.2) {3};
+\node[left,text=muted,font=\sffamily\footnotesize] at (58,-16.4) {$X_6$};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (62.0,-16.4) {5};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (69.6,-16.4) {5};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (77.2,-16.4) {5};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (84.8,-16.4) {3};
+\node[circle,fill=ink,draw=ink,text=white,line width=.7pt,inner sep=0pt,minimum size=6.2mm] at (92.4,-16.4) {4};
+\end{tikzpicture}}{The case $m=3$: six variables, each uniform on five values, and all loads equal to $\frac35$. Two values are in conflict if they have the same number and different colours.}
+
+\pf There are $m$ dark and $m$ light labels with each of the numbers $1,\dots,2m-1$, and labels with the same number and different colours are in conflict. The values of $X_i$ for $i<m$ are the $m$ dark labels~$i$ and $m-1$ of the light labels $i+1$. The values of $X_m$ are the $m$ light labels $1$ and the remaining light label of each number $2,\dots,m$. The values of $X_{m+1},\dots,X_{2m}$ are obtained from these by exchanging the colours and replacing each number $c$ by $2m-c$. Every label is used once, so every load is $m/(2m-1)$.
+
+Suppose that there is no conflict and that $X_1,\dots,X_m$ avoid the light labels $m$. Then $X_{m-1}$ is a dark $m-1$, so nobody has a light $m-1$. Then $X_{m-2}$ is a dark $m-2$, and so on down to a dark~$1$. Now all values of $X_m$ are excluded. So one of $X_1,\dots,X_m$ is a light~$m$. In the same way one of the others is a dark~$m$. These two are in conflict.\pmark
+
+The examples need many variables. For an even number $n$ of rows with equally many labels, independent transversals exist if the loads are smaller than $\frac n{2(n-1)}$, and Proposition~6 shows that this is exact~\cite[Theorem~1.1]{8}.
+
+\parttitle{5}{Colourings and matchings}
+For finite sets the theorem counts. If $X_i$ is uniform on a finite set $V_i$ and all loads are at most $\frac12$, there are at least $\prod_i(|V_i|/20)$ choices without a conflict.
+
+\stmt{THEOREM 7} Let every vertex of a graph with $n\ge1$ vertices have a list of at least $2d$ colours, $d\ge1$, and let each colour in the list of a vertex $v$ occur in the lists of at most $d$ neighbours of~$v$. Then there are at least $(d/10)^n$ proper colourings from the lists. For $d=2$ there are at least $2^{n+1}$, and more than $2^{n+1}$ if $n\ge2$.\upr
+\pf Let $X_v$ be a random colour from the list of $v$. Equal colours at adjacent vertices are in conflict. A colour in the list of $v$ has load at most $d/(2d)=\frac12$, and $(2d/20)^n=(d/10)^n$. For $d=2$ choose four colours from each list. The colourings from these lists are independent transversals of a graph of maximum degree at most~$2$ on rows of four labels, and there are at least $2^{n+1}$ of them \cite[Theorem~1.1]{2}.
+
+By the same theorem equality for $n\ge3$ requires a \emph{ring}: the rows are in cyclic order, each row has two halves, and one half of each row is completely joined to one half of the next. For $n=2$ it requires that every label has two neighbours. In both cases some label is in conflict with two labels of the same row. Here a label $(v,a)$ is in conflict only with the label $(w,a)$ in the row of~$w$. So there is no equality for $n\ge2$.\pmark
+
+\lead{Exact values for lists of four.} The least number of colourings for $d=2$ is
+
+\begin{center}\small\begin{tabular}{@{}l@{\hspace{7mm}}cccccc@{}}\toprule
+$n$&1&2&3&4&5&6\\\midrule
+least number of colourings&4&12&24&74&192&448\\
+$2^{n+1}$&4&8&16&32&64&128\\\bottomrule\end{tabular}\end{center}
+
+These numbers come from a complete enumeration by a program; they are not in Lean. The value for $n=6$ is attained by the octahedron. Take four of its faces, no two with a common edge, and give each face two colours of its own; the list of a vertex consists of the colours of its two faces. Disjoint octahedra show that no bound $b^n$ with $b>448^{1/6}=2.766\dots$ holds for lists of four, while Theorem~7 has the base~$2$.
+
+The proof gives more. If all lists $L(v)$ are nonempty and $\sum1/|L(w)|\le\frac12$ for each colour $a$ in each list $L(v)$, where the sum is over the neighbours $w$ of $v$ with $a\in L(w)$, then there are at least $\prod_v(|L(v)|/20)$ proper colourings. Wanless and Wood have the corresponding statement for averages \cite[Theorem~15]{3}: if $|L(v)|\ge4\sum_w|L(v)\cap L(w)|/|L(w)|$ for every $v$, there are at least $\prod_v(|L(v)|/2)$. Their condition says that all average loads are at most~$\frac14$. So Proposition~2$^\prime$ improves the factor $\frac12$ to $\sqrt e/2>0.824$, under the same condition.
+
+The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le10$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2]{1}, also proved in Lean. What Theorem~7 adds is an explicit constant.
+
+\stmt{THEOREM 8} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{D-1}5\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex.\upr
+\pf Let $X_i$ be a random edge of colour $i$. Edges with a common vertex are in conflict. An edge meets at most $2(D-1)$ others, so its load is at most $\frac12$, and $4(D-1)/20=(D-1)/5$. For $D=2$ use~\cite{2} again.\pmark
+
+For the existence of one such matching $2D$ edges of each colour are enough, by a theorem of Aharoni, Berger and Meshulam \cite{13}, and $2D-1$ are not~\cite{14}. With $8(D-1)$ edges of each colour Proposition~2$^\prime$ gives at least $\bigl(6.59\,(D-1)\bigr)^n$. Theorem~8 asks for more edges than are needed for existence and gives a number that grows exponentially when $D>6$ or $D=2$.
+
+\parttitle{6}{Each value in conflict with one other variable}
+Call the system \emph{simple} if every value has conflicts with values of at most one other variable. Different values of $X_i$ may have them with different variables; the round table is an example. For simple systems with loads at most $\frac12$ BeiningWu~\cite{17} proved $\free\ge2^{1-n}$. Smaller loads give a better base. For real $k>2$ put
+\[
+c_k=\frac{(k-1)^{k-1}}{\bigl(k(k-2)\bigr)^{(k-2)/2}},\qquad\text{so that } c_3=\tfrac4{\sqrt3}=2.309\dots,\quad c_4=\tfrac{27}8,\quad c_k\to1\ \ (k\to2).
+\]
+
+\wthm{9} Let the system be simple, let $k>2$ be real, and let almost every value have load at most~$\frac1k$. Then
+\[
+\free\ \ge\ \Bigl(\frac{c_k}k\Bigr)^n .
+\]
+For every integer $k\ge3$ the base $c_k/k$ cannot be replaced by a larger one.\upr
+
+For $k=3$ and $k=4$ the base is $0.7698\dots$ and $0.84375$. In the language of rows: with $n$ rows of $kd$ labels, at most $d$ neighbours at every label, and all of them in one row, there are at least $(c_kd)^n$ independent transversals.
+
+\textit{Proof of the bound.}\ Let $a_{ij}=a_{ji}$ be the probability that $X_i$ and $X_j$ are in conflict, and $w_{ij}$ the probability that $X_i$ takes a value whose conflicts are with~$X_j$. We may ignore conflicts of a value with a set of probability~$0$. Put $t=\frac1k<\frac12$. Then
+\begin{equation}\tag{1}
+\sum_jw_{ij}\le1,\qquad a_{ij}\le w_{ij}\,\min(w_{ji},t).
+\end{equation}
+The second inequality holds since a conflict needs both values to be of the right kind, and since the values of $X_j$ have load at most~$t$: $a_{ij}\le w_{ij}w_{ji}$, and $a_{ij}\le t\,w_{ij}$ because the value of $X_i$ meets conflicts of total probability at most~$t$.
+
+\emph{Matchings.} Two pairs $ij$ and $il$ with $j\ne l$ are never both in conflict. Pairs without a common index are independent. So inclusion and exclusion gives $\free=Z_1(\{1,\dots,n\})$, where for a set $S$ of indices and $0\le s\le1$
+\[
+Z_s(S)=\sum_M(-s)^{|M|}\prod_{ij\in M}a_{ij},
+\]
+the sum over all matchings $M$ of pairs in $S$, the empty one included. For $i\in S$
+\begin{equation}\tag{2}
+Z_s(S)=Z_s(S\setminus i)-s\sum_{j\in S\setminus i}a_{ij}\,Z_s(S\setminus\{i,j\}).
+\end{equation}
+
+\emph{One variable more.} For $0\le s\le1$ let $q=q(s)$ be the smaller solution of $st=q\bigl(1-(1-t)q\bigr)$. It increases from $0$ to $q(1)=\frac t{1-t}<1$; the other solution for $s=1$ is~$1$. We show by induction on $|S|$ that all $Z_s(S)$ are positive and
+\begin{equation}\tag{3}
+\frac{Z_s(S)}{Z_s(S\setminus i)}\ \ge\ 1-q\sum_{j\in S\setminus i}w_{ij}\ \ (\ge1-q>0).
+\end{equation}
+For $j\in S\setminus i$ the induction hypothesis for $S\setminus i$ and $j$ gives $Z_s(S\setminus i)\ge\bigl(1-q(1-w_{ji})\bigr)Z_s(S\setminus\{i,j\})$, since the $w_{jl}$ with $l\ne i$ add up to at most $1-w_{ji}$. By (2) and (1) it is therefore enough that
+\[
+s\min(w,t)\ \le\ q\bigl(1-(1-w)q\bigr)\qquad(0\le w\le1).
+\]
+At $w=t$ this is an equality, by the choice of~$q$. For $w>t$ the left side is constant and the right side increases. For $w\le t$ both sides are linear in $w$, and at $w=0$ the inequality reads $0\le q(1-q)$. This proves~(3).
+
+\emph{Integration.} A matching $M$ leaves $n-2|M|$ of the indices free. Hence, with $Z_s=Z_s(\{1,\dots,n\})$ and by (3),
+\[
+-2s\,\frac{d}{ds}\log Z_s=\sum_i\Bigl(\frac{Z_s(\{1,\dots,n\}\setminus i)}{Z_s}-1\Bigr)\le\frac{nq}{1-q},
+\qquad
+\log Z_1\ge-\frac n2\int_0^1\frac{q}{1-q}\,\frac{ds}s .
+\]
+With $s=q(1-(1-t)q)/t$ as a function of $q$, the integral is
+\[
+\int_0^{t/(1-t)}\!\Bigl(\frac{2-k}{1-q}+\frac{k-1}{1-(1-t)q}\Bigr)dq=(k-2)\log\frac{k-2}{k-1}-k\log\frac{k-1}k=-2\log\frac{c_k}k .\tag*{\textcolor{jade}{$\blacksquare$}}
+\]
+
+\textit{Proof that the base is best possible.}\ Let $k\ge3$ be an integer and $H$ a $k$-regular graph on $n$ vertices. Let $X_v$ be a random edge at the vertex~$v$, and let $X_u$ and $X_v$ be in conflict if they are the same edge. This system is simple, all loads are $\frac1k$, and $a_{uv}=\frac1{k^2}$ for every edge. So $\free=Z_1=k^{-n}\mu_H(k)$, with the matching polynomial $\mu_H(x)=\sum_M(-1)^{|M|}x^{n-2|M|}$. By Godsil~\cite{23}
+\[
+\sum_v\frac{Z_s(V\setminus v)}{Z_s(V)}=\sum_{\ell\ge0}p_{2\ell}\Bigl(\frac s{k^2}\Bigr)^\ell,
+\]
+where $p_{2\ell}$ counts the closed walks of length $2\ell$ from the root in the \emph{path trees} of $H$, one for each vertex. These are subtrees of the infinite $k$-regular tree, so $p_{2\ell}\le n\,\tau_\ell$, where $\tau_\ell$ is the number of closed walks of length $2\ell$ from a vertex of that tree, and there is equality if $H$ has no cycle of length at most~$2\ell$. The function $\sum_\ell\tau_\ell(s/k^2)^\ell$ is exactly $\frac1{1-q(s)}$: if $g$ is the corresponding series for the tree in which the root has only $k-1$ neighbours, then $g=1/(1-(1-t)st\,g)$ and the series is $1/(1-st\,g)$, and $q=st\,g$ satisfies the equation for~$q$. As $\tau_\ell\le(4(k-1))^\ell$ and $4(k-1)<k^2$, the series converge uniformly for $0\le s\le1$. Regular graphs of arbitrarily large girth exist~\cite{24}. Along such graphs $\frac1n\log Z_1$ tends to $-\frac12\int_0^1\frac q{1-q}\frac{ds}s=\log\frac{c_k}k$.\pmark
+
+\lead{Edges chosen at the vertices of a graph.} The systems in the second part of the proof have a meaning of their own.
+
+\stmt[clay]{COROLLARY 10} \emph{Let $k\ge3$, and let $H$ be a graph without loops on $n$ vertices, all of degree at least~$k$; multiple edges are allowed. If every vertex chooses one of its edges at random, uniformly and independently, then with probability at least $(c_k/k)^n$ no edge is chosen from both ends. In particular, in a cubic graph there are at least $(4/\sqrt3)^n$ ways to choose an edge at every vertex such that no edge is chosen twice.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+\pf The edge $uv$, as a value of $X_v$, is in conflict only with the same edge as a value of~$X_u$, and this has probability $1/\deg u\le\frac1k$.\pmark
+
+\begin{center}\small\begin{tabular}{@{}l@{\hspace{7mm}}cccc@{}}\toprule
+cubic graph&$K_4$&$K_{3,3}$&prism&Petersen graph\\\midrule
+number of choices&30&156&158&4368\\
+$(4/\sqrt3)^n$&28.4&151.7&151.7&4315.1\\\bottomrule\end{tabular}\end{center}
+
+\lead{What is known here.} Corollary~10 is not new for regular graphs. The choices are the matchings that cover all vertices of $H$ in the bipartite graph between the vertices and the edges of~$H$. For $k$-regular $H$ this graph is $(k,2)$-biregular, and the bound is a case of a theorem of Csikv\'ari \cite[Theorem~1.7]{18}. It also follows at once from the inequality $p_{2\ell}\le n\tau_\ell$ above, so in substance from Heilmann and Lieb~\cite{22} and Godsil~\cite{23}. For other degrees, and more generally whenever the conflicts between two variables are complete between classes of values, one is in the range of the lower bounds for permanents of Gurvits~\cite{20} and Lelarge~\cite{19}, which come from Schrijver's inequality. Theorem~9 allows any conflicts between the values, as long as each value has them with one variable.
+
+\parttitle{7}{Which hypotheses matter}
+\lead{Independence.} Theorem~1 becomes false for dependent variables. Choose four bits uniformly among those with odd sum, with the conflicts $X_1=X_2$ and $X_3=X_4$. Every load is $\frac12$, and any three of the bits are independent. But exactly one of the two conflicts always occurs. Nor can the variables be replaced by a random permutation. Let $n$ be even, let $\pi$ be a random permutation of $1,\dots,n$, and let $\pi(i)=a\le\frac n2$ be in conflict with $\pi(i+1)=b>\frac n2$, for all $i$ modulo~$n$. Every value is in conflict with $\frac n2$ values of one other variable. Without a conflict, one value $\le\frac n2$ forces the next one to be $\le\frac n2$ too, so all are, or none is, and both are impossible for a permutation.
+
+\lead{Averages, with subspaces for events.} The proof of Proposition~2 does not need events. Let $H_1,\dots,H_n$ be complex spaces of finite dimension. For $i<j$ let a linear operator on $H_i\otimes H_j$ of rank $p_{ij}\dim H_i\dim H_j$ be given, and put $p_{ji}=p_{ij}$. Let $K$ be the space of all vectors in $H_1\otimes\dots\otimes H_n$ that all these operators send to~$0$, each acting on its two factors. If the operators are diagonal, with entries $0$ and $1$, we are back at uniform variables, where $p_{ij}$ is the probability of a conflict and $\dim K$ is the number of choices without one.
+
+\stmt[clay]{PROPOSITION 11} \emph{If $\sum_jp_{ij}\le\frac14$ for every $i$, then $\dim K\ge2^{1-n}\prod_i\dim H_i$. The constant $\frac14$ cannot be increased.}\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof, not formalized}]}
+\pf Let $Q(S)$ be the dimension of the corresponding space $K_S$ for the factors in $S$, divided by the product of their dimensions. For $i\notin S$ start with $K_S\otimes H_i$ and add the conditions for the pairs $ij$, $j\in S$, one at a time. Such a condition lowers the dimension of a space $V$ by the rank of the operator on~$V$, which is at most its rank on any larger space. Now $V\subseteq K_{S\setminus j}\otimes H_i\otimes H_j$, and there the rank is, relative to the whole space, $Q(S\setminus j)\,p_{ij}$. So $Q(S\cup i)\ge Q(S)-\sum_{j\in S}p_{ij}Q(S\setminus j)$, and the proof of Proposition~2 goes through. The last claim is Proposition~3.\pmark
+
+This is a form of the quantum local lemma of Ambainis, Kempe and Sattath~\cite{21}, with a condition for each factor. In this setting every \emph{single} load loses its force. The analogue of load at most $\frac12$ is that for each $i$ the partial traces onto $H_i$ of the orthogonal projections onto the complements of the kernels, divided by the dimensions $\dim H_j$ of the other factors, add up to at most $\frac12$ times the identity. Under this condition $K$ can be~$0$. Take five spaces with bases $e_0,\dots,e_3$, and for each of the ten pairs the projection onto the span of two vectors $\sum_az_ae_a\otimes e_{a+s}$, $s=0,1$, indices modulo~$4$, with numbers $z_a$ of modulus~$1$ chosen separately for every pair and~$s$. Each partial trace, divided by~$4$, is $\frac18$ times the identity, and there are four for each~$i$. For generic $z_a$ we have $K=0$. This was found by computer: for integers $z_a$ taken at random the $1280$ conditions have rank $4^5=1024$ modulo the prime $32749$, so they have this rank for generic~$z_a$. A proof of Theorem~1, or of Haxell's theorem, therefore has to use that the conflicts are relations between values.
+
+\parttitle{8}{Earlier results}
+Most earlier work is on independent transversals, that is, on uniform distributions. Table~1 translates it into loads. There are $n$ rows, and $t$ is the number of labels in a row.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright}p{.305\linewidth}>{\raggedright}p{.235\linewidth}>{\raggedright\arraybackslash}p{.395\linewidth}@{}}
+\toprule
+\textsf{\textbf{Loads}} & \textsf{\textbf{Probability of no conflict}} & \textsf{\textbf{Source}}\\
+\midrule
+at most $\frac1{2e}$, uniform & positive & Alon~\cite{11}, by the local lemma\\
+on average at most $\frac14$, uniform & at least $2^{-n}$ & Wanless and Wood \cite[Cor.~10]{3}\\
+at most $\frac14$, uniform & at least $(\frac23)^n$ & Harris and Srinivasan \cite[Prop.~7.5]{26}\\
+on average at most $\frac14$, any distributions & at least $(\sqrt e/2)^n$ & Proposition~2$^\prime$\\
+on average above $\frac14$ & can be $0$ & Groenland et al.~\cite{4}\\
+\midrule
+at most $\frac12$, uniform & positive & Haxell~\cite{5}\\
+at most $\frac12$, finitely many values & positive & Aharoni et al.\ \cite{6}, see \cite[Thm.~21]{7}\\
+at most $\frac12$, uniform, $t\ge t_0(n)$ & at least $c_n>0$ & Tang and Zhao \cite[Cor.~6.1]{8}\\
+at most $\frac12$, uniform, $t=2d$ & at least $(2d)^{-\frac n2\left(1+\frac1{2d-1}\right)}$ & Cames van Batenburg et al.\ \cite[Thm.~3]{9}\\
+at most $\frac12$, uniform, $t=2d$ & at least $20^{-n}$ & \cite[Theorem~3.1]{1}\\
+at most $\frac12$, any distributions & at least $20^{-n}$ & Theorem~1\\
+at most $\frac12$, any distributions, $n\le7$ & at least $2^{1-n}$ & Cor.~5$^\prime$, from \cite{9,17,2}\\
+at most $\frac12$, simple & at least $2^{1-n}$ & BeiningWu \cite{17}\\
+at most $\frac1k$, simple, $k>2$ & at least $(c_k/k)^n$ & Theorem~9\\
+\midrule
+above $\frac12$ & can be $0$ & Szab\'o and Tardos~\cite{10}\\
+\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{Earlier results in the language of loads. ``Uniform'' means that each variable is uniform on its row, ``simple'' that each value has conflicts with one other variable at most (Section~6).}
+
+\textbf{What is new.} For uniform distributions Theorem~1 is not new: it is Theorem~4. What it adds is that the same bound holds for all distributions. For a fixed number $n$ of variables, Corollary~6.1 of~\cite{8} and the proof in Section~3 already give some positive bound that depends only on~$n$. In a few searches we found no earlier bound of the form $c^n$ for loads between $\frac14$ and~$\frac12$ and arbitrary distributions. Such a search cannot prove that there is none.
+
+For Proposition~2$^\prime$ we also looked at the work on resampling algorithms. The papers of Pegden~\cite{27} and, by its abstract, of Kolipaka and Szegedy~\cite{28} bound running times and contain no such count. For Theorem~9 we searched the literature on matching polynomials, on monomer--dimer systems, on lower bounds for permanents and on the local lemma. The case of graphs, Corollary~10, is contained in known results, as Section~6 explains. For conflicts that are not complete between two classes we found no source.
+
+\textbf{A question of Tang and Zhao.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{3} proved at least $(2d)^n$ independent transversals; Harris and Srinivasan \cite{26} have $(8d/3)^n$, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. Tang and Zhao \cite[Section~6]{8} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~4 gives this with $d/10$ in place of $d$, which for $d\le10$ is no more than Haxell's theorem. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture in Section~3. For $n\le7$ it is positive by Corollary~5$^\prime$.
+
+
+\parttitle{9}{What is open}
+\entry{1.}{\textbf{The best base.} Is $2^{1-n}$ the right bound in Theorem~1? By Theorem~5 this is the conjecture of Buys, Kang and Ozeki. It is true for $n\le7$ and for simple systems. Is there a short proof of Theorem~1 with some constant in place of $20$ that does not pass through Theorem~4?}
+\entry{2.}{\textbf{Loads between $0$ and $\frac12$.} Does $\free\ge(c_k/k)^n$ hold for \emph{every} system with loads at most $\frac1k$, for real $k>2$? By Theorem~9 the base would be best possible for every integer $k\ge3$, and for $k\to2$ it would tend to~$\frac12$, the conjectured base of Theorem~1. For $k\ge4$ Proposition~2$^\prime$ comes close: for $k=4$ it has the base $0.824$ in place of $0.84375$. There one can even ask whether \emph{average} loads at most $\frac1k$ are enough for $(c_k/k)^n$. A numerical search with $k$ between $\frac73$ and $3$ and up to six variables found no counterexample, but it was small.}
+\entry{3.}{\textbf{The limit base.} Let $\beta(s)$ be the largest number such that $\free\ge\beta(s)^{n+o(n)}$ whenever all loads are at most~$s$. It is $0$ for $s>\frac12$, by copies of the systems in Proposition~6, and at least $\frac1{20}$ for $s=\frac12$. Is it continuous from the left at~$\frac12$?}
+\entry{4.}{\textbf{Average and largest load.} For which pairs $(s,s')$ is there an exponential bound if the average loads are at most $s$ and all loads at most~$s'$? In Proposition~3 some loads are~$1$.}
+\entry{5.}{\textbf{List colourings.} What is the best base for lists of four with $d=2$? It lies between $2$ and $2.766\dots$ (Section~5). Are disjoint octahedra best when $n$ is a multiple of~$6$?}
+\entry{6.}{\textbf{Subspaces.} Which condition on the operators in Section~7, weaker than being diagonal, makes load $\frac12$ sufficient?}
+
+\parttitle{10}{What is verified}
+Lean~4 with Mathlib has checked these statements. 
+\begin{leantable}
+\lean{LoadLimits.exists_averageLoad_le}&Proposition 3\\
+\lean{Transversals.uniform_count_ten}&Theorem 4 \cite{1}\\
+\lean{share_iff_prob}&Theorem 5\\
+\lean{four_rows}, \dots, \lean{seven_rows}&\cite[Thm.~1.2]{2}\\
+\lean{LoadLimits.exists_load_eq}&Proposition 6\\
+\lean{listColourings_four}&Theorem 7, $d=2$\\
+\lean{rainbowMatchings_two}&Theorem 8, $D=2$\\
+\end{leantable}
+The statements of this project are in \lean{Check.lean}, in the terms of Mathlib, and use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}.
+
+\textbf{From two theorems in Lean.} Theorem~1 is Theorem~5 with $c=20^{-n}$ and Theorem~4. Corollary~5$^\prime$ for $4\le n\le7$ is Theorem~5 with $c=2^{1-n}$ and the count $2d^n$. This last step is not itself in Lean. The same holds for the bounds $(d/10)^n$ and $((D-1)/5)^n$ in Theorems~7 and~8. With $40^{-n}$, $(d/20)^n$ and $((D-1)/10)^n$, as in version~4 of this paper, the three theorems are in Lean completely (\lean{local_lemma}, \lean{listColourings_uniform}, \lean{rainbowMatchings_uniform}).
+
+\textbf{Written proofs, not in Lean.} Propositions~2 and~2$^\prime$, Theorem~9, Corollary~10, Proposition~11, the examples in Section~7, the strict inequality in Theorem~7 and its form with $\sum1/|L(w)|$. For finitely many values Proposition~2 with $\frac14$ is in the repository of~\cite{1} (\lean{lean-free-rows}, \lean{choose_le_of_average_load} with $m=n$). All results of others are quoted.
+
+\textbf{Computations, not in Lean.} The least numbers of colourings for lists of four with $n\le6$, and the rank $1024$ in Section~7. The remark on complete graphs of rows after Proposition~2$^\prime$ and the search in question~2 of Section~9 used floating point.
+
+\textbf{Where the formal proof differs.} For Theorem~1 it follows Section~3, with a cruder bound for the variance.
+
+\textbf{How to reproduce it.} The repository \mbox{\href{https://github.com/Sinity/local-lemma-one-half}{github.com/Sinity/local-lemma-one-half}} contains the Lean files and this paper. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. The program \lean{paper/figures.py} draws the figures and checks the round table for $n\le12$ and Proposition~6 for $m\le7$. The folder \lean{computations} contains the enumeration behind the table in Section~5, the numbers in Sections~2 and~6, the rank in Section~7, and the search in question~2 of Section~9.
+
+\textbf{Sources.} We read \cite{3,4,7,8,9,14,16,18,19,20,25,26,27} for the statements quoted from them. We know \cite{21,28} from their abstracts, and \cite{22,23,24} from \cite{18} and from textbooks. We know \cite{5} and \cite{11} from~\cite{3}, \cite{6} from \cite[Theorem~21]{7}, \cite{10} from~\cite{8}, \cite{13} from~\cite{14} and \cite{15} from~\cite{3}. The conjecture of~\cite{12} is quoted in the form of~\cite{9}.
+
+\references
+\bibentry{1}{Sinity. \href{https://github.com/Sinity/independent-transversals}{\emph{Counting independent transversals at twice the maximum degree}}. \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}, version~12 (2026).}
+\bibentry{2}{Sinity. \href{https://github.com/Sinity/independent-transversals}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}}. \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326} (2026).}
+\bibentry{3}{Ian M. Wanless and David R. Wood. \href{https://arxiv.org/abs/2008.00775}{\emph{A general framework for hypergraph colouring}}. SIAM J.\ Discrete Math.\ \textbf{36} (2022), 1663--1677. Numbers as in arXiv:2008.00775v3.}
+\bibentry{4}{Carla Groenland, Tom\'a\v s Kaiser, Oscar Treffers and Matthew Wales. \href{https://arxiv.org/abs/2106.15175}{\emph{Graphs of low average degree without independent transversals}}. J.~Graph Theory \textbf{102} (2023), 374--387.}
+\bibentry{5}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
+\bibentry{6}{Ron Aharoni, Eli Berger and Ran Ziv. \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}. Combinatorica \textbf{27} (2007), 253--267.}
+\bibentry{7}{Alessandra Graf, David G. Harris and Penny Haxell. \href{https://arxiv.org/abs/1907.00033}{\emph{Algorithms for weighted independent transversals and strong colouring}}. ACM Trans.\ Algorithms \textbf{18} (2022), no.~1, 1--16. Numbers as in arXiv:1907.00033.}
+\bibentry{8}{Yantao Tang and Yi Zhao. \href{https://arxiv.org/abs/2504.03950}{\emph{Number of independent transversals in multipartite graphs}}. Forum Math.\ Sigma \textbf{14} (2026), e157. Numbers as in arXiv:2504.03950v2.}
+\bibentry{9}{Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}. arXiv:2611.21966 (2026).}
+\bibentry{10}{Tibor Szab\'o and G\'abor Tardos. \href{https://doi.org/10.1007/s00493-006-0019-9}{\emph{Extremal problems for transversals in graphs with bounded degree}}. Combinatorica \textbf{26} (2006), 333--351.}
+\bibentry{11}{Noga Alon. \emph{Probabilistic methods in coloring and decomposition problems}. Discrete Math.\ \textbf{127} (1994), 31--46.}
+\bibentry{12}{Pjotr Buys, Ross J. Kang and Kenta Ozeki. \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}. Random Structures Algorithms \textbf{67} (2025), e70025.}
+\bibentry{13}{Ron Aharoni, Eli Berger and Roy Meshulam. \href{https://doi.org/10.1007/s00039-005-0516-9}{\emph{Eigenvalues and homology of flag complexes and vector representations of graphs}}. Geom.\ Funct.\ Anal.\ \textbf{15} (2005), 555--566.}
+\bibentry{14}{Ronen Wdowinski. \href{https://arxiv.org/abs/2401.06029}{\emph{Bounded degree graphs and hypergraphs with no full rainbow matchings}}. arXiv:2401.06029v2 (2025).}
+\bibentry{15}{Bruce Reed and Benny Sudakov. \emph{Asymptotically the list colouring constants are $1$}. J.~Combin.\ Theory Ser.~B \textbf{86} (2002), 27--37.}
+\bibentry{16}{Yantao Tang and Yi Zhao. \href{https://arxiv.org/abs/2612.33973}{\emph{Factors of independent transversals in locally sparse multipartite graphs}}. arXiv:2612.33973 (2026).}
+\bibentry{17}{BeiningWu. Notes 2903030, 2903033 and 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page} (2026).}
+\bibentry{18}{P\'eter Csikv\'ari. \href{https://arxiv.org/abs/1406.0766}{\emph{Lower matching conjecture, and a new proof of Schrijver's and Gurvits's theorems}}. J.~Eur.\ Math.\ Soc.\ \textbf{19} (2017), 1811--1844. Numbers as in arXiv:1406.0766.}
+\bibentry{19}{Marc Lelarge. \href{https://arxiv.org/abs/1507.04739}{\emph{Counting matchings in irregular bipartite graphs and random lifts}}. arXiv:1507.04739v2 (2015).}
+\bibentry{20}{Leonid Gurvits. \href{https://arxiv.org/abs/1106.2844}{\emph{Unleashing the power of Schrijver's permanental inequality with the help of the Bethe approximation}}. arXiv:1106.2844 (2011).}
+\bibentry{21}{Andris Ambainis, Julia Kempe and Or Sattath. \href{https://arxiv.org/abs/0911.1696}{\emph{A quantum Lov\'asz local lemma}}. J.~ACM \textbf{59} (2012), no.~5, 24.}
+\bibentry{22}{Ole J. Heilmann and Elliott H. Lieb. \href{https://doi.org/10.1007/BF01877590}{\emph{Theory of monomer-dimer systems}}. Comm.\ Math.\ Phys.\ \textbf{25} (1972), 190--232.}
+\bibentry{23}{C.~D. Godsil. \href{https://doi.org/10.1002/jgt.3190050203}{\emph{Matchings and walks in graphs}}. J.~Graph Theory \textbf{5} (1981), 285--297.}
+\bibentry{24}{Paul Erd\H os and Horst Sachs. \emph{Regul\"are Graphen gegebener Taillenweite mit minimaler Knotenzahl}. Wiss.\ Z.\ Martin-Luther-Univ.\ Halle-Wittenberg Math.-Natur.\ Reihe \textbf{12} (1963), 251--257.}
+\bibentry{25}{Rodrigo Bissacot, Roberto Fern\'andez, Aldo Procacci and Benedetto Scoppola. \href{https://arxiv.org/abs/0910.1824}{\emph{An improvement of the Lov\'asz local lemma via cluster expansion}}. Combin.\ Probab.\ Comput.\ \textbf{20} (2011), 709--719. Numbers as in arXiv:0910.1824v2.}
+\bibentry{26}{David G. Harris and Aravind Srinivasan. \href{https://arxiv.org/abs/1507.02674}{\emph{Algorithmic and enumerative aspects of the Moser--Tardos distribution}}. ACM Trans.\ Algorithms \textbf{13} (2017), no.~3, 33. Numbers as in arXiv:1507.02674v4.}
+\bibentry{27}{Wesley Pegden. \href{https://arxiv.org/abs/1102.2853}{\emph{An extension of the Moser--Tardos algorithmic local lemma}}. SIAM J.\ Discrete Math.\ \textbf{28} (2014), 911--917.}
+\bibentry{28}{Kashyap Kolipaka and Mario Szegedy. \emph{Moser and Tardos meet Lov\'asz}. Proc.\ 43rd ACM Symp.\ Theory of Computing (STOC 2011), 235--244.}
+\provenance{Sinity selected and directed this research project. AI systems found the arguments, checked them, wrote the programs, the Lean code and this text. No human mathematical review is claimed.}
+\end{document}

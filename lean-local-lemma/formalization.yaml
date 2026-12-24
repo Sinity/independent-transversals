@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Avoiding conflicts up to load one half"
+  description: >-
+    Independent random variables X_1, ..., X_n take values in any spaces, and
+    some pairs of values of different variables are in conflict. If for almost
+    every value of each variable the probabilities of a conflict with the other
+    variables add up to at most 1/2, then with probability at least 40^(-n)
+    there is no conflict. For fixed n, a lower bound c for this probability is
+    equivalent to the lower bound c for the share of independent transversals
+    in all graphs of maximum degree at most d on n rows of 2d labels, for all
+    d. Two consequences are counted: if every vertex of a graph has a list of
+    at least 2d colours, each of them in the lists of at most d neighbours,
+    there are at least (d/20)^n proper colourings from the lists; and in a
+    multigraph of maximum degree at most D >= 2 with n colours, each on at
+    least 4(D-1) edges, there are at least ((D-1)/10)^n matchings with one edge
+    of each colour. Loops are allowed: a loop counts once in the degree of its
+    vertex, and it may belong to a matching if no other edge of the matching
+    contains this vertex; without loops this is the usual notion of a matching.
+    The proof fills a table with independent samples, leaves a
+    few positions of each row empty, and applies the counting theorem for
+    independent transversals.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+related_formalizations:
+  - id: "https://github.com/Sinity/independent-transversals"
+    relationship: builds-on
+    note: "A dependency, pinned in lakefile.toml. Its theorem Transversals.uniform_count, at least (d/20)^n independent transversals, is used in the proof."
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["60C05", "05D40", "05C15", "05C70", "68V20"]
+sources:
+  - title: "Avoiding conflicts up to load one half"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06371"
+    note: "The paper of this project, also in paper/. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1 and the general bounds of Theorems 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n. The paper has 20^(-n), (d/10)^n and ((D-1)/5)^n."
+  - title: "Counting independent transversals at twice the maximum degree"
+    authors: ["Sinity"]
+    type: paper
+    relationship: adapts
+    id: "https://hexagonmath.org/2612.05701"
+    note: "Theorem 3.1 is the bound for uniform distributions. The proof here carries it over to all distributions and uses its Lean version, Transversals.uniform_count, directly."
+  - title: "A note on vertex list colouring"
+    authors: ["Penny E. Haxell"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1017/S0963548301004758"
+    note: "Existence of an independent transversal and of a list colouring under the same assumptions."
+  - title: "A general framework for hypergraph colouring"
+    authors: ["Ian M. Wanless", "David R. Wood"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2008.00775"
+    note: "The bound 2^(-n) when the loads are at most 1/4 on average. The same induction gives 2^(1-n) (Proposition 2 of the paper)."
+status:
+  scope: >-
+    The four theorems in comparator.json, stated in LocalLemmaChallenge.lean.
+    Check.lean states and proves them again, together with seven more: a version
+    for fixed d, two bounds under stronger assumptions, the counts 2^(n+1) for
+    d = 2 and D = 2, and the examples showing that 1/4 (for averages) and 1/2
+    cannot be increased (Propositions 3 and 6 of the paper). Not formalized:
+    the constants of version 5 of the paper in Theorems 1, 7 and 8, the bounds
+    for averages (Propositions 2 and 2'), Corollary 5', Theorem 9 and
+    Corollary 10, all of Section 7 with Proposition 11, the strict inequality
+    in Theorem 7, and the version of the colouring theorem for lists of
+    different sizes (a remark in Section 5).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Coordinated agents found the argument, checked prior work and each
+        other's proofs, and wrote the Lean proof, the program for the figures
+        and the paper.
+      prompting_notes: "Carry the counting theorem for independent transversals over to arbitrary distributions, and formalize the proof."
+  spend_usd: "Subscription usage, cost not separately measured."
+fidelity:
+  divergences: >-
+    The variables are measurable maps X i into measurable spaces E i, indexed
+    by a finite type; the conflict relations C i j are symmetric with
+    measurable graphs. In share_iff_prob the variables are the coordinates of a
+    product measure on spaces in Type. The proof follows Section 3 of the
+    paper with a cruder bound for the variance.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "Main"
+  statements:
+    - source: "paper, Theorem 1"
+      lean: "Main.local_lemma"
+      module: "LocalLemmaSolution"
+      status: proved
+    - source: "paper, Theorem 5"
+      lean: "Main.share_iff_prob"
+      module: "LocalLemmaSolution"
+      status: proved
+    - source: "paper, Theorem 7, the bound (d/20)^n"
+      lean: "Main.listColourings_uniform"
+      module: "LocalLemmaSolution"
+      status: proved
+    - source: "paper, Theorem 8, the bound ((D-1)/10)^n"
+      lean: "Main.rainbowMatchings_uniform"
+      module: "LocalLemmaSolution"
+      status: proved
+acknowledgements: "The Lean and Mathlib communities."
