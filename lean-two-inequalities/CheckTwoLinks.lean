@@ -1,6 +1,6 @@
 module
 
-public import FreeDefinitions
+public import Definitions
 import Check
 import CheckFree
 import FreeLabel.Criterion
@@ -13,7 +13,7 @@ import Mathlib.Tactic
 Theorem 6.7 of the paper "Two inequalities for counting independent transversals": `two_links_sum`
 is the inequality (6.4), `two_links_row` gives one good row and `two_links_prod` the bound for the
 count.
-The definitions are in `Definitions.lean` and `FreeDefinitions.lean`.
+The definitions are in `Definitions.lean`.
 -/
 
 public section

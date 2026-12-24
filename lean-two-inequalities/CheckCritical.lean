@@ -1,6 +1,6 @@
 module
 
-public import FreeDefinitions
+public import Definitions
 import Check
 import CheckFree
 import FreeLabel.Critical
@@ -17,7 +17,7 @@ transversals". `path_bound_of_critical` is the bound with free labels, for one s
 rows all satisfy the condition, `one_le_of_critical` the bound without free labels, and
 `transversals_of_critical` what this gives for graphs, if all systems satisfy the condition.
 `plainCount_pos` is Haxell's theorem with masses, which the proof uses. The definitions are in
-`Definitions.lean` and `FreeDefinitions.lean`.
+`Definitions.lean`.
 -/
 
 public section

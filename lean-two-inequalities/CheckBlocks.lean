@@ -1,6 +1,6 @@
 module
 
-public import FreeDefinitions
+public import Definitions
 import Check
 import CheckFree
 import FreeLabel.BlockVariance
@@ -15,7 +15,7 @@ Theorem 6.4 of the paper "Two inequalities for counting independent transversals
 the inequality (6.4), `blocks_row` gives one good row and `blocks_prod` the bound for the count. By
 `oneRowOrBlock_of_partners` the condition holds if any two partners of a label that lie in different
 rows are in conflict with each other. The definitions are in `Definitions.lean` and
-`FreeDefinitions.lean`.
+`Definitions.lean`.
 -/
 
 public section

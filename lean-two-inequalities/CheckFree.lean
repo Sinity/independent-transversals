@@ -1,6 +1,6 @@
 module
 
-public import FreeDefinitions
+public import Definitions
 public import FreeLabel.Forest
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -12,7 +12,7 @@ import Mathlib.Tactic
 /-!
 # Free labels
 
-The definitions are in `Definitions.lean` and `FreeDefinitions.lean`. The numbers are those of the
+The definitions are in `Definitions.lean`. The numbers are those of the
 paper "Two inequalities for counting independent transversals".
 
 * Theorem 6.1: `star`, with `count_eq` for `g_r = z_r + h_r`.

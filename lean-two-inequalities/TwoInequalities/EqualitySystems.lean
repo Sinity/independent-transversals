@@ -1,6 +1,6 @@
 module
 
-public import RingDefinition
+public import Definitions
 public import TwoInequalities.Equality
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic
@@ -292,7 +292,7 @@ theorem systems_of_equality (hR : Fintype.card R = 4) (hm : ∀ v, 0 ≤ m v)
 /-- **Four rows**: the systems with equality. -/
 theorem sum_eq_one_iff_systems (hR : Fintype.card R = 4) (hm : ∀ v, 0 ≤ m v)
     (rows : ∀ r, ∑ a, m ⟨r, a⟩ = 2) (load : ∀ v, ∑ u, conflict G v u * m u ≤ 1) :
-    ∑ r, 1 / count G m 0 (univ.erase r) = 1 ↔
+    ∑ r, 1 / FreeLabel.count G m 0 (univ.erase r) = 1 ↔
       (∃ r : ZMod 4 → R, Injective r ∧ IsRing G m r) ∨
       (∃ a b c d, [a, b, c, d].Nodup ∧ link G m a b = 2 ∧ link G m c d = 2) ∨
       ∃ r : ZMod 3 → R, Injective r ∧ IsRing G m r ∧ ∃ d, (∀ k, r k ≠ d) ∧

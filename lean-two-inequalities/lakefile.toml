@@ -22,9 +22,6 @@ name = "Definitions"
 name = "Check"
 
 [[lean_lib]]
-name = "FreeDefinitions"
-
-[[lean_lib]]
 name = "CheckFree"
 
 [[lean_lib]]
@@ -44,9 +41,6 @@ name = "CheckSmallLinks"
 
 [[lean_lib]]
 name = "CheckCritical"
-
-[[lean_lib]]
-name = "RingDefinition"
 
 [[lean_lib]]
 name = "CheckEquality"

@@ -1,7 +1,6 @@
 module
 
 public import Definitions
-public import RingDefinition
 import Check
 import TwoInequalities.EqualitySystems
 
@@ -9,7 +8,7 @@ import TwoInequalities.EqualitySystems
 # Equality for four rows
 
 The last part of Theorem 2.1 of the paper "Two inequalities for counting independent transversals".
-The definitions are in `Definitions.lean` and `RingDefinition.lean`.
+The definitions are in `Definitions.lean`.
 -/
 
 public section

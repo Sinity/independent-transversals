@@ -48,7 +48,7 @@ The files `Check….lean` have the statements, written with Mathlib definitions 
 
 ## Files
 
-- [`Definitions.lean`](Definitions.lean), [`FreeDefinitions.lean`](FreeDefinitions.lean), [`RingDefinition.lean`](RingDefinition.lean): systems, counts, the two inequalities, what is needed for free labels, and rings.
+- [`Definitions.lean`](Definitions.lean): systems, counts, the two inequalities, what is needed for free labels, and rings.
 - `TwoInequalities`: `MatchingSum` has the signed sum over matchings of Lemma 4.2, `Ring` Lemma 3.4, `Thin` and `Cycle` the case that every row is linked to at most two others, `Transfer` Lemma 4.3, `Systems` the link masses and Lemma 6.8, `OnePartner` Lemma 4.2, `Second` the second inequality for Theorems 3.1, 4.1 and 6.10, `First` Theorem 4.4, `Forests` Section 5, `SmallSets` Theorems 2.1 and 2.2 for few rows, `Equality` and `EqualitySystems` the cases of equality, `Counts` Theorem 1.1 and Corollary 1.2.
 - `FreeLabel`: `Choices` has the counts with free labels, `Star` Theorem 6.1, `Split` independent parts of the rows, `Variance` Lemma 6.2, `Forest` Theorem 6.3 and forests, `RingValue` the numbers *R<sub>n</sub>*(*z*) and *λ*(*z*), `Minimum`, `Criterion` and `Restrict` Proposition 6.6, `Critical` the remark after it, `Haxell` Haxell's theorem with masses (with `Trans`, `Trans.insert` and `dominated` from `DegreeTwo/Entropy/Positive.lean` of the main project), `Signs`, `Blocks` and `BlockVariance` Theorem 6.4, `TwoLinks` Theorem 6.7, `SmallLinks` Theorem 6.10.
 - [`TwoInequalitiesChallenge.lean`](TwoInequalitiesChallenge.lean): all statements that Comparator compares, without proofs. `TwoInequalitiesSolution.lean` imports the proofs.
