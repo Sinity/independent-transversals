@@ -1,0 +1,21 @@
+{
+  "challenge_module": "FourRowsChallenge",
+  "solution_module": "Check",
+  "theorem_names": [
+    "three_row_identity",
+    "surplus_condition",
+    "three_row_bound",
+    "three_row_u_plus",
+    "three_row_u",
+    "full_row_step",
+    "four_row_bound",
+    "four_row_count"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

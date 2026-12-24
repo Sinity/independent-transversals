@@ -13,3 +13,7 @@ globs = ["ThreeRows.+"]
 
 [[lean_lib]]
 name = "Check"
+
+# The statements without proofs, for Comparator.
+[[lean_lib]]
+name = "FourRowsChallenge"
