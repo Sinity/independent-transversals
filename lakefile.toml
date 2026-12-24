@@ -1,6 +1,9 @@
 name = "IndependentTransversals"
 version = "0.1.0"
-defaultTargets = ["Challenge", "IndependentTransversals"]
+defaultTargets = [
+  "Challenge", "IndependentTransversals",
+  "CheckOneLinkRows", "OneLinkRowsChallenge", "CheckFiveQuarters", "FiveQuartersChallenge",
+]
 
 [[require]]
 name = "mathlib"
@@ -17,4 +20,16 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "IndependentTransversals"
-roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices"]
+roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices", "OneLinkRows", "FiveQuarters"]
+
+[[lean_lib]]
+name = "CheckOneLinkRows"
+
+[[lean_lib]]
+name = "OneLinkRowsChallenge"
+
+[[lean_lib]]
+name = "CheckFiveQuarters"
+
+[[lean_lib]]
+name = "FiveQuartersChallenge"

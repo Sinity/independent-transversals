@@ -1,0 +1,14 @@
+{
+  "challenge_module": "OneLinkRowsChallenge",
+  "solution_module": "CheckOneLinkRows",
+  "theorem_names": [
+    "OneLinkRowsCheck.bound_of_one_link"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

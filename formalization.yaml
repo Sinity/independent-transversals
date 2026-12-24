@@ -142,7 +142,9 @@ status:
     The 37 theorems listed in comparator.json and stated in Challenge.lean.
     The conjecture for all d and n is open; nothing here proves it.
     Also proved in this project, but not among the 37 theorems: Theorems 6.6
-    and 8.8 of the paper and Theorem 1.3 of the degree-two paper. Theorem 9.1
+    and 8.8 of the paper, the remark after Theorem 8.8, Theorem 1.3 of the
+    degree-two paper and the examples in its Section 5 with 5/4 of the least
+    number. Theorem 9.1
     of the paper, for four to seven parts and every d, is proved in the
     package lean-few-rows, which this project requires.
     Not formalized: the second proof for n <= 8 at d = 2.
@@ -380,5 +382,13 @@ alignment:
     - source: "degree-two paper, Theorem 1.3"
       lean: "DegreeTwo.four_classes"
       module: "DegreeTwo.Consequences"
+      status: proved
+    - source: "paper, remark after Theorem 8.8"
+      lean: "OneLinkRowsCheck.bound_of_one_link"
+      module: "CheckOneLinkRows"
+      status: proved
+    - source: "degree-two paper, Section 5, graphs with (5/4) 2^(n+1)"
+      lean: "CheckFiveQuarters.exists_five_quarters"
+      module: "CheckFiveQuarters"
       status: proved
 acknowledgements: "Pjotr Buys, Ross J. Kang and Kenta Ozeki for the conjecture; Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for its counting form and the cases n <= 3; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."
