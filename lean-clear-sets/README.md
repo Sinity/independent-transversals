@@ -1,6 +1,6 @@
 # Clear sets of rows, in Lean
 
-Lean 4 proofs for the paper *Clear rows: a counting conjecture for independent transversals* ([PDF](../paper/clear-rows.pdf)): Theorems 1.2, 1.3, 2.1 and 5.5. Most of its other theorems are in [`lean-free-rows`](../lean-free-rows/). This is a Lake project of its own. It requires the project in the main folder, for the bound (*d*/20)<sup>*n*</sup>, and `lean-free-rows`. It uses Lean and Mathlib 4.37.1. The name is that of an earlier paper, which is now part of this one.
+Lean 4 proofs for the paper *Clear rows: a counting conjecture for independent transversals* ([PDF](../paper/clear-rows.pdf)): Theorems 1.2, 1.3, 2.1 and 5.5, the equality in Theorem 5.4, Corollary 6.1, Proposition 7.3 and the inequality with Chebyshev polynomials in Section 4. Most of its other theorems are in [`lean-free-rows`](../lean-free-rows/). This is a Lake project of its own. It requires the project in the main folder, for the bound (*d*/20)<sup>*n*</sup>, and `lean-free-rows`. It uses Lean and Mathlib 4.37.1. The name is that of an earlier paper, which is now part of this one.
 
 There are *n* rows of labels, and a probability distribution on the labels of every row. Labels of different rows may be in conflict. One label is chosen from each row, independently. The total weight of the conflicts of a label in the other rows is at most 1/2. A row is *clear* if its chosen label is in conflict with no other chosen label.
 
@@ -22,6 +22,16 @@ There are *n* rows of labels, and a probability distribution on the labels of ev
 
 In `pairs_and_rings` and `choose_four_le` all rows take their labels from one common set, and the condition also holds for labels of weight 0. This is no restriction, because the conflicts of such labels can be removed first. In the other theorems each row has its own set of labels, and only labels of positive weight have to satisfy the condition on the weight of the conflicts.
 
+[`CheckMoreClearRows.lean`](CheckMoreClearRows.lean) has five more statements, also written with Mathlib definitions only:
+
+| In the paper | Lean name | Statement |
+|---|---|---|
+| Section 4 | `MoreClearRowsCheck.chebyshev_le` | The pairs of *n* ≥ 1 points have weights in [0, 1/2], of sum at most 1 at every point. For *x* ≥ 1 the weighted matching polynomial, with the squares of the weights, is at least *T*<sub>*n*</sub>(*x*)/2<sup>*n*−1</sup>, where *T*<sub>*n*</sub> is the Chebyshev polynomial. |
+| | `MoreClearRowsCheck.chebyshev_eq` | Equality for the cycle of *n* ≥ 3 points with weights 1/2, for all *x*. |
+| Corollary 6.1 | `MoreClearRowsCheck.mean_eq_iff` | The mean number of clear rows is *n*/2 exactly for the unions of rings and pairs of rows in which every label has conflicts of weight 1/2 in the other row of its pair. |
+| Theorem 5.4, equality | `MoreClearRowsCheck.three_eq_iff` | For *n* ≥ 7 the mean number of sets of three clear rows is C(*n*, 3)/8 exactly for the unions of rings with at least four rows each. The paper states this for *n* ≥ 10. |
+| Proposition 7.3 | `MoreClearRowsCheck.signs_nonneg` | Every label has conflicts in at most one other row. Under a condition on each pair of rows, the mean of every elementary symmetric function of the signs of the rows (1 if clear, −1 if not) is nonnegative. |
+
 The bounds for sets of two and three clear rows are in [`lean-free-rows`](../lean-free-rows/).
 
 ## How it works
@@ -36,14 +46,17 @@ The bounds for sets of two and three clear rows are in [`lean-free-rows`](../lea
 
 `Checker.lean` is a small program that compares both sides of the second part, and `Soundness.lean` proves that it is right. For the first part, `Slopes.lean` does the same for *n* ≤ 27: one number, a slope, is enough for each pair of the number of conflicts and the number of rows that have one. For *n* ≥ 28 `Bound.lean` has a proof. Lean's kernel runs the programs, and the certificates and the script need not be trusted.
 
+In `MoreClearRows`, `Matching.lean`, `Evaluate.lean` and `Chebyshev.lean` have the inequality of Section 4, `Homogeneous.lean` and `Signs.lean` Proposition 7.3, and `MeanEquality.lean` Corollary 6.1. For the equality in Theorem 5.4, `Certificate.lean` has a certificate with 59 terms, written by [`scripts/generate_three_rows_equality.py`](scripts/generate_three_rows_equality.py). Two of its terms are not needed for the bound. If equality holds, both have mean 0, and `ThreeRows.lean` concludes that every label has conflicts of weight 1/2, all in one row. `ThreeEquality.lean` finds the rings.
+
 ## Checking it
 
     lake exe cache get
     LEAN_NUM_THREADS=2 lake build
     lake comparator --config comparator.json
+    lake comparator --config comparator-more-clear-rows.json
 
 The certificates for four rows are about 200 files and take most of the time. With `LEAN_NUM_THREADS=2`, Lean checks two files at a time, and the build used up to 8.5 GB of memory. With `LEAN_NUM_THREADS=1` it used up to 5 GB.
 
 The build ends with the axiom report. All theorems use only `propext`, `Classical.choice` and `Quot.sound`. [`ClearSetsChallenge.lean`](ClearSetsChallenge.lean) has the same definitions and the statements with `sorry`, as the input for Comparator.
 
-The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron, and Comparator with Lean's own kernel, accepted the four theorems of the earlier version, with weaker constants and *n* ≥ 28 for four rows. They have not been run on the present nine theorems, which are listed in [`comparator.json`](comparator.json). The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. The independent checkers NanoDa and con-ron, and Comparator with Lean's own kernel, accepted the four theorems of the earlier version, with weaker constants and *n* ≥ 28 for four rows. They have not been run on the present nine theorems, which are listed in [`comparator.json`](comparator.json). Comparator with Lean's own kernel accepted the five statements in [`comparator-more-clear-rows.json`](comparator-more-clear-rows.json) against [`MoreClearRowsChallenge.lean`](MoreClearRowsChallenge.lean). The proofs were written by AI agents, and no person has reviewed them.

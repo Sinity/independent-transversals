@@ -1,6 +1,6 @@
 name = "ClearSets"
 version = "0.2.0"
-defaultTargets = ["ClearSetsOfRows"]
+defaultTargets = ["ClearSetsOfRows", "CheckMoreClearRows", "MoreClearRowsChallenge"]
 
 [[require]]
 name = "mathlib"
@@ -24,3 +24,14 @@ name = "ClearSetsOfRows"
 
 [[lean_lib]]
 name = "ClearSetsChallenge"
+
+[[lean_lib]]
+name = "MoreClearRows"
+globs = ["MoreClearRows.+"]
+
+[[lean_lib]]
+name = "CheckMoreClearRows"
+
+# The statements of CheckMoreClearRows without proofs, for Comparator.
+[[lean_lib]]
+name = "MoreClearRowsChallenge"

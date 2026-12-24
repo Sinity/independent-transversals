@@ -1,0 +1,18 @@
+{
+  "challenge_module": "MoreClearRowsChallenge",
+  "solution_module": "CheckMoreClearRows",
+  "theorem_names": [
+    "MoreClearRowsCheck.chebyshev_le",
+    "MoreClearRowsCheck.chebyshev_eq",
+    "MoreClearRowsCheck.mean_eq_iff",
+    "MoreClearRowsCheck.three_eq_iff",
+    "MoreClearRowsCheck.signs_nonneg"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
