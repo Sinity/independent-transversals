@@ -40,7 +40,7 @@ sources:
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf"
+    id: "https://hexagonmath.org/2612.06839"
     note: "The theorems in Sections 3 to 5, 11 and 12 and Appendices A and B, except Theorems 5.4 and 5.5."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
