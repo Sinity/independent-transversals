@@ -44,10 +44,12 @@ sources:
     note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
 status:
   scope: >-
-    Theorems 1.1 and 1.2 of the paper, stated in Check.lean. Not formalized:
-    the comparison with Jensen's inequality in Section 1 and the remarks in
-    Section 7 on two rows, on labels with weights and on the reach of the
-    method.
+    Theorems 1.1 and 1.2 of the paper, stated in Check.lean, and three remarks,
+    stated in CheckRemarks.lean: the sum as an expected number of independent
+    transversals and the comparison with Jensen's inequality in Section 1, and
+    two rows in Section 7. Not formalized, in Section 7: that Theorem 1.2
+    fails for two rows with a positive defect, and the remarks on labels with
+    weights and on the reach of the method.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -78,4 +80,20 @@ alignment:
     - source: "paper, Theorem 1.2"
       lean: "SoftConflictsCheck.log_bound"
       module: "Check"
+      status: proved
+    - source: "paper, Section 1, random edges"
+      lean: "CheckRemarks.total_eq_expected"
+      module: "CheckRemarks"
+      status: proved
+    - source: "paper, Section 1, Jensen's inequality"
+      lean: "CheckRemarks.jensen"
+      module: "CheckRemarks"
+      status: proved
+    - source: "paper, Section 1, the bound with n/4"
+      lean: "CheckRemarks.simple_bound"
+      module: "CheckRemarks"
+      status: proved
+    - source: "paper, Section 7, two rows"
+      lean: "CheckRemarks.two_rows"
+      module: "CheckRemarks"
       status: proved

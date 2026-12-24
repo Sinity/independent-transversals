@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RemarksChallenge",
+  "solution_module": "CheckRemarks",
+  "theorem_names": [
+    "CheckRemarks.total_eq_expected",
+    "CheckRemarks.jensen",
+    "CheckRemarks.simple_bound",
+    "CheckRemarks.two_rows"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
