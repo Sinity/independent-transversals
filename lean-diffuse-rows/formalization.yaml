@@ -51,7 +51,7 @@ status:
   scope: >-
     Theorem 3.1 of the paper, in the four forms listed in comparator.json.
     The conjecture that 2 d^n holds without a condition on the links is
-    not proved. Theorem 3.2 of the paper is not formalized.
+    not proved. Theorem 3.2 of the paper is proved in ../lean-weighted-classes.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]

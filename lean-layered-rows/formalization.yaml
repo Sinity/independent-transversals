@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals of rows filled in layers"
+  description: >-
+    There are n rows of 2d labels and a graph on the labels. For two rows
+    j and i let D(j, i) d be a bound for the number of neighbours that a
+    label of row j has in row i. The rows are divided into layers. For a
+    row i let e be the sum of D(j, i) over the rows j in earlier layers
+    and f the sum over the other rows of its own layer. Proved here: if e
+    + f < 2 for every row, the number of independent transversals, that
+    is, of choices of one label from every row with no two adjacent, is at
+    least d^n times a product of explicit factors that depend on e and f.
+    The same holds after a core of rows that is filled first. If e + f <=
+    k < 2 for every row, there is a closed form in the sums of all e and
+    all f, and such layers exist if every nonempty set of rows contains a
+    row whose links from the others add up to at most k.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers
+    the papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See
+    ../NOTICE.
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C15", "05C35", "68V20"]
+sources:
+  - title: "When are there at least 2d^n independent transversals?"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06850"
+    note: >-
+      Version 2, also paper/special-classes.pdf. Theorem A.
+  - title: "Lower Bounds on the DP Color Function via Degeneracy"
+    authors: ["E. Lin", "J. A. Mudrock"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2612.22875"
+    note: >-
+      Theorem 1 there, for this setting, is the case in which every
+      layer is a single row. Section 3.2 of the paper compares the two.
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: >-
+      Conjecture 4 is the bound 2 d^n for every graph with these rows
+      and degrees. It is not proved here.
+status:
+  scope: >-
+    Theorem A of the paper, parts (a) and (b), in the four statements
+    listed in comparator.json. Not formalized: the condition on the sums
+    of all e and all f after Theorem A, and the comparison with Lin and
+    Mudrock in Section 3.2. The conjecture that there are always at least
+    2 d^n independent transversals if all degrees are at most d is not
+    proved.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the mathematics and wrote the
+        paper. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. The degrees need no
+    bound of their own, and D(j, i) <= 1 is assumed only for two rows of
+    the same layer.
+review:
+  status: agent-reviewed
+  reviewers: ["AI agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "CheckLayeredRows"
+  statements:
+    - source: "paper, Theorem A(a), without a core"
+      lean: "CheckLayeredRows.layers"
+      module: "CheckLayeredRows"
+      status: proved
+    - source: "paper, Theorem A(a)"
+      lean: "CheckLayeredRows.layers_core"
+      module: "CheckLayeredRows"
+      status: proved
+    - source: "paper, Theorem A(b), the layers"
+      lean: "CheckLayeredRows.exists_layers"
+      module: "CheckLayeredRows"
+      status: proved
+    - source: "paper, Theorem A(b), the bound"
+      lean: "CheckLayeredRows.layers_closed"
+      module: "CheckLayeredRows"
+      status: proved

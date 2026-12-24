@@ -1,0 +1,17 @@
+{
+  "challenge_module": "LayeredRowsChallenge",
+  "solution_module": "CheckLayeredRows",
+  "theorem_names": [
+    "CheckLayeredRows.layers",
+    "CheckLayeredRows.layers_core",
+    "CheckLayeredRows.exists_layers",
+    "CheckLayeredRows.layers_closed"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

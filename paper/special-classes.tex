@@ -177,7 +177,7 @@
 \papertitle[25]{When are there at least $2d^n$\\independent transversals?}{Directed by Sinity. Proofs, computations and text by AI systems. No human mathematical review.}
 {\small
 \lead{Abstract.}
-Take $n$ rows of $2d$ labels and a graph in which every label has at most $d$ neighbours. It is conjectured that one label can be chosen from every row, with no two adjacent, in at least $2d^n$ ways. The conjecture is open, but it is proved for many classes of graphs. We list these classes with their sources and say which proofs are verified in Lean, and we add new ones. The first is a condition on local degrees, verified in Lean: for every row, add up over the other rows the largest number of neighbours that one of their labels has in this row; it is enough that these sums are at most $1.47\,d$. For $n\ge24$, and if these largest numbers are the same in both directions, this follows already from a recent theorem of Lin and Mudrock. Also in Lean are classes in which almost all rows have few partners or nested neighbourhoods, graphs in which $d/2$ labels of every row have no neighbours, and a class with perfect conflict graphs. Written proofs treat rows in which $d$ labels have the same neighbours, subdivided graphs of rows, labels of two colours, and bipartite graphs of rows. Then we fix one row and ask whether the geometric mean of the numbers of choices through its labels is always at least $d^{n-1}$. This would prove the conjecture. We prove it for $n\le4$, and also if the other rows fall into groups of at most three rows, or groups that form forests, where a label of the fixed row may even have $d$ neighbours in every group; for groups of at most two rows this is in Lean. Two appendices give counterexamples to two approaches, and a product inequality for forests of rows.\par}
+Take $n$ rows of $2d$ labels and a graph in which every label has at most $d$ neighbours. It is conjectured that one label can be chosen from every row, with no two adjacent, in at least $2d^n$ ways. The conjecture is open, but it is proved for many classes of graphs. We list these classes with their sources and say which proofs are verified in Lean, and we add new ones. The first is a condition on local degrees, verified in Lean: for every row, add up over the other rows the largest number of neighbours that one of their labels has in this row; it is enough that these sums are at most $1.47\,d$. For $n\ge24$, and if these largest numbers are the same in both directions, this follows already from a recent theorem of Lin and Mudrock. A more general bound, also in Lean, contains both: the rows are divided into layers, and only the links from earlier layers and from the same layer count. Also in Lean are classes in which almost all rows have few partners or nested neighbourhoods, graphs in which $d/2$ labels of every row have no neighbours, and a class with perfect conflict graphs. Written proofs treat rows in which $d$ labels have the same neighbours, subdivided graphs of rows, labels of two colours, and bipartite graphs of rows. Then we fix one row and ask whether the geometric mean of the numbers of choices through its labels is always at least $d^{n-1}$. This would prove the conjecture. We prove it for $n\le4$, and also if the other rows fall into groups of at most three rows, or groups that form forests, where a label of the fixed row may even have $d$ neighbours in every group; for groups of at most two rows this is in Lean. Two appendices give counterexamples to two approaches, show where these approaches do work, and prove a product inequality for forests of rows.\par}
 
 \stitle{1}{The conjecture and the known classes}
 
@@ -189,7 +189,7 @@ There is equality for the \emph{ring}: the rows form a cycle, each row has one h
 
 Table~1.1 lists the main classes for which we know a proof. Two rows are \emph{linked} if there is a conflict between them; the \emph{graph of rows} has the rows as vertices and the links as edges. If a line has only a condition on the graph of rows, the bound holds for every $G$ with such a graph of rows. The classes overlap, and we do not list those that lie inside another one of the table for an obvious reason.
 
-\lead{What is new.} We can say this only as far as the comparison in Section~11 goes. The proof of Theorem~3.1 uses standard steps, greedy choice and a random order. Part of it is contained in a theorem of Lin and Mudrock \cite{LM} of 14~December 2026: the bound with $1.47\,d$ for $n\ge24$, if the largest numbers of neighbours are the same in both directions for every pair of rows (see Section~3). The steps for a row with one or with two partners are due to science-prince. So is the argument that carries a bound for a fixed number of rows over to conflicts of any strength (Lemma~2.1). With the theorem on seven rows they give the part of Theorem~4.1 without nested rows; new there is the averaging, which allows a mixture. For Theorems~3.3, 4.3, 4.4, 5.1, 6.1, 7.1, 8.1, 9.1 and 10.1 we found no earlier version. The method of Section~10.2 is standard.
+\lead{What is new.} We can say this only as far as the comparison in Section~11 goes. The proofs of Theorems~A and~3.1 use standard steps, greedy choice and a random order. In our setting Theorem~A contains Theorems~3.1 and~3.2 and the theorem of Lin and Mudrock \cite{LM} of 14~December 2026, from which its condition on sets of rows and the form of its bound are taken; what it adds is the random order inside the layers. We claim nothing about its novelty beyond the comparison in Section~11. Part of Theorem~3.1 is contained in their theorem: the bound with $1.47\,d$ for $n\ge24$, if the largest numbers of neighbours are the same in both directions for every pair of rows (see Section~3). The steps for a row with one or with two partners are due to science-prince. So is the argument that carries a bound for a fixed number of rows over to conflicts of any strength (Lemma~2.1). With the theorem on seven rows they give the part of Theorem~4.1 without nested rows; new there is the averaging, which allows a mixture. For Theorems~3.3, 4.3, 4.4, 5.1, 6.1, 7.1, 8.1, 9.1 and 10.1 we found no earlier version. The method of Section~10.2 is standard. Theorem~10.5 adds weights to a theorem of~\cite{CP}.
 
 \begin{center}
 \small
@@ -242,22 +242,23 @@ rows can be removed one at a time, each blocked in at most $d$ labels by the rem
 \midrule
 \multicolumn{4}{@{}l}{\textsf{\textbf{Conditions on the conflicts}}}\\
 for every row, the largest numbers of neighbours that a label of each other row has in it have sum $\le1.47\,d$&random order of the rows&Thm.~3.1; partly \cite{LM}&\SL\\
-at most seven arbitrary rows; the others satisfy the condition of Theorem~3.2 on $e_i$ and $f_i$ (sum $\le1.58\,d$ for a row not linked to the seven)&core first, then random order&Thm.~3.2&\SH\\
+at most seven arbitrary rows; the others satisfy the condition of Theorem~3.2 on $e_i$ and $f_i$ (sum $\le1.58\,d$ for a row not linked to the seven)&core first, then random order&Thm.~3.2&\SL\\
+the rows can be divided into layers such that the links into each row from earlier layers and from its own have sum $\le kd$, $k<2$, and the totals $E$, $F$ satisfy the inequality after Theorem~A (Theorem~A itself: in Lean)&layers in turn, random order inside&Thm.~A; single rows \cite{LM}&\SH\\
 at most $\delta d$ neighbours of a label in any one row, $\delta=1/(2\cdot10^{32})$&random partial choice&\cite[7.1]{CP}&\SL\\
 the same between groups of at most $k<n$ rows, each with the forest structure of \cite[5.1]{CP}; $\delta$ depends on $k$&random partial choice in groups&\cite[7.3]{CP}&\SL\\
 dense links form a forest between groups&merging along links&\cite[5.1]{CP}&\SL\\
 the rows are divided into pairs with $\ge\frac{28}{15}d^2$ conflicts inside each pair&random choices in pairs, recurrence&\cite{SPa}&\SH\\
 average degree $\le d/2$ in every row; $\IT\ge(n+1)d^n$&recurrence&\cite{SPa}&\SH\\
 conflicts lie in $n$ pieces of $2d$ labels, each inside a $d$-regular graph&permanents, stable polynomials&\cite[4.1]{CP}&\SL\\
-neighbours in different rows are adjacent&capacity&\cite{BW}, \cite[8.5]{CP}&\SL\\
+neighbours in different rows are adjacent&capacity&\cite{BW}, \cite[8.5]{CP}; with weights Thm.~10.5&\SL\\
 two colours, conflicts only between them, $\ge\frac25d$ labels of each colour per row; a label meets at most half of the other colour in a single row&coin tosses, convexity&Thm.~7.1&\SH\\
 two groups of rows, conflicts only between them, all degrees $d$; sums of the largest numbers of neighbours in single rows $\le2d$&permanents, forests&Thm.~8.1&\SH\\
 the graph of conflicts, with every row made a clique, is perfect; at most $(n-1)d^2$ conflicts, or at most $\frac d2$ neighbours of a label in any one other row&entropy, perfect graphs&Thm.~9.1&\SL\\
-every block of the graph of rows has two rows, or satisfies the previous condition with at most $(n_B-1)d^2$ conflicts, $n_B$ its number of rows; at most $d$ neighbours of a label in every block&gluing at a row&Thm.~10.4&\SH\\
+every block of the graph of rows has two rows, or satisfies the previous condition with at most $(n_B-1)d^2$ conflicts, $n_B$ its number of rows, or neighbours of a label in different rows of the block are adjacent; at most $d$ neighbours of a label in every block&gluing at a row&Thms.~10.4, 10.5&\SH\\
 \bottomrule
 \end{tabular}
 \end{center}
-\tabcap{1.1}{Classes with $\IT(G)\ge2d^n$, in three parts. A number after \cite{CP} is that of the theorem there, where the exact hypotheses are stated. ``Lean'' means that the statement is verified in Lean; the earlier proofs of the authors named may be written ones. ``Written'' means a written proof without formal verification. Theorems~3.1 to~10.4 are proved below.}
+\tabcap{1.1}{Classes with $\IT(G)\ge2d^n$, in three parts. A number after \cite{CP} is that of the theorem there, where the exact hypotheses are stated. ``Lean'' means that the statement is verified in Lean; the earlier proofs of the authors named may be written ones. ``Written'' means a written proof without formal verification. Theorems~3.1 to~10.5 are proved below.}
 
 \stitle{2}{Weighted systems}
 
@@ -279,75 +280,114 @@ Conflicts with strengths in $[0,1]$, and this way to carry a bound for a fixed n
 
 \pf This is Lemma~8.3 of \cite{CP}. The row contributes the factor $\prod(1-a_x)+\prod(1-b_x)$ over the chosen labels $x$, which is at least $\prod(1-a_xb_y-b_xa_y)$ over the pairs of them by \cite[Theorem~8.2]{CP}. The load of $x$ grows by at most $\sum_ym_y(a_xb_y+b_xa_y)\le a_x+b_x$, which is what it loses.\pmark
 
-\stitle{3}{Filling the rows in a random order}
+\stitle{3}{Filling the rows in layers}
 
-For rows $i\ne j$ let $D_{ji}\in[0,1]$ be the largest number of neighbours that a label of row $j$ has in row $i$, divided by $d$. Put $c_i=\sum_jD_{ji}$. This is an upper bound for the part of row $i$, in units of $d$ labels, that the other rows can block together.
+For rows $i\ne j$ let $D_{ji}\in[0,1]$ be the largest number of neighbours that a label of row $j$ has in row $i$, divided by $d$. Put $c_i=\sum_jD_{ji}$. This is an upper bound for the part of row $i$, in units of $d$ labels, that the other rows can block together. For a set $M$ of rows write $\IT(M)$ for the number of independent transversals of these rows alone, with $\IT(\emptyset)=1$.
 
-\thm{3.1}{two_mul_pow_le_of_sum_link_le, pow_mul_exp_le_of_sum_link_le}If $c_i\le1.47$ for every row $i$, then $\IT(G)\ge2d^n$, for all $n$ and $d$. More generally, for $1\le c<2$ put
-\[
-g(c)=\tfrac13\log2+\tfrac13\log(2-c)+\tfrac16\log(3-c).
-\]
-If $c_i\le c$ for every row $i$, then $\IT(G)\ge e^{g(c)\,n}\,d^n$, and $g(c)>0$ for $c\le1.58$.\upr
-
-There is no condition on the graph of rows. The ring has $c_i=2$. The second statement does not need the bound $d$ for the degrees, only $D_{ji}\le1$; the Lean version assumes it. The hypothesis holds, for example, if every row is linked to at most $r$ others and no label has more than $1.47\,d/r$ neighbours in a single row.
-
-\pf Fill the rows one after another in some order, each with a label that is not in conflict with those chosen before. When row $i$ is filled, the labels chosen before block at most $dS_i$ of its $2d$ labels, where $S_i$ is the sum of $D_{ji}$ over the rows $j$ before $i$. So for every order
+Choose labels for the rows of $M$, without conflicts, and then fill the other rows one after another in some order, each with a label that is not in conflict with those chosen before. When row $i$ is filled, the labels chosen before block at most $dS_i$ of its $2d$ labels, where $S_i$ is the sum of $D_{ji}$ over the rows $j$ before $i$, those of $M$ included. So for every order with all $S_i\le2$
 \begin{equation}
-\IT(G)\ \ge\ d^n\prod_i(2-S_i).\tag{3.1}
+\IT(G)\ \ge\ \IT(M)\,d^{\,n-|M|}\prod_{i\notin M}(2-S_i).\tag{3.1}
 \end{equation}
-Here $S_i\le c<2$. The logarithm of the product is, for some order, at least its mean over all orders. So $\log(\IT(G)/d^n)\ge\sum_i\E\log(2-S_i)$ for a uniformly random order.
-
-Fix $i$. For every order, $\log(2-S_i)$ is a concave function of the numbers $D_{ji}$ and does not increase in any of them; the same is true for the mean. So on the set given by $0\le D_{ji}\le1$ and $\sum_jD_{ji}\le c$ its minimum is attained at a point with one entry $1$, one entry $c-1$, and zeros. For this point only the order of three rows matters. Row $i$ is the first or the last of them with probability $\frac13$ each, and exactly one given row is before it with probability $\frac16$. So the minimum is
+This greedy bound is well known; with $M=\emptyset$ it is \cite[Lemma~4]{LM}. The theorem of this section estimates the product for a good order. Divide the rows outside $M$ into \emph{layers}, which are filled in turn. For a row $i\notin M$ let $e_i$ be the sum of $D_{ji}$ over the rows $j$ in $M$ and in the layers before that of~$i$, and $f_i$ the sum over the other rows of its own layer. For $e,f\ge0$ with $e+f<2$ put
 \[
-\tfrac13\log2+\tfrac13\log(2-c)+\tfrac16\log(2-1)+\tfrac16\log\bigl(2-(c-1)\bigr)=g(c).
+\Gamma(e,f)=\begin{cases}
+\frac12\log(2-e)+\frac12\log(2-e-f)&\text{if }f\le1,\\[2pt]
+\frac13\log(2-e)+\frac13\log(2-e-f)+\frac16\log(1-e)+\frac16\log(3-e-f)&\text{if }f>1,
+\end{cases}
 \]
-(If there are fewer than two other rows, add rows with $D_{ji}=0$.) This is the second statement; $6\,g(1.58)=\log(4\cdot0.42^2\cdot1.42)>0$, and $g$ decreases. For the first, $n\le7$ is Lemma~2.1. For $n\ge8$ we need $8\,g(1.47)\ge\log2$, that is, $1.06^{8}\cdot1.53^{4}\ge8$. The left side is $8.73\ldots$\pmark
+and $g(c)=\Gamma(0,c)$. So $\Gamma(e,0)=\log(2-e)$, and
+\[
+g(c)=\tfrac12\log(4-2c)\ \ (c\le1),\qquad g(c)=\tfrac13\log2+\tfrac13\log(2-c)+\tfrac16\log(3-c)\ \ (1\le c<2).
+\]
 
-\lead{Smaller caps.} If all $D_{ji}\le\kappa$, the minimum is at a point with as many entries $\kappa$ as possible and one remainder. The same proof gives $\IT(G)\ge2d^n$ for
+\thm{A}{layers, layers_core, exists_layers, layers_closed}(a) If $e_i+f_i<2$ for every row $i\notin M$, then
+\[
+\IT(G)\ \ge\ \IT(M)\,d^{\,n-|M|}\exp\Bigl(\sum_{i\notin M}\Gamma(e_i,f_i)\Bigr).
+\]
+(b) Let $0<k<2$, and suppose that every nonempty set $A$ of rows contains a row $i$ with $\sum_{j\in A}D_{ji}\le k$. Then all rows can be divided into layers with $e_i+f_i\le k$ for every $i$. For all such layers, with $E=\sum_ie_i$ and $F=\sum_if_i$,
+\[
+\IT(G)\ \ge\ (2d)^n\Bigl(\frac{2-k}2\Bigr)^{E/k}\Bigl(\frac{e^{g(k)}}2\Bigr)^{F/k}.
+\]\upr
+
+There is no condition on the graph of rows. The theorem does not use the bound $d$ for the degrees. It uses $D_{ji}\le1$, and this only for two rows of the same layer. In Lean, (a) is \lean{layers} for $M=\emptyset$ and \lean{layers_core} for any~$M$; in (b), \lean{exists_layers} gives the layers and \lean{layers_closed} the bound.
+
+\pf \emph{(a)} Fill the layers in turn, and the rows inside each layer in a uniformly random order. For some order the logarithm of the product in (3.1) is at least its mean, so it is enough that $\E\log(2-e-T)\ge\Gamma(e,f)$ for each row~$i$, where $e=e_i$, $f=f_i$, and $T$ is the sum of $D_{ji}$ over the rows $j$ of its layer that come before~$i$. For every order, $\log(2-e-T)$ is a concave function of the numbers $D_{ji}$ of this layer and does not increase in any of them; the same is true for the mean. So on the set given by $0\le D_{ji}\le1$ and $\sum_jD_{ji}\le f$ its minimum is attained at a point with the entry $f$ and zeros if $f\le1$, and with one entry $1$, one entry $f-1$ and zeros if $f>1$. (If the layer is too small, add rows with $D_{ji}=0$.) In the first case one given row is before $i$ with probability~$\frac12$. In the second case row $i$ is the first or the last of three rows with probability $\frac13$ each, and exactly one given row is before it with probability~$\frac16$. This gives $\Gamma(e,f)$; if $f>1$, then $e<1$, so all logarithms are defined.
+
+\emph{(b), the layers.} Remove from the set of all rows those rows $i$ for which the sum of $D_{ji}$ over the present set is at most~$k$, all at once, and repeat this with the remaining rows. By assumption the process ends with the empty set. The rows removed together form a layer, and the layers are filled in the opposite order, those removed last first. When row $i$ was removed, the present set consisted of its own layer and the layers filled before it. So $e_i+f_i\le k$.
+
+\emph{(b), the bound.} By (a) with $M=\emptyset$ it is enough that $\Gamma\ge\ell$ on the triangle $e,f\ge0$, $e+f\le k$, for the linear function
+\[
+\ell(e,f)=\log2-\frac ek\bigl(\log2-\log(2-k)\bigr)-\frac fk\bigl(\log2-g(k)\bigr).
+\]
+The two functions agree at the corners $(0,0)$, $(k,0)$ and $(0,k)$. For $k\le1$ the function $\Gamma$ is concave on the triangle, and this proves the claim. Let $k>1$. Then $\Gamma$ is continuous, and concave on each of the two parts $f\le1$ and $f\ge1$ of the triangle. Their other corners are $(0,1)$ and $(k-1,1)$. At $(0,1)$ the claim is $g(k)\le(1-\frac k2)\log2$. There is equality for $k=1$, $g$ is concave on $[1,2)$, and its slope at $1$ is $-\frac5{12}<-\frac12\log2$. At $(k-1,1)$ put $u=k-1$ and multiply by $6k$; the claim becomes
+\[
+h(u)=(2+3u)\log(2-u)+(1-3u)\log(1-u)-2\log2\ \ge\ 0\qquad(0<u<1).
+\]
+Here $h(0)=0$, $h'(0)=3\log2-2>0$, and
+\[
+h''(u)=\frac3{1-u}-\frac3{2-u}+\frac2{(1-u)^2}-\frac8{(2-u)^2}\ \ge\ 0,
+\]
+because $2-u\ge2(1-u)$. So $h\ge0$.\pmark
+
+By (b), $\IT(G)\ge2d^n$ if
+\[
+E\,\log\frac2{2-k}+F\,\bigl(\log2-g(k)\bigr)\ \le\ k\,(n-1)\log2 .
+\]
+This inequality is a rearrangement of~(b) and is not stated in Lean. So a few rows may be blocked more than others. If all $c_i\le k$, there is one layer, and only the mean of the $c_i$ matters: the bound of~(b) grows faster than $d^n$ if the mean is at most $1.55$, $1.43$, $1.28$, $1.08$ for $k=1.6$, $1.7$, $1.8$,~$1.9$.
+
+\subsection*{3.1\quad One layer}
+
+\thm{3.1}{two_mul_pow_le_of_sum_link_le, pow_mul_exp_le_of_sum_link_le}If $c_i\le1.47$ for every row $i$, then $\IT(G)\ge2d^n$, for all $n$ and $d$. More generally, if $1\le c<2$ and $c_i\le c$ for every row $i$, then $\IT(G)\ge e^{g(c)\,n}\,d^n$, and $g(c)>0$ for $c\le1.58$.\upr
+
+The ring has $c_i=2$. The hypothesis holds, for example, if every row is linked to at most $r$ others and no label has more than $1.47\,d/r$ neighbours in a single row.
+
+\pf Take all rows as one layer in Theorem~A(a), with $M=\emptyset$. Then $e_i=0$ and $f_i=c_i$, and $\Gamma(0,c_i)\ge g(c)$, since $g$ decreases. This is the second statement; $6\,g(1.58)=\log(4\cdot0.42^2\cdot1.42)>0$. For the first, $n\le7$ is Lemma~2.1. For $n\ge8$ we need $8\,g(1.47)\ge\log2$, that is, $1.06^{8}\cdot1.53^{4}\ge8$. The left side is $8.73\ldots$\pmark
+
+The proof in Lean is a direct one, without Theorem~A, and the Lean version of the second statement assumes that the degrees are at most~$d$.
+
+\lead{Smaller caps.} If all $D_{ji}\le\kappa$, the minimum in the proof of Theorem~A(a) is at a point with as many entries $\kappa$ as possible and one remainder. With one layer this gives $\IT(G)\ge2d^n$ for
 \begin{center}\small\renewcommand{\arraystretch}{1.1}
 \begin{tabular}{@{}lccccc@{}}\toprule
 all $D_{ji}\le$&$1$&$\frac12$&$\frac13$&$\frac14$&$\frac18$\\
 all $c_i\le$&$1.47$&$1.52$&$1.55$&$1.56$&$1.58$\\\bottomrule\end{tabular}\end{center}
 All columns were checked with exact fractions. In Lean is a slightly weaker form of the second column, with $1.5$ (\lean{two_mul_pow_le_of_link_le_half}).
 
-\lead{The limit of the method.} If all $D_{ji}$ are equal to $c/(n-1)$, all orders give the same product in (3.1), and $\frac1n\log\prod(2-S_i)$ tends to $\frac1c\int_0^c\log(2-u)\,du$, which is negative for $c\ge1.74$. So for larger $c$ no choice of the order, and no other distribution on the orders, proves $2d^n$ by (3.1) for all patterns.
-
-\lead{The theorem of Lin and Mudrock.} Let $M_{ij}=d\max(D_{ij},D_{ji})$. By K\H onig's theorem the conflicts between the rows $i$ and $j$ are a union of $M_{ij}$ matchings, which we may extend to perfect ones, since this only adds conflicts. So $G$ is a cover, in the sense of DP-colouring, of the multigraph that has the rows as vertices and $M_{ij}$ edges between $i$ and~$j$. Let $q$ be the number of its edges, and suppose that the rows can be ordered such that each has at most $k$ edges to the rows before it, with $1\le k<2d$. Then
-\begin{equation}
-\IT(G)\ \ge\ (2d)^{\,n-q/k}\,(2d-k)^{q/k} \tag{3.2}
-\end{equation}
-by \cite[Theorem~1]{LM}. The proof there chooses greedily in this one order: if $a_i\le k$ is the number of edges from row $i$ to the rows before it, then $\IT(G)\ge\prod_i(2d-a_i)$. Since the logarithm is concave and $\sum_ia_i=q$, the worst case is that all $a_i$ are $0$ or~$k$, up to rounding. For $k=d$ this gives $2d^n$, as $q\le(n-1)d$; compare \cite[Theorem~8.8]{CP}. Now let $\sum_jM_{ij}\le cd$ for all $i$, with $c<2$. Then $a_i\le cd$ and $q\le\frac12cdn$. In the worst case half of the $a_i$ are $0$ and half are~$cd$, so
-\[
-\IT(G)\ \ge\ (4-2c)^{n/2}\,d^n .
-\]
-If $D_{ij}=D_{ji}$ for all pairs, this is a bound under the hypothesis of Theorem~3.1. It is larger than $2d^n$ for $c=1.47$ and $n\ge24$, since $1.06^{12}>2$, and for every $c<\frac32$ if $n$ is large. For odd $n$ one $a_i$ in the worst case is $\frac12cd$, and $1.06^8\cdot1.265>2$ gives $2d^n$ also for odd $n\ge17$. So this part of Theorem~3.1 is contained in the theorem of Lin and Mudrock, and needs no random order. Not contained are the general case, in which only the numbers $D_{ji}$ into row~$i$ are bounded, the bound $2d^n$ for small~$n$, and the range $\frac32\le c\le1.58$. For $1<c<2$ the number $e^{2g(c)}$ is larger than $4-2c$; for $c=1$ both are~$2$. In the other direction, (3.2) also applies if the sums are large for some rows, where Theorem~3.1 says nothing.
-
-\subsection*{3.1\quad A core of arbitrary rows}
-
-The condition is not needed for all rows. Let $M$ be a nonempty set of rows, the \emph{core}, and write $\IT(M)$ for the number of independent transversals of these rows alone. For a row $i$ outside $M$ let $e_i$ be the sum of $D_{ji}$ over $j\in M$, and $f_i$ the sum over the other $j\notin M$.
-
-\wthm{3.2}Suppose that $\IT(M)\ge2d^{|M|}$. For every row $i\notin M$ let $e=e_i$ and $f=f_i$ satisfy $e+f<2$ and
+\thm{3.2}{core, core_seven}Let $M$ be a nonempty set of rows, the \emph{core}, with $\IT(M)\ge2d^{|M|}$. For every row $i\notin M$ let $e$ be the sum of $D_{ji}$ over $j\in M$ and $f$ the sum over the other $j\notin M$. Suppose that always $e+f<2$ and
 \begin{align*}
 (2-e)(2-e-f)&\ge1&&\text{if }f\le1,\\
 (2-e)^2(2-e-f)^2(1-e)(3-e-f)&\ge1&&\text{if }f>1.
 \end{align*}
 Then $\IT(G)\ge2d^n$.\upr
 
-By Lemma~2.1 the core can consist of any seven rows, with any conflicts among them. It can also be any system from a class of Table~1.1. If $e_i=0$, the condition is $f_i\le1.58$; for $e_i=\frac14$ it is satisfied for $f_i\le1.21$, for $e_i=\frac12$ for $f_i\le\frac56$, and for $e_i=1$ only for $f_i=0$.
+\pf Take the rows outside $M$ as one layer in Theorem~A(a). The conditions say that $\Gamma(e,f)\ge0$.\pmark
 
-\pf Start with an independent transversal of $M$, and fill the other rows in a random order. As before, $\log(\IT(G)/d^n)\ge\log2+\sum_{i\notin M}\E\log(2-e_i-S_i)$, where $S_i$ is the sum of $D_{ji}$ over the rows $j\notin M$ before $i$. By concavity the mean is smallest if the numbers $D_{ji}$, $j\notin M$, are $f,0,0,\dots$ in the case $f\le1$, and $1,f-1,0,\dots$ in the case $f>1$. The minimum is $\frac12\log(2-e)+\frac12\log(2-e-f)$ in the first case. In the second case it is
+By Lemma~2.1 the core can consist of any one to seven rows, with any conflicts among them (\lean{core_seven}). It can also be any system from a class of Table~1.1. If $e=0$, the condition is $f\le1.58$; for $e=\frac14$ it is satisfied for $f\le1.21$, for $e=\frac12$ for $f\le\frac56$, and for $e=1$ only for $f=0$. By Theorem~A(a) it is enough that the sum of the numbers $\Gamma(e_i,f_i)$ is not negative, and there may be several layers after the core. With layers of single rows $f=0$ and the condition is $e\le1$; this is the criterion with the numbers $D_j$ in Theorem~8.8 of \cite{CP}.
+
+\subsection*{3.2\quad Layers of single rows: the theorem of Lin and Mudrock}
+
+Let $M_{ij}=d\max(D_{ij},D_{ji})$. By K\H onig's theorem the conflicts between the rows $i$ and $j$ are a union of $M_{ij}$ matchings, which we may extend to perfect ones, since this only adds conflicts. So $G$ is a cover, in the sense of DP-colouring, of the multigraph that has the rows as vertices and $M_{ij}$ edges between $i$ and~$j$. Let $q$ be the number of its edges, and suppose that the rows can be ordered such that each has at most $kd$ edges to the rows before it, with $1\le kd<2d$. Then
+\begin{equation}
+\IT(G)\ \ge\ (2d)^n\Bigl(\frac{2-k}2\Bigr)^{q/(kd)} \tag{3.2}
+\end{equation}
+by \cite[Theorem~1]{LM}, and slightly more with rounding to integers. The proof there chooses greedily in this one order: if $a_i\le kd$ is the number of edges from row $i$ to the rows before it, then $\IT(G)\ge\prod_i(2d-a_i)$. Since the logarithm is concave and $\sum_ia_i=q$, the worst case is that all $a_i$ are $0$ or~$kd$, up to rounding.
+
+In our setting this is the case of Theorem~A in which every layer is a single row: then $F=0$, $e_i\le a_i/d\le k$ and $E\le q/d$, so (b) gives (3.2), and (a) gives the product. The condition on the sets $A$ in~(b) is their condition on the degeneracy, for links that may differ in the two directions, and the linear bound in terms of a total number of links is theirs too. Theorem~A adds the random order inside a layer.
+
+If $D_{ij}=D_{ji}$ for all pairs, the layers are never worse than~(3.2) with the same~$k$. Every pair of rows inside a layer is then counted twice in $F$ and every other pair once in~$E$, so $E+\frac12F=q/d$, and $2g(k)\ge\log(4-2k)$, because $3-k\ge4-2k$ for $k\ge1$. For $k>1$ and $F>0$ the bound of~(b) is larger. It is not always larger than the product $\prod_i(2d-a_i)$ for the best order. A mean over orders cannot be, so Theorem~A gives a better estimate of the greedy product, not another way to count.
+
+\lead{What this says about Theorem~3.1.} For $k=1$, (3.2) gives $2d^n$, as $q\le(n-1)d$; compare \cite[Theorem~8.8]{CP}. Now let $\sum_jM_{ij}\le cd$ for all $i$, with $c<2$. Then $a_i\le cd$ and $q\le\frac12cdn$. In the worst case half of the $a_i$ are $0$ and half are~$cd$, so
 \[
-\tfrac13\log(2-e)+\tfrac13\log(2-e-f)+\tfrac16\log(1-e)+\tfrac16\log(3-e-f).
+\IT(G)\ \ge\ (4-2c)^{n/2}\,d^n .
 \]
-Both are at least $0$ by assumption; in the second case the condition includes $e<1$.\pmark
+If $D_{ij}=D_{ji}$ for all pairs, this is a bound under the hypothesis of Theorem~3.1. It is larger than $2d^n$ for $c=1.47$ and $n\ge24$, since $1.06^{12}>2$, and for every $c<\frac32$ if $n$ is large. For odd $n$ one $a_i$ in the worst case is $\frac12cd$, and $1.06^8\cdot1.265>2$ gives $2d^n$ also for odd $n\ge17$. So this part of Theorem~3.1 is contained in the theorem of Lin and Mudrock, and needs no random order. Not contained are the general case, in which only the numbers $D_{ji}$ into row~$i$ are bounded, the bound $2d^n$ for small~$n$, and the range $\frac32\le c\le1.58$. In the same way one fixed order gives the part of Theorem~3.2 in which $D_{ij}=D_{ji}$ for all $i,j\notin M$ and all rows outside $M$ satisfy $e_i\le e$ and $f_i\le f$ with $(2-e)(2-e-f)\ge1$.
 
-It is enough that the sum of these minima over all rows outside $M$ is not negative, so a few rows may violate the condition if others satisfy it with room to spare. The theorem can be applied repeatedly, with a growing core. With one new row at a time, $f=0$ and the condition is $e\le1$; this is the criterion with the numbers $D_j$ in Theorem~8.8 of \cite{CP}.
+In the other direction, (3.2) applies to systems with large sums $c_i$ in some rows, where Theorem~3.1 says nothing. An example is a path of rows with $D_{ij}=1$ for neighbouring rows, so $c_i=2$ for the inner rows: there $k=1$, and the bound is $2d^n$. On the other hand, let $n=32$ and $d=20$, with one conflict between every two rows. Then $c_i=1.55$ for all rows. Here (3.2) gives $0.9^{16}d^n<0.19\,d^n$, the product for one order gives $47\,d^n$, and Theorem~3.1 gives $2.3\,d^n$.
 
-One fixed order, as in~(3.2), gives a part of Theorem~3.2 too. Suppose that $D_{ij}=D_{ji}$ for all rows $i,j\notin M$, and that $e_i\le e$ and $f_i\le f$ for all $i\notin M$, with $e+f<2$. Then $\sum_iS_i\le\frac12f(n-|M|)$, and by concavity $(2-e)(2-e-f)\ge1$ is enough, for every~$f$. For $f\le1$ this is the condition of the theorem; for $f>1$ the condition there is weaker. What the random order adds is the case $f>1$, different numbers $e_i,f_i$, and links that are not the same in both directions.
+\lead{The limit of the method.} If all $D_{ji}$ are equal to $c/(n-1)$, all orders give the same product in (3.1) with $M=\emptyset$, and $\frac1n\log\prod(2-S_i)$ tends to $\frac1c\int_0^c\log(2-u)\,du$, which is negative for $c\ge1.74$. More generally, let $D_{ij}=D_{ji}$ for all pairs. Then $\sum_iS_i=\frac12\sum_ic_i$ for every order. If the mean of the $c_i$ is at least~$2$, the product is at most $1$ for every order, by the inequality between the arithmetic and the geometric mean. So neither Theorem~A with $M=\emptyset$ nor any other choice of the order gives more than $d^n$ there. For the ring the condition in~(b) fails for every $k<2$.
 
-\lead{Comparison.} Theorem~7.1 of \cite{CP} assumes $D_{ji}\le\delta$ for all pairs, with a very small $\delta$, and nothing on the sums $c_i$, which can grow with $n$. Theorem~3.1 assumes a bound for the sums and nothing on the single $D_{ji}$. So neither contains the other.
+\lead{Comparison.} Theorem~7.1 of \cite{CP} assumes $D_{ji}\le\delta$ for all pairs, with a very small $\delta$, and nothing on the sums $c_i$, which can grow with $n$. Theorem~A assumes bounds for sums and nothing on the single $D_{ji}$. So neither contains the other.
 
-\subsection*{3.2\quad Labels without conflicts}
+\subsection*{3.3\quad Labels without conflicts}
 
 \thm{3.3}{free_labels, free_labels_two_mul}If at least $d/2$ labels of every row have no conflicts, then $\IT(G)\ge\bigl(\frac65d\bigr)^n$ and $\IT(G)\ge2d^n$.\upr
 
@@ -860,7 +900,7 @@ It contains $Z\ge2$. It also contains (10.1) for every row: put $w_v=1/\max(Z_v,
 \entry{(b)}{its graph $K$ of Section~9 is perfect, the conflicts have strengths $0$ and $1$, and $n_B-e_B+\frac16S_B\ge1$.}
 Then \textup{(10.3)} holds. In particular $Z\ge2$, and \textup{(10.1)} holds for every row.\upr
 
-\emph{If the graph of rows is a forest, only (a) occurs, and this case is verified in Lean.} There the bound $\IT(G)\ge2d^n$ itself is elementary, also if a label has $d$ neighbours in every other row: there are $2d$ choices at a root, and then at least $d$ in every further row, since only one earlier row blocks labels. science-prince notes this in \cite[\lean{PROGRESS.md}, Section~5]{SPa}. What the theorem adds are the weights. In (b) we do not know an example that has no simpler proof of $2d^n$.
+\emph{If the graph of rows is a forest, only (a) occurs, and this case is verified in Lean.} There the bound $\IT(G)\ge2d^n$ itself is elementary, also if a label has $d$ neighbours in every other row: there are $2d$ choices at a root, and then at least $d$ in every further row, since only one earlier row blocks labels. science-prince notes this in \cite[\lean{PROGRESS.md}, Section~5]{SPa}. What the theorem adds are the weights. For (b), Lean has (10.3) for a single block: if $K$ is perfect, the conflicts have strengths $0$ and~$1$, and all loads are at most~$1$, then $Z(w)\ge2^{\,n-e+S/6}\prod\gamma_i$ (\lean{perfect_weights}). The gluing of such blocks by Proposition~10.3 is not in Lean, so (b) for several blocks is a written proof. In (b) we do not know an example that has no simpler proof of $2d^n$.
 
 \pf For a row without conflicts (10.3) is the inequality of the means. If two systems have no row in common and no conflicts with each other, their counts and bounds multiply. So by Proposition~10.3, applied to one block after another, it is enough to prove (10.3) for each block.
 
@@ -872,13 +912,72 @@ Then \textup{(10.3)} holds. In particular $Z\ge2$, and \textup{(10.1)} holds for
 \]
 By (9.2), $\Lambda(x)\le(e_B-\frac16S_B)\log2$. Multiply by $2^{n_B}$.\pmark
 
+\subsection*{10.4\quad Neighbours in different rows are adjacent}
+
+The graphs of Lemma~9.2 satisfy \textup{(10.3)} without a condition on the conflict mass.
+
+\thm{10.5}{components_weights}Let the system be a graph with masses in which any two neighbours of a label that lie in different rows are adjacent. If all loads are at most~$1$, then \textup{(10.3)} holds.\upr
+
+For $w=1$ this is Theorem~8.5 of~\cite{CP}, and the first step below is taken from its proof. By Proposition~10.3, Theorem~10.4 remains true if some of its blocks are of this kind instead of (a) or~(b). The gluing is not in Lean. The proof uses the following bound for \emph{weighted matchings}.
+
+\stmt{LEMMA 10.6}Let $k\ge1$ rows have probability vectors $(p_{ij})_j$ on a finite set of columns. Let every column sum $s_j=\sum_ip_{ij}$ be at most~$1$, and at most $\frac34$ if the column has more than two positive entries. Then there is a random choice of $k$ different columns, one for every row, such that row $i$ gets column $j$ with probability $p_{ij}$, and whose entropy is at least the sum of the entropies of the rows minus $(k-1)\log2$.\upr
+
+Without the condition $s_j\le\frac34$ this is false: if $k=3$ and all nine $p_{ij}$ are $\frac13$, the entropy is at most $\log6$, which is less than $3\log3-2\log2$.
+
+The proofs of the theorem and the lemma below are written with entropies. The proof in Lean has the same main steps, but works with weights. In place of the lemma it has the inequality that follows from it by Jensen's inequality (\lean{matchings}): for all weights $w_{ij}>0$ the sum of $\prod_iw_{i,j(i)}$ over all choices of different columns $j(i)$ is at least $2^{1-k}\prod_{i,j}(w_{ij}/p_{ij})^{p_{ij}}$. For the remaining case of the proof it has the corresponding form of Proposition~9.3 (\lean{capacity}).
+
+\pf By Birkhoff's theorem there are such random choices, if one ignores the entropy. Let $I(p)$ be the sum of the entropies of the rows minus the largest entropy of such a choice. This is the least relative entropy with respect to the product of the rows. Relative entropy is jointly convex, so $I$ is convex in each single row. We show $I(p)\le(k-1)\log2$ by induction on~$k$; for $k=1$ we have $I=0$.
+
+\emph{Full columns with two entries.} Let column $c$ have the two positive entries $u$ and $1-u$, in the rows $1$ and~$2$. Merge these rows into one with the entries $p_{1j}+p_{2j}$, $j\ne c$, and delete the column~$c$. The hypotheses remain true. If the merged row gets $j$ in a choice for the new system, give $j$ to row $1$ with probability $p_{1j}/(p_{1j}+p_{2j})$ and otherwise to row~$2$, and give $c$ to the other one. This has the right probabilities. The entropy of the choice and the entropy of the merged row both grow by the mean entropy of the split, and the entropies of the rows $1$ and $2$ contain in addition the entropy of $(u,1-u)$. So $I$ grows by at most $\log2$.
+
+\emph{Moving mass.} Otherwise call a column \emph{open} if $s_j<1$ and it has at most two positive entries, or if $s_j<\frac34$. If a row has positive entries in two open columns, move mass from one to the other, in both directions, until an entry vanishes or a column is no longer open. As $I$ is convex in the row, it is at one of the two ends at least as large as before. There the number of positive entries is smaller, or it is the same and fewer columns are open. So after finitely many steps we can merge two rows as above, or every row has at most one positive entry in an open column, and no column with two entries is full.
+
+\emph{The remaining case.} Two places $(i,j)$ are adjacent if they lie in one row or in one column. This is the line graph of a bipartite graph, so it is perfect, and Proposition~9.3 gives
+\[
+I(p)\ \le\ \sum_j\Bigl(c(s_j)-\sum_ic(p_{ij})\Bigr),\qquad c(t)=\sum_{m\ge2}\frac{t^m}{m(m-1)}=t+(1-t)\log(1-t).
+\]
+Let $g_j$ be $s_j\log2$ minus the term of column~$j$. As $\sum s_j=k$, we have to show $\sum g_j\ge\log2$. If column $j$ has one positive entry, $g_j=s_j\log2$. If it has $q$ of them, $\sum_ic(p_{ij})\ge q\,c(s_j/q)$ by convexity. For $q=2$ the bound $s\log2-c(s)+2c(\frac s2)$ is concave in $s$; it is $0$ for $s=0$ and $s=1$ and more than $\frac14$ for $s=\frac12$. So $g_j\ge0$, and $g_j\ge\frac12(1-s_j)$ if $s_j\ge\frac12$. For $q\ge3$ the quotient $(c(s)-q\,c(\frac sq))/s$ increases in $s\le\frac34$ and in~$q\le k$, so
+\[
+g_j\ \ge\ r_ks_j,\qquad r_k=\log2-\tfrac43\bigl(c(\tfrac34)-k\,c(\tfrac3{4k})\bigr).
+\]
+The numbers $r_k$ decrease, with $r_4>0.255$, $r_5>0.234$, $r_6>0.22$, $r_8>0.2$ and $r_k>0.155$ for all~$k$.
+
+If a column with one entry has sum $1$, we are done. Otherwise all columns with one or two entries are open. Let $b$ be the number of columns with two entries. No row meets two of them, so $2b\le k$. Let $M$ and $P$ be the total mass of the columns with at least three entries and with one entry. Then $M+P\ge k-b$, and $\sum g_j\ge r_kM+P\log2$. For $k=2$ we have $M=0$ and $P\ge1$. For $k\ge9$ the sum is at least $5\cdot0.155$, for $k=7,8$ at least $4\cdot0.2$, and for $k=5$ at least $3\cdot0.234$. For $k=6$, $b\le2$ it is at least $4\cdot0.22$, and for $k\in\{3,4\}$, $b\le k-3$ at least $3\cdot0.255$. All these numbers are larger than~$\log2$.
+
+There remain the pairs $(k,b)=(3,1),(4,2),(6,3)$. Here at most one row meets no column with two entries. So a column with at least three entries meets a row that already has an entry in an open column. Hence its sum is exactly $\frac34$, and $M$ is a multiple of~$\frac34$. For $k=6$ in the same way $P=0$, so $M>3$, that is, $M\ge\frac{15}4$, and $\frac{15}4\cdot0.22>\log2$. For $k=3,4$ let $\delta>0$ be $b$ minus the mass of the columns with two entries; then $M+P=2+\delta$. If $M\le\frac32$, then $0.255M+P\log2\ge0.255\cdot\frac32+\frac12\log2>\log2$. If $M\ge3$, then $0.255M>\log2$. If $M=\frac94$, then $\delta\ge\frac14$. Either all columns with two entries have sum at least $\frac12$, and they give $\sum g_j\ge\frac12\delta\ge\frac18$; or one of them has sum less than $\frac12$, so $\delta>\frac12$ and $P>\frac14$. Since $0.255\cdot\frac94+\frac18>\log2$, both are enough.\pmark
+
+\lead{Proof of Theorem 10.5.} Put $x_v=\frac12m_v$. So every row has sum $1$ and every load is at most $\frac12$. We look for a random independent transversal that contains each $v$ with probability $x_v$, and whose entropy is at least the sum of the entropies of the rows minus $(n-1)\log2$. By Jensen's inequality, as in the proof of Theorem~10.4 for perfect graphs, this gives $Z(w)\ge2^n\cdot2^{-(n-1)}\prod\gamma_i$.
+
+\emph{Components.} A component of $G$ that meets at least three rows is complete multipartite (\cite{CP}, proof of Theorem~8.5, Step~1). If it meets $q$ rows and has sum $s$, then for each of these rows the part outside it has sum at most $\frac12$. Adding up, $(q-1)s\le\frac q2$, so $s\le\frac34$. Call a component \emph{heavy} if it meets exactly two rows and has sum more than~$1$.
+
+\emph{No heavy component.} Take the components as columns, and let $p_{ij}$ be the sum of the $x_v$ over the labels $v$ of row $i$ in component~$j$. Lemma~10.6 gives a choice of different components for the rows. In the chosen component each row takes a label independently, with probabilities proportional to~$x_v$. There is no conflict, and the difference of the entropies does not change.
+
+\emph{A heavy component.} Let it have the labels $A$ in row $1$ and $B$ in row $2$, with sums $\alpha+\beta>1$. We claim that there is a random pair of labels $(x,y)$ of the two rows without a conflict, with the given probabilities $x_v$ for the single labels, such that always $x\in A$ or $y\in B$, and whose mutual information is at most $\log2$. Then we make the two rows into one, whose labels are these pairs, as far as they have positive probability. At most one label of a pair lies outside the component, and only it can have conflicts with other rows; the pair inherits them. So the loads do not grow, and neighbours in different rows are still adjacent. From a choice for the new system we get one for the old system, and the entropies of the two rows add up to that of the new row plus at most $\log2$. By induction on $n$ the theorem follows.
+
+\emph{Proof of the claim.} Write $p$, $q$ for the probabilities in the two rows. We look for a density $h\ge0$ that is positive only for allowed pairs, with $\sum_yq_yh(x,y)=1=\sum_xp_xh(x,y)$ and $\sum p_xq_yh(x,y)^2\le2$. By Jensen's inequality the mutual information $\sum p_xq_yh\log h$ is then at most $\log2$.
+
+First let $\alpha,\beta\ge\frac12$. Then each label is allowed with labels of sum at least $\frac12$ in the other row: for $x\in A$ this is the bound for the load, and for $x\notin A$ all of $B$ is allowed. Let $R(x,y)$ be $1$ for allowed pairs and $0$ otherwise, $\varrho_x=\sum_yq_yR(x,y)\ge\frac12$, and define $\varrho_y$ in the same way. For a function $f\ge0$ on row $2$ with $\sum q_yf_y=1$ let $f'_x=\bigl(1-\sum_yq_yR(x,y)f_y\bigr)/\varrho_x\ge0$. Then
+\[
+\sum_xp_xf'_x\ \le\ 2-2\sum_yq_yf_y\varrho_y\ \le\ 1 .
+\]
+So $f'$ plus a constant $a\ge0$ has mean $1$. Apply the same map to $f'+a$, from row $1$ to row~$2$. By Brouwer's theorem the composition has a fixed point~$f$; thus $f=(f'+a)'+a'$ with $a'\ge0$. Let $h=R\cdot(f'_x+f_y)$. By the definition of $f'$ we have $\sum_yq_yh=1$ for all~$x$, and by that of $f$ we have $\sum_xp_xh=1+(a'-a)\varrho_y$ for all~$y$. The total is $1$ in both cases, so $a=a'$. Finally $\sum p_xf'_x\varrho_x+\sum q_yf_y\varrho_y=\sum p_xq_yh=1$, hence $\sum p_xq_yh^2=\sum p_xf'_x+\sum q_yf_y\le2$.
+
+Now let one of them, say $\alpha$, be less than $\frac12$, and put $u=1-\beta<\alpha$. For $x\in A$ let $\sigma_x$ be the sum of the labels of $B$ that are allowed with~$x$, so $\sigma_x\ge\beta-\frac12=\frac12-u>0$. Let
+\[
+h(x,y)=\begin{cases}1/\alpha&x\in A,\ y\notin B,\\ \tau_x=(1-\frac u\alpha)/\sigma_x&x\in A,\ y\in B,\text{ no conflict},\\ (1-\kappa_y)/(1-\alpha)&x\notin A,\ y\in B,\end{cases}
+\]
+and $0$ otherwise, where $\kappa_y$ is the sum of $p_x\tau_x$ over the $x\in A$ allowed with~$y$. We have $\kappa_y\le(\alpha-u)/(\frac12-u)\le1$, and $\sum_{y\in B}q_y\kappa_y=\alpha-u$. From this one reads off that all sums are~$1$. In $\sum p_xq_yh^2$ the third case contributes at most $1$, since there $h\le1/(1-\alpha)$, and the first two at most
+\[
+\frac u\alpha+\frac{(\alpha-u)^2}{\alpha(\frac12-u)}=1-\frac{(\alpha-u)(\frac12-\alpha)}{\alpha(\frac12-u)}\ \le\ 1 .
+\]\pmark
+
 \stitle{11}{Earlier work}
 
 We compared the theorems with the literature by searches on the web on 23 and 24~December 2026, and with the public notes of science-prince on this conjecture. We did not use a citation index. The searches covered counts of independent transversals, list colourings and colourings with correspondences, entropy methods for bipartite graphs, and permanents.
 
 \lead{General results.} Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} prove the conjecture for $n\le3$ and a general bound with an exponent of about $n/2$. Tang and Zhao \cite{TZ} study the number for a fixed number of rows. Harris and Srinivasan \cite{HS}, Wanless and Wood \cite{WW} and others count when the rows are longer than $2d$. For bipartite graphs, the entropy method of Kahn, Galvin and Tetali and Zhao gives upper bounds for numbers of homomorphisms from regular bipartite graphs \cite{GT,Zh}; here we need lower bounds, and the conflicts are different for every pair of rows. For bipartite graphs with a partition, Cambie and Kang \cite{CaK} and Cambie, Haxell, Kang and Wdowinski \cite{CaH} treat the existence of independent transversals.
 
-\lead{Section 3.} Choosing greedily in a random order is the argument behind the bound of Caro and Wei for independent sets, and random priorities are common for colourings. Fox, He and Manners \cite{FHM} average the logarithm of the product of the numbers of available colours over random orders, for an upper bound on the number of $k$-colourings. The largest number of neighbours of a label in one other row is the \emph{local degree} of Loh and Sudakov \cite{LS}; they, Glock and Sudakov \cite{GS} and Kang and Kelly \cite{KK} use it for the existence of independent transversals in rows of little more than $d$ labels, where it must be small compared with $d$. For Theorem~3.1 the nearest result is the lower bound of Lin and Mudrock \cite[Theorem~1]{LM} for the number of DP-colourings of a multigraph, in terms of its numbers of vertices and edges and its degeneracy; it contains a part of Theorem~3.1, see~(3.2). It uses one order of the vertices, not a random one. Sun, Wang and Zeng \cite{SWZ} use random orders as in \cite{FHM}, again for upper bounds on numbers of colourings. We found no earlier count for rows with some labels without conflicts as in Theorem~3.3, and no earlier version of Theorem~3.2 other than the criterion in \cite[Theorem~8.8]{CP}.
+\lead{Section 3.} Choosing greedily in a random order is the argument behind the bound of Caro and Wei for independent sets, and random priorities are common for colourings. Fox, He and Manners \cite{FHM} average the logarithm of the product of the numbers of available colours over random orders, for an upper bound on the number of $k$-colourings. The largest number of neighbours of a label in one other row is the \emph{local degree} of Loh and Sudakov \cite{LS}; they, Glock and Sudakov \cite{GS} and Kang and Kelly \cite{KK} use it for the existence of independent transversals in rows of little more than $d$ labels, where it must be small compared with $d$. For Theorems~A and~3.1 the nearest result is the lower bound of Lin and Mudrock \cite[Theorem~1]{LM} for the number of DP-colourings of a multigraph, in terms of its numbers of vertices and edges and its degeneracy; it is the case of single rows in Theorem~A and contains a part of Theorem~3.1, see Section~3.2. It uses one order of the vertices, not a random one. So do Crane, Feghali, Lucke, Sullivan and Warr \cite{CFL}, who count list colourings with $\Delta$ colours, $\Delta$ the maximum degree, along one degeneracy order. They count the vertices with few earlier neighbours. From the same data, the numbers of vertices and edges and the largest number of earlier neighbours, \cite{LM} takes the worst case of the product, which is at least as good. For regular graphs they need a further step, for example two neighbours of the last vertex get the same colour; it has no counterpart here. We found no earlier count with a random order inside the layers of a degeneracy order, but we made only a few searches for it. Sun, Wang and Zeng \cite{SWZ} use random orders as in \cite{FHM}, again for upper bounds on numbers of colourings. We found no earlier count for rows with some labels without conflicts as in Theorem~3.3, and no earlier version of Theorem~3.2 other than the criterion in \cite[Theorem~8.8]{CP}.
 
 \lead{Section 4.} The two steps for a single row are due to science-prince \cite[\lean{PROGRESS.md}, Sections 2 and 3]{SPa}. A row with one partner contributes at least half its mass. A row with exactly two partners and at most $d^2$ conflicts to each can be deleted if the pair of its partners gets additional conflicts of strength $(a_x+b_y-1)_+$, in our units; this does not raise the count. Repeating these steps and using Lemma~2.1 one gets Theorem~4.1 without rows of kind (a), so this part is theirs, up to the theorem on seven rows. The mixture with nested rows is the reason for the averaging: it keeps nested halves nested. The further deletions of science-prince are listed at the end of Section~4. Theorem~4.3 uses only the averaging of \cite[Theorem~8.4]{CP}; we found neither it nor Theorem~4.4 elsewhere.
 
@@ -892,9 +991,11 @@ We compared the theorems with the literature by searches on the web on 23 and 24
 
 \lead{Section 9.} The polytope of a perfect graph is due to Chv\'atal \cite{Ch}. For line graphs of bipartite graphs, which are perfect, Proposition~9.3 is the inequality of Schrijver and Gurvits \cite{Sch,Gu}. Dyer, Jerrum, M\"uller and Vu\v skovi\'c \cite{DJMV} go from these graphs to larger classes of graphs without odd holes in another question, the approximate counting of independent sets by algorithms. We found no earlier version of Proposition~9.3 or Theorem~9.1.
 
-\lead{Section 10.} The degrees of a label into single groups or blocks replace its total degree here. For existence the local degrees of \cite{LS,GS,KK} play this role; we found no count of this kind, and no earlier version of~(10.1). For groups that are paths, so that the rows form cycles through one common row, science-prince proves $\IT(G)\ge3\cdot2^{k-2}d^n$ for $k\ge2$ cycles, if a label has at most $d$ neighbours in all \cite[\lean{PROGRESS.md}, Section~6]{SPa}. That is more than Theorem~10.1 gives, under a stronger hypothesis. For the tensor power trick see \cite{CFS} and the references there.
+\lead{Section 10.} The degrees of a label into single groups or blocks replace its total degree here. For existence the local degrees of \cite{LS,GS,KK} play this role; we found no count of this kind, and no earlier version of~(10.1). For groups that are paths, so that the rows form cycles through one common row, science-prince proves $\IT(G)\ge3\cdot2^{k-2}d^n$ for $k\ge2$ cycles, if a label has at most $d$ neighbours in all \cite[\lean{PROGRESS.md}, Section~6]{SPa}. That is more than Theorem~10.1 gives, under a stronger hypothesis. For the tensor power trick see \cite{CFS} and the references there. Theorem~10.5 without weights is \cite[8.5]{CP}; BeiningWu \cite{BW} proved it before if every label has neighbours in at most one other row. In Lemma~10.6 the last step is the inequality of Schrijver and Gurvits \cite{Sch,Gu}, in the form of Proposition~9.3. We made no search for earlier versions of the lemma.
 
-\lead{Tests.} We compared the statements and their main steps with exact counts for small random systems and for systems found by local search for a small count. Inequality~(3.1): $1{,}500$ systems with $n\le5$, $d\le3$, for all orders. Theorem~4.1: $5{,}000$ systems, all averaging steps. Theorem~5.1: $3{,}255$ removals of a row. Lemma~6.2, before the bounds are combined: $877{,}444$ cases; Theorem~6.1: systems with up to $16$ rows and $d\le3$. Theorem~7.1: up to six rows. Theorem~8.1: up to eight rows, $d\le4$, and Lemma~8.3 for $30{,}000$ random matrices, in floating point. There was no violation. The bounds of Section~10.1 and the weighted bound for forests were tested on $3{,}000$ random systems each, in exact fractions (\lean{check_one_row.py}). The second reader of Section~10 tested Theorem~10.4(b) on $12{,}766$ graphs with $d=2$ and Proposition~10.3 on $7{,}677$ glued pairs of them, in floating point. The second reader of version~1 repeated such tests for Sections~3 to~8 with programs of their own, and tested Proposition~9.3 at $691$ points of $250$ random perfect systems, in floating point, also without a violation. Such tests support the statements but prove nothing.
+\lead{Appendix A.} Choices with free labels are the independent sets of $G$ with every row made complete, so $Z(w,\zeta)$ is the partition function of the hard-core model with different fugacities, times the product of the free weights. To bound its logarithmic derivative in a fugacity and to integrate is a common method, for example in \cite{DJPR}. In Theorem~A.3 only one row has to satisfy the bound for the derivative at each point. Lee and Seo \cite[Theorem~1.1]{LSe} prove a lower bound for all graphs and all fugacities in terms of the degrees. For $w=1$ and all $z_i=z$ it gives $Z(w,\zeta)\ge z^n(1+3/z)^{2n/3}$, for all graphs with degrees at most~$d$. This tends to $0$ for $z\to0$, so it gives no bound for $\IT(G)$, while (A.1), where it holds, gives $d^n$. We found no earlier version of Theorems~A.3 to~A.5, by a few searches on the web on 24~December 2026.
+
+\lead{Tests.} We compared the statements and their main steps with exact counts for small random systems and for systems found by local search for a small count. Inequality~(3.1): $1{,}500$ systems with $n\le5$, $d\le3$, for all orders. Theorem~A: $69{,}373$ systems with $3$ to $6$ rows and $d\le3$ that satisfy the condition in~(b), in floating point (\lean{layers.py}). Theorem~4.1: $5{,}000$ systems, all averaging steps. Theorem~5.1: $3{,}255$ removals of a row. Lemma~6.2, before the bounds are combined: $877{,}444$ cases; Theorem~6.1: systems with up to $16$ rows and $d\le3$. Theorem~7.1: up to six rows. Theorem~8.1: up to eight rows, $d\le4$, and Lemma~8.3 for $30{,}000$ random matrices, in floating point. There was no violation. The bounds of Section~10.1 and the weighted bound for forests were tested on $3{,}000$ random systems each, in exact fractions (\lean{check_one_row.py}). Theorem~A.4 and its main steps were tested on $120$ random forests of two to four rows, in floating point, and Theorem~A.5 on $1{,}500$ random systems in all orders, in exact fractions (\lean{three_proofs.py}). The second reader of Section~10 tested Theorem~10.4(b) on $12{,}766$ graphs with $d=2$ and Proposition~10.3 on $7{,}677$ glued pairs of them, in floating point. The second reader of version~1 repeated such tests for Sections~3 to~8 with programs of their own, and tested Proposition~9.3 at $691$ points of $250$ random perfect systems, in floating point, also without a violation. Such tests support the statements but prove nothing.
 
 \stitle{12}{Open questions}
 
@@ -908,10 +1009,13 @@ We compared the theorems with the literature by searches on the web on 23 and 24
 \entry{8}{Does (10.1) hold for every row of every system with loads at most~$1$? The first open case has five rows. Does the bound (10.3) with weights hold for three rows that are all linked?}
 \entry{9}{Does the product inequality of Appendix~B hold for a cycle of rows?}
 
-\lead{Lean.} Theorems~3.1, 3.3, 4.1, 4.3, 4.4 and 9.1 and the parts of Theorems~10.1 and~10.4 named in the text are proved in Lean~4 with Mathlib. There is no \lean{sorry} and no added axiom; the proofs use the three standard axioms. The folders in the \href{https://github.com/Sinity/independent-transversals}{repository} are \lean{lean-diffuse-rows} for Theorem~3.1, \lean{lean-simple-rows} for the theorems of Section~4 and Theorem~3.3, \lean{lean-perfect-rows} for Theorem~9.1, and \lean{lean-factor-two} for the rest. The proof of Theorem~9.1 in Lean includes Proposition~9.3 and Chv\'atal's theorem on the polytope of a perfect graph. The condition $S\ge6$ is not stated there, but follows at once from \lean{perfect_graph}. Lemma~9.2, the gluing of perfect graphs and the example of Section~9 are not in Lean. Theorem~4.1 is in Lean for graphs; its proof for systems is written. Everything else that is new in this paper has written proofs only. The proof of Theorem~3.1 in Lean pairs every order of the rows with the reverse order and needs no extreme points.
+\lead{Lean.} Theorems~A, 3.1, 3.2, 3.3, 4.1, 4.3, 4.4, 9.1 and~10.5 and the parts of Theorems~10.1 and~10.4 named in the text are proved in Lean~4 with Mathlib. There is no \lean{sorry} and no added axiom; the proofs use the three standard axioms. The folders in the \href{https://github.com/Sinity/independent-transversals}{repository} are \lean{lean-layered-rows} for Theorem~A, \lean{lean-diffuse-rows} for Theorem~3.1, \lean{lean-simple-rows} for the theorems of Section~4 and Theorem~3.3, \lean{lean-perfect-rows} for Theorem~9.1, \lean{lean-weighted-classes} for Theorem~3.2, for the case of a single block in Theorem~10.4(b) and for Theorem~10.5, and \lean{lean-factor-two} for the rest. The proof of Theorem~9.1 in Lean includes Proposition~9.3 and Chv\'atal's theorem on the polytope of a perfect graph. The condition $S\ge6$ is not stated there, but follows at once from \lean{perfect_graph}. Lemma~9.2, the gluing of perfect graphs and the example of Section~9 are not in Lean. Theorem~4.1 is in Lean for graphs; its proof for systems is written. Not stated in Lean are the inequality for $E$ and $F$ after Theorem~A, the comparison with Lin and Mudrock in Section~3.2, the gluing of blocks by Proposition~10.3, and Lemma~10.6 in the form with entropies. Everything else that is new in this paper has written proofs only. The proofs of Theorems~3.1 and~3.2 in Lean do not use Theorem~A; that of Theorem~3.1 pairs every order of the rows with the reverse order and needs no extreme points.
 \begin{leantable}
+\lean{layers}, \lean{layers_core}&Theorem A(a)\\
+\lean{exists_layers}, \lean{layers_closed}&Theorem A(b)\\
 \lean{two_mul_pow_le_of_sum_link_le}, \lean{pow_mul_exp_le_of_sum_link_le}&Theorem 3.1\\
 \lean{two_mul_pow_le_of_link_le_half} &3.1, links $\le d/2$\\
+\lean{core}, \lean{core_seven}&Theorem 3.2\\
 \lean{free_labels}, \lean{free_labels_two_mul}, \lean{free_labels_masses}&Theorem 3.3\\
 \lean{simple_rows}&Theorem 4.1\\
 \lean{nested}, \lean{nested_masses}&Theorem 4.3\\
@@ -920,11 +1024,14 @@ We compared the theorems with the literature by searches on the web on 23 and 24
 \lean{geometric_mean}, \lean{geometric_mean_masses}&(10.1) for $n\le3$\\
 \lean{hub}, \lean{hub_masses}&10.1, small groups\\
 \lean{forest}, \lean{forest_masses}&10.4, forests\\
+\lean{perfect_weights}&10.4(b), one block\\
+\lean{components_weights}, \lean{components}&Theorem 10.5\\
+\lean{matchings}, \lean{capacity}&for Lemma 10.6\\
 \end{leantable}
 
-\stitle{A}{Two approaches that fail}
+\stitle{A}{Two approaches that fail in general}
 
-Two ideas for a proof looked good in many tests and then failed. We give the counterexamples, since each of them closes a natural way. Neither is a counterexample to the conjecture.
+Two ideas for a proof looked good in many tests and then failed. We give the counterexamples, since each of them closes a natural way. Neither is a counterexample to the conjecture. Sections~A.3 to~A.5 prove what remains of the two ideas: the first works for forests of rows, the second for three rows.
 
 \subsection*{A.1\quad One good row}
 
@@ -990,6 +1097,126 @@ B':\ 3\cdot\tfrac32\cdot\tfrac29=1,\qquad A':\ 3\cdot\tfrac32\cdot\tfrac19+2\cdo
 Play the levels in order. Every edge lies in one matching, so its row has the budget $\frac12$, and the opponent removes~$B$. Then $A$ is chosen in all six rows. Every point lies on three edges, so its row has the budget $3\cdot\frac13=1$, and the opponent removes~$B'$. Then $A'$ is chosen in all four rows. The last row has the budget $4\cdot\frac12=2$, and nothing is left. So $D=0$. The value $Z=276.86\ldots$ is computed by listing all choices in exact fractions (\lean{fourteen_rows.py}).\pmark
 
 One can first cut the labels into pieces of mass~$\frac12$ with the same strengths, and then these pieces into copies with conflicts of strength $0$ and~$1$, as in the proof of Lemma~2.1. All loads stay~$1$. The game does not see the difference. So the same happens for a graph in which every label has exactly $d$ neighbours. For the same system the reverse order has the value $141.06\ldots$; the question whether some order, which may depend on the labels chosen before, always gives at least~$2$ is open.
+
+\subsection*{A.3\quad One good row would be enough}
+
+We show that the idea of Section~A.1 is sound where good rows exist, and state it for systems. Let every label $a$ of a system have a weight $w_a>0$, and every row $i$ a free label of weight $\zeta_i>0$. The weight of a choice $X$ is the product of the numbers $m_aw_a$ of its labels, of the $\zeta_i$ of its free labels, and of $1-t_{ab}$ over all pairs of its labels. Let $Z(w,\zeta)$ be the sum of the weights of all choices, and put
+\[
+\gamma_i=\prod_{a\in i}w_a^{m_a/2},\qquad z_i=\frac{\zeta_i}{\gamma_i},\qquad \varrho(z)=\frac z{\sqrt{z^2+4z}} .
+\]
+For a graph the masses are $1/d$, and $\zeta_i$ is here the free weight of Section~A.1 divided by~$d$; so $z_i$ and $Z(w,\zeta)$ are the same as there, and (A.1) reads $Z(w,\zeta)\ge\prod_i\gamma_i\,\lambda(z_i)$. Consider a random choice with probability proportional to its weight, and let $\pi_i$ be the probability that row $i$ takes its free label. The weights are flat if $\PP(a)=(1-\pi_i)\,m_a/2$ for every label $a$ of every row~$i$. With flat weights, row $i$ is good if $\pi_i\le\varrho(z_i)$.
+
+\wthm{A.3}Let $\mathcal C$ be a class of systems that contains with every system all systems obtained by deleting rows. Suppose that for every system of $\mathcal C$ with at least one row, all flat weights have at least one good row. Then (A.1) holds for all systems of $\mathcal C$, all weights $w>0$ and all $\zeta>0$. In particular every graph in $\mathcal C$ has at least $d^n$ independent transversals.\upr
+
+The theorem has no condition on the loads. By Theorem~A.1 its hypothesis is false for the class of all graphs with degrees at most~$d$.
+
+\pf \emph{Step 1: normalisation.} Both sides of (A.1) are multiplied by the same factor if all weights of a row, with its free label, are multiplied by a constant. So we may assume $\gamma_i=1$, and then $z_i=\zeta_i$. Put $\theta_a=\log w_a$. Then $\theta$ lies in the space $V$ of all vectors with $\sum_{a\in i}m_a\theta_a=0$ for every row~$i$. Let
+\[
+L(\theta,z)=\log Z(e^\theta,z),\qquad \Phi(z)=\min_{\theta\in V}L(\theta,z)-\sum_i\log\lambda(z_i).
+\]
+We have to show that $\Phi\ge0$ on $(0,\infty)^n$.
+
+\emph{Step 2: the minimum exists and is flat.} This is standard for sums of exponentials; compare \cite[Lemmas~2.3 and~2.5]{SV}. We give the short proof. $Z$ is a sum of positive multiples of exponentials of linear functions of~$\theta$. Among its terms are the choice of all free labels, with the linear function~$0$, and for every label $a$ the choice of $a$ and otherwise free labels, with the function~$\theta_a$. If $\theta\in V$ tends to infinity, then so does $\max_a\theta_a$, because the weighted means over the rows are~$0$. So $L\to\infty$, and the minimum is attained. The second derivative of $L$ in a direction $\eta$ is the variance of the linear function $\eta(X)$ under the random choice. If it is $0$, then $\eta(X)$ has the same value for all choices, so $\eta_a=0$ for all~$a$. Hence $L$ is strictly convex on~$V$, the minimum is attained at a single point $\theta(z)$, and by the implicit function theorem $\theta(z)$ is smooth in~$z$. The derivative of $L$ in $\theta_a$ is $\PP(a)$. At the minimum it is a multiple $\kappa_im_a$ in every row~$i$, by the definition of~$V$. The sum over the row is $1-\pi_i$, so $\kappa_i=(1-\pi_i)/2$: the weights are flat.
+
+\emph{Step 3: the derivative.} Since $L$ is stationary in $\theta$ on $V$, only the explicit dependence on $z_i$ counts. The derivative of $L$ in $\log z_i$ is~$\pi_i$. With $\lambda=e^t$ we have $2\cosh t=2+z$ and $2\sinh t=\sqrt{z^2+4z}$, so $\log\lambda$ has the derivative $\varrho(z)$ in $\log z$. Hence
+\begin{equation}\tag{A.3}
+\frac{\partial\Phi}{\partial\log z_i}=\pi_i-\varrho(z_i),
+\end{equation}
+where $\pi_i$ belongs to the flat weights at~$z$. For a good row this is at most~$0$.
+
+\emph{Step 4: many free labels.} Let $A$ be a set of rows, and let $\Phi_A$ be the function $\Phi$ of the system without these rows; for no rows it is~$0$. The choices with free labels in all rows of $A$ contribute $\prod_{i\in A}z_i$ times the count without~$A$. So
+\begin{equation}\tag{A.4}
+\Phi(z)\ \ge\ \Phi_A\bigl((z_j)_{j\notin A}\bigr)-\sum_{i\in A}\log\frac{\lambda(z_i)}{z_i},\qquad 1<\frac{\lambda(z)}z\le1+\frac2z .
+\end{equation}
+
+\emph{Step 5: induction on the number of rows.} Let $\Phi_A\ge0$ for all nonempty~$A$. Suppose that $\Phi(z^0)=-\delta<0$. Choose $\varepsilon>0$ with $\varepsilon n<\delta$ and put
+\[
+G(z)=\Phi(z)-\varepsilon\sum_i\frac{z_i}{1+z_i},\qquad K=\{z:\ z_i\ge z_i^0\text{ for all }i,\ G(z)\le G(z^0)\}.
+\]
+Then $G(z^0)\le-\delta$, and $z^0\in K$. The set $K$ is closed. It is also bounded: otherwise it contains a sequence in which the coordinates in a nonempty set $A$ tend to infinity and the others converge. By (A.4) and $\Phi_A\ge0$ the lower limit of $\Phi$ along it is at least~$0$, so that of $G$ is at least $-\varepsilon n>-\delta$, a contradiction. So $K$ is compact, and it has a point $z^*$ with the largest sum of coordinates. The flat weights at $z^*$ have a good row~$i$. By (A.3), $\partial\Phi/\partial z_i\le0$ there, so $\partial G/\partial z_i<0$. If $z_i$ grows a little, we stay in $K$ and the sum of coordinates grows, a contradiction. Hence $\Phi\ge0$.
+
+\emph{Step 6: the count.} Let $w=1$ and $\zeta\to0$ in (A.1). For a graph the left side tends to $\IT(G)/d^n$, and the right side to~$1$.\pmark
+
+\subsection*{A.4\quad Forests of rows have a good row}
+
+\wthm{A.4}Let a system have loads at most $1$, and let its graph of rows be a forest. With flat weights, every row whose $\pi_i$ is at most the $\pi_j$ of every linked row $j$ is good. So there is always a good row, and (A.1) holds for all weights $w>0$, $\zeta>0$.\upr
+
+For $w=1$ and all $\zeta_i$ equal to $z$ this gives $Z\ge\lambda(z)^n$ on forests. As $\zeta\to0$, (A.1) gives $Z\ge\prod\gamma_i$, for a graph $d^n\prod\gamma_i$ as a bound for the weighted number of choices. There Theorem~10.4 is better by a factor~$2$. What Theorem~A.4 adds are the free labels.
+
+\pf Fix flat weights and a row $i$ as in the theorem. Write $\pi=\pi_i$. Let $\PP'$ and $\E'$ belong to the random choice in the system without row~$i$, with the same weights. For a label $a$ of row $i$ put
+\[
+h_a=\prod_{j\ne i}\bigl(1-t_{aX_j}\bigr),\qquad \varphi_a=\E'h_a ,
+\]
+where $t_{aX_j}=0$ if $X_j$ is a free label. In a graph, $h_a$ is $1$ if no neighbour of $a$ is chosen, and otherwise~$0$. We have $\varphi_a>0$, because all other rows may take their free labels.
+
+\emph{Step 1: what good means.} Given that row $i$ takes its free label, the other rows follow~$\PP'$; given that it takes $a$, they follow $\PP'$ with the density $h_a/\varphi_a$. Moreover $\PP(a):\pi=m_aw_a\varphi_a:\zeta_i$. As the weights are flat, $w_a\varphi_a=\zeta_i(1-\pi)/(2\pi)$ for all $a$ in row~$i$. Taking geometric means with the exponents $m_a/2$ we get
+\[
+z_i=\frac{\zeta_i}{\gamma_i}=\frac{2\pi}{1-\pi}\prod_{a\in i}\varphi_a^{m_a/2}.
+\]
+Since $\varrho(z)^2=z/(z+4)$, row $i$ is good exactly if $z_i\ge4\pi^2/(1-\pi^2)$, that is, if
+\begin{equation}\tag{A.5}
+\prod_{a\in i}\varphi_a^{m_a/2}\ \ge\ \frac{2\pi}{1+\pi}.
+\end{equation}
+We show that every single $\varphi_a$ is at least $2\pi/(1+\pi)$.
+
+\emph{Step 2: a union bound.} In the whole system, $1-h_a\le\sum_jt_{aX_j}$. The weights are flat and $\pi_j\ge\pi$ for the linked rows, so
+\[
+\E\,h_a\ \ge\ 1-\sum_{j\ne i}\sum_{b\in j}t_{ab}\,\frac{(1-\pi_j)m_b}2\ \ge\ 1-\frac{1-\pi}2=\frac{1+\pi}2 .
+\]
+
+\emph{Step 3: the rows given a label of row $i$.} Let $\Psi_a$ be the mean of $h_a$ given that row $i$ does not take its free label. Then row $i$ takes each label $e$ with probability $m_e/2$, and
+\[
+\Psi_a=\sum_{e\in i}\frac{m_e}2\cdot\frac{\E'[h_ah_e]}{\E'h_e}.
+\]
+We claim $\Psi_a\le(1+\varphi_a)/2$. Let $J$ be the set of rows linked to $i$. Without row $i$ they lie in different components of the forest, so the $X_j$, $j\in J$, are independent under~$\PP'$. Put $\alpha_j=t_{aX_j}$ and $\chi_j=t_{eX_j}$. For one row
+\[
+\frac{\E'[(1-\alpha_j)(1-\chi_j)]}{\E'[1-\chi_j]}=1-\frac{\E'[\alpha_j(1-\chi_j)]}{\E'[1-\chi_j]}\ \le\ \E'\bigl[1-\alpha_j(1-\chi_j)\bigr].
+\]
+The product over $J$ gives, by independence,
+\begin{equation}\tag{A.6}
+\frac{\E'[h_ah_e]}{\E'h_e}\ \le\ \E'\prod_{j\in J}\bigl(1-\alpha_j+\alpha_j\chi_j\bigr).
+\end{equation}
+Now fix the $X_j$ and let $e$ vary with the probabilities $m_e/2$. The label $X_j$ has load at most~$1$, so the mean of $\chi_j$ is at most~$\frac12$. (If $X_j$ is a free label, then $\alpha_j=\chi_j=0$.) Number the rows of $J$ as $1,\dots,r$. Changing the factors one after another, and using $1-\alpha_l+\alpha_l\chi_l\le1$, we get
+\[
+\prod_{j}(1-\alpha_j+\alpha_j\chi_j)-\prod_j(1-\alpha_j)=\sum_{j}\Bigl[\prod_{l<j}(1-\alpha_l+\alpha_l\chi_l)\Bigr]\alpha_j\chi_j\prod_{l>j}(1-\alpha_l)\ \le\ \sum_j\chi_j\,\alpha_j\prod_{l>j}(1-\alpha_l).
+\]
+The numbers $\alpha_j\prod_{l>j}(1-\alpha_l)$ do not depend on~$e$, and their sum is $1-\prod_j(1-\alpha_j)=1-h_a$. So the mean over $e$ of the product in (A.6) is at most $h_a+\frac12(1-h_a)$. Taking $\E'$ proves the claim.
+
+\emph{Step 4: conclusion.} By Steps 2 and 3
+\[
+\frac{1+\pi}2\ \le\ \E\,h_a=\pi\varphi_a+(1-\pi)\Psi_a\ \le\ \frac{1-\pi}2+\frac{1+\pi}2\,\varphi_a ,
+\]
+so $\varphi_a\ge2\pi/(1+\pi)$, and row $i$ is good. A row with the least $\pi_i$ satisfies the condition of the theorem. If rows are deleted, the graph of rows stays a forest and no load grows. So Theorem~A.3 applies.\pmark
+
+\lead{Where cycles enter.} Steps 1, 2 and 4 hold for every system. Only Step~3 uses the forest, in the independence of the rows linked to~$i$. In the example of Theorem~A.1 all pairs of the four rows are linked, and all $\pi_i$ are equal. As no row is good there, the claim $\Psi_a\le(1+\varphi_a)/2$ must fail for at least one label in every row.
+
+\subsection*{A.5\quad Three rows against an opponent}
+
+We return to the game (A.2). For two rows $q,s$ let $K_{qs}=\sum_{x\in q}m_x\,k_s(x)$ be the mass of the conflicts between them; by symmetry of the strengths $K_{qs}=K_{sq}$.
+
+\wthm{A.5}For every system of three rows with loads at most $1$ and for every order of its rows,
+\[
+D\ \ge\ 8-2(K_{12}+K_{13}+K_{23})\ \ge\ 2 .
+\]
+This also holds if the second row is chosen only after the label of the first row is known. For the ring of three rows $D=2$.\upr
+
+For three rows $Z\ge2$ is known (Lemma~2.1). The theorem says that the bound $2$ survives if one remembers only the masses of the blocked labels and not which labels they are. For $14$ rows this is false in some orders, by Theorem~A.2.
+
+\pf Call the rows $1,2,3$ in the order in which they are filled. The first row has budget~$0$. Let $x$ be its label, and let $a=k_2(x)$, $b=k_3(x)$ be the budgets it leaves; $a+b\le1$.
+
+\emph{The last row.} Let $y$ be the label of row~$2$. Then row $3$ has the budget $b+k_3(y)\le2$, and its value is the mass that is left, $2-b-k_3(y)\ge0$.
+
+\emph{The second row.} The opponent removes masses $r_y$ with sum at most~$a$. The value of a label is at most $2-b$, so the removed part costs at most $a(2-b)$. Hence the value from row $2$ on is at least
+\[
+\sum_{y\in2}m_y\bigl(2-b-k_3(y)\bigr)-a(2-b)=(2-a)(2-b)-K_{23}.
+\]
+This expression does not change if rows $2$ and $3$ are exchanged. So it does not matter which of them comes first, also if this is decided after $x$ is known.
+
+\emph{The first row.} We sum over $x$, using $\sum_xm_xk_2(x)=K_{12}$ and $\sum_xm_xk_3(x)=K_{13}$:
+\[
+D\ \ge\ \sum_{x\in1}m_x\bigl(4-2a-2b+ab-K_{23}\bigr)=8-2(K_{12}+K_{13}+K_{23})+\sum_{x\in1}m_x\,k_2(x)k_3(x).
+\]
+The last sum is not negative. As loads are at most $1$ and rows have mass~$2$, the two numbers $K$ that belong to a row have sum at most~$2$. Adding this over the three rows gives $K_{12}+K_{13}+K_{23}\le3$, and $D\ge2$. For the ring $D\le Z=2$.\pmark
 
 \stitle{B}{A product inequality for forests of rows}
 
@@ -1063,10 +1290,12 @@ w_0\alpha'+3w_1Y_1+w_2Y_2+w_3Y_3\ge0\quad(c\le\tfrac14),\qquad w_0\alpha'+3w_1Y_
 \bibentry{CaK}{S.~Cambie and R.~J.~Kang, \emph{Independent transversals in bipartite correspondence-covers}, \href{https://arxiv.org/abs/2009.05428}{arXiv:2009.05428}.}
 \bibentry{CFS}{D.~Conlon, J.~Fox and B.~Sudakov, \emph{An approximate version of Sidorenko's conjecture}, \href{https://arxiv.org/abs/1004.4236}{arXiv:1004.4236}.}
 \bibentry{Ch}{V.~Chv\'atal, \emph{On certain polytopes associated with graphs}, J. Combin. Theory Ser.~B \textbf{18} (1975), 138--154, \href{https://doi.org/10.1016/0095-8956(75)90041-6}{doi:10.1016/0095-8956(75)90041-6}.}
+\bibentry{CFL}{A.~Crane, C.~Feghali, F.~Lucke, B.~D.~Sullivan and M.~J.~Warr, \emph{Greedy coloring and simple exponential strengthenings of Brooks-type theorems}, \href{https://arxiv.org/abs/2610.14374}{arXiv:2610.14374}, 2026.}
 \bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
 \bibentry{CP}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, version~13, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}. Numbers of theorems refer to this version.}
 \bibentry{CRST}{M.~Chudnovsky, N.~Robertson, P.~Seymour and R.~Thomas, \emph{The strong perfect graph theorem}, Ann. of Math. \textbf{164} (2006), 51--229; \href{https://arxiv.org/abs/math/0212070}{arXiv:math/0212070}.}
 \bibentry{DJMV}{M.~Dyer, M.~Jerrum, H.~M\"uller and K.~Vu\v skovi\'c, \emph{Counting weighted independent sets beyond the permanent}, \href{https://arxiv.org/abs/1909.03414}{arXiv:1909.03414}.}
+\bibentry{DJPR}{E.~Davies, M.~Jenssen, W.~Perkins and B.~Roberts, \emph{On the average size of independent sets in triangle-free graphs}, \href{https://arxiv.org/abs/1606.01043}{arXiv:1606.01043}.}
 \bibentry{DKM}{S.~L.~Dahlberg, H.~Kaul and J.~A.~Mudrock, \emph{A polynomial method for counting colorings of sparse graphs}, \href{https://arxiv.org/abs/2312.11744}{arXiv:2312.11744}.}
 \bibentry{FHM}{J.~Fox, X.~He and F.~Manners, \emph{A proof of Tomescu's graph coloring conjecture}, \href{https://arxiv.org/abs/1712.06067}{arXiv:1712.06067}.}
 \bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
@@ -1078,6 +1307,7 @@ w_0\alpha'+3w_1Y_1+w_2Y_2+w_3Y_3\ge0\quad(c\le\tfrac14),\qquad w_0\alpha'+3w_1Y_
 \bibentry{KM}{H.~Kaul and J.~A.~Mudrock, \emph{Counting packings of list-colorings of graphs}, \href{https://arxiv.org/abs/2401.11025}{arXiv:2401.11025}, 2024.}
 \bibentry{KK}{R.~J.~Kang and T.~Kelly, \href{https://doi.org/10.1002/rsa.21051}{\emph{Colorings, transversals, and local sparsity}}, Random Structures Algorithms \textbf{61} (2022), 173--192; \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
 \bibentry{LaS}{M.~Laurent and A.~Schrijver, \href{https://doi.org/10.4169/000298910X523380}{\emph{On Leonid Gurvits's proof for permanents}}, Amer.\ Math.\ Monthly \textbf{117} (2010), 903--911.}
+\bibentry{LSe}{J.~Lee and J.~Seo, \emph{Lower bounds for multivariate independence polynomials and their generalisations}, \href{https://arxiv.org/abs/2602.02450}{arXiv:2602.02450}, 2026.}
 \bibentry{LM}{E.~Lin and J.~A.~Mudrock, \emph{Lower bounds on the DP color function via degeneracy}, \href{https://arxiv.org/abs/2612.22875}{arXiv:2612.22875}, 2026.}
 \bibentry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{\emph{Independent transversals in locally sparse graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
 \bibentry{McD}{C.~McDiarmid, \href{https://doi.org/10.1017/S096354830000016X}{\emph{On a correlation inequality of Farr}}, Combin.\ Probab.\ Comput. \textbf{1} (1992), 157--160. We read only the abstract.}
@@ -1086,9 +1316,10 @@ w_0\alpha'+3w_1Y_1+w_2Y_2+w_3Y_3\ge0\quad(c\le\tfrac14),\qquad w_0\alpha'+3w_1Y_
 \bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open; \lean{apex-forest-bound} and \lean{seven-rank-cycle-disconnected}), 2026.}
 \bibentry{SPe}{science-prince, ai-math-research-2026, folder \href{https://github.com/science-prince/ai-math-research-2026/tree/main/research/independent-transversals}{\lean{research/independent-transversals}} (notes of 21~December, named in the text without the date), 2026.}
 \bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\bibentry{SV}{M.~Singh and N.~K.~Vishnoi, \emph{Entropy, optimization and counting}, \href{https://arxiv.org/abs/1304.8108}{arXiv:1304.8108}.}
 \bibentry{SWZ}{S.~Sun, Y.~Wang and J.~Zeng, \emph{A proof of Tomescu's generalized coloring conjecture}, \href{https://arxiv.org/abs/2612.11866}{arXiv:2612.11866}, 2026.}
 \bibentry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{\emph{Number of independent transversals in multipartite graphs}}, Forum Math.\ Sigma \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
 \bibentry{WW}{I.~M.~Wanless and D.~R.~Wood, \href{https://doi.org/10.1137/21M1421015}{\emph{A general framework for hypergraph coloring}}, SIAM J.\ Discrete Math. \textbf{36} (2022), 1663--1677; \href{https://arxiv.org/abs/2008.00775}{arXiv:2008.00775}.}
 \bibentry{Zh}{Y.~Zhao, \emph{The number of independent sets in a regular graph}, \href{https://arxiv.org/abs/0909.3354}{arXiv:0909.3354}.}
-\provenance{Sinity directed the project. The mathematics, the Lean proofs, the computations and this text were produced by AI systems (OpenAI GPT-6.3 Astra, Anthropic Claude Fable~5.2 and Claude Opus~5.6). Every written proof was read by an AI agent other than the one that found it. No human mathematical review has taken place. \textbf{Changes since version~1:} Theorems~3.1, 4.1 and~9.1 are now in Lean, and in Theorem~9.1 the condition $n\ge3$ is gone; Theorems~3.3, 4.3 and~4.4, Section~10 and the appendices are new, and the old Sections~10 and~11 are now 11 and~12. The numbers of the theorems of version~1 have not changed.}
+\provenance{Sinity directed the project. The mathematics, the Lean proofs, the computations and this text were produced by AI systems (OpenAI GPT-6.3 Astra, Anthropic Claude Fable~5.2 and Claude Opus~5.6). Every written proof was read by an AI agent other than the one that found it. No human mathematical review has taken place. \textbf{Changes since version~1:} Theorem~A is new, and Theorems~3.1 and~3.2 are now deduced from it. Theorems~3.3, 4.3 and~4.4, Section~10 and the appendices are new, and the old Sections~10 and~11 are now 11 and~12. Theorems~3.1, 3.2, 4.1 and~9.1 are now in Lean, and in Theorem~9.1 the condition $n\ge3$ is gone. The numbers of the theorems of version~1 have not changed.}
 \end{document}

@@ -5,6 +5,7 @@ Most of these programs test the statements and the main steps of the proofs on r
 | Program | Section |
 |---|---|
 | `t7.py` | 3 |
+| `layers.py` | 3, Theorem A: the inequalities on grids and random systems, in floating point; it runs for 50 seconds, so the number of systems depends on the machine |
 | `t5.py`, `t5m.py` | 4 |
 | `t4.py` | 5 |
 | `t2.py`, `t2b.py` | 6 |
@@ -14,6 +15,7 @@ Most of these programs test the statements and the main steps of the proofs on r
 | `check_one_row.py` | 10, the bounds of Section 10.1 and the weighted bound for forests; run with `3000 1` for the paper |
 | `no_good_row.py` | A.1, flat weights without a good row, enclosed exactly |
 | `fourteen_rows.py` | A.2, the system with 14 rows: loads, value of the game, *Z* |
+| `three_proofs.py` | A.4 (floating point) and A.5 (exact), random systems |
 | `forest_certificate.py` | B, the four polynomials of the proof |
 | `bound_one_half.py` | B, paths for which the inequality fails if labels may have load above 1/2 |
 

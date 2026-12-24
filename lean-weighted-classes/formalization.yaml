@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Independent transversals: a core of arbitrary rows, weights, and conflict components"
+  description: >-
+    There are n rows of 2d labels and a graph in which every label has at
+    most d neighbours in other rows. An independent transversal is a
+    choice of one label from every row with no two adjacent. Proved here:
+    there are at least 2 d^n independent transversals if at most seven
+    rows are arbitrary and the numbers of neighbours that labels of other
+    rows have in each remaining row are bounded in a certain way. If any
+    two neighbours of a label in different rows are adjacent, the count
+    with weights on the labels is at least twice the product of the
+    geometric means of the weights in the rows. This uses a lower bound
+    for weighted matchings of a bipartite graph. There is also a bound
+    with weights for perfect conflict graphs.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers
+    the papers (the .tex and .pdf files in ../paper/), the figure
+    ../paper/ring.svg and the Markdown prose of the repository. See
+    ../NOTICE.
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C15", "05C35", "68V20"]
+sources:
+  - title: "When are there at least 2d^n independent transversals?"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.06850"
+    note: >-
+      Version 2, also paper/special-classes.pdf. Theorem 3.2, Theorem
+      10.4(b) for a single block, Theorem 10.5 and Lemma 10.6.
+  - title: "Counting independent transversals at twice the maximum degree"
+    authors: ["Sinity"]
+    type: paper
+    relationship: background
+    id: "https://hexagonmath.org/2612.05701"
+    note: >-
+      Theorem 8.5 there is the case of Theorem 10.5 without weights. The
+      main project of this repository has an earlier Lean proof of it.
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: >-
+      Conjecture 4 is the bound 2 d^n for every graph with these rows
+      and degrees. It is not proved here.
+status:
+  scope: >-
+    The seven statements listed in comparator.json. Not formalized: gluing
+    of systems along a row (Proposition 10.3), and so Theorem 10.4(b) for
+    several blocks; Lemma 10.6 in the form with entropies. The conjecture
+    that 2 d^n holds for every graph with these rows and degrees is not
+    proved.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the mathematics and wrote the
+        paper. Claude Opus 5.6 wrote the Lean proofs. Lean checked
+        them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    Edges inside a row are allowed and do not count. The links D j i are
+    real numbers, and D j i * d bounds the number of neighbours in row i
+    of a label of row j. Lemma 10.6 of the paper speaks of the entropy of
+    a random choice of columns; the theorem matchings is the corresponding
+    inequality for all weights. core_seven is stated for rows and labels
+    in Type.
+review:
+  status: agent-reviewed
+  reviewers: ["AI agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "CheckWeightedClasses"
+  statements:
+    - source: "paper, Theorem 3.2"
+      lean: "CheckWeightedClasses.core"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, Theorem 3.2, a core of one to seven rows"
+      lean: "CheckWeightedClasses.core_seven"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, Theorem 10.4(b), a single block"
+      lean: "CheckWeightedClasses.perfect_weights"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, proof of Lemma 10.6, the capacity bound"
+      lean: "CheckWeightedClasses.capacity"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, Lemma 10.6, as an inequality for weights"
+      lean: "CheckWeightedClasses.matchings"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, Theorem 10.5"
+      lean: "CheckWeightedClasses.components_weights"
+      module: "CheckWeightedClasses"
+      status: proved
+    - source: "paper, Theorem 10.5, the count for graphs"
+      lean: "CheckWeightedClasses.components"
+      module: "CheckWeightedClasses"
+      status: proved

@@ -1,0 +1,25 @@
+name = "WeightedClasses"
+version = "0.1.0"
+defaultTargets = ["CheckWeightedClasses", "WeightedClassesChallenge"]
+moreLeanArgs = ["-j2"]
+
+[[require]]
+name = "PerfectRows"
+path = "../lean-perfect-rows"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "WeightedClasses"
+globs = ["WeightedClasses.+"]
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "CheckWeightedClasses"
+
+# The statements without proofs, for Comparator.
+[[lean_lib]]
+name = "WeightedClassesChallenge"

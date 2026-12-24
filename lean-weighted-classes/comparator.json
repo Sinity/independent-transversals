@@ -1,0 +1,20 @@
+{
+  "challenge_module": "WeightedClassesChallenge",
+  "solution_module": "CheckWeightedClasses",
+  "theorem_names": [
+    "CheckWeightedClasses.core",
+    "CheckWeightedClasses.core_seven",
+    "CheckWeightedClasses.perfect_weights",
+    "CheckWeightedClasses.capacity",
+    "CheckWeightedClasses.matchings",
+    "CheckWeightedClasses.components_weights",
+    "CheckWeightedClasses.components"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
