@@ -37,7 +37,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06371"
-    note: "The paper of this project, also in the folder paper/ of the repository. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1, Corollary 5' (the bound) and the general bounds of Theorems 7 and 8 in CheckTwenty.lean. LocalLemmaSolution.lean also has Theorems 1, 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n."
+    note: "The paper of this project, also in the folder paper/ of the repository. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1, Corollary 5' (the bound) and the general bounds of Theorems 7 and 8 in CheckTwenty.lean, with 20^(-n), (d/10)^n and ((D-1)/5)^n, the constants of versions 5 and 6. The better constants of version 7, 18^(-n), (d/9)^n and (2(D-1)/9)^n, have a written proof and are not formalized. LocalLemmaSolution.lean also has Theorems 1, 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n."
   - title: "Counting independent transversals at twice the maximum degree"
     authors: ["Sinity"]
     type: paper
@@ -67,8 +67,9 @@ status:
     AverageChallenge.lean (comparator-average.json). CheckTwenty.lean proves
     Theorems 1, 7 and 8 with the constants of version 5, the bound in
     Corollary 5', and the counts for uniform choices and for lists of
-    different sizes in Section 5, stated in TwentyChallenge.lean
-    (comparator-twenty.json). Not formalized: the better bound for averages
+    different sizes in Section 5, with 20 as well, stated in
+    TwentyChallenge.lean (comparator-twenty.json). Not formalized: the better
+    constants of version 7 (Appendix A), the better bound for averages
     (Proposition 2'), Theorem 9 and Corollary 10, all of Section 7 with
     Proposition 11, and the strict inequality in Theorem 7.
   sorry_count: 0

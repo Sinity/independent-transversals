@@ -1,9 +1,10 @@
 # Programs for "Avoiding conflicts up to load one half"
 
-None of these computations is in Lean. Theorems 1, 5, 7, 8 and 9 do not depend on them.
+None of these computations is in Lean. The constants 18, *d*/9 and 2(*D* − 1)/9 in Theorems 1, 4, 7 and 8 depend on `constants.py`. The same theorems with 20, *d*/10 and (*D* − 1)/5, and Theorems 5 and 9, do not depend on any of the programs.
 
 | Command | Part of the paper | Output | Time |
 |---|---|---|---|
+| `python3 constants.py` | the numbers in Appendix A, in rational interval arithmetic: the exponents of the stages, ν and the constant | `ALL CHECKS PASSED` | 1 s |
 | `python3 section6.py` | the tables in Sections 2 and 6 (choices of edges in exact fractions), and the remark on 1000 rows after Proposition 2′ (floating point) | the printed numbers | 1 s |
 | `g++ -O2 -std=c++17 lists.cpp -o lists`, then `./lists 5` | the least number of colourings for lists of four, Section 5; the argument is the number of vertices, 2 to 6 | `minimum 192` for 5, `minimum 448` for 6 | seconds up to 5; a few minutes for 6 |
 | `gcc -O2 kernel_rank.c -o kernel_rank`, then `./kernel_rank 5 2 2 2 2 2 2 2 2 2 2` | the five spaces in Section 7 | `rank=1024 kernel=0` | seconds |

@@ -2,23 +2,23 @@
 
 [Paper (PDF)](../paper/local-lemma.pdf) · [Statements](CheckTwenty.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/070082a7-f118-4c23-9855-079169aa77a0) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000039&version=1) (constants of version 4)
 
-Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 20⁻ⁿ there is no conflict at all, whatever the distributions are. This is verified in Lean completely.
+Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 18⁻ⁿ there is no conflict at all, whatever the distributions are. With 20⁻ⁿ in place of 18⁻ⁿ this is verified in Lean completely. The constant 18 has a written proof, in Appendix A of the paper, which uses the exact computation [`constants.py`](../computations/local-lemma/constants.py).
 
-The constant 1/2 is the end: above it the probability can be zero, by examples of Szabó and Tardos. If the sums are bounded only on average, the limit is 1/4, by results of Wanless and Wood and of Groenland, Kaiser, Treffers and Wales. For uniform distributions the bound is the counting theorem of [Independent transversals](../); this paper carries it over to all distributions.
+The constant 1/2 is the end: above it the probability can be zero, by examples of Szabó and Tardos. If the sums are bounded only on average, the limit is 1/4, by results of Wanless and Wood and of Groenland, Kaiser, Treffers and Wales. For uniform distributions the bound is the counting theorem of [Independent transversals](../); this paper carries it over to all distributions and improves its constant from *d*/10 to *d*/9.
 
-The paper also contains results with written proofs that are not in Lean: at least (√e/2)ⁿ > 0.82ⁿ if the average loads are at most 1/4 (Proposition 2′); a bound for systems in which each value has conflicts with one other variable, with the best possible base for loads 1/*k*, *k* ≥ 3 an integer (Theorem 9); and examples and a version for subspaces that show which hypotheses matter (Section 7). The programs behind the tables are in [`computations`](../computations/local-lemma/).
+The paper also contains results with written proofs that are not in Lean: the better constants 18, *d*/9 and 2(*D* − 1)/9 in Theorems 1, 4, 7 and 8 (Appendix A); at least (√e/2)ⁿ > 0.82ⁿ if the average loads are at most 1/4 (Proposition 2′); a bound for systems in which each value has conflicts with one other variable, with the best possible base for loads 1/*k*, *k* ≥ 3 an integer (Theorem 9); and examples and a version for subspaces that show which hypotheses matter (Section 7). The programs behind the tables are in [`computations`](../computations/local-lemma/).
 
 ## What is verified in Lean 4
 
 All statements are in `CheckTwenty.lean`, `Check.lean` and `CheckAverage.lean`, in the terms of Mathlib, without unproved hypotheses. The files print the axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-In [`CheckTwenty.lean`](CheckTwenty.lean), with the constants of the paper:
+In [`CheckTwenty.lean`](CheckTwenty.lean), with 20, *d*/10 and (*D* − 1)/5, the constants of versions 5 and 6 of the paper:
 
-- `CheckTwenty.local_lemma`: the theorem above, with 20⁻ⁿ (Theorem 1).
+- `CheckTwenty.local_lemma`: the theorem above, with 20⁻ⁿ (Theorem 1; the paper has 18⁻ⁿ).
 - `CheckTwenty.few_variables`: for at most seven variables the probability is at least 2¹⁻ⁿ (Corollary 5′). That this is best possible is not stated there.
-- `CheckTwenty.listColourings_uniform`: at least (*d*/10)ⁿ proper colourings, if every list has at least 2*d* colours and each of them occurs in the lists of at most *d* neighbours (Theorem 7).
-- `CheckTwenty.rainbowMatchings_uniform`: at least ((*D* − 1)/5)ⁿ matchings with one edge of each of the *n* colours, in a multigraph of maximum degree at most *D* ≥ 2 with at least 4(*D* − 1) edges of each colour (Theorem 8).
-- `CheckTwenty.uniform_choices`, `CheckTwenty.listColourings`: for uniform choices from finite sets *V*ᵢ at least ∏ |*V*ᵢ|/20 choices without a conflict, and at least ∏ |*L*(*v*)|/20 proper colourings from lists of any sizes, if for each colour in the list of a vertex the sum of 1/|*L*(*w*)| over the neighbours *w* with this colour is at most 1/2 (Section 5).
+- `CheckTwenty.listColourings_uniform`: at least (*d*/10)ⁿ proper colourings, if every list has at least 2*d* colours and each of them occurs in the lists of at most *d* neighbours (Theorem 7; the paper has *d*/9).
+- `CheckTwenty.rainbowMatchings_uniform`: at least ((*D* − 1)/5)ⁿ matchings with one edge of each of the *n* colours, in a multigraph of maximum degree at most *D* ≥ 2 with at least 4(*D* − 1) edges of each colour (Theorem 8; the paper has 2(*D* − 1)/9).
+- `CheckTwenty.uniform_choices`, `CheckTwenty.listColourings`: for uniform choices from finite sets *V*ᵢ at least ∏ |*V*ᵢ|/20 choices without a conflict, and at least ∏ |*L*(*v*)|/20 proper colourings from lists of any sizes, if for each colour in the list of a vertex the sum of 1/|*L*(*w*)| over the neighbours *w* with this colour is at most 1/2 (Section 5; the paper has 18).
 
 In `Check.lean`, with the constants of version 4 of the paper, and other results:
 
@@ -35,7 +35,7 @@ Propositions 3 and 6 of the paper (above 1/4 on average, and above 1/2, there ca
 - `LocalLemma/Sampling.lean`, `Transfer.lean`, `Variables.lean`: fill a table with independent samples, leave a few positions of each row empty, join samples in conflict, and count the independent transversals.
 - `LocalLemma/Rows.lean`, `Atoms.lean`, `Corollaries.lean`, `DegreeTwo.lean`: rows of any finite size, the version for fixed *d*, colourings and matchings, and the case *d* = 2.
 - `LocalLemma/Average.lean`: Proposition 2, by adding one variable after another.
-- `ConstantTwenty.lean`, `UniformChoices.lean`: the constants of the paper, with the count (*d*/10)ⁿ from `ConstantTen` in the main project and the counts for at most seven rows from `lean-few-rows`.
+- `ConstantTwenty.lean`, `UniformChoices.lean`: the constants 20, *d*/10 and (*D* − 1)/5, with the count (*d*/10)ⁿ from `ConstantTen` in the main project and the counts for at most seven rows from `lean-few-rows`.
 - `LoadLimits/Half.lean`, `Quarter.lean`: the two constructions in which there is always a conflict.
 
 ## Checking it

@@ -58,7 +58,7 @@ def bar(y, a, b, fill, text, tc="white"):
     o.append(rf"\filldraw[draw=white,fill={fill},line width=.8pt] ({X(a):.2f},{y}) rectangle ({X(b):.2f},{y + 8});")
     o.append(rf"\node[text={tc}] at ({(X(a) + X(b)) / 2:.2f},{y + 4}) {{{text}}};")
 bar(13, 0, .25, "jade!55", r"at least $0.82^n$", "ink"); bar(13, .25, .62, "warm", "can be $0$", "clay")
-bar(0, 0, .25, "jade!55", r"at least $0.82^n$", "ink"); bar(0, .25, .5, "jade", r"at least $20^{-n}$"); bar(0, .5, .62, "warm", "can be $0$", "clay")
+bar(0, 0, .25, "jade!55", r"at least $0.82^n$", "ink"); bar(0, .25, .5, "jade", r"at least $18^{-n}$"); bar(0, .5, .62, "warm", "can be $0$", "clay")
 o.append(r"\node[left,align=right,text=ink] at (-1,17) {load at most $s$\\on average};")
 o.append(r"\node[left,align=right,text=ink] at (-1,4) {load at most $s$\\at every value};")
 for s, t in ((0, "0"), (.25, r"\frac14"), (.5, r"\frac12")):

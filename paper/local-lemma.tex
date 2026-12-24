@@ -163,14 +163,14 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Avoiding conflicts up to load one half},pdfsubject={A lower bound for the probability that independent random variables have no pairwise conflict},pdfkeywords={local lemma, independent transversals, list colouring, rainbow matchings, counting, Lean}}
-\field{PROBABILITY AND COMBINATORICS}\version{Version 6}\paperdate{24 December 2026}
+\field{PROBABILITY AND COMBINATORICS}\version{Version 7}\paperdate{24 December 2026}
 \shorttitle{Avoiding conflicts up to load one half}
 \footlinks{\hyperref[sec:3]{Proof}\slashsep\hyperref[sec:8]{Earlier results}\slashsep\hyperref[sec:9]{What is open}\slashsep\hyperref[sec:10]{Lean}}
 \setlength{\bibwidth}{2.1em}
 \newcommand{\PP}{\mathbb P}\newcommand{\free}{\PP(\text{no conflict})}
 \begin{document}
 \papertitle[27]{Avoiding conflicts\\up to load one half}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} Independent random variables $X_1,\dots,X_n$ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for every value of each variable the probabilities of a conflict with the other variables add up to at most $\frac12$. We prove that with probability at least $20^{-n}$ there is no conflict at all, whatever the distributions are. Above $\frac12$ the probability can be zero. The usual counting argument stops at $\frac14$, because it sees only averages. We pass from $\frac14$ to $\frac12$ by filling a large table with samples, leaving a few positions empty, and applying a counting theorem for independent transversals. If only the average load of every variable is bounded, by $\frac14$, the probability is at least $(\sqrt e/2)^n>0.82^n$. For loads up to $\frac12$ and at most seven variables it is at least $2^{1-n}$, which is best possible. Consequences are exponential lower bounds for list colourings and rainbow matchings. If each value is in conflict with values of only one other variable, we prove a stronger bound for loads up to $\frac1k$, $k>2$, whose base is best possible for every integer~$k\ge3$. Section~10 says which statements are verified in Lean~4.\par}
+{\small\lead{Abstract.} Independent random variables $X_1,\dots,X_n$ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for every value of each variable the probabilities of a conflict with the other variables add up to at most $\frac12$. We prove that with probability at least $18^{-n}$ there is no conflict at all, whatever the distributions are. Above $\frac12$ the probability can be zero. The usual counting argument stops at $\frac14$, because it sees only averages. We pass from $\frac14$ to $\frac12$ by filling a large table with samples, leaving a few positions empty, and applying a counting theorem for independent transversals, whose constant we improve in an appendix. With $20$ in place of $18$ this bound is verified in Lean. If only the average load of every variable is bounded, by $\frac14$, the probability is at least $(\sqrt e/2)^n>0.82^n$. For loads up to $\frac12$ and at most seven variables it is at least $2^{1-n}$, which is best possible. Consequences are exponential lower bounds for list colourings and rainbow matchings. If each value is in conflict with values of only one other variable, we prove a stronger bound for loads up to $\frac1k$, $k>2$, whose base is best possible for every integer~$k\ge3$. Section~10 says which statements are verified in Lean~4.\par}
 
 \parttitle{1}{The result}
 \noindent\begin{minipage}[c]{.68\linewidth}\setlength{\parskip}{4pt}
@@ -205,7 +205,7 @@ The \emph{load} of a value $x$ of $X_i$ is the expected number of conflicts it m
 At the round table every load is $\frac12$.
 
 \thmbox{THEOREM 1}{Let $n\ge1$. If for every $i$ almost every value of $X_i$ has load at most $\frac12$, then
-\[ \free\ \ge\ 20^{-n}. \]\flushend{\footnotesize\color{muted}[\lean{CheckTwenty.local_lemma}]}}
+\[ \free\ \ge\ 18^{-n}. \]\flushend{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof}; with $20^{-n}$ in Lean: \lean{CheckTwenty.local_lemma}]}}
 
 The bound does not depend on the distributions, on the number of values or on the way the conflicts are arranged. It was known that the probability is positive, at least for finitely many values, and exponential bounds were known for loads up to~$\frac14$, and for uniform distributions up to~$\frac12$. Section~8 gives the references. Two examples show where the limits are (Figure~2). If the loads are bounded only on average, the probability can be zero as soon as the bound exceeds~$\frac14$. If they are bounded at every value, this happens as soon as it exceeds~$\frac12$.
 
@@ -217,7 +217,7 @@ The bound does not depend on the distributions, on the number of values or on th
 \filldraw[draw=white,fill=jade!55,line width=.8pt] (0.00,0) rectangle (47.58,8);
 \node[text=ink] at (23.79,4) {at least $0.82^n$};
 \filldraw[draw=white,fill=jade,line width=.8pt] (47.58,0) rectangle (95.16,8);
-\node[text=white] at (71.37,4) {at least $20^{-n}$};
+\node[text=white] at (71.37,4) {at least $18^{-n}$};
 \filldraw[draw=white,fill=warm,line width=.8pt] (95.16,0) rectangle (118.00,8);
 \node[text=clay] at (106.58,4) {can be $0$};
 \node[left,align=right,text=ink] at (-1,17) {load at most $s$\\on average};
@@ -287,9 +287,9 @@ In this construction a value $a>t$ of the new root has load $(t+1)/N$, which is 
 \parttitle{3}{Every value: up to one half}
 Haxell's theorem~\cite{5} does use all of them. Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. The theorem says that one can choose a label in every row so that no two chosen labels are adjacent. Such a choice is an \emph{independent transversal}. If a random label is drawn from every row, all loads are at most $d/(2d)=\frac12$. We use the counting version.
 
-\stmt{THEOREM 4 {\normalfont\color{muted}(\cite[Theorem 3.1]{1})}} For all $n,d\ge1$, every graph of maximum degree at most $d$ on $n$ rows of $2d$ labels has at least $(d/10)^n$ independent transversals.\upr
+\wthm{4} For all $n,d\ge1$, every graph of maximum degree at most $d$ on $n$ rows of $2d$ labels has at least $(d/9)^n$ independent transversals. So has every component of the reconfiguration graph, in which two independent transversals are joined if they differ in one row.\upr
 
-Its proof is long, and we use the theorem as it stands. It is verified in Lean. The important point for us is that $(d/10)^n$ is the share $20^{-n}$ of all $(2d)^n$ choices, for every $d$.
+With $d/10$ in place of $d/9$ this is \cite[Theorems~3.1 and~3.2]{1}, and that is verified in Lean. Appendix~A has the proof with $d/9$; it changes one step of the proof in~\cite{1}. The important point for us is that $(d/9)^n$ is the share $18^{-n}$ of all $(2d)^n$ choices, for every $d$.
 
 \lead{The idea.} Fill a table of $n$ rows with many independent samples, those of $X_i$ in row $i$, and join samples in conflict. A sample with load $\frac12$ in rows of $2d$ positions meets $d$ conflicts on average, so up to about half of the samples would meet more than $d$, and Theorem~4 does not apply. We therefore leave a few positions of each row \emph{empty}. This lowers the average a little below $d$, and now almost no sample exceeds $d$. Theorem~4 finds many transversals. Some of them use an empty position, but these are few, and we subtract them at the end.
 
@@ -395,21 +395,21 @@ Its proof is long, and we use the theorem as it stands. It is verified in Lean. 
 
 \emph{Crowded samples are rare.} Fix a filled position in row $i$ and suppose that its sample is $x$. The number of samples in other rows that are in conflict with $x$ is a sum of independent indicators. Its mean is $M\,\ell_i(x)\le M/2=N^3-N^2=d-N^2$, and its variance is at most its mean, hence at most $N^3$. We call the sample \emph{crowded} if the number exceeds $d$. By Chebyshev's inequality this has probability at most $N^3/N^4=1/N$.
 
-\emph{The graph.} Join two samples in different rows if they are in conflict and neither is crowded. Empty positions and crowded samples have no neighbours. So the maximum degree is at most $d$, and by Theorem~4 at least the share $20^{-n}$ of the $(2d)^n$ transversals of the table is independent, for every outcome of the samples.
+\emph{The graph.} Join two samples in different rows if they are in conflict and neither is crowded. Empty positions and crowded samples have no neighbours. So the maximum degree is at most $d$, and by Theorem~4 at least the share $18^{-n}$ of the $(2d)^n$ transversals of the table is independent, for every outcome of the samples.
 
 \emph{Counting at the end.} An independent transversal uses an empty position, or it uses a crowded sample, or its $n$ samples have no conflict. Choose a transversal at random, independently of the samples. It uses an empty position with probability at most $n\cdot 2N^2/(2N^3)=n/N$, and a crowded sample with probability at most $n/N$. If it uses filled positions only, its samples are independent and distributed as $X_1,\dots,X_n$, so they have no conflict with probability exactly $\free$. Altogether
 \[
-20^{-n}\ \le\ \free+\frac{2n}N .
+18^{-n}\ \le\ \free+\frac{2n}N .
 \]
 The left side does not depend on $N$. Let $N\to\infty$.\pmark
 
-Only the share in Theorem~4 matters in this proof, so any better share can be used in the same way. Nothing is lost in the other direction either, because uniform labels are a special case.
+Only the share in Theorem~4 matters in this proof, so any other share can be used in the same way. With the share $20^{-n}$ of \cite{1} this proof is verified in Lean. Nothing is lost in the other direction either, because uniform labels are a special case.
 
 \thm{5}{share_iff_prob} For every $n\ge1$ and every real $c$ the following two statements are equivalent.
 \entry{(a)}{For every $d\ge1$, every graph of maximum degree at most $d$ on $n$ rows of $2d$ labels has at least $c\,(2d)^n$ independent transversals.}
 \entry{(b)}{For all independent variables $X_1,\dots,X_n$ with conflicts as in Section~1, if almost all values have load at most $\frac12$, then $\free\ge c$.}\upr
 
-Buys, Kang and Ozeki conjectured that there are always at least $2d^n$ independent transversals \cite[Conjecture~4]{9}. By Theorem~5 this says exactly that $\free\ge2^{1-n}$ in Theorem~1, the value at the round table. So the best base lies between $2$ and $20$.
+Buys, Kang and Ozeki conjectured that there are always at least $2d^n$ independent transversals \cite[Conjecture~4]{9}. By Theorem~5 this says exactly that $\free\ge2^{1-n}$ in Theorem~1, the value at the round table. So the best base lies between $2$ and $18$.
 
 For few variables the conjecture is known, for every $d$: for $n\le3$ in \cite{9}, for $n=4,5$ by BeiningWu~\cite{17}, and for $4\le n\le7$ in \cite[Theorem~1.2]{2}, verified in Lean. With Theorem~5 this gives:
 
@@ -465,10 +465,10 @@ Suppose that there is no conflict and that $X_1,\dots,X_m$ avoid the light label
 The examples need many variables. For an even number $n$ of rows with equally many labels, independent transversals exist if the loads are smaller than $\frac n{2(n-1)}$, and Proposition~6 shows that this is exact~\cite[Theorem~1.1]{8}.
 
 \parttitle{5}{Colourings and matchings}
-For finite sets the theorem counts. If $X_i$ is uniform on a finite set $V_i$ and all loads are at most $\frac12$, there are at least $\prod_i(|V_i|/20)$ choices without a conflict (\lean{uniform_choices}).
+For finite sets the theorem counts. If $X_i$ is uniform on a finite set $V_i$ and all loads are at most $\frac12$, there are at least $\prod_i(|V_i|/18)$ choices without a conflict (in Lean with~$20$: \lean{uniform_choices}).
 
-\stmt{THEOREM 7} Let every vertex of a graph with $n\ge1$ vertices have a list of at least $2d$ colours, $d\ge1$, and let each colour in the list of a vertex $v$ occur in the lists of at most $d$ neighbours of~$v$. Then there are at least $(d/10)^n$ proper colourings from the lists. For $d=2$ there are at least $2^{n+1}$, and more than $2^{n+1}$ if $n\ge2$.\upr
-\pf Let $X_v$ be a random colour from the list of $v$. Equal colours at adjacent vertices are in conflict. A colour in the list of $v$ has load at most $d/(2d)=\frac12$, and $(2d/20)^n=(d/10)^n$. For $d=2$ choose four colours from each list. The colourings from these lists are independent transversals of a graph of maximum degree at most~$2$ on rows of four labels, and there are at least $2^{n+1}$ of them \cite[Theorem~1.1]{2}.
+\stmt[clay]{THEOREM 7} Let every vertex of a graph with $n\ge1$ vertices have a list of at least $2d$ colours, $d\ge1$, and let each colour in the list of a vertex $v$ occur in the lists of at most $d$ neighbours of~$v$. Then there are at least $(d/9)^n$ proper colourings from the lists. For $d=2$ there are at least $2^{n+1}$, and more than $2^{n+1}$ if $n\ge2$.\upr
+\pf Let $X_v$ be a random colour from the list of $v$. Equal colours at adjacent vertices are in conflict. A colour in the list of $v$ has load at most $d/(2d)=\frac12$, and $(2d/18)^n=(d/9)^n$. For $d=2$ choose four colours from each list. The colourings from these lists are independent transversals of a graph of maximum degree at most~$2$ on rows of four labels, and there are at least $2^{n+1}$ of them \cite[Theorem~1.1]{2}.
 
 By the same theorem equality for $n\ge3$ requires a \emph{ring}: the rows are in cyclic order, each row has two halves, and one half of each row is completely joined to one half of the next. For $n=2$ it requires that every label has two neighbours. In both cases some label is in conflict with two labels of the same row. Here a label $(v,a)$ is in conflict only with the label $(w,a)$ in the row of~$w$. So there is no equality for $n\ge2$.\pmark
 
@@ -481,14 +481,16 @@ $2^{n+1}$&4&8&16&32&64&128\\\bottomrule\end{tabular}\end{center}
 
 These numbers come from a complete enumeration by a program; they are not in Lean. The value for $n=6$ is attained by the octahedron. Take four of its faces, no two with a common edge, and give each face two colours of its own; the list of a vertex consists of the colours of its two faces. Disjoint octahedra show that no bound $b^n$ with $b>448^{1/6}=2.766\dots$ holds for lists of four, while Theorem~7 has the base~$2$.
 
-The proof gives more. If all lists $L(v)$ are nonempty and $\sum1/|L(w)|\le\frac12$ for each colour $a$ in each list $L(v)$, where the sum is over the neighbours $w$ of $v$ with $a\in L(w)$, then there are at least $\prod_v(|L(v)|/20)$ proper colourings (\lean{listColourings}). Wanless and Wood have the corresponding statement for averages \cite[Theorem~15]{3}: if $|L(v)|\ge4\sum_w|L(v)\cap L(w)|/|L(w)|$ for every $v$, there are at least $\prod_v(|L(v)|/2)$. Their condition says that all average loads are at most~$\frac14$. So Proposition~2$^\prime$ improves the factor $\frac12$ to $\sqrt e/2>0.824$, under the same condition.
+The proof gives more. If all lists $L(v)$ are nonempty and $\sum1/|L(w)|\le\frac12$ for each colour $a$ in each list $L(v)$, where the sum is over the neighbours $w$ of $v$ with $a\in L(w)$, then there are at least $\prod_v(|L(v)|/18)$ proper colourings (in Lean with~$20$: \lean{listColourings}). Wanless and Wood have the corresponding statement for averages \cite[Theorem~15]{3}: if $|L(v)|\ge4\sum_w|L(v)\cap L(w)|/|L(w)|$ for every $v$, there are at least $\prod_v(|L(v)|/2)$. Their condition says that all average loads are at most~$\frac14$. So Proposition~2$^\prime$ improves the factor $\frac12$ to $\sqrt e/2>0.824$, under the same condition.
 
-The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le10$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2]{1}, also proved in Lean. What Theorem~7 adds is an explicit constant.
+The existence of a colouring is Haxell's theorem~\cite{5}, and for $d\le9$ the first bound says no more. For lists of $4d$ colours Wanless and Wood have the better bound $(2d)^n$~\cite[Corollary~14]{3}, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. For large~$d$ more is known. Lists of $(1+o(1))d$ colours are enough for existence, a theorem of Reed and Sudakov~\cite{15}. For lists of $2d$ a recent theorem of Tang and Zhao \cite[Theorem~1.3]{16} implies at least $(cd)^n$ colourings with some constant $c>0$ that is not specified; with Haxell's theorem for small $d$ this extends to all~$d$. Our earlier paper has $(4d/e-o(d))^n$ \cite[Theorem~7.2]{1}, also proved in Lean. What Theorem~7 adds is an explicit constant.
 
-\stmt{THEOREM 8} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{D-1}5\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex.\upr
-\pf Let $X_i$ be a random edge of colour $i$. Edges with a common vertex are in conflict. An edge meets at most $2(D-1)$ others, so its load is at most $\frac12$, and $4(D-1)/20=(D-1)/5$. For $D=2$ use~\cite{2} again.\pmark
+\stmt[clay]{THEOREM 8} Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n\ge1$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{2(D-1)}9\bigr)^n$ matchings with exactly one edge of each colour. For $D=2$ there are at least $2^{n+1}$. Loops are allowed: a loop counts once in the degree of its vertex, and it may belong to a matching if no other edge of the matching contains this vertex.\upr
+\pf Let $X_i$ be a random edge of colour $i$. Edges with a common vertex are in conflict. An edge meets at most $2(D-1)$ others, so its load is at most $\frac12$, and $4(D-1)/18=2(D-1)/9$. For $D=2$ use~\cite{2} again.\pmark
 
-For the existence of one such matching $2D$ edges of each colour are enough, by a theorem of Aharoni, Berger and Meshulam \cite{13}, and $2D-1$ are not~\cite{14}. With $8(D-1)$ edges of each colour Proposition~2$^\prime$ gives at least $\bigl(6.59\,(D-1)\bigr)^n$. Theorem~8 asks for more edges than are needed for existence and gives a number that grows exponentially when $D>6$ or $D=2$.
+With $d/10$ in Theorem~7 and $\frac{D-1}5$ in Theorem~8 both bounds are verified in Lean, and so is the bound $2^{n+1}$ for $d=2$ and for $D=2$ (Section~10).
+
+For the existence of one such matching $2D$ edges of each colour are enough, by a theorem of Aharoni, Berger and Meshulam \cite{13}, and $2D-1$ are not~\cite{14}. With $8(D-1)$ edges of each colour Proposition~2$^\prime$ gives at least $\bigl(6.59\,(D-1)\bigr)^n$. Theorem~8 asks for more edges than are needed for existence and gives a number that grows exponentially when $D>5$ or $D=2$.
 
 \parttitle{6}{Each value in conflict with one other variable}
 Call the system \emph{simple} if every value has conflicts with values of at most one other variable. Different values of $X_i$ may have them with different variables; the round table is an example. For simple systems with loads at most $\frac12$ BeiningWu~\cite{17} proved $\free\ge2^{1-n}$. Smaller loads give a better base. For real $k>2$ put
@@ -587,7 +589,7 @@ at most $\frac12$, finitely many values & positive & Aharoni et al.\ \cite{6}, s
 at most $\frac12$, uniform, $t\ge t_0(n)$ & at least $c_n>0$ & Tang and Zhao \cite[Cor.~6.1]{8}\\
 at most $\frac12$, uniform, $t=2d$ & at least $(2d)^{-\frac n2\left(1+\frac1{2d-1}\right)}$ & Cames van Batenburg et al.\ \cite[Thm.~3]{9}\\
 at most $\frac12$, uniform, $t=2d$ & at least $20^{-n}$ & \cite[Theorem~3.1]{1}\\
-at most $\frac12$, any distributions & at least $20^{-n}$ & Theorem~1\\
+at most $\frac12$, any distributions & at least $18^{-n}$ & Theorem~1; uniform: Theorem~4\\
 at most $\frac12$, any distributions, $n\le7$ & at least $2^{1-n}$ & Cor.~5$^\prime$, from \cite{9,17,2}\\
 at most $\frac12$, simple & at least $2^{1-n}$ & BeiningWu \cite{17}\\
 at most $\frac1k$, simple, $k>2$ & at least $(c_k/k)^n$ & Theorem~9\\
@@ -597,51 +599,180 @@ above $\frac12$ & can be $0$ & Szab\'o and Tardos~\cite{10}\\
 \end{tabular}\end{center}
 \tabcap{1}{Earlier results in the language of loads. ``Uniform'' means that each variable is uniform on its row, ``simple'' that each value has conflicts with one other variable at most (Section~6).}
 
-\textbf{What is new.} For uniform distributions Theorem~1 is not new: it is Theorem~4. What it adds is that the same bound holds for all distributions. For uniform distributions with $t=2d$ the bound of \cite[Theorem~3]{9} is the larger one for $d\le196$, and $20^{-n}$ for $d\ge197$. For a fixed number $n$ of variables, Corollary~6.1 of~\cite{8} and the proof in Section~3 already give some positive bound that depends only on~$n$. In a few searches we found no earlier bound of the form $c^n$ for loads between $\frac14$ and~$\frac12$ and arbitrary distributions. Such a search cannot prove that there is none.
+\textbf{What is new.} For uniform distributions Theorem~1 is Theorem~4, which has $20^{-n}$ in~\cite{1}. New are the better constant and that the same bound holds for all distributions. For uniform distributions with $t=2d$ the bound of \cite[Theorem~3]{9} is the larger one for $d\le159$, and $18^{-n}$ for $d\ge160$. For a fixed number $n$ of variables, Corollary~6.1 of~\cite{8} and the proof in Section~3 already give some positive bound that depends only on~$n$. In a few searches we found no earlier bound of the form $c^n$ for loads between $\frac14$ and~$\frac12$ and arbitrary distributions. Such a search cannot prove that there is none.
+
+\textbf{The new step in Appendix~A.} The search there takes the first possible centre in a fixed order, so all possible ones before it are known to be unmarked. Rules of this kind are standard. The Kleitman--Winston algorithm takes the first vertex of an independent set in an order by degrees and deletes the vertices before it, see Samotij \cite[Section~2]{29}. In entropy compression the next vertex can be the first one in a fixed order, and then it need not be recorded; see Dujmovi\'c, Joret, Kozik and Wood~\cite{30}. Graf and Haxell~\cite{31} fix an order of the vertices in their search for an independent transversal. In a short search we did not find such a rule used to count independent transversals.
 
 For Proposition~2$^\prime$ we also looked at the work on resampling algorithms. The papers of Pegden~\cite{27} and, by its abstract, of Kolipaka and Szegedy~\cite{28} bound running times and contain no such count. For Theorem~9 we searched the literature on matching polynomials, on monomer--dimer systems, on lower bounds for permanents and on the local lemma. The case of graphs, Corollary~10, is contained in known results, as Section~6 explains. For conflicts that are not complete between two classes we found no source.
 
 \textbf{Existence for finitely many values.} This follows from a theorem of Aharoni, Berger and Ziv (\cite{6}, Theorem~4.1 in the authors' version). Give every label a real weight $w(x)$. By their theorem the largest weight of an independent choice from some of the rows is at least the least value of $|g|+\frac12|f|$. Here $g\ge0$ is a function on the rows and $f\ge0$ one on the labels, $|g|$ and $|f|$ are the sums of their values, and for every label $x$ of row $i$ the number $g(i)$ and the values of $f$ on the neighbours of $x$ must add up to at least $w(x)$. Take the values of positive probability as labels, and $w=1$. If there were always a conflict, some such pair would have $|g|+\frac12|f|\le n-1$. Multiply the condition for $x$ by the probability of $x$ and add over all labels. Since every load is at most $\frac12$, this gives $n\le|g|+\frac12|f|$, a contradiction.
 
-\textbf{A question of Tang and Zhao.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{3} proved at least $(2d)^n$ independent transversals; Harris and Srinivasan \cite{26} have $(8d/3)^n$, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. Tang and Zhao \cite[Section~6]{8} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~4 gives this with $d/10$ in place of $d$, which for $d\le10$ is no more than Haxell's theorem. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture in Section~3. For $n\le7$ it is positive by Corollary~5$^\prime$.
+\textbf{A question of Tang and Zhao.} For rows of $4d$ labels, Wanless and Wood \cite[Corollary~11]{3} proved at least $(2d)^n$ independent transversals; Harris and Srinivasan \cite{26} have $(8d/3)^n$, and Proposition~2$^\prime$ gives $(3.297\,d)^n$. Tang and Zhao \cite[Section~6]{8} asked whether the degree condition in this theorem can be weakened to the one in Haxell's theorem, rows of $2d$ labels; the bound would then be $d^n$. Theorem~4 gives this with $d/9$ in place of $d$, which for $d\le9$ is no more than Haxell's theorem. The question itself, with $d^n$, is open as far as we know; a positive answer would follow from the conjecture in Section~3. For $n\le7$ it is positive by Corollary~5$^\prime$.
 
 
 \parttitle{9}{What is open}
-\entry{1.}{\textbf{The best base.} Is $2^{1-n}$ the right bound in Theorem~1? By Theorem~5 this is the conjecture of Buys, Kang and Ozeki. It is true for $n\le7$ and for simple systems. Is there a short proof of Theorem~1 with some constant in place of $20$ that does not pass through Theorem~4?}
+\entry{1.}{\textbf{The best base.} Is $2^{1-n}$ the right bound in Theorem~1? By Theorem~5 this is the conjecture of Buys, Kang and Ozeki. It is true for $n\le7$ and for simple systems. Is there a short proof of Theorem~1 with some constant in place of $18$ that does not pass through Theorem~4?}
 \entry{2.}{\textbf{Loads between $0$ and $\frac12$.} Does $\free\ge(c_k/k)^n$ hold for \emph{every} system with loads at most $\frac1k$, for real $k>2$? By Theorem~9 the base would be best possible for every integer $k\ge3$, and for $k\to2$ it would tend to~$\frac12$, the conjectured base of Theorem~1. For $k\ge4$ Proposition~2$^\prime$ comes close: for $k=4$ it has the base $0.824$ in place of $0.84375$. There one can even ask whether \emph{average} loads at most $\frac1k$ are enough for $(c_k/k)^n$. A numerical search with $k$ between $\frac73$ and $3$ and up to six variables found no counterexample, but it was small.}
-\entry{3.}{\textbf{The limit base.} Let $\beta(s)$ be the largest number such that $\free\ge\beta(s)^{n+o(n)}$ whenever all loads are at most~$s$. It is $0$ for $s>\frac12$, by copies of the systems in Proposition~6, and at least $\frac1{20}$ for $s=\frac12$. Is it continuous from the left at~$\frac12$?}
+\entry{3.}{\textbf{The limit base.} Let $\beta(s)$ be the largest number such that $\free\ge\beta(s)^{n+o(n)}$ whenever all loads are at most~$s$. It is $0$ for $s>\frac12$, by copies of the systems in Proposition~6, and at least $\frac1{18}$ for $s=\frac12$. Is it continuous from the left at~$\frac12$?}
 \entry{4.}{\textbf{Average and largest load.} For which pairs $(s,s')$ is there an exponential bound if the average loads are at most $s$ and all loads at most~$s'$? In Proposition~3 some loads are~$1$.}
 \entry{5.}{\textbf{List colourings.} What is the best base for lists of four with $d=2$? It lies between $2$ and $2.766\dots$ (Section~5). Are disjoint octahedra best when $n$ is a multiple of~$6$?}
 \entry{6.}{\textbf{Subspaces.} Which condition on the operators in Section~7, weaker than being diagonal, makes load $\frac12$ sufficient?}
 
 \parttitle{10}{What is verified}
-Lean~4 with Mathlib has checked these statements.
+Lean~4 with Mathlib has checked these statements. The mark (20) means that Lean has the statement with $20$, or $d/10$, or $\frac{D-1}5$, in place of the better constant of this version.
 \begin{leantable}
-\lean{local_lemma}$^*$&Theorem 1\\
+\lean{local_lemma}$^*$&Theorem 1 (20)\\
 \lean{average_local_lemma}&Proposition 2\\
 \lean{LoadLimits.exists_averageLoad_le}&Proposition 3\\
-\lean{Transversals.uniform_count_ten}&Theorem 4 \cite{1}\\
+\lean{Transversals.uniform_count_ten}&Theorem 4 (20) \cite{1}\\
+\lean{Transversals.component_count_ten}&components (20) \cite{1}\\
 \lean{share_iff_prob}&Theorem 5\\
-\lean{few_variables}$^*$&Corollary 5$^\prime$, the bound\\
+\lean{few_variables}$^*$&Cor.~5$^\prime$, bound\\
 \lean{LoadLimits.exists_load_eq}&Proposition 6\\
-\lean{uniform_choices}$^*$&Section 5, sets\\
-\lean{listColourings}$^*$&Section 5, lists\\
-\lean{listColourings_uniform}$^*$&Theorem 7, all $d$\\
+\lean{uniform_choices}$^*$&Sect.~5, sets (20)\\
+\lean{listColourings}$^*$&Sect.~5, lists (20)\\
+\lean{listColourings_uniform}$^*$&Theorem 7 (20)\\
 \lean{listColourings_four}&Theorem 7, $d=2$\\
-\lean{rainbowMatchings_uniform}$^*$&Theorem 8, all $D$\\
+\lean{rainbowMatchings_uniform}$^*$&Theorem 8 (20)\\
 \lean{rainbowMatchings_two}&Theorem 8, $D=2$\\
 \end{leantable}
 The names with a star are in the namespace \lean{CheckTwenty} and the file \lean{CheckTwenty.lean}. The other statements of this project are in \lean{Check.lean} and \lean{CheckAverage.lean}. \lean{Check.lean} also has Theorems~1, 7 and~8 with the weaker constants of version~4, under the same names without the namespace \lean{CheckTwenty}. All statements are in the terms of Mathlib and use only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In \lean{share_iff_prob} the variables are the coordinates of a product measure on spaces in \lean{Type}.
 
-\textbf{Written proofs, not in Lean.} Proposition~2$^\prime$, Theorem~9, Corollary~10, Proposition~11, the examples in Section~7, the strict inequality in Theorem~7, and that Corollary~5$^\prime$ is best possible. All results of others are quoted, except those in the table.
+\textbf{Written proofs, not in Lean.} The constants $18$ in Theorem~1, $d/9$ in Theorems~4 and~7 and $\frac{2(D-1)}9$ in Theorem~8, that is, Lemmas~A.2 and~A.3 and Sections~A.3 and~A.4; Lemma~A.1 is in Lean. Also Proposition~2$^\prime$, Theorem~9, Corollary~10, Proposition~11, the examples in Section~7, the strict inequality in Theorem~7, and that Corollary~5$^\prime$ is best possible. All results of others are quoted, except those in the table.
 
-\textbf{Computations, not in Lean.} The least numbers of colourings for lists of four with $n\le6$, and the rank $1024$ in Section~7. The remark on complete graphs of rows after Proposition~2$^\prime$ and the search in question~2 of Section~9 used floating point.
+\textbf{Computations, not in Lean.} The numbers in Appendix~A, in rational interval arithmetic (\lean{constants.py}). The least numbers of colourings for lists of four with $n\le6$, and the rank $1024$ in Section~7. The remark on complete graphs of rows after Proposition~2$^\prime$ and the search in question~2 of Section~9 used floating point.
 
 \textbf{Where the formal proof differs.} For Theorem~1 it follows Section~3, with a cruder bound for the variance.
 
-\textbf{How to reproduce it.} The Lean files are in the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-local-lemma}{\lean{lean-local-lemma}} of the repository \mbox{\href{https://github.com/Sinity/independent-transversals}{github.com/Sinity/independent-transversals}}. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. The program \lean{paper/local-lemma/figures.py} draws the figures and checks the round table for $n\le12$ and Proposition~6 for $m\le7$. The folder \lean{computations/local-lemma} contains the enumeration behind the table in Section~5, the numbers in Sections~2 and~6, the rank in Section~7, and the search in question~2 of Section~9.
+\textbf{How to reproduce it.} The Lean files are in the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-local-lemma}{\lean{lean-local-lemma}} of the repository \mbox{\href{https://github.com/Sinity/independent-transversals}{github.com/Sinity/independent-transversals}}. \texttt{lake build} checks everything and prints the axioms. The README of the project says which independent checkers have accepted which statements. The program \lean{paper/local-lemma/figures.py} draws the figures and checks the round table for $n\le12$ and Proposition~6 for $m\le7$. The folder \lean{computations/local-lemma} contains \lean{constants.py}, the enumeration behind the table in Section~5, the numbers in Sections~2 and~6, the rank in Section~7, and the search in question~2 of Section~9.
 
-\textbf{Sources.} We read \cite{3,4,6,7,8,9,14,16,18,19,20,25,26,27} for the statements quoted from them. We know \cite{21,28} from their abstracts, and \cite{22,23,24} from \cite{18} and from textbooks. We know \cite{5} and \cite{11} from~\cite{3}, \cite{10} from~\cite{8}, \cite{13} from~\cite{14} and \cite{15} from~\cite{3}. The conjecture of~\cite{12} is quoted in the form of~\cite{9}.
+\textbf{Sources.} We read \cite{3,4,6,7,8,9,14,16,18,19,20,25,26,27,29,30,31} for the statements quoted from them. We know \cite{21,28} from their abstracts, and \cite{22,23,24} from \cite{18} and from textbooks. We know \cite{5} and \cite{11} from~\cite{3}, \cite{10} from~\cite{8}, \cite{13} from~\cite{14} and \cite{15} from~\cite{3}. The conjecture of~\cite{12} is quoted in the form of~\cite{9}.
+
+\parttitle{A}{Transversals: a better constant}
+We prove Theorem~4 with $d/9$. The frame is the proof of $(d/10)^n$ in \cite[Appendix~G]{1}, which is verified in Lean. From it we use Lemma~G.1, stated below, without a new proof. New is the estimate for the random marks, Lemma~A.3.
+
+\lead{What changes.} The old proof marks labels at random, in stages. A stage fails if a search for marked labels leaves too many rows without one. A failed search leaves a certificate: some marked labels, the \emph{centres}, their marked neighbours in the transversal, the \emph{blockers}, and many labels that are not marked. The old proof adds the probabilities of all possible certificates, so it pays for the free choice of every centre and of every blocker. Here the labels have a fixed order, and the search always takes the \emph{first} marked label that is possible as its next centre. Then all possible labels before it are known to be unmarked, and the centres cost no free choice. Only the blockers and the set of rows without a mark are still added up. In the last stage this lowers the mean number of marked labels in a row from at most $253$ to at most~$169$, and with it the constant.
+
+\lead{Setting.} Discard the edges inside rows. Let $\mathcal F$ be a nonempty family of independent transversals that is \emph{closed}: a label without neighbours in $Y\in\mathcal F$ may be written into its row, and the result is again in~$\mathcal F$. We show $|\mathcal F|\ge(d/9)^n$. The family of all independent transversals is closed, and it is nonempty by Haxell's theorem; the components of the reconfiguration graph are closed too. Fix an order of all labels.
+
+\stmt{LEMMA A.1 {\normalfont\color{muted}(\cite[Lemma~G.1]{1})}} Let $D$ be a set of $r$ rows and $X\in\mathcal F$, and let $N_D$ be the number of members of $\mathcal F$ that agree with $X$ on~$D$. Then
+\[
+(2r-n)\,d\,N_D\le\sum_{i\in D}N_{D\setminus i},\qquad
+(3r-n)\,d\,N_D\le3\sum_{i\in D}N_{D\setminus i},\qquad
+(4r-n)\,d\,N_D\le\tfrac{99}{16}\sum_{i\in D}N_{D\setminus i}.
+\]\upr
+
+\subsection*{A.1\quad The search}
+
+\stmt[clay]{LEMMA A.2} Let $X\in\mathcal F$, and let $P$ be a set of \emph{marked} labels. There are a $Y\in\mathcal F$, a set $R$ of rows and a sequence $(a_1,Q_1),\dots,(a_g,Q_g)$, $g\ge0$, with the following properties. Put $S_0=R$, and let $S_i$ be $S_{i-1}$ together with the rows of the labels in~$Q_i$. Call a label \emph{uncovered at time $i$} if it lies in a row of $S_i$ and has no neighbour among $a_1,\dots,a_i$ and none among the labels of $Y$ in~$S_i$.
+\entry{(a)}{$R$ is the set of the rows whose label in $Y$ is not marked, and $Y$ agrees with $X$ on~$R$.}
+\entry{(b)}{$Q_i$ is a nonempty set of marked labels of $Y$ in rows outside $S_{i-1}$, and all of them are neighbours of~$a_i$.}
+\entry{(c)}{$a_i$ is the first marked label that is uncovered at time $i-1$.}
+\entry{(d)}{No marked label is uncovered at time~$g$.}\upr
+\pf This is the argument of \cite[Lemma~G.3]{1}, with the order added. Consider the $Y\in\mathcal F$ that agree with $X$ in all rows where the label of $Y$ is not marked; $X$ is one. Let $R$ be a smallest set of unmarked rows of such a~$Y$, and $\mathcal H_0$ the set of those $Y$ whose set of unmarked rows is~$R$. We keep a nonempty set $\mathcal H_i\subseteq\mathcal H_0$ whose members all have the same labels in $S_i$, with this property:
+\begin{itemize}
+\item[$(*)$] if $Y\in\mathcal H_i$, and $v$ is a marked label without a neighbour in $Y$ and among $a_1,\dots,a_i$, then the row of $v$ is not in $S_i$, and writing $v$ into $Y$ gives a member of~$\mathcal H_i$.
+\end{itemize}
+For $i=0$: writing $v$ into a row of $R$ would make the set of unmarked rows smaller, which is impossible. Writing it into another row changes neither this set nor the agreement with~$X$.
+
+\emph{One step.} The labels of $Y\in\mathcal H_{i-1}$ in $S_{i-1}$ are the same for all~$Y$, so it is determined which labels are uncovered at time $i-1$. If none of them is marked, stop. Otherwise let $a=a_i$ be the first marked one. Choose $Z\in\mathcal H_{i-1}$ with as few neighbours of $a$ as possible, and let $Q_i$ be the set of the neighbours of $a$ in~$Z$. If $Q_i$ were empty, $a$ would contradict~$(*)$, since its row is in $S_{i-1}$. The rows of $Q_i$ are outside $S_{i-1}$, since $a$ is uncovered, so they are outside $R$ and the labels in $Q_i$ are marked. Let $\mathcal H_i$ be the set of the $Y\in\mathcal H_{i-1}$ that contain $Q_i$ and no other neighbour of~$a$; it contains~$Z$.
+
+For $(*)$ let $v$ be marked, without a neighbour in $Y\in\mathcal H_i$ and among $a_1,\dots,a_i$. By $(*)$ for $i-1$ its row is not in $S_{i-1}$, and writing $v$ gives $Y'\in\mathcal H_{i-1}$. As $v$ is not adjacent to~$a$, the neighbours of $a$ in $Y'$ are the labels of $Q_i$ outside the row of~$v$. By the choice of $Z$ the row of $v$ is not a row of~$Q_i$. So $Y'\in\mathcal H_i$. Every step enlarges $S_i$, so the search ends. Take any $Y\in\mathcal H_g$.\pmark
+
+Let $r=|R|$ and $b=\sum|Q_i|$, so $|S_g|=r+b\le n$ and $g\le b$. We need two consequences.
+
+\emph{Many labels are uncovered at the end.} The rows of $S_g$ have $2d(r+b)$ labels. At most $d(r+b)$ of them have a neighbour among the labels of $Y$ in $S_g$, and at most $dg$ have one among the centres. So at least $d(r+b-g)$ labels are uncovered at time~$g$, and none of them is marked.
+
+\emph{Marked and unmarked labels.} Let $W$ be the set of all labels that the search finds unmarked: those uncovered at time~$g$, and for each $i$ those uncovered at time $i-1$ that come before~$a_i$. The labels $a_1,\dots,a_g$ and those in $Q_1,\dots,Q_g$ are marked, so they are not in~$W$. They are $g+b$ different labels. For $a_i$ has a neighbour in $Q_i$, and a label of $Q_i$ has the neighbour~$a_i$; so from time $i$ on none of these labels is uncovered, and none is a later centre. A label of $Q_j$ lies in a row outside $S_{j-1}$, and the $a_i$ with $i\le j$ lie in rows of~$S_{j-1}$.
+
+\subsection*{A.2\quad Random marks}
+
+Let $k>0$, and mark every label independently with probability $p=1-e^{-k/(2d)}$, so $dp\le\frac k2$. Let $0<\delta<\frac12$. A \emph{stage} starts with an $X\in\mathcal F$ that does not depend on these marks. Fix $Y$ and $R$ in Lemma~A.2 as functions of $X$ and the marks. The stage \emph{succeeds} if $|R|\le\delta n$.
+
+\stmt[clay]{LEMMA A.3} Let $0<\eta<1$ and $k>k'>0$, and put
+\[
+\kappa=\frac{k-k'}2,\qquad c=\log\frac k2+\log\frac k{k'}-\log(1-\eta).
+\]
+Suppose that $\kappa\ge\log2+\log\frac1\eta$, $c\ge0$ and $c+\kappa\ge\log\frac1\delta$. Then the stage fails with probability at most
+\[
+\exp\bigl(n\,[(1-\delta)c-\delta\kappa+H(\delta)]\bigr),\qquad H(\delta)=-\delta\log\delta-(1-\delta)\log(1-\delta).
+\]\upr
+\pf Fix $X$ and $R$. A \emph{history} is a sequence $h=\bigl((a_i,Q_i)\bigr)_{i\le g}$ as in Lemma~A.2. As $Y=X$ on $R$, it determines at every time which labels are uncovered, and so it determines~$W$. If the marks lead to~$h$, then the $g+b$ labels above are marked and those in $W$ are not. This has probability at most $p^{g+b}(1-p)^{|W|}$. We have to add this over all histories.
+
+\emph{A process for comparison.} Let $p'=1-e^{-k'/(2d)}$. Start with $S=R$. Go through the labels that are uncovered now, in the fixed order. A label that is looked at for the first time is declared marked with probability~$p'$, independently; one that was declared unmarked before stays unmarked. At the first marked label $a$ let $M\le d$ be the number of its neighbours in rows outside~$S$. Draw a number $q\ge1$ with the probabilities $1-\eta$ for $q=1$ and $\eta\,2^{-(q-1)}$ for $q\ge2$, whose sum is~$1$. If $q\le M$, choose a set $Q$ of $q$ of these neighbours, all $\binom Mq$ sets with the same probability. If $q>M$, or if $Q$ has two labels in the same row, stop without a result. Otherwise add $(a,Q)$ to the history and the rows of $Q$ to~$S$, and go on. If no label is declared marked, stop with the history as the result.
+
+A centre has a neighbour in its $Q$ and is never looked at again; the labels in $Q$ are outside $S$ before and are not uncovered afterwards. So no label needs two different answers, and with $q_i=|Q_i|$ and the numbers $M_i$ the process ends with a given $h$ with probability
+\[
+p'^{\,g}(1-p')^{|W|}\prod_{i=1}^g\binom{M_i}{q_i}^{-1}\cdot\begin{cases}1-\eta&(q_i=1)\\ \eta\,2^{-(q_i-1)}&(q_i\ge2).\end{cases}
+\]
+Different histories are different results. Hence these numbers have a sum of at most~$1$.
+
+\emph{The quotient.} We have $p/p'\le k/k'$, because $(1-e^{-x})/x$ decreases, $(1-p)/(1-p')=e^{-\kappa/d}$, and $p^q\binom Mq\le(dp)^q/q!\le(k/2)^q/q!$. Moreover $|W|\ge d(r+b-g)=d\bigl(r+\sum_i(q_i-1)\bigr)$. So $p^{g+b}(1-p)^{|W|}$ is at most the number above times $\exp\bigl(-r\kappa+\sum_iT(q_i)\bigr)$, where $T(1)=c$ and for $q\ge2$
+\[
+T(q)=\log\frac k{k'}+q\log\frac k2-\log q!+\log\frac1\eta+(q-1)(\log2-\kappa).
+\]
+For $q\ge2$
+\[
+qc-T(q)=(q-1)\log\frac k{k'}-q\log(1-\eta)+\log q!+(q-1)(\kappa-\log2)-\log\frac1\eta\ \ge\ \kappa-\log2-\log\frac1\eta\ \ge\ 0 .
+\]
+So $\sum_iT(q_i)\le c\sum_iq_i=bc\le(n-r)c$. Adding over all histories we see that the set of unmarked rows is $R$ with probability at most $e^{(n-r)c-r\kappa}$.
+
+\emph{The sum over $R$.} Let $e^\theta=e^{c+\kappa}\,\delta/(1-\delta)$. This is at least $1$ by assumption, so for $r>\delta n$ we may multiply by $e^{\theta(r-\delta n)}$. The probability of failure is at most
+\[
+\sum_r\binom nr e^{(n-r)c-r\kappa+\theta(r-\delta n)}=e^{nc-\theta\delta n}\Bigl(1+\frac\delta{1-\delta}\Bigr)^n=\exp\bigl(n[c-\delta(c+\kappa)+H(\delta)]\bigr).\tag*{\textcolor{jade}{$\blacksquare$}}
+\]
+
+\subsection*{A.3\quad The stages}
+
+Let $k=2z/\delta$ and $k'=2(1-\delta)/\delta$. Then $\delta\kappa=z-(1-\delta)$, and the bracket in Lemma~A.3 is
+\begin{equation}\tag{A.1}
+E=(1-\delta)\bigl(2\log z+1-\log(1-\eta)\bigr)-z+\log\tfrac1\delta-2(1-\delta)\log(1-\delta).
+\end{equation}
+As $-2(1-\delta)\log(1-\delta)\le2\delta$, for $z\ge2$ it is at most
+\[
+E'=2\log z+1-\log(1-\eta)-z+\log\tfrac1\delta .
+\]
+Now let $\eta=10^{-6}$, and for $j=0,1,2,\dots$ let
+\[
+\delta_j=\frac5{59\cdot3^j},\quad (z_0,z_1,z_2,z_3)=(7.146,\,8.828,\,10.295,\,11.666),\quad z_j=13+1.35(j-4)\ (j\ge4).
+\]
+So $\delta_0=1/11.8$ and $\sum_j\delta_j=\frac{15}{118}$. For these numbers
+\[
+E_j\le-\frac{j+1}{10000}\qquad\text{for all }j.
+\]
+For $j\le4$ this is computed: the values are $-0.00075\dots$, $-0.00103\dots$, $-0.00094\dots$, $-0.00099\dots$ and $-0.01187\dots$ For $j\ge4$ one has $E'_4<-0.0075$ and $E'_{j+1}-E'_j\le\frac{2.7}{13}+\log3-1.35<-0.043$. The assumptions of Lemma~A.3 hold: $\kappa_j=(z_j-1+\delta_j)/\delta_j\ge71$, while $\log2+6\log10<15$; it is also larger than $\log\frac1{\delta_j}=\log11.8+j\log3$; and $c\ge0$, since $k_j>k'_j$ and $k_j>2$.
+
+As in \cite[Section~G.5]{1}, fix a large $J$ and run the stages $j=J-1,\dots,1,0$ with independent marks, each from the result of the one before. If a stage succeeds, its result is $Y$, otherwise it is~$X$. For $n\ge14000$ all succeed with probability at least $1-\sum_je^{-n(j+1)/10000}\ge\frac23$. Give a label $v$ the \emph{score} $w(v)=11^{-\sigma(v)}$, where $\sigma(v)$ is the least $j$ such that $v$ was marked in stage~$j$, or $J$ if there is none. A successful stage sets the scores of the marked labels to $1$ and divides those of the others by~$11$, and at most $\delta_jn$ rows keep an unmarked label. So if all stages succeed, the final transversal $X$ has $\prod_iw(X_i)\ge11^{-15n/118}$. The scores of different labels are independent, and
+\[
+\mathbb E\,w(v)\ \le\ 11^{-J}+\frac\nu d,\qquad \nu=\sum_{j\ge0}\frac{z_j}{\delta_j}\,11^{-j}=125.773\dots
+\]
+
+\subsection*{A.4\quad The count}
+
+Let $\varrho=\frac{253}{1000}$ and let $n$ be a multiple of $1000$. For $X\in\mathcal F$ let $A_r(X)$ be the number of pairs $(D,Y)$ of a set $D$ of $r$ rows and a $Y\in\mathcal F$ that agrees with $X$ on~$D$. Add the inequalities of Lemma~A.1 over all~$D$. Each set of $r-1$ rows arises from $n-r+1$ sets~$D$, so for $r>\frac n4$
+\[
+(n-r+1)\,A_{r-1}\ \ge\ n\,d\,h\bigl(\tfrac rn\bigr)A_r,\qquad h(x)=\max\Bigl\{2x-1,\ x-\tfrac13,\ \tfrac{16}{99}(4x-1)\Bigr\}.
+\]
+The first term is the largest for $x\ge\frac23$, the second for $\frac{17}{35}\le x\le\frac23$ and the third for $\frac14<x\le\frac{17}{35}$. The function $h$ increases, and it is positive for $x>\frac14$. Start with $A_n=1$ and go down to $r=\varrho n$. With $M!\le eM(M/e)^M$ for $M=(1-\varrho)n$,
+\begin{align*}
+A_{\varrho n}(X)&\ge\frac{(nd)^{(1-\varrho)n}}{((1-\varrho)n)!}\prod_{r=\varrho n+1}^nh\bigl(\tfrac rn\bigr)\\
+&\ge\frac{d^{(1-\varrho)n}}{en}\,e^{nI},\qquad I=\int_\varrho^1\log h(x)\,dx-(1-\varrho)\log(1-\varrho)+(1-\varrho).
+\end{align*}
+Let $\Psi=\sum_{Y\in\mathcal F}\sum_{|D|=\varrho n}\prod_{i\in D}w(Y_i)$, and let $n\ge14000$. If all stages succeed, keep only the $Y$ that agree with the final $X$ on~$D$; as scores are at most~$1$, $\Psi\ge11^{-15n/118}A_{\varrho n}(X)$. So $\mathbb E\,\Psi$ is at least $\frac23$ of the bound this gives. On the other hand
+\[
+\mathbb E\,\Psi\ \le\ |\mathcal F|\binom n{\varrho n}\Bigl(\frac{\nu+d\,11^{-J}}d\Bigr)^{\varrho n},\qquad\binom n{\varrho n}\le e^{nH(\varrho)} .
+\]
+Let $J\to\infty$. Since $\int_\varrho^1\log x\,dx=-(1-\varrho)-\varrho\log\varrho$, the terms combine to
+\begin{equation}\tag{A.2}
+|\mathcal F|\ \ge\ \frac2{3en}\Bigl(\frac dC\Bigr)^n,\qquad \log C=\int_\varrho^1\log\frac x{h(x)}\,dx+\varrho\log\nu+\frac{15}{118}\log11 .
+\end{equation}
+The integral is elementary, and the computation gives $C<8.9963$.
+
+\emph{All $n$.} Let $n\ge1$ be arbitrary, and suppose that $|\mathcal F|<(d/9)^n$. Take $1000s$ disjoint copies of the graph and the family of all choices of one member of $\mathcal F$ in every copy. This family is closed. It has $1000sn$ rows and fewer than $(d/9)^{1000sn}$ members. By~(A.2), $(9/C)^{1000sn}\le1500\,e\,sn$ for all large~$s$. This is false, since $C<9$.\pmark
+
+\lead{The numbers.} The program \lean{constants.py} computes $E_0,\dots,E_4$, $E'_4$, $\nu$ and $\log C$ with rational numbers and bounds for the logarithm on both sides, without floating point. It gives $\log9-\log C>0.0004$. The second reader confirmed the numbers with a program of their own.
+
+\lead{Where the method stops.} The largest loss that remains in Lemma~A.3 is the free choice of the blockers, $\log\frac k2$ for each. The rule for the centres does not carry over to them. A numerical search over the parameters of the present proof gives about~$8.99$.
 
 \references
 \bibentry{1}{Sinity. \href{https://github.com/Sinity/independent-transversals}{\emph{Counting independent transversals at twice the maximum degree}}. \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}, version~12 (2026).}
@@ -672,5 +803,8 @@ The names with a star are in the namespace \lean{CheckTwenty} and the file \lean
 \bibentry{26}{David G. Harris and Aravind Srinivasan. \href{https://arxiv.org/abs/1507.02674}{\emph{Algorithmic and enumerative aspects of the Moser--Tardos distribution}}. ACM Trans.\ Algorithms \textbf{13} (2017), no.~3, 33. Numbers as in arXiv:1507.02674v4.}
 \bibentry{27}{Wesley Pegden. \href{https://arxiv.org/abs/1102.2853}{\emph{An extension of the Moser--Tardos algorithmic local lemma}}. SIAM J.\ Discrete Math.\ \textbf{28} (2014), 911--917.}
 \bibentry{28}{Kashyap Kolipaka and Mario Szegedy. \emph{Moser and Tardos meet Lov\'asz}. Proc.\ 43rd ACM Symp.\ Theory of Computing (STOC 2011), 235--244.}
-\provenance{Sinity selected and directed this research project. AI systems found the arguments, checked them, wrote the programs, the Lean code and this text. No human mathematical review is claimed.}
+\bibentry{29}{Wojciech Samotij. \href{https://arxiv.org/abs/1412.0940}{\emph{Counting independent sets in graphs}}. European J.\ Combin.\ \textbf{48} (2015), 5--18. Numbers as in arXiv:1412.0940.}
+\bibentry{30}{Vida Dujmovi\'c, Gwena\"el Joret, Jakub Kozik and David R. Wood. \href{https://arxiv.org/abs/1112.5524}{\emph{Nonrepetitive colouring via entropy compression}}. Combinatorica \textbf{36} (2016), 661--686.}
+\bibentry{31}{Alessandra Graf and Penny Haxell. \href{https://arxiv.org/abs/1811.02687}{\emph{Finding independent transversals efficiently}}. Combin.\ Probab.\ Comput.\ \textbf{29} (2020), 780--806.}
+\provenance{Sinity selected and directed this research project. AI systems found the arguments, checked them, wrote the programs, the Lean code and this text. No human mathematical review is claimed. \textbf{Changes since version~6:} $18^{-n}$ in place of $20^{-n}$ in Theorem~1, $d/9$ in place of $d/10$ in Theorems~4 and~7, and $\frac{2(D-1)}9$ in place of $\frac{D-1}5$ in Theorem~8. The proof is in the new Appendix~A. An AI agent other than the author read it. It found two small gaps in the text of the first version, and both are corrected.}
 \end{document}

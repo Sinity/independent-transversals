@@ -4,6 +4,8 @@ This note belongs to the paper "Counting independent transversals at twice the m
 
 This theorem is now proved in Lean (`Transversals.uniform_count_ten`, `component_count_ten`), and version 12 of the paper has a proof in Appendix G that follows the Lean proof. The note is kept as it was.
 
+A better constant, $(d/9)^n$, has a written proof in Appendix A of the paper "Avoiding conflicts up to load one half" ([PDF](../paper/local-lemma.pdf)). It is not in Lean.
+
 **Theorem.** Let $G$ be a graph of maximum degree at most $d$ with $n$ rows of $2d$ labels. Every nonempty component of the reconfiguration graph has at least $(d/10)^n$ independent transversals.
 
 This is Theorem 3.2 with the better constant. By Haxell's theorem there is an independent transversal, so Theorem 3.1 follows too.
