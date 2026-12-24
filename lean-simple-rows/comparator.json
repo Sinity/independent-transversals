@@ -1,0 +1,20 @@
+{
+  "challenge_module": "UnusedClassesChallenge",
+  "solution_module": "CheckUnusedClasses",
+  "theorem_names": [
+    "CheckUnusedClasses.free_labels",
+    "CheckUnusedClasses.nested",
+    "CheckUnusedClasses.single_label",
+    "CheckUnusedClasses.free_labels_two_mul",
+    "CheckUnusedClasses.simple_rows",
+    "CheckUnusedClasses.free_labels_masses",
+    "CheckUnusedClasses.nested_masses"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

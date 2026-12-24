@@ -1,0 +1,17 @@
+{
+  "challenge_module": "DiffuseRowsChallenge",
+  "solution_module": "CheckDiffuseRows",
+  "theorem_names": [
+    "DiffuseRows.pow_mul_exp_le_of_sum_link_le",
+    "DiffuseRows.pow_mul_exp_le_of_link_le",
+    "DiffuseRows.two_mul_pow_le_of_sum_link_le",
+    "DiffuseRows.two_mul_pow_le_of_link_le_half"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

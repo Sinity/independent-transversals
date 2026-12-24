@@ -1,0 +1,18 @@
+{
+  "challenge_module": "PerfectRowsChallenge",
+  "solution_module": "CheckPerfectRows",
+  "theorem_names": [
+    "CheckPerfectRows.perfect_masses",
+    "CheckPerfectRows.perfect_graph",
+    "CheckPerfectRows.perfect",
+    "CheckPerfectRows.perfect_few_conflicts",
+    "CheckPerfectRows.perfect_spread"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

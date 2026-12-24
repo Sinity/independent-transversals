@@ -1,0 +1,26 @@
+name = "PerfectRows"
+version = "0.1.0"
+defaultTargets = ["CheckPerfectRows", "PerfectRowsChallenge"]
+moreLeanArgs = ["-j2"]
+allowNonModules = true
+
+[[require]]
+name = "UnusedClasses"
+path = "../lean-simple-rows"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "PerfectRows"
+globs = ["PerfectRows.+"]
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "CheckPerfectRows"
+
+# The statements without proofs, for Comparator.
+[[lean_lib]]
+name = "PerfectRowsChallenge"

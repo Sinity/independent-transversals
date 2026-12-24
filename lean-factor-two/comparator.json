@@ -1,0 +1,19 @@
+{
+  "challenge_module": "FactorTwoChallenge",
+  "solution_module": "CheckFactorTwo",
+  "theorem_names": [
+    "CheckFactorTwo.geometric_mean",
+    "CheckFactorTwo.hub",
+    "CheckFactorTwo.forest",
+    "CheckFactorTwo.geometric_mean_masses",
+    "CheckFactorTwo.hub_masses",
+    "CheckFactorTwo.forest_masses"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
