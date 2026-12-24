@@ -1,6 +1,6 @@
 name = "LocalLemma"
 version = "0.1.0"
-defaultTargets = ["LocalLemmaChallenge", "LocalLemmaSolution", "LocalLemma", "LoadLimits", "Check", "CheckAverage", "AverageChallenge"]
+defaultTargets = ["LocalLemmaChallenge", "LocalLemmaSolution", "LocalLemma", "LoadLimits", "Check", "CheckAverage", "AverageChallenge", "CheckTwenty", "TwentyChallenge"]
 moreLeanArgs = ["-j2"]
 
 [leanOptions]
@@ -28,6 +28,18 @@ roots = ["Check"]
 
 [[lean_lib]]
 name = "CheckAverage"
+
+[[lean_lib]]
+name = "ConstantTwenty"
+
+[[lean_lib]]
+name = "UniformChoices"
+
+[[lean_lib]]
+name = "CheckTwenty"
+
+[[lean_lib]]
+name = "TwentyChallenge"
 
 [[lean_lib]]
 name = "LocalLemmaChallenge"

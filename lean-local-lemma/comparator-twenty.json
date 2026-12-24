@@ -1,0 +1,19 @@
+{
+  "challenge_module": "TwentyChallenge",
+  "solution_module": "CheckTwenty",
+  "theorem_names": [
+    "CheckTwenty.local_lemma",
+    "CheckTwenty.few_variables",
+    "CheckTwenty.listColourings_uniform",
+    "CheckTwenty.rainbowMatchings_uniform",
+    "CheckTwenty.uniform_choices",
+    "CheckTwenty.listColourings"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}
