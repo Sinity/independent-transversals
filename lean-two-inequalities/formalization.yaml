@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Two inequalities for counting independent transversals"
+  description: >-
+    Let the vertices of a graph of maximum degree at most d be divided into n
+    rows of 2d. It is conjectured that there are always at least 2d^n
+    independent transversals. This project does not prove the conjecture. It
+    proves that two inequalities together give it, and that the second alone
+    gives more than d^n. They concern the weighted count Z for all rows and
+    the counts Z_r for all rows but one: the sum of Z/Z_r is at least 2, and
+    the sum of 1/Z_r is at most 1. Both are open in general. The second is
+    proved if every row has conflicts with at most two other rows, if all
+    partners of each label lie in one row, and under a condition on the masses
+    of the conflicts between any two rows. For systems with one more label
+    without conflicts in every row, an inequality for all systems is proved, a
+    stronger one for forests and some other systems, and lower bounds for the
+    count that follow if one of three inequalities holds for a system and
+    whenever some of its rows are left out.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+related_formalizations:
+  - id: "https://github.com/Sinity/independent-transversals"
+    relationship: other
+    note: "The main project of the same repository, on the same conjecture. This project uses nothing from it."
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05D15", "05C69", "05A20", "05C70", "68V20"]
+sources:
+  - title: "Two inequalities for counting independent transversals"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/two-inequalities.pdf"
+    note: "The paper of this project, version 1."
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: "Conjecture 4 is the bound 2d^n."
+  - title: "Theory of monomer-dimer systems"
+    authors: ["Ole J. Heilmann", "Elliott H. Lieb"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1007/BF01877590"
+    note: "The signed sum over matchings in Lemma 4.2 is their polynomial Q."
+status:
+  scope: >-
+    The theorems in comparator.json, stated in TwoInequalitiesChallenge.lean:
+    Theorem 1.1, Corollary 1.2, Theorems 3.1, 4.1, 6.1 and 6.3, Proposition 6.6,
+    and the second inequality in Theorem 6.10. Not formalized: Theorems 2.1,
+    2.2, 4.4, 5.1, 5.3, 6.4 and 6.7, the part of Theorem 6.10 with free labels,
+    the remark after Proposition 6.6, and Section 7.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Coordinated agents found the inequalities and the proofs, checked prior
+        work and each other's proofs, and wrote the Lean proofs, the programs
+        and the paper.
+      prompting_notes: "Look for inequalities that give the conjectured count, prove them for classes of graphs, and formalize the proofs."
+  spend_usd: "Subscription usage, cost not separately measured."
+fidelity:
+  divergences: >-
+    Rows are a finite type with a finite type of labels for each row, masses are
+    real numbers, and conflicts are the edges of a simple graph on all labels;
+    edges inside a row play no role. In Proposition 6.6 a class closed under
+    leaving out rows is expressed by the hypothesis for all nonempty sets of
+    rows of one system.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  statements:
+    - source: "paper, Theorem 1.1 (a)"
+      lean: "two_le_of_both"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 1.1 (b), one system"
+      lean: "le_count_of_free_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 1.1 (b), all systems"
+      lean: "le_count_of_second"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Corollary 1.2, from the second inequality"
+      lean: "pow_lt_transversalCount"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Corollary 1.2, from both inequalities"
+      lean: "two_mul_pow_le_transversalCount"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 3.1"
+      lean: "two_partner_rows"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 4.1"
+      lean: "one_partner_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.1"
+      lean: "star"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.3, the inequality (6.4)"
+      lean: "parts_sum"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.3, one good row"
+      lean: "parts_row"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.3, the lower bound for Z"
+      lean: "parts_prod"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Section 6.2, the step from (6.4) to (6.2)"
+      lean: "sum_blocked_le_of_pathIneq"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6 (a)"
+      lean: "ring_bound"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6 (b)"
+      lean: "path_bound"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Proposition 6.6 (c)"
+      lean: "sharp_bound"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, the second inequality"
+      lean: "small_links"
+      module: "TwoInequalitiesSolution"
+      status: proved
+    - source: "paper, Theorem 6.10, the condition with square roots"
+      lean: "small_links_of_sqrt"
+      module: "TwoInequalitiesSolution"
+      status: proved
+acknowledgements: "The Lean and Mathlib communities."

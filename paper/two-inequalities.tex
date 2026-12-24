@@ -1,0 +1,404 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{sinity-paper}
+\hypersetup{pdftitle={Two inequalities for counting independent transversals},pdfsubject={Two conjectured inequalities that together give the sharp lower bound},pdfkeywords={independent transversals, counting, maximum degree, matching polynomial}}
+\field{GRAPH THEORY}\version{Version 1}\paperdate{24 December 2026}
+\shorttitle{Two inequalities for independent transversals}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:7]{Questions}\slashsep\hyperref[sec:8]{Earlier work}}
+\setlength{\bibwidth}{3.3em}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\makeatletter
+\newcommand{\cor}[2]{\stmt{COROLLARY #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\prop}[2]{\stmt{PROPOSITION #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\mthm}[2]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{#2}}}
+\makeatother
+\begin{document}
+\papertitle{Two inequalities for counting\\ independent transversals}{Theorems 1.1, 3.1, 4.1, 6.1 and 6.3, Corollary~1.2, Proposition~6.6 and the second inequality in Theorem~6.10 are proved in Lean. All other proofs are written proofs. No human mathematical review.}
+
+Take a graph of maximum degree at most $d$ whose vertices are divided into $n$ sets of $2d$, the \emph{rows}. An \emph{independent transversal} takes one vertex from every row, no two of them adjacent. Haxell proved that one exists \cite{H01}. It is conjectured that there are always at least $2d^n$ (\cite[Conjecture~3.1]{BKO}; in this form \cite[Conjecture~4]{CHKW}). This would be sharp.
+
+We propose two inequalities that together give the conjecture. The first compares the count for all rows with the counts for all rows but one; the second concerns only the latter counts. The second alone, for all systems, would already give more than $d^n$. We prove each of them for several classes; both are open in general.
+
+\stitle{1}{The two inequalities}
+
+\lead{Systems.} It is convenient to use weights. A \emph{system} has finitely many rows. Every row is a finite set of \emph{labels} with masses at least $0$ and of sum $2$. Some pairs of labels in different rows are \emph{in conflict}. The labels in conflict with any one label have total mass at most $1$. For a set $A$ of rows let $Z(A)$ be the sum, over all choices of one label in every row of $A$ without a conflict, of the product of the masses. The value for no rows is $1$. We write $Z$ for all rows and $Z_r$ for all rows but $r$.
+
+A graph as above is a system with labels of mass $1/d$, and it has $Z\,d^n$ independent transversals. So the conjecture says $Z\ge2$. Figure~1 shows an example.
+
+\fig{1}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+\tikzset{lab/.style={draw=jade,fill=sea,rounded corners=1.5pt,minimum height=6mm,minimum width=13mm,inner sep=0pt},pick/.style={lab,draw=clay,fill=warm,line width=1.1pt}}
+\node[lab] (a1) at (0,30) {};\node[pick] (a2) at (18,30) {};\node[lab] (a3) at (36,30) {};\node[lab] (a4) at (54,30) {};\node[anchor=east,text=muted] at (-11,30) {row $1$};
+\node[pick] (b1) at (0,15) {};\node[lab] (b2) at (18,15) {};\node[lab] (b3) at (36,15) {};\node[lab] (b4) at (54,15) {};\node[anchor=east,text=muted] at (-11,15) {row $2$};
+\node[lab] (c1) at (0,0) {};\node[lab] (c2) at (18,0) {};\node[pick] (c3) at (36,0) {};\node[lab] (c4) at (54,0) {};\node[anchor=east,text=muted] at (-11,0) {row $3$};
+\draw[jade,line width=.8pt] (a1.south)--(b1.north);\draw[jade,line width=.8pt] (a1.south)--(b2.north);\draw[jade,line width=.8pt] (a2.south)--(b2.north);\draw[jade,line width=.8pt] (a3.south)--(b3.north);\draw[jade,line width=.8pt] (a4.south)--(b3.north);\draw[jade,line width=.8pt] (a4.east) to[out=-35,in=35] (c4.east);\draw[jade,line width=.8pt] (b1.south)--(c1.north);\draw[jade,line width=.8pt] (b4.south)--(c3.north);\draw[jade,line width=.8pt] (b4.south)--(c4.north);
+\end{tikzpicture}}{A system with three rows for $d=2$. Each label has mass $\frac12$, lines are conflicts, and no label has more than two. The marked labels are one of the $31$ choices without a conflict, so $Z=31/2^3$; the conjecture asks for at least $2\cdot2^3=16$.}
+
+\thmbox{THE TWO INEQUALITIES}{
+\textbf{First inequality:} the sum of $Z/Z_r$ over the rows is at least $2$.\\[2pt]
+\textbf{Second inequality:} all $Z_r$ are positive, and the sum of $1/Z_r$ over the rows is at most $1$.}
+
+The numbers $Z_r$ are always positive, by Haxell's theorem: the conditions on the masses are linear with rational coefficients, so there are rational masses that satisfy them and vanish at the same labels, and for these we can divide labels into equal parts.
+
+Write $h$ for the sum of $1/Z_r$ over the rows. The two inequalities say $2/Z\le h\le1$. The bound $1$ is natural: every system of one or two rows has $h=1$, and so has every \emph{ring}, the known example with $Z=2$. In a ring $n\ge3$ rows are in cyclic order, each is divided into two halves of mass $1$, and the second half of every row is in conflict with all of the first half of the next. There both inequalities are equalities, so nothing is lost.
+
+\thm{1.1}{two_le_of_both, le_count_of_free_row} (a) If a system satisfies both inequalities, then $Z\ge2$. (b) If a system with at least one row still satisfies the second inequality after a row without conflicts is added, then $Z\ge2/(2-h)>1$.\upr
+\pf (a) is clear. (b) Without the new row the count is $Z$; without an old row $r$ it is $2Z_r$. So $1/Z+h/2\le1$, that is $Z\ge2/(2-h)$, and $h>0$.\pmark
+
+\cor{1.2}{pow_lt_transversalCount, two_mul_pow_le_transversalCount} Let $d,n\ge1$, and let $G$ be a graph of maximum degree at most $d$ whose vertices are divided into $n$ sets of $2d$. If every system satisfies the second inequality, $G$ has more than $d^n$ independent transversals. If every system satisfies both, it has at least $2d^n$.\upr
+
+The first inequality alone gives no bound for $Z$ in this way. The second also gives
+\begin{equation}\tag{1.1}\textstyle n^2\le\sum_rZ_r\sum_r1/Z_r\le\sum_rZ_r ,\end{equation}
+so on average over the rows, leaving out one row leaves at least $n\,d^{n-1}$ independent transversals. Table 1 lists what we prove. Two rows are \emph{linked} if a label of one is in conflict with a label of the other. The partners of a label are the labels in conflict with it.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.47\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}@{}}\toprule
+{\sffamily\bfseries Systems}&{\sffamily\bfseries First}&{\sffamily\bfseries Second}\\\midrule
+at most three rows&yes (2.2)&yes (2.1)\\
+four rows&open&yes (2.1)\\
+two labels of mass $1$ in every row&yes (2.2)&yes (3.1)\\
+every row linked to at most two others&if labels have one partner row (4.4)&yes (3.1)\\
+all partners of each label in one row&open&yes (4.1)\\
+linked rows form a forest&yes (2.2)&for at most five rows (5.3), or links of at most half a row (5.1)\\
+small link masses, condition (6.10)&open&yes (6.10)\\
+all systems&open&open\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{What is proved, with the numbers of the theorems.}
+
+For all classes in Table 1, except of course the last line, the bound $Z\ge2$ itself was known or is easy. For forests it takes one line: choose the labels from the root outwards. As far as we know, the inequalities are new; the counts are not.
+
+\lead{Free labels.} The first inequality is one member of a family. Give every row $r$ one more label, of mass $z_r>0$ and without conflicts. Section 6 states an inequality for all $z$ that becomes the first inequality as $z\to0$ and that alone would give the conjecture. We prove a weaker form of it for forests, for rows linked to at most two others and for some other systems with cycles, and one inequality, Theorem~6.1, for all systems.
+
+\stitle{2}{First facts and small cases}
+
+For linked rows $i,j$ let the \emph{link mass} $e_{ij}$ be the sum of $m(x)m(y)$ over the conflicts between a label $x$ of row $i$ and a label $y$ of row $j$; otherwise $e_{ij}=0$. Summing over the labels of row $i$ gives
+\begin{equation}\tag{2.1}\textstyle\sum_je_{ij}\le2 .\end{equation}
+Let $h(G)=\sum_r1/Z_r$ and $F(G)=\sum_rZ/Z_r$ for a system $G$. If $G$ is the union of two systems $G_1,G_2$ without conflicts between them, then
+\begin{equation}\tag{2.2}h(G)=\frac{h(G_1)}{Z(G_2)}+\frac{h(G_2)}{Z(G_1)},\qquad F(G)=F(G_1)+F(G_2).\end{equation}
+So the first inequality passes to unions. The second does if both parts satisfy it and have $Z\ge2$.
+
+\wthm{2.1} Every system with at most four rows satisfies the second inequality. For $n=1,2$ there is always equality. For $n=3$ there is equality exactly if the link masses are $1,1,1$ or $2,0,0$. For $n=4$ there is equality exactly if no label of positive mass has partners of positive mass in two rows and the sums (2.1) are $2,2,2,2$ or $0,2,2,2$ in some order; then the system without its labels of mass $0$ is a ring of four rows, two pairs of rows with link mass $2$, or a ring of three rows and a row without conflicts.\upr
+\emph{Idea.} The rows without row $i$ are at most three, so $Z_i$ has a simple lower bound that is linear in the link masses. The sum of the reciprocals of linear functions is convex, so it is largest at extreme points, and there we can compute it.
+
+\pf For $n=1$ we have $Z_1=1$, and for $n=2$ both $Z_r$ are $2$. For $n=3$, $Z_i=4-e_{jk}$ for the other two rows $j,k$. The sum of $1/(4-e_{jk})$ is strictly convex in the three link masses, so on the polytope given by $e\ge0$ and (2.1) it is largest only at vertices. These are $(0,0,0)$, the three points with one entry $2$ and two entries $0$, and $(1,1,1)$, with the values $\frac34,1,1$.
+
+Let $n=4$, let $E$ be the sum of all link masses and $e_i$ the sum (2.1). The indicator of ``no conflict'' is at least $1$ minus the number of conflicting pairs. So for three rows
+\[Z_i\ge g_i:=8-2(E-e_i)=\sigma+2e_i,\qquad\sigma=8-2E\ge0 .\]
+Then $\sigma\le g_i\le\sigma+4$ and $\sum g_i=16+2\sigma$. Also $g_i\ge2$, because three rows have total link mass at most $3$. For $0<l\le g\le u$ convexity gives $1/g\le\bigl((u-g)/l+(g-l)/u\bigr)/(u-l)$; we use $u=\sigma+4$. If $\sigma\ge2$, take $l=\sigma$:
+\[\sum\frac1{g_i}\le\frac14\Bigl(\frac{2\sigma}\sigma+\frac{16-2\sigma}{\sigma+4}\Bigr)=\frac12+\frac{8-\sigma}{2(\sigma+4)}\le1 .\]
+If $\sigma\le2$, take $l=2$:
+\[\sum\frac1{g_i}\le\frac1{\sigma+2}\Bigl(\frac{2\sigma}2+\frac{8+2\sigma}{\sigma+4}\Bigr)=1 .\]
+
+\emph{Equality for $n=4$.} Labels of mass $0$ do not matter, so we leave them out. Equality needs $Z_i=g_i$ for all $i$, and every $g_i$ equal to $l$ or $u$. In the first case $\sigma=2$. In the second let $k$ of the $g_i$ be $\sigma+4$; then $(k-2)\sigma=8-2k$, so $k=4,\sigma=0$ or $k=3,\sigma=2$. So all $e_i=2$, or one is $0$ and three are $2$. And $Z_i=g_i$ for all $i$ says that no choice on three rows has two conflicting pairs, so no label has partners in two rows. Conversely these conditions give equality.
+
+In a row with $e_i=2$ every label has partners of total mass exactly $1$. Let $a,b$ be two linked rows of this kind, and let $x,y$ be the masses of the labels of $a$ with partners in $b$ and of $b$ with partners in $a$. A label of $a$ with partners in $b$ has all of them there, so $y\ge1$; likewise $x\ge1$; and the link mass is $x=y$. So every such row has one part of mass $2$ or two parts of mass $1$, and parts of mass $1$ that face each other are completely in conflict. This leaves the systems in the theorem.\pmark
+
+\wthm{2.2} The first inequality holds for every system (a) whose linked pairs of rows form a forest; (b) with at most three rows; (c) with two labels of mass $1$ in every row.\upr
+\emph{Idea.} In (a) two rows are enough: a row that can always be filled in last contributes at least $1$ to the sum. In (b) we estimate as in Theorem~2.1, and in (c) we know all counts.
+
+\pf (a) A row $l$ linked to exactly one other row can be filled in last, and at least mass $1$ of it is free. So $Z\ge Z_l$. A row without links has $Z/Z_l=2$. A forest has a row of the second kind or two of the first.
+
+(b) $F=2$ for $n=1$ and $F=4-e_{12}\ge2$ for $n=2$. For $n=3$ let $E\le3$ be the sum of the link masses. Then $Z\ge8-2E$, and by the harmonic mean $\sum1/(4-e_{jk})\ge9/(12-E)$. So $F\ge9(8-2E)/(12-E)\ge2$.
+
+(c) Every label has at most one partner. So the rows form paths and rings, where two rows joined twice are a ring of two. A path of $k$ rows has $Z=k+1$, and $t(k+1-t)$ without its $t$-th row; so $F=\sum_t(k+1)/(t(k+1-t))=2(1+\frac12+\dots+\frac1k)\ge2$. A ring of $k$ rows has $Z=2$, and $k$ without a row; so $F=2$. Now use (2.2).\pmark
+
+\stitle{3}{Rows linked to at most two others}
+
+\thm{3.1}{two_partner_rows} If every row is linked to at most two others, the second inequality holds.\upr
+There is equality for a ring, for a row without conflicts, and for every union of two of these. The proof uses (2.1), but not the bound for single labels.
+
+\emph{Idea.} The linked rows form paths and cycles. Leave out a row of a cycle: a path remains, and we can count along it, one row at a time. This gives a lower bound $L_v$ for $Z_v$ that depends only on the link masses. It remains to show that $\sum1/L_v\le1$, a statement about numbers. We write the link masses in the form they have in a ring whose rows are divided into unequal halves. There are two ways to do this, and from both together we get an exact formula for each $L_v$. Then the sum can be compared term by term.
+
+\stmt[clay]{LEMMA 3.2} Let $e,e'\ge0$ with $e+e'\le2$, and $a\ge\max(1,e)$. Then $2-e/a\ge\max(1,e')$.\upr
+\pf $e/a\le\min(e,1)$, so $2-e/a\ge\max(2-e,1)$.\pmark
+
+\stmt[clay]{LEMMA 3.3} Let rows $1,\dots,m$ be linked only to their neighbours in this order, with link masses $f_1,\dots,f_{m-1}$, and $f_{j-1}+f_j\le2$ for all $j$, where $f_0=f_m=0$. Put $u_0=1$, $u_1=2$, $u_{j+1}=2u_j-f_ju_{j-1}$. Then $Z\ge u_m$ and $u_j\ge u_{j-1}>0$ for all $j$.\upr
+\pf Let $Z_{(j)}$ be the count for the rows $1,\dots,j$. From all ways to add a label of row $j+1$ we remove those in conflict with the label of row $j$. If we forget that the label of row $j$ must also fit row $j-1$, we remove at least as much. So $Z_{(j+1)}\ge2Z_{(j)}-f_jZ_{(j-1)}$. Put $\rho_j=u_j/u_{j-1}$ and $R_j=Z_{(j)}/Z_{(j-1)}$. Then $R_j\ge\rho_j\ge\max(1,f_j)$, by induction: for $j=1$ both are $2$, and $R_{j+1}\ge2-f_j/R_j\ge2-f_j/\rho_j=\rho_{j+1}\ge\max(1,f_{j+1})$ by Lemma~3.2.\pmark
+
+This lemma is Shearer's bound in the local lemma (see \cite[Theorem~2]{HLLWX}) for the events ``rows $j$ and $j+1$ are in conflict''.
+
+\stmt[clay]{LEMMA 3.4} Let $n\ge3$, and let $e_1,\dots,e_n\ge0$, with indices modulo $n$, satisfy $e_{k-1}+e_k\le2$. For a row $v$ let $L_v$ be the number $u_{n-1}$ of Lemma~3.3 for the rows $v+1,\dots,v+n-1$ with link masses $e_{v+1},\dots,e_{v+n-2}$. Then $\sum_v1/L_v\le1$.\upr
+\pf All $L_v\ge2$ by Lemma~3.3.
+
+\emph{Two periodic solutions.} We look for periodic sequences with
+\begin{equation}\tag{3.1}a_k(2-a_{k+1})=e_k\quad\text{for all }k.\end{equation}
+Start with $c_1=2$ and put $c_{k+1}=2-e_k/c_k$, going round and round. By Lemma~3.2 all $c_k\ge\max(1,e_k)$. The map from the value at row $1$ to the value one round later is increasing and continuous, and it does not raise $2$. So the values at row $1$ fall to a fixed point. This gives a solution $a$ of (3.1) with $1\le a_k\le2$. In the same way, in the other direction, $b'_k=2-e_k/b'_{k+1}$ has a periodic solution with $1\le b'_k\le2$. Then $a'_k=2-b'_k$ is a solution of (3.1) with $0\le a'_k\le1$. Put
+\[b_k=2-a_k,\quad t_k=a_k-1\ge0,\quad\tau_k=1-a'_k\ge0,\quad x_k=a_k-a'_k=t_k+\tau_k .\]
+
+\emph{A linear system for $L_v$.} As $e_k=a_kb_{k+1}$ and $a_k+b_k=2$, the sums
+\[S_j=\sum_{m=0}^jb_{v+1}\cdots b_{v+m}\,a_{v+m+1}\cdots a_{v+j}\]
+satisfy $S_0=1$, $S_1=2$ and $S_{j+1}=a_{v+j+1}S_j+b_{v+1}\cdots b_{v+j+1}$. Hence $b_{v+j+1}(S_j-a_{v+j}S_{j-1})=b_{v+1}\cdots b_{v+j+1}$ and $S_{j+1}=2S_j-e_{v+j}S_{j-1}$. So $L_v=S_{n-1}$. Multiply this sum by $a_v$, and the one for $v+1$ by $b_{v+1}$; all terms agree but one in each. So
+\begin{equation}\tag{3.2}a_vL_v-b_{v+1}L_{v+1}=D,\qquad D=\prod a_k-\prod b_k .\end{equation}
+
+\emph{Its solution.} From $a_kb_{k+1}=e_k=a'_kb'_{k+1}$ we get
+\begin{equation}\tag{3.3}x_{k+1}a'_k=a'_kb'_{k+1}-a'_kb_{k+1}=x_kb_{k+1},\qquad x_{k+1}a_k=a_kb'_{k+1}-a_kb_{k+1}=x_kb'_{k+1}.\end{equation}
+If some $x_k=0$, then $a_k=a'_k=1$, and so $x_{k+1}=0$. Going round, all $x_k=0$, all $a_k=1$ and all $e_k=1$, so $L_v=n$ and the sum is $1$. Otherwise all $x_k>0$. The products of (3.3) over $k$ give $\prod a'=\prod b$ and $\prod a=\prod b'$. So (3.2) for the solution $a'$ has the right side $-D$. We claim
+\begin{equation}\tag{3.4}L_k=D/x_k .\end{equation}
+By (3.3), $a_k/x_k-b_{k+1}/x_{k+1}=1$ and $a'_k/x_k-b'_{k+1}/x_{k+1}=-1$. So the differences $y_k=L_k-D/x_k$ satisfy $a_ky_k=b_{k+1}y_{k+1}$ and $a'_ky_k=b'_{k+1}y_{k+1}$. Subtract: $x_ky_k=-x_{k+1}y_{k+1}$. If $y_k\ne0$, then $y_{k+1}$ has the other sign. But $a_ky_k=b_{k+1}y_{k+1}$ with $a_k\ge1$ and $b_{k+1}\ge0$ excludes this. So all $y_k=0$. As $L_k>0$, also $D>0$.
+
+\emph{The sum.} Let $s_j$ be the elementary symmetric polynomials of $n$ numbers. Then
+\begin{equation}\tag{3.5}\begin{aligned}D&=\prod(1+t_k)-\prod(1-t_k)=2\sum_{j\text{ odd}}s_j(t),\\D&=\prod b'_k-\prod a'_k=\prod(1+\tau_k)-\prod(1-\tau_k)=2\sum_{j\text{ odd}}s_j(\tau).\end{aligned}\end{equation}
+The mean of the two lines is at least $s_1(t)+s_1(\tau)=\sum x_k$. So $\sum1/L_k=\sum x_k/D\le1$.\pmark
+
+\lead{Proof of Theorem 3.1.} The linked rows form single rows, paths and cycles. Each of these parts has $Z\ge2$ by \cite[Theorem~8.7]{CP}. So by (2.2) it is enough to treat one part. One or two rows are in Theorem~2.1. For $n\ge3$ rows the part is a cycle with link masses $e_k$, where a path has $e_n=0$, and (2.1) says $e_{k-1}+e_k\le2$. The rows other than $v$ satisfy Lemma~3.3, so $Z_v\ge L_v$, and Lemma~3.4 gives the claim.\pmark
+
+\stitle{4}{Labels with all partners in one row}
+
+\thm{4.1}{one_partner_row} In a system let every label have all its partners in one other row; this row may depend on the label. Then the second inequality holds, and the sum of the numbers $Z_r$ over the $n$ rows is at least $n^2$. If there is a row, then $Z\ge2$.\upr
+There is no condition on which rows are linked. The bound $Z\ge2$ is known; the class is contained in \cite[Theorem~8.5]{CP}. The idea of the proof: all counts are polynomials in the link masses, and we can change these row by row until every row is linked to at most two others.
+
+\stmt[clay]{LEMMA 4.2} In a system as in Theorem~4.1, for every set $A$ of rows,
+\[Z(A)=\mu_A(e):=\sum_M(-1)^{|M|}\,2^{|A|-2|M|}\prod_{bc\in M}e_{bc},\]
+the sum over all sets $M$ of disjoint pairs of rows in $A$. The bound for the mass in conflict with a label is not needed.\upr
+\pf Write the indicator of ``no conflict'' as the product, over all pairs of rows, of $1$ minus the indicator of a conflict there, and expand. A set of pairs in which two pairs share a row gives $0$, because the label of that row would have partners in two rows. In a set of disjoint pairs each pair $bc$ gives $-e_{bc}$ and each other row gives $2$.\pmark
+
+\stmt[clay]{LEMMA 4.3} Fix real numbers $\alpha_A$ for the sets $A$ of rows, and a number $\kappa$. Suppose $\sum_A\alpha_A\,\mu_A(e)\ge\kappa$ for all symmetric arrays $e\ge0$ in which every row $b$ has $e_{bc}>0$ for at most two rows $c$, and $\sum_ce_{bc}\le2$. Then $\sum_A\alpha_AZ(A)\ge\kappa$ for every system as in Theorem~4.1.\upr
+\pf Put $\Phi(e)=\sum_A\alpha_A\mu_A(e)$. A set of disjoint pairs has at most one pair at a row $b$. So $\Phi$ is an affine function of the numbers $e_{bc}$ at this one row, if the others are fixed.
+
+Let $x_{bc}$ be the mass of the labels of $b$ with partners in $c$. Then $\sum_cx_{bc}\le2$ and
+\begin{equation}\tag{4.1}0\le e_{bc}\le\min(x_{bc}x_{cb},\,x_{bc},\,x_{cb}).\end{equation}
+From now on we only use these conditions, not the system.
+
+\emph{The move of a row $b$.} For $c\ne b$ put $u_c=\min(x_{cb},1)$, and $T_c=\max(x_{cb},1)$ if $x_{cb}>0$, $T_c=0$ if $x_{cb}=0$. Then $u_cT_c=x_{cb}$. Let $P$ be the polytope of all $y$ with $0\le y_c\le T_c$ and $\sum_cy_c\le2$. For $y\in P$ replace $x_{bc}$ by $y_c$ and $e_{bc}$ by $u_cy_c$ for all $c$. The conditions stay true, because $u_cy_c$ is at most $x_{cb}y_c$, at most $y_c$ and at most $u_cT_c=x_{cb}$. The old numbers $e_{bc}$ are among the new ones: take $y_c=e_{bc}/u_c$, or $0$ if $x_{cb}=0$. Then $y_c\le T_c$ and $y_c\le x_{bc}$ by (4.1), so $y\in P$. As $\Phi$ is affine in $y$, some vertex of $P$ gives a value of $\Phi$ that is not larger. Take this vertex.
+
+A vertex of $P$ has at most two positive entries: all entries but at most one are $0$ or $T_c$, every $T_c\ne0$ is at least $1$, and if two entries equal their $T_c$, the sum is already $2$.
+
+Make this move for one row after the other. The move of a row $c$ changes $x_{cb}$ and $e_{cb}$, but not $x_{bc}$. So at the end every row $b$ has $x_{bc}>0$ for at most two rows $c$, and by (4.1) also $e_{bc}>0$ for at most two. Also $\sum_ce_{bc}\le\sum_cx_{bc}\le2$. The value of $\Phi$ has not gone up, and at the end it is at least $\kappa$.\pmark
+
+\lead{Proof of Theorem 4.1.} By the Cauchy--Schwarz inequality, positive numbers $Z_r$ satisfy $\sum1/Z_r\le1$ if and only if
+\begin{equation}\tag{4.2}\textstyle\sum_rq_r^2Z_r\ge\bigl(\sum_rq_r\bigr)^2\quad\text{for all }q\ge0,\end{equation}
+and (4.2) forces $Z_r\ge1$. So by Lemma~4.3 it is enough to prove $\sum_r1/\mu_r\le1$, with $\mu_r>0$, for the arrays $e$ in that lemma, where $\mu_r$ belongs to all rows but $r$; and for $Z\ge2$ that $\mu\ge2$ for all rows.
+
+The pairs with $e_{bc}>0$ form single rows, paths and cycles of at least three rows. The numbers $\mu$ multiply over these parts. For a path, $\mu$ is the number $u_m\ge2$ of Lemma~3.3. For a cycle take the solution $a$ of (3.1) and $b=2-a$. Consider rows with halves of masses $a_k,b_k$, where the first half of row $k$ is completely in conflict with the second half of row $k+1$. The link masses are $e_k=a_kb_{k+1}$, and only two kinds of choices have no conflict: all first halves, or all second halves. By Lemma~4.2,
+\begin{equation}\tag{4.3}\mu=\prod a_k+\prod b_k=\prod(1+t_k)+\prod(1-t_k)\ge2 .\end{equation}
+Within one part the sum of $1/\mu_r$ is at most $1$: this is clear for one or two rows, and otherwise it is Lemma~3.4. With $k$ parts the whole sum is at most $k/2^{k-1}\le1$. The bound for $\sum Z_r$ is (1.1).\pmark
+
+\wthm{4.4} The first inequality holds if every label has all its partners in one row and every row is linked to at most two others.\upr
+\pf By (2.2) take one part. For one or two rows see Theorem~2.2. Let the part be a cycle of $n\ge3$ rows. A path has one $e_k=0$. By Lemma~4.2, $Z_v=L_v\ge2$. If all $x_k=0$, then $Z=2$ and $Z_v=n$, so $F=2$. Otherwise put $A(t)=\sum_{j\text{ even}}s_j(t)$ and $B(t)=\sum_{j\text{ odd}}s_j(t)$. By (4.3), $Z=2A(t)$, and also $Z=\prod b'+\prod a'=2A(\tau)$. By (3.5), $D=2B(t)=2B(\tau)$. So by (3.4)
+\[F=\frac{Z\sum x_k}D=\frac{s_1(t)A(t)}{B(t)}+\frac{s_1(\tau)A(\tau)}{B(\tau)} .\]
+For non-negative numbers $s_1s_j\ge s_{j+1}$, so $s_1A\ge B$, and both terms are at least $1$.\pmark
+
+\stitle{5}{Forests}
+
+In this section the linked pairs of rows form a forest. The first inequality is Theorem~2.2. We do not know the second for all forests.
+
+\wthm{5.1} Suppose the linked pairs of rows form a forest, and for any two linked rows $i,j$ the labels of $i$ with a partner in $j$ have total mass at most $1$. Then the second inequality holds, and every connected part with $k$ rows has $Z\ge k+1$.\upr
+
+\stmt[clay]{LEMMA 5.2} Let the linked pairs of rows form a tree, and let $K$ be a set of labels of mass at most $1$ in one row. Then the count of the choices that avoid $K$ is at least $2-m(K)\ge1$.\upr
+\pf By induction. Take the row of $K$ as the root. Once its label $y$ is chosen, the parts behind the neighbouring rows are independent. In each of them the partners of $y$ in the neighbouring row are forbidden, of mass at most $1$. So each part contributes a factor of at least $1$, and we sum $m(y)$ over $y\notin K$.\pmark
+
+\lead{Proof of Theorem 5.1.} First, $Z\ge k+1$ for a tree of $k$ rows, by induction. For $k=1$, $Z=2$. Let $l$ be a leaf, linked to $p$, and let $y\le1$ be the mass of its labels with partners. A label of $l$ without partners fits all choices on the other rows, of count at least $k$. A label with partners fits those that avoid its partners in $p$, of count at least $1$ by Lemma~5.2. So $Z\ge(2-y)k+y=k+1+(1-y)(k-1)$.
+
+By (2.2) it remains to treat one tree of $n\ge3$ rows. For a leaf $i$, $Z_i\ge n$. Any other row $i$ leaves at least two trees with $k_1+k_2+\dots=n-1$ rows, and $Z_i\ge\prod(k_j+1)\ge(k_1+1)(n-k_1)\ge2(n-1)$. There are at most $n-1$ leaves, and $1/n\ge1/(2(n-1))$. So $h\le(n-1)/n+1/(2(n-1))<1$.\pmark
+
+\wthm{5.3} Suppose the linked pairs of rows form a forest and there are at most five rows. Then the second inequality holds.\upr
+\pf By Theorem~2.1, (2.2) and Lemma~5.2 it is enough to treat trees of five rows. A path is in Theorem~3.1. For a star with centre $c$ let $r_j(x)$ be the mass of the partners of the label $x$ of $c$ in the leaf $j$. Then $Z_c=16$, and for a leaf $k$
+\begin{equation}\tag{5.1}Z_k=\sum_xm(x)\prod_{j\ne k}(2-r_j(x))\ge\sum_xm(x)\Bigl(8-4\sum_{j\ne k}r_j(x)\Bigr)\ge8 .\end{equation}
+So $h\le\frac1{16}+\frac48$. The last tree is a path $a,b,c,d$ and a fifth row $e$ linked to $b$. Without $a$ it is a path $e,b,c,d$ with link masses $f_1,f_2,f_3$, where $f_1+f_2\le2$ and $f_2+f_3\le2$. Lemma~3.3 gives $Z_a\ge(4-f_1)(4-f_3)-4f_2$. If $f_1\ge f_3$, this is at least $(4-f_1)^2-4(2-f_1)=4+(2-f_1)^2\ge4$; the other case is the same. Likewise $Z_e\ge4$. Without $b$ the count is $4(4-e_{cd})\ge8$. Without $c$ it is twice the count for $b$ with two leaves, at least $2\cdot4$ as in (5.1). Without $d$ it is that of a star with three leaves, at least $8$. So $h\le\frac14+\frac14+\frac38<1$.\pmark
+
+\stitle{6}{Free labels}
+
+Now give every row $r$ one more label, the \emph{free label}, of mass $z_r>0$ and without conflicts. The other labels are called \emph{proper}; they still have total mass $2$ in every row. $Z(A)$, $Z$ and $Z_r$ count the choices with free labels too. For a choice $x$ in the rows other than $r$ let $F_r(x)$ be the mass of the proper labels of row $r$ that are not in conflict with a chosen label. Let $h_r$ and $q_r$ be the means of $F_r$ and of $F_r^2$ over the choices in the rows other than $r$, with the products of the masses as weights. Put
+\[g_r=Z/Z_r=z_r+h_r,\qquad b_r=2-h_r,\qquad s_r=\sqrt{z_r^2+4z_r}\,.\]
+So $b_r$ is the mean mass of row $r$ that the other rows block. Write $z+2=\lambda+1/\lambda=2\cosh t$ with $\lambda=\lambda(z)=e^t$, $t>0$. Then $\lambda(z_r)-1/\lambda(z_r)=s_r$. Let
+\[R_n(z)=2\cosh nt,\qquad x_n(z)=\frac{\sinh nt}{\sinh(n+1)t}\,.\]
+$R_n(z)$ is the count for a ring of $n$ rows with all $z_r=z$, and there $b_r=2x_{n-1}(z)$.
+
+\lead{The family.} We ask whether for all systems with $n$ rows and all $z_r>0$
+\begin{equation}\tag{6.1}\textstyle\sum_rb_r\le2\sum_rx_{n-1}(z_r).\end{equation}
+As $z\to0$, $x_{n-1}(z)\to(n-1)/n$, and (6.1) becomes $\sum h_r\ge2$: the first inequality. For all $z>0$ together it gives the conjecture, see Section 6.4. With $n\to\infty$ on the right we get the weaker form
+\begin{equation}\tag{6.2}\textstyle\sum_rb_r\le2\sum_r1/\lambda(z_r).\end{equation}
+
+\subsection*{6.1\quad An inequality for all systems}
+\thm{6.1}{star} For every system and all $z_r>0$, the sum over the rows of $\bigl(q_r-h_r-z_r(2-h_r)\bigr)/g_r$ is at least $0$.\upr
+\pf Take a random choice in all rows, with probability its weight divided by $Z$. Let $B_r=2-F_r$ be the mass of the proper labels of row $r$ in conflict with the chosen labels. A chosen proper label is in conflict with mass at most $1$. So
+\begin{equation}\tag{6.3}\textstyle\sum_rB_r\le\text{number of rows with a proper label}.\end{equation}
+Take means. Given the choice in the other rows, row $r$ contributes the factor $z_r+F_r$. So their choice has the density $(z_r+F_r)/g_r$ with respect to the system without row $r$. This gives the mean $(z_rh_r+q_r)/g_r$ for $F_r$, and the probability $h_r/g_r$ of a proper label in row $r$. With $2=2(z_r+h_r)/g_r$, (6.3) becomes
+\[\sum_r\frac{2z_r+2h_r-z_rh_r-q_r}{g_r}\le\sum_r\frac{h_r}{g_r},\]
+which is the claim.\pmark
+
+\subsection*{6.2\quad Independent parts}
+\stmt[clay]{LEMMA 6.2} Let $K_1,\dots,K_k$ be independent random subsets of the proper labels of one row, each of mass at most $1$ in every outcome. Let $F$ be the mass of the labels in none of them, and $h$ its mean. Then $\Var F\le h(2-h)/2$.\upr
+\pf For a random set $Y$ of labels of the row let $y(x)$ be the probability that $x\in Y$. We say that $Y$ has property $P$ if for every function $w\ge0$ on the labels
+\[\Var\Bigl(\sum_{x\in Y}m(x)w(x)\Bigr)\le\sum_xm(x)\,y(x)(1-y(x))\,w(x)^2 .\]
+
+\emph{The complement of $K_j$ has $P$.} Both sides are the same for a set and its complement, so we may take $K_j$ itself. Let $K'$ be an independent copy of $K=K_j$ and write $w(S)=\sum_{x\in S}m(x)w(x)$. The variance is $\frac12\EE(w(K)-w(K'))^2$. Both $w(K\setminus K')$ and $w(K'\setminus K)$ are at least $0$, so the square of their difference is at most the sum of their squares. By Cauchy--Schwarz, and because $m(K)\le1$, we have $w(K\setminus K')^2\le\sum_{x\in K\setminus K'}m(x)w(x)^2$, and the same for $K'\setminus K$. Finally $x$ lies in exactly one of $K,K'$ with probability $2y(x)(1-y(x))$.
+
+\emph{If $Y,Y'$ are independent and have $P$, so has $Y\cap Y'$.} Condition on $Y'$. The mean of the conditional variance is at most $\sum m\,y(1-y)\,y'w^2$, by $P$ for $Y$ with the function that is $w$ on $Y'$ and $0$ elsewhere. The variance of the conditional mean is at most $\sum m\,y'(1-y')\,y^2w^2$, by $P$ for $Y'$ with the function $yw$. The sum is $\sum m\,yy'(1-yy')w^2$.
+
+So the set of labels in no $K_j$ has $P$. With $w=1$, and $a(x)$ the probability that $x$ is in no $K_j$, $\Var F\le\sum ma-\sum ma^2\le h-h^2/2$.\pmark
+
+The rows without row $r$ fall into \emph{parts}: connected sets of rows, connected through conflicts.
+
+\thm{6.3}{parts_sum, parts_row, parts_prod} Let a system have the following property: for every row $r$, every part of the other rows and every choice without conflicts in this part, free labels allowed, the proper labels of row $r$ in conflict with a chosen label of this part have total mass at most $1$. Then for all $z_r>0$
+\begin{equation}\tag{6.4}\sum_r\Bigl(g_r-\frac{z_r^2+4z_r}{g_r}\Bigr)\ge0 .\end{equation}
+Hence (6.2) holds; if there is a row, some row has $g_r\ge\sqrt{z_r^2+4z_r}$; and $Z$ is at least the product of the numbers $\lambda(z_r)$.\upr
+The property holds for all forests, because there each part contains at most one row linked to $r$. It also holds if for every row $r$ the labels with partners in any one part have total mass at most $1$; such systems can have cycles. The ring does not have it.
+
+\pf The parts are independent in the system without row $r$. So Lemma~6.2 gives $q_r-h_r^2\le h_rb_r/2$ for every row. Now
+\begin{equation}\tag{6.5}\frac{q_r-h_r-z_rb_r}{g_r}+\frac{h_rb_r/2-(q_r-h_r^2)}{g_r}=\frac{h_r^2+2z_rh_r-4z_r}{2g_r}=\frac12\Bigl(g_r-\frac{s_r^2}{g_r}\Bigr).\end{equation}
+The first terms have a sum of at least $0$ by Theorem~6.1, and the second terms are at least $0$. This is (6.4), and so some row has $g_r\ge s_r$. Next, $g-s^2/g=(g-s)(1+s/g)\le2(g-s)$ for $g,s>0$. So $\sum(g_r-s_r)\ge0$, and $g_r-s_r=2/\lambda(z_r)-b_r$. The last claim follows from Proposition~6.6~(b), because the property stays true when rows are left out: their labels can be replaced by free labels.\pmark
+
+\subsection*{6.3\quad Some systems with cycles}
+A \emph{block} is a set of labels in at least two rows such that any two of them in different rows are in conflict and none has other partners.
+
+\wthm{6.4} Suppose that every label has all its partners, if any, in one row, or lies in a block. Then (6.4) and its consequences in Theorem~6.3 hold, for all $z_r>0$.\upr
+In particular they hold if any two partners of a label that lie in different rows are in conflict with each other. For these systems the conjecture is \cite[Theorem~8.5]{CP}.
+
+\stmt[clay]{LEMMA 6.5} Let $\Gamma$ be a finite graph with real numbers $w_e$ on the edges and $x_v$ on the vertices. Let $Q(\Gamma)$ be the sum over all matchings $M$ of $\prod_{e\in M}w_e$ times the product of $x_v$ over the vertices not in $M$. Then for different vertices $u,v$
+\[Q(\Gamma-u)\,Q(\Gamma-v)-Q(\Gamma)\,Q(\Gamma-u-v)=\sum_P\prod_{e\in P}(-w_e)\;Q(\Gamma-P)^2,\]
+the sum over all paths $P$ from $u$ to $v$.\upr
+This is due to Heilmann and Lieb \cite[Theorem~6.3, with a single vertex as $H$]{HL}. Their weights are $W=-w$, assumed to be at least $0$, and all $x_v$ are equal; different $x_v$ reduce to this case by \cite[(2.10) and (2.11)]{HL}. Both sides are polynomials in the weights, so the identity holds for both signs, and we need both. For convenience we give the short proof.
+\pf By induction on the number of vertices. Expand $Q(\Gamma)$ and $Q(\Gamma-v)$ at $u$, for example $Q(\Gamma)=x_uQ(\Gamma-u)+\sum_{y\sim u}w_{uy}Q(\Gamma-u-y)$. The terms with $x_u$ cancel. With $H=\Gamma-u$ the left side becomes
+\[-w_{uv}\,Q(H-v)^2+\sum_{y\sim u,\,y\ne v}(-w_{uy})\bigl[Q(H-y)Q(H-v)-Q(H)Q(H-y-v)\bigr],\]
+where the first term is there only if $u\sim v$. It belongs to the path $uv$. By induction the bracket is the sum over the paths from $y$ to $v$ in $H$, and we put $u$ in front of them.\pmark
+
+\lead{Proof of Theorem 6.4.} It is enough to show $\Var F_r\le h_rb_r/2$ for every row $r$, in the system without row $r$. Then the proof of Theorem~6.3 applies. For the product bound note that the class also contains the systems with some rows left out: a block then stays a block, or its labels lie in one row and have no partners left.
+
+\emph{The count as a sum over matchings.} Call a label a \emph{link label} if it has partners and is in no block. Let $\Gamma$ have the rows and the blocks as vertices. An edge between two rows $j,k$ has the weight $-K_{jk}$, where $K_{jk}$ is the sum of $m(x)m(y)$ over the conflicts of link labels between them. An edge between a row and a block has as weight the mass of the block's labels in this row. A row has $x_v=z_v$ plus the mass of its proper labels outside blocks, and a block has $x_v=1$. Expand the conflicts between link labels as in Lemma~4.2. A row whose label lies in a block is matched with this block, and no two rows can use the same block. So $Z=Q(\Gamma)$, and the same holds without some of the rows.
+
+\emph{Signs.} In Lemma~6.5 an edge between rows gives a factor $K\ge0$, and an edge to a block a factor at most $0$. A path between two rows or between two blocks has an even number of edges of the second kind, a path from a row to a block an odd number. So the left side in Lemma~6.5 is at least $0$ in the first case and at most $0$ in the second.
+
+\emph{Covariances.} Let $\Gamma'=\Gamma-r$ and write $Q(-v)$ for $Q(\Gamma'-v)$. The mass of row $r$ that is blocked is $\sum_jB_j+\sum_\beta m_\beta(1-Y_\beta)$. Here $B_j$ is the mass blocked by the link labels of row $j$, $m_\beta$ is the mass of the labels of row $r$ in the block $\beta$, and $Y_\beta=1$ if no other row has chosen a label in $\beta$, else $0$. A link label of row $j$ with partners in $r$ has no partners when $r$ is absent. So
+\[\EE B_j=\frac{K_{rj}Q(-j)}{Q(\Gamma')},\quad\EE B_jB_k=\frac{K_{rj}K_{rk}Q(-j-k)}{Q(\Gamma')},\quad\EE Y_\beta=\frac{Q(-\beta)}{Q(\Gamma')},\quad\EE Y_\beta Y_\gamma=\frac{Q(-\beta-\gamma)}{Q(\Gamma')}\]
+and $\EE B_jY_\beta=K_{rj}Q(-j-\beta)/Q(\Gamma')$. By the signs above, $\Cov(B_j,B_k)\le0$, $\Cov(Y_\beta,Y_\gamma)\le0$ and $\Cov(B_j,Y_\beta)\ge0$. So the masses blocked by different rows $j$ and blocks $\beta$ have covariances at most $0$.
+
+\emph{Variances.} Let $a(x)$ be the probability that the label $x$ of row $r$ is not in conflict with the choice. The labels blocked by a link label of row $j$ have mass at most $1$. So by the first step in the proof of Lemma~6.2, $\Var B_j$ is at most the sum of $m\,a(1-a)$ over the link labels of $r$ with partners in $j$. For a block $a$ is constant and $m_\beta\le1$, so the variance $m_\beta^2a(1-a)$ is at most $m_\beta a(1-a)$. In total $\Var F_r\le\sum ma(1-a)\le h_rb_r/2$.
+
+\emph{The last remark.} Suppose that two partners of a label in different rows are always in conflict. Take a connected component of the graph of conflicts that has labels in at least three rows. We show that any two of its labels in different rows are in conflict; so it is a block. Let $p_0,\dots,p_k$ be a shortest path between labels in different rows, with $k\ge2$. As $p_0,p_2$ are not in conflict, they lie in the same row, and so on: the path alternates between two rows, and $k\ge3$. On a path from a label in a third row to $p_0$ let $p$ be the last label outside these two rows. If $p$ is in conflict with $q$, and $q'$ is a partner of $q$ in another row than $p$ and $q$, then $p$ is in conflict with $q'$. Following the path, $p$ is in conflict with $p_0$, and then with $p_1,p_2,p_3$. So $p_0$ and $p_3$ are two partners of $p$ in different rows, hence in conflict, and the path was not shortest. In all other components every label has its partners in one row.\pmark
+
+\fig{2}{\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+\tikzset{lab/.style={draw=jade,fill=sea,rounded corners=1.5pt,minimum height=6mm,inner sep=0pt}}
+\node[lab,minimum width=16mm] (A) at (32,0) {$A$};\node[lab,minimum width=16mm] (B) at (52,0) {$B$};
+\node[lab,minimum width=16mm] (Y) at (0,20) {$Y$};\node[lab,minimum width=8mm] (W) at (14,20) {$W$};\node[lab,minimum width=8mm] (V) at (24,20) {};
+\node[lab,minimum width=8mm] (V2) at (60,20) {};\node[lab,minimum width=8mm] (W2) at (70,20) {$W'$};\node[lab,minimum width=16mm] (Y2) at (84,20) {$Y'$};
+\node[lab,minimum width=16mm,draw=clay,fill=warm] (T) at (32,40) {$T$};\node[lab,minimum width=16mm] (T2) at (52,40) {};
+\draw[jade,line width=.8pt] (Y)--(A) (Y2)--(B);\draw[clay,line width=.8pt] (T)--(W) (T)--(W2);
+\node[anchor=west,text=muted] at (64,0) {row $r$};\node[anchor=west,text=muted] at (64,40) {row $k$};
+\end{tikzpicture}}{A system in which $\Var F_r>h_rb_r/2$. The wide labels have mass $1$, the narrow ones mass $\frac12$; lines are conflicts. The label $T$ has the partners $W$ and $W'$ in two rows, and these are not in conflict. If $T$ is chosen, both $Y$ and $Y'$ become more likely, so $A$ and $B$ tend to be blocked together. This gives $\Var F_r>h_rb_r/2$ if all $z_r$ equal the same $z>0$. In numbers: the probability of $Y$ is $1/(z+\frac32)$ if $T$ is chosen, and $1/(z+2)$ if not.}
+
+\lead{What is missing.} For a general system (6.5) shows that (6.4) is the inequality
+\begin{equation}\tag{6.6}\sum_r\frac{q_r-h_r-z_rb_r}{g_r}+\sum_r\frac{h_rb_r/2-\Var F_r}{g_r}\ge0 ,\end{equation}
+where the first sum is at least $0$. The bound $\Var F_r\le h_rb_r/2$ can fail for a single row, see Figure~2. For that system (6.4) still holds, by Theorem~6.7. By Theorem~6.4 a failure needs a label with two partners in different rows that are not in conflict with each other.
+
+\subsection*{6.4\quad One good row is enough}
+\prop{6.6}{ring_bound, path_bound, sharp_bound} Consider a class of systems that contains with every system also the systems with some rows left out.
+
+(a) If every system with $n\ge1$ rows in the class and all $z_r>0$ satisfy (6.1), then $Z\ge\prod_rR_n(z_r)^{1/n}$ for these systems, and $Z\ge2$ without free labels.
+
+(b) If every system with at least one row in the class and all $z_r>0$ has a row with $g_r\ge s_r$, then $Z\ge\prod_r\lambda(z_r)$, and $Z\ge1$ without free labels. So (6.4) for all systems would give at least $d^n$ independent transversals.
+
+(c) If for every system in the class and all $z_r>0$
+\begin{equation}\tag{6.7}\sum_r\frac{Z^2-s_r^2Z_r^2-4}{Z_r}\ge0 ,\end{equation}
+then $Z\ge\prod_r\lambda(z_r)+\prod_r1/\lambda(z_r)$ if there is a row, and $Z\ge2$ without free labels.\upr
+\pf Write $t_r=t(z_r)$, so $dt_r/dz_r=1/s_r$. Put
+$G=\log Z-\frac1n\sum\log R_n(z_r)$ in (a), $G=\log Z-\sum t_r$ in (b), and $G=\theta-\sum t_r$ in (c), where $Z=2\cosh\theta$ with $\theta\ge0$. This is possible because (6.7) forces $Z>2$. The claims say $G\ge0$. We use induction on the number of rows.
+
+\emph{Some row has $\partial G/\partial z_r\le0$.} Note $\partial\log Z/\partial z_r=1/g_r$. In (a), $\partial G/\partial z_r=1/g_r-1/(s_r\coth nt_r)$, and $s_r\coth nt_r=z_r+2-2x_{n-1}(z_r)$. So (6.1) says $\sum g_r\ge\sum s_r\coth nt_r$, and some row will do. In (b), $\partial G/\partial z_r=1/g_r-1/s_r$. In (c), (6.7) is $\sum_r(g_r\tanh^2\theta-s_r^2/g_r)\ge0$ up to the factor $Z$, so some row has $g_r\tanh\theta\ge s_r$, and there $\partial G/\partial z_r=\coth\theta/g_r-1/s_r\le0$.
+
+\emph{A large free label.} Let $T\ge2$, let $z_i=T$ for a row $i$, and let the claim hold for the other rows. Then
+\begin{equation}\tag{$*$}G\ge-6/T .\end{equation}
+Indeed, the choices with the free label of row $i$ give $Z\ge TZ_i$. The terms of row $i$ in the sums are at most $\log(T+2)$, because $R_n(z)^{1/n}=(\lambda^n+\lambda^{-n})^{1/n}\le\lambda+1/\lambda=z+2$. The terms of the other rows add up to at most $\log Z_i$: in (a) because $\frac1n\log R_n(z)=t+\frac1n\log(1+e^{-2nt})$ falls in $n$, and in (c) because $Z_i=2\cosh\theta_i$ gives $\theta_i\le\log Z_i$. Without other rows this says $0\le\log1$. So in (a) and (b) $G\ge\log T-\log(T+2)\ge-2/T$. In (c), $e^\theta\ge Z-1$ and $Z_i\ge1$, so $G\ge\log(T-1)-\log(T+2)\ge-3/(T-1)\ge-6/T$.
+
+\emph{Conclusion.} Take a point $z^0$ and $T\ge2$ with all $z^0_r\le T$, and let $0<c\le\min z^0_r$. On the cube of all $z$ with $c\le z_r\le T$ take a least value of $G+\frac1T\sum1/z_r$. If all $z_r<T$ there, this function does not fall when we raise one $z_r$, so $\partial G/\partial z_r\ge1/(Tz_r^2)>0$ for all $r$. This contradicts the first step. So some $z_i=T$, and by induction ($*$) holds there. Hence $G(z^0)+\frac1T\sum1/z^0_r\ge-6/T$. With $T\to\infty$ we get $G(z^0)\ge0$. For the bounds without free labels let $z\to0$.\pmark
+
+The three implications are proved in Lean, for every class of systems that is closed under leaving out rows.
+
+\lead{Remark.} For the bound $Z\ge\prod\lambda(z_r)$, and so for at least $d^n$ independent transversals, less than (6.4) is enough. It suffices that no system has a point $z$, all $z_r>0$, with
+\[g_r=s_r\text{ for all rows at once}\quad\text{and}\quad Z<\prod_r\lambda(z_r).\]
+For take a system with the least number of rows for which $G=\log Z-\sum t_r$ is negative somewhere on $z\ge0$. By Haxell's theorem $Z>0$ there. By ($*$), for large $T$ the least value of $G$ on the cube $0\le z_r\le T$ is not at a point with some $z_i=T$. It is not at a point with some $z_r=0$ either, because $\partial G/\partial z_r=1/g_r-1/s_r\to-\infty$ as $z_r\to0$. So all these derivatives vanish at the least value. This does not help for the bound $2d^n$, since at $z=0$ (6.7) is the conjecture itself.
+
+\subsection*{6.5\quad Rows linked to at most two others}
+\wthm{6.7} If every row is linked to at most two others, then (6.4) and its consequences in Theorem~6.3 hold, for all $z_r>0$.\upr
+The conflicts between linked rows are arbitrary; the proof also works for conflicts with strengths between $0$ and $1$. So this contains systems in which the bound for the variance fails in a row, such as the one in Figure~2. For the number of transversals it gives nothing new, by \cite[Theorem~8.7]{CP}.
+
+\emph{Idea.} As in Section~3 we compare with numbers that depend only on the link masses. If we replace $Z/Z_r$ by the same quotient $\gamma_r$ for a sum over matchings, it becomes smaller, and so does the left side of (6.4). For a cycle the new left side can be written as a sum of terms that are at least $0$.
+
+Let $u_r=z_r+2$, the total mass of row $r$. For a set $W$ of linked pairs of rows let $Z_W$ be the count in which only the conflicts on the pairs in $W$ matter, and let
+\[\mu_W=\sum_M\prod_{jk\in M}(-e_{jk})\prod_{r\text{ not in }M}u_r ,\]
+the sum over the sets $M\subseteq W$ of disjoint pairs. Let $L$ be the set of all linked pairs, $\mu=\mu_L$, and let $\mu^{(r)}$ be the same number for the system without row $r$.
+
+\stmt[clay]{LEMMA 6.8} Suppose $\mu_W>0$ for every $W\subset L$, $W\ne L$. Then $Z_{W\cup\{e\}}/Z_W\ge\mu_{W\cup\{e\}}/\mu_W$ for all $W\subset L$ and $e\in L\setminus W$. In particular $Z/Z_r\ge\mu/\mu^{(r)}$ for every row $r$.\upr
+\pf By induction on $|W|$. Let $e=jk$, and let $W_0$ be the set of the pairs in $W$ that contain neither $j$ nor $k$. We lose the choices with a conflict on $e$. If we count them with the conflicts of $W_0$ only, we lose at least as much, and rows $j$ and $k$ are then independent of the rest. So
+\[Z_{W\cup\{e\}}\ge Z_W-\frac{e_{jk}}{u_ju_k}Z_{W_0},\qquad\mu_{W\cup\{e\}}=\mu_W-\frac{e_{jk}}{u_ju_k}\mu_{W_0} .\]
+So it is enough that $Z_W/Z_{W_0}\ge\mu_W/\mu_{W_0}$. This follows by induction, if we add the pairs of $W\setminus W_0$ to $W_0$ one at a time. For the last claim start with the pairs that do not contain $r$. For them the two numbers are $u_rZ_r$ and $u_r\mu^{(r)}$.\pmark
+
+This is Shearer's argument, for the events that two linked rows are in conflict.
+
+\stmt[clay]{LEMMA 6.9} Let rows $1,\dots,m$ form a path with numbers $k_1,\dots,k_{m-1}\ge0$ on its pairs, let $0\le k_m\le2$, and suppose $k_{j-1}+k_j\le2$ for $2\le j\le m$. Let $p_j$ be the number $\mu$ for the rows $1,\dots,j$, and $p_0=1$. Then $p_j/p_{j-1}\ge\max(1,k_j)$ for $1\le j\le m$.\upr
+\pf $p_1/p_0=u_1\ge2$. For $j\ge2$, $p_j=u_jp_{j-1}-k_{j-1}p_{j-2}$. So $p_j/p_{j-1}\ge2-k_{j-1}/\max(1,k_{j-1})=\max(1,2-k_{j-1})\ge\max(1,k_j)$.\pmark
+
+\lead{Proof of Theorem 6.7.} Both sides of (6.4) add over the connected parts of the rows. One row has $g=u$ and $g-s^2/g=4/u$. For two rows with link mass $K\le2$ we have $Z=u_1u_2-K$, $Z_1=u_2$, $Z_2=u_1$, and the sum in (6.4), times $Z$, is $(u_1+u_2)\bigl(4-2K+K^2/(u_1u_2)\bigr)\ge0$. Now let the rows form a cycle of $n\ge3$ rows, with link masses $K_r$ between the rows $r$ and $r+1$; a path has one $K_r=0$. By (2.1), $f_r=2-K_{r-1}-K_r\ge0$.
+
+\emph{Positive numbers.} A set of pairs other than the whole cycle consists of paths, so $\mu_W>0$ by Lemma~6.9, and Lemma~6.8 applies. Put
+\[A_r=\mu(r{+}1..r{-}1),\quad L_r=\mu(r{+}1..r{-}2),\quad R_r=\mu(r{+}2..r{-}1),\quad B_r=\mu(r{+}2..r{-}2)\]
+for the paths with these first and last rows; $B_r=1$ for $n=3$. Then $A_r=\mu^{(r)}$ and
+\begin{equation}\tag{6.8}\mu=u_rA_r-K_{r-1}L_r-K_rR_r .\end{equation}
+By Lemma~6.9, in both directions, $K_{r-1}L_r\le A_r$ and $K_rR_r\le A_r$. So $\gamma_r:=\mu/A_r\ge u_r-2=z_r>0$. Lemma~6.8 gives $g_r\ge\gamma_r$. As $x-s^2/x$ increases for $x>0$, it is enough to show $\sum_r(\gamma_r-s_r^2/\gamma_r)\ge0$.
+
+\emph{The identity.} Put $l_r=K_{r-1}L_r/A_r$, $\rho_r=K_rR_r/A_r$ and $\kappa=\prod K_r$. Then
+\begin{equation}\tag{6.9}\mu\sum_r\Bigl(\gamma_r-\frac{s_r^2}{\gamma_r}\Bigr)=\sum_rA_r(l_r-\rho_r)^2+2\sum_rA_rf_r+4\kappa\sum_r\frac1{A_r},\end{equation}
+and all terms on the right are at least $0$. To prove it, note that the left side is $\sum A_r(\gamma_r^2-s_r^2)$, that $\gamma_r=u_r-l_r-\rho_r$ and $s_r^2=u_r^2-4$. So
+\[A_r(\gamma_r^2-s_r^2)=A_r(l_r-\rho_r)^2+4A_rl_r\rho_r-2u_r(K_{r-1}L_r+K_rR_r)+4A_r .\]
+Expanding paths at an end row gives $L_rR_r-A_rB_r=\kappa/(K_{r-1}K_r)$, where the right side means the product of the other $K_j$, and
+\[u_rL_r=A_{r-1}+K_rB_r,\qquad u_rR_r=A_{r+1}+K_{r-1}B_r .\]
+With these the terms with $B_r$ cancel, and
+\[A_r(\gamma_r^2-s_r^2)=A_r(l_r-\rho_r)^2+\frac{4\kappa}{A_r}+4A_r-2K_{r-1}A_{r-1}-2K_rA_{r+1} .\]
+In the sum over $r$ the last three terms give $\sum A_r(4-2K_r-2K_{r-1})=2\sum A_rf_r$. This proves (6.4). The consequences follow as for Theorem~6.3, because the class also contains the systems with some rows left out.\pmark
+
+\lead{Where this method stops.} For rows linked to three others the comparison with $\mu$ is not enough. Take four rows, any two of them linked with link mass $\frac23$, and all $z_r=\frac25$. Then all $\mu_W$ are positive, but $\gamma_r\approx1.271$ and $\sum(\gamma_r-s_r^2/\gamma_r)\approx-0.454$. This does not contradict (6.4), because $g_r$ can be larger than $\gamma_r$. For example, divide every row into six labels of mass $\frac13$, numbered from $1$ to $6$, and let labels with the same number be in conflict. The link masses are $\frac23$, and by Theorem~6.4 this system satisfies (6.4); for $z_r=\frac25$ the left side is about $2.10$.
+
+\subsection*{6.6\quad A class given by the link masses}
+\mthm{6.10}{\sffamily second inequality in Lean: {\ttfamily small\_links}; (6.4): written proof} Suppose there are numbers $x_{bc}\ge0$, for all ordered pairs of different rows, with $\sum_cx_{bc}\le2$ for every row $b$ and
+\begin{equation}\tag{6.10}e_{bc}\le\min(x_{bc}x_{cb},\,x_{bc},\,x_{cb}).\end{equation}
+Then the second inequality holds, and (6.4) and its consequences in Theorem~6.3 hold for all $z_r>0$. The condition is satisfied if $\sum_c\max(e_{bc},\sqrt{e_{bc}})\le2$ for every row $b$.\upr
+There is no condition on the labels: they may have partners in several rows. For a graph with rows of $2d$ vertices let $E_{bc}$ be the number of edges between the rows $b$ and $c$. If all $E_{bc}\le d^2$, it is enough that $\sum_c\sqrt{E_{bc}}\le2d$ for every $b$. The condition is due to BeiningWu \cite{BW}, and the bound $Z\ge2$ is known for this class \cite[Theorem~4.1]{CR}. The systems of Theorem~4.1 belong to it, with $x_{bc}$ as in (4.1). A cycle with link masses $\frac12,\frac32,\frac12,\frac32$ does not, so Theorem~3.1 is not contained in it.
+\pf For the last claim take $x_{bc}=\max(e_{bc},\sqrt{e_{bc}})$. The condition stays true if we leave out rows, or replace some $e_{bc}$ by~$0$.
+
+\emph{The second inequality.} In Section~4 the system is used only for (4.1) and for $Z(A)=\mu_A(e)$. So for all numbers $e$ that satisfy (6.10) that section gives $\sum_r1/\mu^{(r)}\le1$, with $\mu^{(r)}>0$, and $\mu_W\ge2$ for every set $W$ of linked pairs, all without free labels. Lemma~6.8 and its proof hold without free labels too; all $Z_W$ are positive, because the quotients in the lemma are. Apply it to the system without row $r$ and add all its pairs one at a time. This gives $Z_r\ge\mu^{(r)}$. So $\sum_r1/Z_r\le\sum_r1/\mu^{(r)}\le1$.
+
+\emph{Free labels.} Suppose first that all $e_{bc}$ and $x_{bc}$ are rational. Then there is a system with the same link masses in which every label has all its partners in one row. Let $D$ be a common denominator of all $x_{bc}$ and of all $e_{bc}/x_{bc}$ with $e_{bc}>0$, and let all labels have mass $1/D$. For every $c$ with $e_{bc}>0$ row $b$ has a part of mass $x_{bc}$; its other labels have no partners. Write the part of $c$ that belongs to $b$ around a circle. Give the labels in the part of $b$ that belongs to $c$, one after the other, arcs of mass $e_{bc}/x_{bc}$ of this circle as partners, laid end to end. An arc is not longer than the circle, since $e_{bc}\le x_{bc}x_{cb}$. Together the arcs go round $De_{bc}/x_{cb}$ times, a whole number, so all labels on the circle have partners of the same mass $e_{bc}/x_{cb}$. This and $e_{bc}/x_{bc}$ are at most $1$ by (6.10). As in Lemma~4.2 the counts of this system are the numbers $\mu_W$ of Section~6.5. So these are positive, and by Theorem~6.4
+\[\sum_r\Bigl(\gamma_r-\frac{s_r^2}{\gamma_r}\Bigr)\ge0,\qquad\gamma_r=\frac{\mu}{\mu^{(r)}} .\]
+For real numbers approach the $x_{bc}$ by rational numbers from below, and then the $e_{bc}$ by rational numbers from below that satisfy (6.10) with them. The inequality is preserved in the limit, since $\mu_W$ increases with every $z_r$ and is at least $2$ without free labels. Now Lemma~6.8 gives $g_r\ge\gamma_r$ for the given system, and $x-s^2/x$ increases for $x>0$. This is (6.4), and the consequences follow as for Theorem~6.3.\pmark
+
+\stitle{7}{Questions}
+
+\entry{1}{Do the two inequalities hold for all systems? The first open cases are four rows for the first inequality, and five rows for the second; among forests, six rows for the second.}
+\entry{2}{Does (6.7) hold for all systems and all $z_r>0$? As $z\to0$ it becomes the conjecture $Z\ge2$. It does not contain the number of rows, and by Proposition~6.6 it would give $Z\ge\prod\lambda(z_r)+\prod1/\lambda(z_r)$. We can prove it only for one row, where it is an equality, for two and three rows and for rings; for three rows the proof uses a computation.}
+\entry{3}{Is $\sum_rZ/Z_r\le2\log_2Z$ for all systems? Both sides add over unions, and there is equality for all unions of rings and rows without conflicts.}
+
+\lead{On Question 2.} \emph{Two rows.} Let $u_r=z_r+2$, and let $K\le2$ be the link mass. Then $Z=u_1u_2-K$ and the sum in (6.7) is
+\[(u_1+u_2)(2-K)\Bigl(2-\frac{2+K}{u_1u_2}\Bigr)\ge0 .\]
+\emph{Three rows.} The number of conflicting pairs in a choice is $0$, $1$, $2$ or $3$, and the terms of $\mu$ count these choices with the factors $1,0,-1,-2$. So $Z\ge\mu$, and $Z_r=\mu^{(r)}$. Also $\mu>0$: it increases with every $z_r$, and without free labels it is $8-2(e_{12}+e_{13}+e_{23})\ge2$. The sum in (6.7) increases in $Z>0$, so we may replace $Z$ by $\mu$. This leaves an inequality for the three $z_r$ and the three link masses, multiplied by $Z_1Z_2Z_3$ a polynomial inequality. The polynomial and the conditions on the link masses do not change if we permute the rows. So let $z_1\le z_2\le z_3$, and use $z_1$, $z_2-z_1$, $z_3-z_2$ as variables. The numbers $f_r=2-\sum_je_{rj}$ lie in the union of the three simplices with the vertices $(0,0,0)$, $(2,2,2)$ and two of $(2,0,0),(0,2,0),(0,0,2)$. In barycentric coordinates of each simplex, made homogeneous, all coefficients of the polynomial are positive. We computed them exactly, with two programs.
+
+\emph{Rings, with any $z_r$.} Without row $r$ the ring is a path. Let $l_r,\rho_r$ be the probabilities that the label chosen in the left or right neighbour of $r$ blocks a half of row $r$. For a path of rows let $\kappa$ be its count. The identity $\kappa(1..m)\,\kappa(2..m-1)-\kappa(1..m-1)\,\kappa(2..m)=-1$ for paths shows that the two events have covariance $-1/Z_r^2$. So $\Var F_r=h_rb_r/2-(l_r-\rho_r)^2/2-2/Z_r^2$. On a ring there is equality in Theorem~6.1, so by (6.5) the sum in (6.7), divided by $Z$, is $\sum_r(l_r-\rho_r)^2/g_r\ge0$.
+
+\emph{Tests.} We computed the left side of (6.7) in exact fractions, by listing all choices, for a collection of $19$ systems with at most nine rows and for $300$ random systems in which every label has all its partners in one row and conflicts have strengths between $0$ and $1$, with $z_r$ between $0.001$ and $4$. We also searched for its least value by random changes, in floating point, on $3$ to $6$ rows with $2$ to $6$ labels and $z_r$ between $10^{-4}$ and $3$. There was no negative value; the smallest values were at rings. This is weak evidence for many rows: the next remark shows an inequality that such searches would not refute.
+
+\lead{Three statements that are false.} (i) $\sum_rZ_r\le\frac{n^2}2Z$. With (1.1) it would give $Z\ge2$. It holds in all our searches with at most seven rows, and it fails for a tree of $1002$ rows, by the factor $1.0048$. (ii) $\sum_r(g_r-\gamma_r^2/g_r)\ge0$ with $\gamma_r=s_r\coth nt_r$, the value of $g_r$ for a ring with equal $z$. It fails for the ring of four rows with $z=(2.4,\,0.001,\,2.4,\,0.001)$, where the sum is about $-0.317$. (iii) $\sum_r(g_r-s_r^2/g_r)\ge\sum_r(\gamma_r-s_r^2/\gamma_r)$. It fails for the ring of four rows with $z=(0.001,\,3,\,0.001,\,3)$, by about $0.978$.
+
+\stitle{8}{Earlier work and programs}
+
+The conjecture is from \cite{CHKW}, which follows \cite{BKO}. It is known for at most seven rows and for $d=2$ \cite{SR}, and for several classes of graphs \cite{CP}. We did not find the two inequalities, Theorem~6.1 or (6.4) in the literature.
+
+The methods have known relatives. Lemma~3.3 is Shearer's bound for a path, and Lemma~6.8 follows his proof. He, Li, Liu, Wang and Xia \cite{HLLWX} show that Shearer's bound is exact for events on independent variables if the graph that connects events through common variables is a tree \cite[Theorem~6]{HLLWX}. Such results tell us when the count is positive and how small it can be for given link masses. They do not compare the count with the counts for all rows but one.
+
+The signed sum over matchings in Lemma~4.2 is the polynomial $Q$ of Heilmann and Lieb \cite{HL} for the graph of linked rows, with the link masses as weights, at $x=2$. Lemma~6.5 is their path identity. Ours is only the use of edges with the other sign, for the blocks, and what follows from it for transversals. For positive weights on trees, Alberici and Contucci determine the signs of all such correlations \cite[Proposition~3]{AC}: they depend on the parity of a distance. In the proof of Theorem~6.4 the sign depends on the number of edges to blocks. Lelarge \cite{Lel} proves sharp lower bounds for weighted counts of matchings by comparison with trees that cover the graph.
+
+\lead{Lean.} These results are proved in Lean, from the definitions in Mathlib, in the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-two-inequalities}{\texttt{lean-two-inequalities}} of the repository: Theorem~1.1 (\lean{two_le_of_both}; (b) for one system is \lean{le_count_of_free_row}, for all systems \lean{le_count_of_second}), Corollary~1.2, Theorems 3.1 and~4.1, Theorem~6.1 (with \lean{count_eq} for $g_r=z_r+h_r$), Theorem~6.3 (\lean{parts_sum}, \lean{parts_row}, \lean{parts_prod}; the step from (6.4) to (6.2) is \lean{sum_blocked_le_of_pathIneq}) and Proposition~6.6 (without free labels \lean{two_le_of_ringIneq}, \lean{one_le_of_goodRow}, \lean{two_le_of_sharpIneq}), and the second inequality in Theorem~6.10 (\lean{small_links}, with $Z\ge2$; \lean{small_links_of_sqrt} for the condition with square roots). So are the two remarks after Theorem~6.3 on forests (\lean{forest_sum}, \lean{forest_row}, \lean{forest_prod}) and on the mass of the labels with partners in one part (\lean{smallParts_of_mass}). Not in Lean are Theorems 2.1, 2.2, 4.4, 5.1, 5.3, 6.4 and~6.7, the part of Theorem~6.10 with free labels, the lemmas that only these use, the remark after Proposition~6.6, and the statements in Section~7.
+
+\lead{Programs.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/two-inequalities}{\texttt{computations/two-inequalities}} of the repository has the programs for Section~7 and tests of the theorems and formulas on small systems. Only the case of three rows in Question~2 rests on a computation; no theorem does.
+
+\references
+\bibentry{AC}{D.~Alberici and P.~Contucci, \emph{Solution of the monomer-dimer model on locally tree-like graphs. Rigorous results}, \href{https://arxiv.org/abs/1305.0838}{arXiv:1305.0838}, 2013.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, note 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CP}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, version~12, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}. Numbers of theorems refer to this version.}
+\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, version~5, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}.}
+\bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
+\bibentry{HL}{O.~J.~Heilmann and E.~H.~Lieb, \href{https://doi.org/10.1007/BF01877590}{\emph{Theory of monomer-dimer systems}}, Comm.\ Math.\ Phys.\ \textbf{25} (1972), 190--232.}
+\bibentry{HLLWX}{K.~He, L.~Li, X.~Liu, Y.~Wang and M.~Xia, \emph{Variable version Lov\'asz local lemma: beyond Shearer's bound}, \href{https://arxiv.org/abs/1709.05143}{arXiv:1709.05143}, 2017.}
+\bibentry{Lel}{M.~Lelarge, \emph{Counting matchings in irregular bipartite graphs and random lifts}, \href{https://arxiv.org/abs/1507.04739}{arXiv:1507.04739}, 2015.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\end{document}

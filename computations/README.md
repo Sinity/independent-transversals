@@ -7,7 +7,7 @@ of `sets-of-rows/` for four clear rows (in `lean-clear-sets/`). For `weighted-sw
 a Lean proof with a larger graph in `lean-weighted-switches/`. The other
 results are not verified in Lean. The checks are exact; only the
 programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The written argument for each is in the `README.md` of its directory or, for `three-rows/`,
-`deleting-a-row/`, `exactly-one-conflict/`, `union/` and `sets-of-rows/`, in the papers.
+`deleting-a-row/`, `exactly-one-conflict/`, `two-inequalities/`, `union/` and `sets-of-rows/`, in the papers.
 
 | Directory | Result | Command (from the repository root) |
 |---|---|---|
@@ -21,9 +21,10 @@ programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The
 | `union/` | Union condition, four and five rows: a stronger inequality for all conflict graphs (Theorem 3.2 of `paper/union-transversals.pdf`; the bounds in Theorem 1.2 are also proved in Lean, in `lean-union/`), and tests of the written proofs of that paper | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
 | `special-classes/` | Tests of the statements and proof steps of `paper/special-classes.pdf` on random systems; no proof uses them | see `computations/special-classes/README.md` |
 | `local-lemma/` | Tables and small cases for `paper/local-lemma.pdf` (Sections 2, 5, 6, 7 and 9) | see `computations/local-lemma/README.md` |
+| `two-inequalities/` | (6.7) for three rows (Section 7 of `paper/two-inequalities.pdf`), checked in exact fractions by two separate programs; tests and searches for that paper. No theorem uses them | `python3 computations/two-inequalities/three_rows.py` and `python3 computations/two-inequalities/second_check.py`; the others are in `computations/two-inequalities/README.md` |
 | `sets-of-rows/` | Four clear rows (Theorem 5.5 of `paper/clear-rows.pdf`, also proved in Lean, in `lean-clear-sets/`): the certificates for 6 ≤ *n* ≤ 27, checked by two separate programs, and the one for *n* ≥ 28; in `notes/` a written proof for large *n*, tests, and the numerical computations of Section 12; in `k-rows/` a check of all graphs on four and five vertices for Theorem 13.1, which is not in Lean, and tests of Section 13 | in `computations/sets-of-rows/certificates`: `python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json`, the same with `check_quadruples_second.py`, and `python3 check_quadruples.py quadruples_28.json`; for the slopes `python3 check_slopes.py quadruples_6.json slopes_6.json`, and so on for the other four pairs of files |
 
-`degree-two/`, `three-rows/`, `weighted-switches/`, `exactly-one-conflict/`, `sets-of-rows/certificates/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
+`degree-two/`, `three-rows/`, `weighted-switches/`, `exactly-one-conflict/`, `two-inequalities/` (its search also a C++17 compiler), `sets-of-rows/certificates/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
 and `few-rows/` also NumPy, and `eight-rows/` a C++20 compiler. The search for the certificates in
 `few-rows/search/` needs NumPy and SciPy. Some tests in `union/tests/` need NumPy, SciPy, a C++20
 compiler or the SAT solver CaDiCaL. The two C++ programs in `sets-of-rows/notes/` need GCC or Clang with
