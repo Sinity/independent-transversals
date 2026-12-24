@@ -27,7 +27,7 @@ project:
 related_formalizations:
   - id: "https://github.com/Sinity/independent-transversals"
     relationship: builds-on
-    note: "A dependency, pinned in lakefile.toml. Its theorem Transversals.uniform_count, at least (d/20)^n independent transversals, is used in the proof."
+    note: "The main project of the same repository, required by path. Its theorem Transversals.uniform_count, at least (d/20)^n independent transversals, is used in the proof."
 classification:
   arxiv: ["math.CO", "math.PR"]
   msc2020: ["60C05", "05D40", "05C15", "05C70", "68V20"]
@@ -37,7 +37,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06371"
-    note: "The paper of this project, also in paper/. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1 and the general bounds of Theorems 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n. The paper has 20^(-n), (d/10)^n and ((D-1)/5)^n."
+    note: "The paper of this project, also in the folder paper/ of the repository. Theorem 5 is formalized in LocalLemmaSolution.lean, and Theorem 1 and the general bounds of Theorems 7 and 8 with the constants of version 4, 40^(-n), (d/20)^n and ((D-1)/10)^n. The paper has 20^(-n), (d/10)^n and ((D-1)/5)^n."
   - title: "Counting independent transversals at twice the maximum degree"
     authors: ["Sinity"]
     type: paper

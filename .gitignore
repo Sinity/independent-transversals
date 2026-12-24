@@ -2,9 +2,11 @@
 /lean-clear-sets/.lake/
 /lean-few-rows/.lake/
 /lean-free-rows/.lake/
+/lean-local-lemma/.lake/
 /lean-soft-conflicts/.lake/
 /lean-three-rows/.lake/
 /lean-union/.lake/
+/lean-weighted-switches/.lake/
 /computations/union/tests/search
 /computations/union/tests/search85
 /paper/*.aux

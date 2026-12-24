@@ -4,7 +4,7 @@ The result of `degree-two/` is also proved in Lean, without these programs, and 
 the result of `few-rows/` (in `lean-few-rows/`), the bounds of `union/` for four
 and five rows (in `lean-union/`), Theorem 6.2, the main use of `three-rows/`, and the bound
 of `sets-of-rows/` for four clear rows (in `lean-clear-sets/`). For `weighted-switches/` there is
-a Lean proof with a larger graph in a repository of its own. The other
+a Lean proof with a larger graph in `lean-weighted-switches/`. The other
 results are not verified in Lean. The checks are exact; only the
 programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The written argument for each is in the `README.md` of its directory or, for `three-rows/`,
 `deleting-a-row/`, `exactly-one-conflict/`, `union/` and `sets-of-rows/`, in the papers.
@@ -16,10 +16,11 @@ programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The
 | `eight-rows/` | Maximum degree two, *n* ≤ 8, an independent proof | `python3 computations/eight-rows/run.py` |
 | `three-rows/` | The inequality behind Lemma 6.3(a) (Appendix A.2 of the paper): one identity with 49 terms, all of whose coefficients are nonnegative, checked in exact fractions by two separate programs | `python3 computations/three-rows/check.py` and `python3 computations/three-rows/second_check.py` |
 | `deleting-a-row/` | A graph with *d* = 3, *n* = 7 whose seventh row cannot be deleted (Section 11 of the paper) | `python3 computations/deleting-a-row/graphb.py` |
-| `weighted-switches/` | The inequality H2 between weighted counts of switches is false: a tree of 975 rows with *d* = 5. Also proved in Lean, with a larger graph, in the repository [weighted-switches](https://github.com/Sinity/weighted-switches) | `python3 computations/weighted-switches/check.py` |
+| `weighted-switches/` | The inequality H2 between weighted counts of switches is false: a tree of 975 rows with *d* = 5. Also proved in Lean, with a larger graph, in `lean-weighted-switches/` | `python3 computations/weighted-switches/check.py` |
 | `exactly-one-conflict/` | Two trees of rows, with 1002 and 360 rows, in which exactly one conflict is too likely (Section 12 of `paper/clear-rows.pdf`); the first refutes the inequality (D) there | `python3 computations/exactly-one-conflict/check.py` |
 | `union/` | Union condition, four and five rows: a stronger inequality for all conflict graphs (Theorem 3.2 of `paper/union-transversals.pdf`; the bounds in Theorem 1.2 are also proved in Lean, in `lean-union/`), and tests of the written proofs of that paper | in `computations/union`: `python3 four_rows_short_check.py four_rows_short_certificate.json` and `python3 five_rows_short_check.py five_rows_short_certificate.json` |
 | `special-classes/` | Tests of the statements and proof steps of `paper/special-classes.pdf` on random systems; no proof uses them | see `computations/special-classes/README.md` |
+| `local-lemma/` | Tables and small cases for `paper/local-lemma.pdf` (Sections 2, 5, 6, 7 and 9) | see `computations/local-lemma/README.md` |
 | `sets-of-rows/` | Four clear rows (Theorem 5.5 of `paper/clear-rows.pdf`, also proved in Lean, in `lean-clear-sets/`): the certificates for 6 ≤ *n* ≤ 27, checked by two separate programs, and the one for *n* ≥ 28; in `notes/` a written proof for large *n*, tests, and the numerical computations of Section 12; in `k-rows/` a check of all graphs on four and five vertices for Theorem 13.1, which is not in Lean, and tests of Section 13 | in `computations/sets-of-rows/certificates`: `python3 check_quadruples_small.py quadruples_6.json quadruples_7.json quadruples_8.json quadruples_9.json quadruples_10_27.json`, the same with `check_quadruples_second.py`, and `python3 check_quadruples.py quadruples_28.json`; for the slopes `python3 check_slopes.py quadruples_6.json slopes_6.json`, and so on for the other four pairs of files |
 
 `degree-two/`, `three-rows/`, `weighted-switches/`, `exactly-one-conflict/`, `sets-of-rows/certificates/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
