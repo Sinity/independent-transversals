@@ -29,4 +29,4 @@ In `SoftConflicts`: `Statement` has the statement for graphs with the constant a
 
 The build ends with the axiom report. All statements use only `propext`, `Classical.choice` and `Quot.sound`. There is no `native_decide`, and no `sorry` outside the two Challenge files.
 
-The proofs are checked by Lean's own kernel. For the remarks Comparator compared the statements with `RemarksChallenge.lean` and ran Lean's kernel. No independent checker has been run on this project. The proofs were written by AI agents, and no person has reviewed them.
+The proofs are checked by Lean's own kernel. For the remarks Comparator compared the statements with `RemarksChallenge.lean` and accepted the proofs with Lean's kernel and with the independent checker NanoDa. No independent checker has been run on the two theorems. The proofs were written by AI agents, and no person has reviewed them.

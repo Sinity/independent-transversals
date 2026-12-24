@@ -91,7 +91,7 @@ lake comparator --config comparator-one-link-rows.json   # OneLinkRowsChallenge.
 lake comparator --config comparator-five-quarters.json   # FiveQuartersChallenge.lean against CheckFiveQuarters.lean
 ```
 
-`bound_of_one_link` and `exists_five_quarters` are stated in the files `CheckOneLinkRows.lean` and `CheckFiveQuarters.lean`, which print the axioms they use. Comparator with Lean's own kernel accepted both.
+`bound_of_one_link` and `exists_five_quarters` are stated in the files `CheckOneLinkRows.lean` and `CheckFiveQuarters.lean`, which print the axioms they use. Comparator accepted both, with Lean's own kernel and with the independent checker NanoDa.
 
 Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finite checks for *d* = 2 are generated modules in the folders `Data`, `Check`, `Checks` and `Tables` under `DegreeTwo/`. Some need up to about 8 GiB; on a small machine build them a few at a time. The scripts `scripts/export_*.py` write them from the Python checkers, followed by [`scripts/to_module.py`](scripts/to_module.py); regeneration reproduces the checked-in files byte for byte. Lean does not trust them: its kernel recomputes every count and checks every inequality, and the proofs show that the lists are complete.
 
