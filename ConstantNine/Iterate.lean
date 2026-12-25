@@ -1,0 +1,165 @@
+module
+
+public import ConstantTen.Iterate
+public import ConstantNine.Schedule
+
+@[expose] public section
+
+/-!
+# All stages together
+
+The argument of `ConstantTen.Iterate` with the new rates.
+-/
+
+namespace ConstantNine
+
+open Finset Function Transversals
+open ConstantTen hiding level rate exponent gain level_ge exponent_eq exponent_le late gain_le
+  gain_nonneg exp_exponent_le uncovered Stage
+
+variable {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+  {G : SimpleGraph (ι × κ)} [DecidableRel G.Adj] {d : ℕ} {F : Finset (ι → κ)}
+
+noncomputable section
+
+/-- The mean over the marks of all stages, seen from one member `X` of the family. -/
+theorem iterate (h : Closed G d F) (hN : 5000 ≤ Fintype.card ι) {r : ℕ} {a : ℝ}
+    (ha0 : 0 ≤ a) (ha : ∀ X ∈ F, a ≤ agree F X r) (J : ℕ) (X : ι → κ) (hX : X ∈ F)
+    (w : ι × κ → ℝ) (hw : ∀ v, 0 ≤ w v ∧ w v ≤ 1) :
+    survive J * (a * ∏ i, w (i, X i)) ≤ 11 ^ (loss J * Fintype.card ι) *
+      layer F r fun v ↦ w v / 11 ^ J + gain J / d := by
+  classical
+  have hd := h.d_pos
+  induction J generalizing X w with
+  | zero =>
+    have h1 := layer_ge (F := F) (X₀ := X) r hw
+    have h2 := mul_le_mul_of_nonneg_right (ha X hX)
+      (prod_nonneg (s := univ) fun i _ ↦ (hw (i, X i)).1)
+    simp only [survive, loss, gain, range_zero, sum_empty, pow_zero, zero_mul, Real.rpow_zero,
+      zero_div, div_one, add_zero, one_mul]
+    norm_num
+    linarith
+  | succ J ih =>
+    set N := Fintype.card ι
+    have hk := rate_pos J
+    obtain ⟨hp, hp1, hpk⟩ := markProb_bounds h.pos hk.le
+    set p := markProb d (rate J)
+    let Φ (P : Finset (ι × κ)) := layer F r fun v ↦ rescore w P v / 11 ^ J + gain J / d
+    have hg := gain_nonneg J
+    have hΦ (P) : 0 ≤ Φ P := layer_nonneg fun v ↦ by
+      have := (rescore_mem hw P v).1
+      positivity
+    have hs : 0 ≤ survive J := by unfold survive; positivity
+    have hprod : 0 ≤ ∏ i, w (i, X i) := prod_nonneg fun i _ ↦ (hw _).1
+    set c := survive J * (a * ∏ i, w (i, X i))
+    have hc : 0 ≤ c := by positivity
+    have good (P) (hP : Good F X (share J * N) P) : c ≤ 11 ^ (loss (J + 1) * N) * Φ P := by
+      obtain ⟨Y, hY, hYX, hb⟩ := hP
+      have h1 := score_le hw hYX hb
+      have h2 := ih Y hY (rescore w P) (rescore_mem hw P)
+      calc
+        c ≤ survive J * (a * (11 ^ (share J * N) * ∏ i, rescore w P (i, Y i))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 ha0) hs
+        _ = 11 ^ (share J * N) * (survive J * (a * ∏ i, rescore w P (i, Y i))) := by ring
+        _ ≤ 11 ^ (share J * N) * (11 ^ (loss J * N) * Φ P) := by gcongr
+        _ = _ := by
+          rw [← mul_assoc, ← Real.rpow_add (by norm_num), loss, loss, sum_range_succ]
+          congr 2
+          ring
+    have bad := (bad_le h hX (share_pos J) (by linarith [share_le J]) (rate'_pos J) (gap_ge' J)
+      (cost_nonneg J) (theta_nonneg J)).trans (exp_exponent_le hN J)
+    have split := sum_filter_add_sum_filter_not univ (Good F X (share J * N)) (bern p)
+    rw [bern_sum] at split
+    have mean : (1 - (1 / 4) ^ (J + 1)) * c ≤ 11 ^ (loss (J + 1) * N) * ∑ P, bern p P * Φ P := by
+      calc
+        _ ≤ (∑ P with Good F X (share J * N) P, bern p P) * c := by
+          gcongr
+          linarith
+        _ ≤ ∑ P with Good F X (share J * N) P, bern p P * (11 ^ (loss (J + 1) * N) * Φ P) := by
+          rw [sum_mul]
+          exact sum_le_sum fun P hP ↦
+            mul_le_mul_of_nonneg_left (good P (mem_filter.1 hP).2) (bern_nonneg hp hp1 P)
+        _ ≤ ∑ P, bern p P * (11 ^ (loss (J + 1) * N) * Φ P) :=
+          sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun P _ _ ↦
+            mul_nonneg (bern_nonneg hp hp1 P) (mul_nonneg (by positivity) (hΦ P))
+        _ = _ := by
+          rw [mul_sum]
+          exact sum_congr rfl fun _ _ ↦ by ring
+    have avg : ∑ P, bern p P * Φ P ≤ layer F r fun v ↦ w v / 11 ^ (J + 1) + gain (J + 1) / d := by
+      have e (P) : Φ P = layer F r fun v ↦ if v ∈ P then 1 / 11 ^ J + gain J / d
+          else w v / 11 / 11 ^ J + gain J / d := by
+        simp only [Φ, rescore]
+        congr 1
+        funext v
+        split_ifs <;> rfl
+      simp only [e]
+      rw [mean_layer r p (fun _ ↦ 1 / 11 ^ J + gain J / d)]
+      refine layer_mono (fun v ↦ ?_) fun v ↦ ?_
+      · have := (hw v).1
+        have : 0 ≤ 1 - p := by linarith
+        positivity
+      · have h1 := (hw v).1
+        have e1 : gain (J + 1) / d = gain J / d + rate J / 2 / 11 ^ J / d := by
+          rw [gain, sum_range_succ, ← gain, add_div]
+        have e2 : p * (1 / 11 ^ J) ≤ rate J / 2 / 11 ^ J / d := by
+          have : p ≤ rate J / 2 / d := by
+            rw [div_div, le_div_iff₀ (by positivity)]
+            linarith
+          calc
+            _ ≤ rate J / 2 / d * (1 / 11 ^ J) := by gcongr
+            _ = _ := by ring
+        have e3 : (1 - p) * (w v / 11 / 11 ^ J) ≤ w v / 11 ^ (J + 1) := by
+          have e4 : w v / 11 / 11 ^ J = w v / 11 ^ (J + 1) := by rw [pow_succ']; field_simp
+          rw [e4]
+          exact mul_le_of_le_one_left (by positivity) (by linarith)
+        rw [e1]
+        linarith
+    calc
+      _ ≤ (1 - (1 / 4) ^ (J + 1)) * survive J * (a * ∏ i, w (i, X i)) :=
+        mul_le_mul_of_nonneg_right (survive_step J) (by positivity)
+      _ = (1 - (1 / 4) ^ (J + 1)) * c := by ring
+      _ ≤ _ := mean.trans (by gcongr)
+
+/-- The scores `1` at the start give a bound for the size of `F`. -/
+theorem half_le (h : Closed G d F) (hN : 5000 ≤ Fintype.card ι) {r : ℕ} {a : ℝ}
+    (ha0 : 0 ≤ a) (ha : ∀ X ∈ F, a ≤ agree F X r) (hF : F.Nonempty) :
+    a / 2 ≤ 11 ^ (Fintype.card ι / 8 : ℝ) *
+      (#F * (Fintype.card ι).choose r * (128.41 / d) ^ r) := by
+  have hd := h.d_pos
+  obtain ⟨X, hX⟩ := hF
+  obtain ⟨J, hJ⟩ := exists_pow_lt_of_lt_one (by positivity : (0 : ℝ) < 0.007 / d)
+    (by norm_num : (1 / 11 : ℝ) < 1)
+  have h1 := iterate h hN ha0 ha J X hX (fun _ ↦ 1) fun _ ↦ ⟨zero_le_one, le_rfl⟩
+  have h2 : a / 2 ≤ survive J * (a * ∏ _i : ι, (1 : ℝ)) := by
+    have : (1 / 2 : ℝ) ≤ survive J := by
+      have : (0 : ℝ) ≤ (1 / 4) ^ J := by positivity
+      unfold survive
+      linarith
+    rw [prod_const_one, mul_one]
+    nlinarith
+  refine h2.trans (h1.trans ?_)
+  have h3 : layer F r (fun _ ↦ 128.41 / (d : ℝ)) =
+      #F * (Fintype.card ι).choose r * (128.41 / d) ^ r := by
+    unfold layer
+    rw [sum_const, nsmul_eq_mul, mul_assoc]
+    congr 1
+    rw [sum_congr rfl fun D hD ↦ by rw [prod_const, (mem_powersetCard.1 hD).2], sum_const,
+      card_powersetCard, card_univ, nsmul_eq_mul]
+  rw [← h3]
+  have h4 : loss J * Fintype.card ι ≤ Fintype.card ι / 8 := by
+    have := mul_le_mul_of_nonneg_right (loss_le J) (Nat.cast_nonneg (α := ℝ) (Fintype.card ι))
+    linarith
+  have h5 := gain_nonneg J
+  have h6 : 1 / 11 ^ J + gain J / d ≤ 128.41 / (d : ℝ) := by
+    rw [one_div_pow] at hJ
+    have h7 : gain J / d ≤ 128.403 / d := by gcongr; exact gain_le J
+    have h8 : (128.41 : ℝ) / d = 0.007 / d + 128.403 / d := by rw [← add_div]; norm_num
+    linarith
+  gcongr
+  · exact layer_nonneg fun _ ↦ by positivity
+  · norm_num
+  · exact layer_mono (fun _ ↦ by positivity) fun _ ↦ h6
+
+end
+
+end ConstantNine

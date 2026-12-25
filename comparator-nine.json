@@ -1,0 +1,15 @@
+{
+  "challenge_module": "NineChallenge",
+  "solution_module": "CheckNine",
+  "theorem_names": [
+    "CheckNine.uniform_count",
+    "CheckNine.closed_count"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

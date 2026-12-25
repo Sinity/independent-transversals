@@ -1,0 +1,27 @@
+{
+  "challenge_module": "ConsequencesChallenge",
+  "solution_module": "IndependentTransversals",
+  "theorem_names": [
+    "DegreeTwo.larger_rows",
+    "DegreeTwo.four_classes",
+    "CoreRows.bound_of_core",
+    "CoreRows.blocked_le",
+    "RingExamples.ring_count",
+    "RingExamples.ring_degree",
+    "RingExamples.ring_count_through",
+    "RingExamples.ring_reachable",
+    "RingExamples.cutRing_count",
+    "RingExamples.example\u2083",
+    "RingExamples.example\u2084",
+    "RingExamples.example\u2085",
+    "RingExamples.larger_rows",
+    "RingExamples.four_classes"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

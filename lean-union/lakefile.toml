@@ -5,6 +5,7 @@ defaultTargets = [
   "Gurvits", "Pieces", "ClawFree", "OneTerm", "UnionWeight", "FreeSets",
   "PrivateColours", "ClearRows", "FewHeavy",
   "Check", "ExamplesChallenge",
+  "CheckRowsAndColours", "RowsAndColoursChallenge",
 ]
 moreLeanArgs = ["-j2"]
 
@@ -83,3 +84,9 @@ roots = [
 # The statements of CheckExamples without proofs, for Comparator.
 [[lean_lib]]
 name = "ExamplesChallenge"
+
+[[lean_lib]]
+name = "CheckRowsAndColours"
+
+[[lean_lib]]
+name = "RowsAndColoursChallenge"

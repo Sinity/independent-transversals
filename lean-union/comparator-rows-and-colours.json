@@ -1,0 +1,26 @@
+{
+  "challenge_module": "RowsAndColoursChallenge",
+  "solution_module": "CheckRowsAndColours",
+  "theorem_names": [
+    "FreeSetsCheck.free_four_le",
+    "FreeSetsCheck.free_four_eq_iff",
+    "FreeSetsCheck.free_three_le",
+    "FreeSetsCheck.free_three_eq_iff",
+    "PrivateColoursCheck.van_der_waerden_eq_iff",
+    "PrivateColoursCheck.private_set",
+    "PrivateColoursCheck.private_set_eq_iff",
+    "PrivateColoursCheck.private_rows",
+    "PrivateColoursCheck.private_rows_eq_iff",
+    "few_heavy",
+    "few_heavy_exponential",
+    "ClearRowsCheck.clear_rows_le",
+    "ClearRowsCheck.clear_rows_eq_iff"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

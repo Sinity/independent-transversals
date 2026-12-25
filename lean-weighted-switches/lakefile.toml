@@ -1,6 +1,6 @@
 name = "NotH2"
 version = "0.1.0"
-defaultTargets = ["NotH2", "Compare"]
+defaultTargets = ["NotH2", "Compare", "NotH2Challenge"]
 
 [[require]]
 name = "mathlib"
@@ -20,3 +20,6 @@ globs = ["OMAStatements.+"]
 [[lean_lib]]
 name = "OMAReductions"
 globs = ["OMAReductions.+"]
+
+[[lean_lib]]
+name = "NotH2Challenge"

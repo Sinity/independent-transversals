@@ -1,0 +1,15 @@
+{
+  "challenge_module": "NotH2Challenge",
+  "solution_module": "NotH2",
+  "theorem_names": [
+    "OMA.NotH2.not_H2",
+    "OMA.NotH2.not_secondCondition"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

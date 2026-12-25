@@ -1,16 +1,23 @@
 # Avoiding conflicts up to load one half
 
-[Paper (PDF)](../paper/local-lemma.pdf) · [Statements](CheckTwenty.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/a4c50544-976c-4ceb-b4eb-2057cb909561) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000039&version=1) (constants of version 4)
+[Paper (PDF)](../paper/local-lemma.pdf) · [Statements](CheckEighteen.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/a4c50544-976c-4ceb-b4eb-2057cb909561) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000039&version=1) (constants of version 4)
 
-Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 18⁻ⁿ there is no conflict at all, whatever the distributions are. With 20⁻ⁿ in place of 18⁻ⁿ this is verified in Lean completely. The constant 18 has a written proof, in Appendix A of the paper, which uses the exact computation [`constants.py`](../computations/local-lemma/constants.py).
+Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 18⁻ⁿ there is no conflict at all, whatever the distributions are. This theorem and its consequences with 18⁻ⁿ, (*d*/9)ⁿ and (2(*D* − 1)/9)ⁿ are verified in Lean completely (`CheckEighteen.lean`, using `CheckNine.uniform_count` in the main project), and accepted by Comparator with Lean's kernel and NanoDa.
 
 The constant 1/2 is the end: above it the probability can be zero, by examples of Szabó and Tardos. If the sums are bounded only on average, the limit is 1/4, by results of Wanless and Wood and of Groenland, Kaiser, Treffers and Wales. For uniform distributions the bound is the counting theorem of [Independent transversals](../); this paper carries it over to all distributions and improves its constant from *d*/10 to *d*/9.
 
-The paper also contains results with written proofs that are not in Lean: the better constants 18, *d*/9 and 2(*D* − 1)/9 in Theorems 1, 4, 7 and 8 (Appendix A); at least (√e/2)ⁿ > 0.82ⁿ if the average loads are at most 1/4 (Proposition 2′); a bound for systems in which each value has conflicts with one other variable, with the best possible base for loads 1/*k*, *k* ≥ 3 an integer (Theorem 9); and examples and a version for subspaces that show which hypotheses matter (Section 7). The programs behind the tables are in [`computations`](../computations/local-lemma/).
+The paper also contains results with written proofs that are not in Lean: at least (√e/2)ⁿ > 0.82ⁿ if the average loads are at most 1/4 (Proposition 2′); a bound for systems in which each value has conflicts with one other variable, with the best possible base for loads 1/*k*, *k* ≥ 3 an integer (Theorem 9); and examples and a version for subspaces that show which hypotheses matter (Section 7). The programs behind the tables are in [`computations`](../computations/local-lemma/).
 
 ## What is verified in Lean 4
 
-All statements are in `CheckTwenty.lean`, `Check.lean` and `CheckAverage.lean`, in the terms of Mathlib, without unproved hypotheses. The files print the axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All statements are in `CheckEighteen.lean`, `CheckTwenty.lean`, `Check.lean` and `CheckAverage.lean`, in the terms of Mathlib, without unproved hypotheses. The files print the axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+In [`CheckEighteen.lean`](CheckEighteen.lean), with 18, *d*/9 and 2(*D* − 1)/9, the constants of version 7 of the paper:
+
+- `CheckEighteen.local_lemma`: Theorem 1 with 18⁻ⁿ.
+- `CheckEighteen.listColourings_uniform`: Theorem 7 with (*d*/9)ⁿ proper colourings.
+- `CheckEighteen.rainbowMatchings_uniform`: Theorem 8 with (2(*D* − 1)/9)ⁿ rainbow matchings.
+- `CheckEighteen.uniform_choices`, `CheckEighteen.listColourings`: for uniform choices from finite sets *V*ᵢ at least ∏ |*V*ᵢ|/18 choices without a conflict, and at least ∏ |*L*(*v*)|/18 proper colourings from lists of any sizes (Section 5).
 
 In [`CheckTwenty.lean`](CheckTwenty.lean), with 20, *d*/10 and (*D* − 1)/5, the constants of versions 5 and 6 of the paper:
 
@@ -35,6 +42,7 @@ Propositions 3 and 6 of the paper (above 1/4 on average, and above 1/2, there ca
 - `LocalLemma/Sampling.lean`, `Transfer.lean`, `Variables.lean`: fill a table with independent samples, leave a few positions of each row empty, join samples in conflict, and count the independent transversals.
 - `LocalLemma/Rows.lean`, `Atoms.lean`, `Corollaries.lean`, `DegreeTwo.lean`: rows of any finite size, the version for fixed *d*, colourings and matchings, and the case *d* = 2.
 - `LocalLemma/Average.lean`: Proposition 2, by adding one variable after another.
+- `ConstantEighteen.lean`, `CheckEighteen.lean`: the constants 18, *d*/9 and 2(*D* − 1)/9, using `ConstantNine.uniform_count` from the main project.
 - `ConstantTwenty.lean`, `UniformChoices.lean`: the constants 20, *d*/10 and (*D* − 1)/5, with the count (*d*/10)ⁿ from `ConstantTen` in the main project and the counts for at most seven rows from `lean-few-rows`.
 - `LoadLimits/Half.lean`, `Quarter.lean`: the two constructions in which there is always a conflict.
 
@@ -47,9 +55,10 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json        # LocalLemmaChallenge.lean against LocalLemmaSolution.lean
 lake comparator --config comparator-average.json  # AverageChallenge.lean against CheckAverage.lean
 lake comparator --config comparator-twenty.json   # TwentyChallenge.lean against CheckTwenty.lean
+lake comparator --config comparator-eighteen.json # EighteenChallenge.lean against CheckEighteen.lean
 ```
 
-Lean and Mathlib are pinned at 4.37.1. The counting theorems come from the main project of this repository, which Lake builds first. That is most of the work: some of its finite checks need up to about 8 GiB of memory. After that the files of this folder take about a minute and 2.1 GB. Further checks accepted the four main theorems `local_lemma`, `share_iff_prob`, `listColourings_uniform` and `rainbowMatchings_uniform`, as stated in [`LocalLemmaChallenge.lean`](LocalLemmaChallenge.lean) and proved in [`LocalLemmaSolution.lean`](LocalLemmaSolution.lean). Comparator compared the statements with `LocalLemmaChallenge.lean` and checked the proofs with Lean's own kernel. The independent checker NanoDa checked the exported proofs, which took about 14 minutes and 4.1 GB with everything before it. Another one, con-ron, accepted them in the repository this paper had before; it has not been run here. Only the three standard axioms occur. All of this ran on our own machine. The other seven statements of `Check.lean` were checked by Lean's own kernel only. For the two theorems in `CheckAverage.lean` Comparator compared the statements with [`AverageChallenge.lean`](AverageChallenge.lean) and checked the proofs with Lean's own kernel and with NanoDa. For the six statements of `CheckTwenty.lean` it compared them with [`TwentyChallenge.lean`](TwentyChallenge.lean) and checked the proofs with the same two kernels (20 minutes, 5.1 GiB).
+Lean and Mathlib are pinned at 4.37.1. The counting theorems come from the main project of this repository, which Lake builds first. That is most of the work: some of its finite checks need up to about 8 GiB of memory. After that the files of this folder take about a minute and 2.1 GB. Further checks accepted the four main theorems `local_lemma`, `share_iff_prob`, `listColourings_uniform` and `rainbowMatchings_uniform`, as stated in [`LocalLemmaChallenge.lean`](LocalLemmaChallenge.lean) and proved in [`LocalLemmaSolution.lean`](LocalLemmaSolution.lean). Comparator compared the statements with `LocalLemmaChallenge.lean` and checked the proofs with Lean's own kernel. The independent checker NanoDa checked the exported proofs, which took about 14 minutes and 4.1 GB with everything before it. Another one, con-ron, accepted them in the repository this paper had before; it has not been run here. Only the three standard axioms occur. All of this ran on our own machine. The other seven statements of `Check.lean` (`CorollariesChallenge.lean`, `comparator-corollaries.json`) were also accepted by Comparator with Lean's own kernel and NanoDa. For the two theorems in `CheckAverage.lean` Comparator compared the statements with [`AverageChallenge.lean`](AverageChallenge.lean) and checked the proofs with Lean's own kernel and with NanoDa. For the six statements of `CheckTwenty.lean` it compared them with [`TwentyChallenge.lean`](TwentyChallenge.lean) and checked the proofs with the same two kernels (20 minutes, 5.1 GiB). For the five statements of `CheckEighteen.lean` it compared them with [`EighteenChallenge.lean`](EighteenChallenge.lean) and checked the proofs with the same two kernels (`comparator-eighteen.json`).
 
 `python3 paper/local-lemma/figures.py` draws the figures and checks the examples of the paper in small cases. To build the paper, run `pdflatex local-lemma.tex` twice in `paper/`.
 

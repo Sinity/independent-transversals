@@ -1,0 +1,20 @@
+{
+  "challenge_module": "CorollariesChallenge",
+  "solution_module": "Check",
+  "theorem_names": [
+    "Check.exists_local_lemma_two_pow",
+    "Check.prob_ge_of_atoms",
+    "Check.listColourings_four",
+    "Check.exists_listColourings_two_mul_pow",
+    "Check.rainbowMatchings_two",
+    "LoadLimits.exists_load_eq",
+    "LoadLimits.exists_averageLoad_le"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

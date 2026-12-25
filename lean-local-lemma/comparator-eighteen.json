@@ -1,0 +1,18 @@
+{
+  "challenge_module": "EighteenChallenge",
+  "solution_module": "CheckEighteen",
+  "theorem_names": [
+    "CheckEighteen.local_lemma",
+    "CheckEighteen.listColourings_uniform",
+    "CheckEighteen.rainbowMatchings_uniform",
+    "CheckEighteen.uniform_choices",
+    "CheckEighteen.listColourings"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -3,6 +3,7 @@ version = "0.1.0"
 defaultTargets = [
   "Challenge", "IndependentTransversals",
   "CheckOneLinkRows", "OneLinkRowsChallenge", "CheckFiveQuarters", "FiveQuartersChallenge",
+  "ConsequencesChallenge", "MergeDenseChallenge", "CheckNine", "NineChallenge",
 ]
 
 [[require]]
@@ -20,7 +21,7 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "IndependentTransversals"
-roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices", "OneLinkRows", "FiveQuarters"]
+roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "ConstantNine", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices", "OneLinkRows", "FiveQuarters"]
 
 [[lean_lib]]
 name = "CheckOneLinkRows"
@@ -33,3 +34,15 @@ name = "CheckFiveQuarters"
 
 [[lean_lib]]
 name = "FiveQuartersChallenge"
+
+[[lean_lib]]
+name = "ConsequencesChallenge"
+
+[[lean_lib]]
+name = "MergeDenseChallenge"
+
+[[lean_lib]]
+name = "CheckNine"
+
+[[lean_lib]]
+name = "NineChallenge"

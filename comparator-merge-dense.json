@@ -1,0 +1,20 @@
+{
+  "challenge_module": "MergeDenseChallenge",
+  "solution_module": "MergeDense",
+  "theorem_names": [
+    "MergeDense.bound_of_merges",
+    "MergeDense.merge_of_complete",
+    "MergeDense.merge_of_regular",
+    "MergeDense.merge_of_le",
+    "MergeDense.merge_of_cut",
+    "MergeDense.merge_of_le_three",
+    "MergeDense.merge_of_dense"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
