@@ -34,8 +34,8 @@ sources:
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/two-inequalities.pdf"
-    note: "The paper of this project, version 2."
+    id: "https://hexagonmath.org/2612.07419"
+    note: "The paper of this project, version 2, also in paper/two-inequalities.pdf."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper

@@ -423,21 +423,26 @@ theorem two_div_le_of_components [Nonempty I] {P : I → V → ℝ} (rows : IsRo
     (half : LoadLeHalf G P) (small : ∀ c : (rowGraph G P).ConnectedComponent, c.supp.ncard ≤ 5) :
     2 / 2 ^ Fintype.card I ≤ noConflict G P := sorry
 
-/-! ### Trees that refute (D) (Theorem 12.3) -/
+/-! ### Counterexamples to (D) (Theorem 12.3)
 
-/-- **The trees.** For every `k` there is a system with `n = (106 * 4 ^ k + 5) / 3` rows in which
-exactly one conflict is at least `9 * 2 ^ 2 ^ k` times as likely as no conflict. -/
+The manuscript constructs these counterexamples as trees of rows; the formal statements below assert
+only the existence of systems with the stated row counts and conflict probabilities. -/
+
+/-- **Counterexamples to (D).** For every `k` there is a system with `n = (106 * 4 ^ k + 5) / 3`
+rows (constructed as a tree in the manuscript) in which exactly one conflict is at least
+`9 * 2 ^ 2 ^ k` times as likely as no conflict. -/
 theorem exists_trees (k : ℕ) : ∃ (I V : Type) (_ : Fintype I) (_ : DecidableEq I) (_ : Fintype V)
     (G : SimpleGraph V) (_ : DecidableRel G.Adj) (P : I → V → ℝ),
       3 * Fintype.card I = 106 * 4 ^ k + 5 ∧ IsRows P ∧ LoadLeHalf G P ∧
       0 < conflictProb G P 0 ∧ 9 * 2 ^ 2 ^ k * conflictProb G P 0 ≤ conflictProb G P 1 := sorry
 
-/-- **(D) is false** for a system with `36183` rows. -/
+/-- **(D) is false** for a system with `36183` rows (constructed as a tree in the manuscript). -/
 theorem not_ineqD : ∃ (I V : Type) (_ : Fintype I) (_ : DecidableEq I) (_ : Fintype V)
     (G : SimpleGraph V) (_ : DecidableRel G.Adj) (P : I → V → ℝ), Fintype.card I = 36183 ∧
       IsRows P ∧ LoadLeHalf G P ∧ ¬ IneqD (Fintype.card I) (genPoly G P) := sorry
 
-/-- **No polynomial** `p n` can replace `n ^ 2` in (D): it fails for all large trees. -/
+/-- **No polynomial** `p n` can replace `n ^ 2` in (D): it fails for all large `k`
+(on the tree systems of the manuscript). -/
 theorem no_polynomial (p : ℝ[X]) : ∃ k₀ : ℕ, ∀ k, k₀ ≤ k → ∃ (I V : Type) (_ : Fintype I)
     (_ : DecidableEq I) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj)
     (P : I → V → ℝ), 3 * Fintype.card I = 106 * 4 ^ k + 5 ∧ IsRows P ∧ LoadLeHalf G P ∧
