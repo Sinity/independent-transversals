@@ -93,4 +93,4 @@ In particular the star result extends to arbitrary trees attached to the star on
 
 This is a written proof. Its two-row input is the explicit construction in the proof of Theorem 5.3. The mean-square bound of that theorem alone would not give (1) and (2).
 
-AI assistants developed and checked this argument under Sinity's direction. No independent human review is claimed. See also the [two endpoint bounds](Endpoints.md) for merge trees and the [formal results on the projection test](README.md). CC BY 4.0.
+AI assistants developed and checked this argument under Sinity's direction. No independent human review is claimed. See also the [forest extension](Forests.md), the [two endpoint bounds](Endpoints.md) for merge trees and the [formal results on the projection test](README.md). CC BY 4.0.

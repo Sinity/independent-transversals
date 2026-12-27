@@ -6,7 +6,7 @@ This supplement to [*Minimizing agreements between independent transversals*](..
 
 A state in the finite set $X$ records a word $w(x)$. The application takes $X$ to be the independent transversals and $J$ to be all rows. A law $p$ on $X$ assigns nonnegative real weights summing to one. The kernel multiplies a factor $1+t_i$ on each recorded row where two words agree. In Section 6 each increment $t_i$ equals $dt$.
 
-For [stars of rows](Stars.md), one law works for all nonnegative parameters. The accompanying [note on small and large parameters](Endpoints.md) proves the comparison near both ends of the range for systems admitting certain two-row merges, including forests.
+For [stars of rows](Stars.md) and [forests at degree two or under a condition on the links](Forests.md), one law works for all nonnegative parameters. The accompanying [note on small and large parameters](Endpoints.md) proves the comparison near both ends of the range for systems admitting certain two-row merges, including forests.
 
 ## What the proof gives
 
