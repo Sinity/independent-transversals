@@ -28,7 +28,7 @@ $$
 
 The right side in part 3 is the ring's value up to a factor 1 + *o*(1), as *n* grows.
 
-**The ring of the same size.** Put ρ = (1+√(1+4*t*))/2. The ring with *n* rows has the total weight ρ²ⁿ + (ρ−1)²ⁿ. For 0 < *t* ≤ 2 and every system of *n* ≥ 1 rows,
+**The ring of the same size.** Put ρ = (1+√(1+4*t*))/2. The ring with *n* rows has the total weight ρ²ⁿ + (ρ−1)²ⁿ. For 0 < *t* ≤ τ and every system of *n* ≥ 1 rows,
 
 $$
 Q(t)\ge\rho^{2n}+(\rho-1)^{2n},
@@ -40,7 +40,7 @@ $$
 1-\frac1{\sqrt{1+4t}}\cdot\frac{\rho^{2n}-(\rho-1)^{2n}}{\rho^{2n}+(\rho-1)^{2n}} ,
 $$
 
-its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves the first inequality for *t* ≤ 4.54 and the second for *t* ≤ *τ*, with the cases of equality. The Lean proof stops at *t* = 2 and does not treat equality.
+its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves both, with the cases of equality, and the first one even for *t* ≤ 4.54. The Lean proof stops at τ and does not treat equality. By part 2 the second inequality fails for some system at every *t* > τ.
 
 **Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is at least 4ⁿ + 1. For *t* = 2 we have ρ = 2, so this is the comparison with the ring, and the ring attains it.
 
@@ -82,7 +82,7 @@ For part 2, a label of the root row meets *q* rows in blocks of mass 1/*q*, and 
 
 Part 3 follows by integration, because *t*·*Q*′/*Q* is the mean number of used rows.
 
-For the ring of the same size the bound *a* is improved by a correction that depends on the number of rows, on the mass of the marked labels and on the total mass of the conflicts. When a row is deleted, the correction for the remaining rows pays for its own loss. The terms from the third on are then bounded by a geometric series. This is enough for *t* ≤ 2, by an explicit polynomial inequality.
+For the ring of the same size the bound *a* is improved by a correction that depends on the number of rows, on the mass of the marked labels and on the total mass of the conflicts. When a row is deleted, the correction for the remaining rows pays for its own loss. For *t* ≤ 2 the terms from the third on are bounded by a geometric series, and an explicit polynomial inequality is enough. From 2 to τ the quadratic term is smaller. There a cap on the number of rows with marks makes the later terms smaller too, by Newton's inequality. Two cases need more. With four other rows we write a difference of two products as a sum that is symmetric in the rows. With three other rows we use the two remaining rows exactly, and the rest is a polynomial inequality in three variables, decided at the vertices.
 
 | File | Content |
 |---|---|
@@ -91,6 +91,8 @@ For the ring of the same size the bound *a* is improved by a correction that dep
 | [`Expansion`](Expansion.lean), [`Avoid`](Avoid.lean) | removing the conflicts of the marks, and the induction |
 | [`Main`](Main.lean), [`Cap`](Cap.lean) | rows, total weight and graphs, without and with a cap |
 | [`RingStep`](RingStep.lean), [`RingAvoid`](RingAvoid.lean), [`RingGood`](RingGood.lean), [`RingCompare`](RingCompare.lean) | the ring of the same size: the polynomial step, the correction, the induction, the comparison |
+| [`RingUpper`](RingUpper.lean), [`RingThree`](RingThree.lean), [`RingUpperThree`](RingUpperThree.lean) | the same from *t* = 2 up to τ: numerical statements, the polynomial step, the inequality in three variables |
+| [`RingUpperGood`](RingUpperGood.lean), [`RingUpperAvoid`](RingUpperAvoid.lean) | deleting one of two, three, four or more rows, and the induction |
 | [`Gadget`](Gadget.lean), [`Sharp`](Sharp.lean), [`CapSharp`](CapSharp.lean) | the finite trees above the threshold |
 
 ## Checking it

@@ -50,25 +50,27 @@ theorem partial_transversals [Nonempty R] {d : ℕ} (hd : 0 < d) (G : SimpleGrap
       ∑ x with IsChoice G univ x, (2 / d : ℝ) ^ #{r | x r ≠ none} :=
   Neutral.graph_four_pow hd G rows degree
 
-/-- **One row, compared with the ring of the same size.** For `0 < t ≤ 2` every row of every system
-with `n` rows is used at least as often as a row of the ring with `n` rows. Here
+/-- **One row, compared with the ring of the same size.** Up to the threshold every row of every
+system with `n` rows is used at least as often as a row of the ring with `n` rows. Here
 `ρ = (1 + √(1 + 4t)) / 2`. -/
-theorem row_ring (hG : IsSystem G m) {t : ℝ} (ht : 0 < t) (ht2 : t ≤ 2) (i : R) :
+theorem row_ring (hG : IsSystem G m) {t : ℝ} (ht : 0 < t)
+    (hB : t / √(1 + 4 * t) ≤ Real.log ((1 + √(1 + 4 * t)) / 2)) (i : R) :
     let ρ := (1 + √(1 + 4 * t)) / 2
     let n := Fintype.card R
     1 - 1 / √(1 + 4 * t) *
         ((ρ ^ (2 * n) - (ρ - 1) ^ (2 * n)) / (ρ ^ (2 * n) + (ρ - 1) ^ (2 * n))) ≤
       (∑ x with IsChoice G univ x ∧ x i ≠ none, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x) /
         ∑ x with IsChoice G univ x, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x :=
-  Neutral.ringOcc_le hG ht ht2 i
+  Neutral.ringOcc_le hG ht hB i
 
-/-- **The total weight, compared with the ring of the same size.** For `0 ≤ t ≤ 2` it is at least
-that of the ring with `n` rows. -/
-theorem total_ring [Nonempty R] (hG : IsSystem G m) {t : ℝ} (ht : 0 ≤ t) (ht2 : t ≤ 2) :
+/-- **The total weight, compared with the ring of the same size.** Up to the threshold it is
+at least that of the ring with `n` rows. -/
+theorem total_ring [Nonempty R] (hG : IsSystem G m) {t : ℝ} (ht : 0 ≤ t)
+    (hB : t / √(1 + 4 * t) ≤ Real.log ((1 + √(1 + 4 * t)) / 2)) :
     let ρ := (1 + √(1 + 4 * t)) / 2
     ρ ^ (2 * Fintype.card R) + (ρ - 1) ^ (2 * Fintype.card R) ≤
       ∑ x with IsChoice G univ x, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x :=
-  Neutral.ringZ_le hG ht ht2
+  Neutral.ringZ_le hG ht hB
 
 /-- **Graphs, compared with the ring.** The total weight in `partial_transversals` is at least
 `4 ^ n + 1`, its value for the ring. -/
