@@ -44,3 +44,10 @@ name = "CheckCritical"
 
 [[lean_lib]]
 name = "CheckEquality"
+
+[[lean_lib]]
+name = "Activity"
+globs = ["Activity.+"]
+
+[[lean_lib]]
+name = "CheckActivity"
