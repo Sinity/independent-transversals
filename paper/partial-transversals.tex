@@ -163,14 +163,14 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Partial independent transversals and the ring},pdfsubject={The ring minimizes the weighted number of partial independent transversals up to activity 4.54},pdfkeywords={independent transversals, hard-core model, partition function, occupancy, phase transition}}
-\field{COMBINATORICS}\version{Version 2}\paperdate{27 December 2026}
+\field{COMBINATORICS}\version{Version 3}\paperdate{27 December 2026}
 \shorttitle{Partial independent transversals and the ring}
-\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{The worst row}\slashsep\hyperref[sec:4]{The comparison}\slashsep\hyperref[sec:8]{Checks}}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{The worst row}\slashsep\hyperref[sec:4]{The comparison}\slashsep\hyperref[sec:8]{Every row}\slashsep\hyperref[sec:9]{Checks}}
 \setlength{\bibwidth}{1.7em}
 \newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\one}{\mathbf 1}
 \begin{document}
 \papertitle[27]{Partial independent transversals\\and the ring}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose vertices in some of the rows, at most one in each and no two adjacent, and give a choice of $k$ vertices the weight $(t/d)^k$. We prove that for $0<t\le4.54$ the total weight is at least that of a ring with the same number of rows, with equality only for the ring if $n\ge3$. We also determine, for every $t$, how rarely a given row can be used in the worst case. Up to $t=3.0708\dots$ the worst case is a long ring. At $t=4.5373\dots$ the worst value jumps from more than $0.67$ to less than $0.19$. So beyond this point the worst case of a single row is far too weak for the first theorem, and our proof adds up the losses of all rows. These are written proofs with exact computations. The first theorem for $t\le2$, without the case of equality, and the statement up to $3.0708\dots$ for a single row are verified in Lean. Nothing here decides how many choices use \emph{all} rows.\par}
+{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose vertices in some of the rows, at most one in each and no two adjacent, and give a choice of $k$ vertices the weight $(t/d)^k$. We prove that for $0<t\le4.54$ the total weight is at least that of a ring with the same number of rows, with equality only for the ring if $n\ge3$. We also determine, for every $t$, how rarely a given row can be used in the worst case. Up to $t=3.0708\dots$ the worst case is a long ring, and every row is used at least as often as in the ring with the same number of rows. At $t=4.5373\dots$ the worst value jumps from more than $0.67$ to less than $0.19$. So beyond this point the worst case of a single row is far too weak for the first theorem, and our proof adds up the losses of all rows. These are written proofs with exact computations. In Lean we verify the comparisons with the ring of the same size for $t\le2$, without the case of equality, and the comparison of a single row with long rings up to $3.0708\dots$ Nothing here decides how many choices use \emph{all} rows.\par}
 
 \parttitle{1}{Results}
 We use weights. There are $n\ge1$ finite \emph{rows} of \emph{labels}. A label $y$ has a mass $\mu_y>0$, and every row has total mass~$2$. Some pairs of labels of different rows are in \emph{conflict}. The labels in conflict with one label have total mass at most~$1$. A \emph{choice} is a set of labels, at most one from each row and no two in conflict. For $t>0$ let
@@ -216,6 +216,8 @@ Then $\omega(t)=\dfrac{2b}{1/t+2b}$. For $t\le\tau$ this is $1-1/\sqrt{1+4t}$. T
 \node[text=clay,anchor=west] at (4.9,.2) {worst case $\omega(t)$};
 \node[text=ink,anchor=west] at (6.1,0) {$t$};
 \end{tikzpicture}}{How often a row is used. The worst case over all systems leaves the ring at $\tau$ and jumps at $t_*$. The total weight is still at least that of the ring at $t=4.54$, just after the jump.}
+
+Theorem~5 in Section~8 makes the first part of Theorem~3 more precise: for $t\le\tau$ every row of a system of $n$ rows is used at least as often as in the ring with $n$ rows, with equality only for the ring if $n\ge3$.
 
 \lead{What is not claimed.} Buys, Kang and Ozeki asked whether there are always at least $2d^n$ choices that use all rows; see \cite[Conjecture~4]{2}. This concerns the coefficient of $t^n$ in $Q$, or $t\to\infty$, and Theorem~1 says nothing about it. We do not know the largest $t$ for which Theorem~1 holds.
 
@@ -433,10 +435,118 @@ At $r=\frac12$ we have $t=2$, at $r=0.619$ we have $t>4.25$, and at $r=0.628061$
 
 \lead{Equality.} By (11) and Theorem~2 equality in Theorem~1 for $n\ge3$ requires $D=S=0$. So every label has conflicts of mass exactly $1$, all with one row. If a label of row $i$ has its conflicts with row~$k$, these labels of row $k$ have theirs with row~$i$. The labels of $i$ with conflicts in $k$ and those of $k$ with conflicts in $i$ have the same mass, as we see by adding up the conflicts, and it is at least~$1$. So either rows $i$ and $k$ have only conflicts with each other, or each row has two halves of mass $1$, completely joined to halves of two different rows. Therefore the system is a union of rings of sizes $n_1,\dots,n_h$, all at least~$2$, and $Q=\prod_i(r^{-n_i}+r^{n_i})$. For $h\ge2$ this is larger than $r^{-n}+r^n$.\pmark
 
-\parttitle{8}{Checks and sources}
-\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-transversals}{\lean{computations/partial-transversals}} of the repository has two programs without dependencies. \lean{constants.py} proves the numerical statements of Sections~5 to~7 with rational numbers. \lean{small_cases.py} tests Theorems~1 and~2 on random systems with up to six rows by complete enumeration and exact fractions; this is evidence only. It also computes the numbers for Figure~1 in floating point.
+\parttitle{8}{Every row, up to $\tau$}
+Theorem~1 compares sums. Up to $\tau$ each single row can be compared with the ring of the same size.
 
-\lead{Lean.} For $t\le\tau$, that every row is used with probability above $1-1/\sqrt{1+4t}$, and that this fails for every $t>\tau$, is proved in Lean \cite{3}. The inequality of Theorem~1 is proved there for $t\le2$ (\lean{total_ring}), together with the statement for a single row that Section~5 gives: for $t\le2$ every row of a system of $n$ rows is used at least as often as in the ring with $n$ rows (\lean{row_ring}). For graphs and $t=2$ the total weight is at least $4^n+1$ (\lean{partial_transversals_ring}). The Lean proof uses a simpler form of~(9), with $c\,E_2$ on the right. Then $K$ gets smaller, but it is still positive for $r\le\frac12$. The case of equality, Theorem~2, and everything for $t>2$ except the threshold $\tau$ are not formalized.
+\thmbox{THEOREM 5}{Let $0<t\le\tau$. In every system of $n$ rows each row is used with probability at least
+\[
+1-\frac1{\sqrt{1+4t}}\cdot\frac{1-r^{2n}}{1+r^{2n}} ,
+\]
+its value in the ring with $n$ rows. If $n\ge3$ and equality holds for one row, then the system is the ring, up to splitting labels into parts. For no $t>\tau$ does this bound hold for all systems.\flushend{\footnotesize\color{clay}\sffamily written proof; the inequality for $t\le2$ in Lean: \lean{row_ring}}}
+
+The last statement follows from Theorem~3: for $t>\tau$ the equation for $b$ has $b<1-r$, so $\omega(t)<1-1/\sqrt{1+4t}$, and the bound in Theorem~5 is larger than this. For $t\le\tau$ Theorem~5 and (1) prove Theorem~1 again.
+
+We use the notation of Section~4. Let $0<r\le r(\tau)$; so $r<0.5694$ and $L\le-\log a$. The program \lean{same_size.py} proves the numerical statements below. Put $B=\frac12(a^2-ar^2)>0$. First,
+\begin{equation}\tag{17}
+\Theta(r,L)\le B .
+\end{equation}
+For $r\le\frac12$ this follows from $K>0$ in Section~5, and for $\frac12\le r\le0.569$ it was shown in Section~6. Let $r\ge0.55$. Then $r^k\ge a^{k-1}$ for $k\ge4$, so no coefficient $ar^k-(-a)^k$ with $k\ge3$ is negative. Since $a(1+r)L=r$,
+\[
+\sum_{k\ge2}\bigl(ar^k-(-a)^k\bigr)\frac{L^k}{k!}=ae^{rL}-e^{-aL}+r-a(1+r)L=e^{-aL}\bigl(ae^L-1\bigr)\le0 .
+\]
+The term with $k=2$ is $-BL^2$, and (17) follows.
+
+\stmt[clay]{LEMMA 6} In a system of $m\ge0$ rows, with missing mass replaced at the rate~$a$, marks of mass $s\le1$ are avoided with probability
+\begin{equation}\tag{18}
+A\ \ge\ A_0+aR_m(1-s) .
+\end{equation}
+The inequality is strict if a marked label has a conflict, or if the marks are in more than one row.\upr
+\pf We use induction on~$m$. For $m=0$ it is clear, and for $m=1$ it follows from Section~4, as $r(1-r^2)\ge aR_1$. Let $m\ge2$, and free the marks. If a marked label had a conflict, this makes $A$ strictly smaller, and $A_0$ does not decrease. By induction all quotients are at most~$L$. As shown in Section~6, $E_3\le(1-\frac2m)LE_2$. With (17) the terms with $k\ge2$ in (3), with $a$ in place of~$A_0$, are together at most $-BE_2+(1-\frac2m)BE_2=-\frac{2B}mE_2$. The rest of these terms, $\delta_mH\sum_{k\ge2}r^kE_k/k!$, is at most $\delta_mHr^2E_2/(2-\frac23rL)$, since $k!\ge2\cdot3^{k-2}$. If $H=0$, the terms with $k\le1$ are at most $-(1-s)r$. If $H>0$ and $m\ne3$, we use Lemma~4 with $d_i=0$ and $\eta=aR_{m-1}$; for $m\ge4$ we have $aR_{m-1}\ge2\delta_{m-1}$. In these cases
+\begin{equation}\tag{19}
+W(A_0-A)\ \le\ -(1-A_0)(1-s)-\Bigl[\frac{2B}m-\one_{m\ge4}\frac{1+r^2}2\delta_{m-1}-\frac{\delta_mHr^2}{2-\frac23rL}\Bigr]E_2 ,
+\end{equation}
+where the last two terms are left out if $H=0$. The bracket is positive: for $m=2$ and $m=4$ the program shows it at $r=0.57$, and the terms are monotone in~$r$; from $m$ to $m+1$ the subtracted terms get smaller at least by the factor $r^2<\frac45\le\frac m{m+1}$. So $A\ge A_0\ge a$. Since $F$ increases, $\frac1W=\frac{F(a)}{F(1)}\ge\frac{F(0)}{F(1)}=A\ge a$. With $1-A_0\ge R_m$ this gives (18), and it is strict if $E_2>0$. The case $m=3$, $H>0$ remains.
+
+\lead{Two rows.} First let two rows have ordinary masses $1+\alpha$ and $1+\beta$ with $0<\alpha,\beta\le1$, conflicts of mass $e$, and $j=\alpha+\beta-e$. The rows alone have the sums $\frac1r+r\alpha$ and $\frac1r+r\beta$, so the sum of the system is $F=\frac1{r^2}+j+r^2\alpha\beta$. Let marks of mass at most $1$ be given, and let $N$ be the weight of the choices that contain a mark. We claim
+\begin{equation}\tag{20}
+rF-N\ \ge\ r^3\alpha\beta\,\min(1,\max(j,0)) .
+\end{equation}
+If $j\le0$, this is (18) in the form $A\ge a$. Let $j>0$. We may add marks up to the mass~$1$, since $N$ increases, and then free them: $F$ and $N$ increase by the same number, and $j$ increases. Let the marks have masses $u$ and $v=1-u$ in the two rows. Now $N=u(\frac1r+r\beta)+v(\frac1r+r\alpha)-uv$, and the difference of the two sides of (20) is
+\[
+r(\alpha u+\beta v-e)+uv+r^3\alpha\beta\bigl(1-\min(1,\alpha+\beta-e)\bigr) .
+\]
+It decreases in $e$, as $r^2\alpha\beta<1$. By the loads $e\le\alpha+v$ and $e\le\beta+u$, and $e\le\alpha+\beta$. We may take the least of these three values.
+
+If it is $\alpha+\beta$, then $\alpha\le u$ and $\beta\le v$, and the difference is $uv-r(\alpha v+\beta u)+r^3\alpha\beta$. It decreases in $\alpha$ and $\beta$, and for $\alpha=u$, $\beta=v$ it is $uv(1-2r+r^3)\ge0$. Otherwise let it be $\alpha+v$, by symmetry. Then $\beta\ge v$ and $\alpha\le\min(1,\beta+u-v)$, and the difference is
+\[
+v\bigl(u-r(1+\alpha-\beta)\bigr)+r^3\alpha\beta(1-\beta+v) .
+\]
+This is affine in~$\alpha$. For $\alpha=0$ it is at least $uv(1-r)$, as $1-\beta\le u$. For $\alpha=\beta+u-v$ put $h=\beta-v$, so $\alpha=u+h$ and $h\le\min(u,v)$. Then $(1-h)\alpha\beta=uv+h(1-uv-h^2)\ge uv$, and the difference is at least $uv(1-2r+r^3)$. For $\alpha=1\le\beta+u-v$ we have $2v\le\beta\le1$, and the expression is concave in~$\beta$. The end $\beta=2v$ was just treated. For $\beta=1$ we get $v(u-r+r^3)$ with $u\ge\frac12$, and $\frac12-r+r^3>0$. This proves~(20).
+
+\lead{Three rows: deleting a row.} Let $m=3$, $H>0$, let the marks be free, and let $\{i,k,l\}=\{1,2,3\}$. Put $\beta_i=1-b_i\in(0,1]$, $\alpha_i=\beta_i-u_i$ and $x^+=\max(x,0)$. At $w=a$ row $i$ has the ordinary mass $x_i=1+\alpha_i$. Let $F_i$ be the sum at $w=a$ without row~$i$, and $q_i$ its number~$j$. Then $F_i=\frac1{r^2}+q_i+r^2\alpha_k\alpha_l$ and $q_i=j+1-s-\ell_i\ge j-\ell_i$, where $\ell_i$ is the sum of $\mu_w(1-u_w)$ over the unmarked labels of row~$i$. Let
+\[
+G_i=F(a)-CF_i,\qquad\theta=\frac{r^4}{1+r^2+r^4},\qquad\text{so}\quad\delta_2=r\theta .
+\]
+$G_i$ is the sum of $\mu_wF_i(r-\Pi_w)$ over the unmarked labels $w$ of row~$i$, where $\Pi_w$ is the probability that a neighbour of $w$ is chosen in the system of $F_i$. No term is negative. We claim
+\begin{equation}\tag{21}
+\delta_2HF_i-G_i\ \le\ r^3g\bigl[P(1-\theta+\theta\alpha_k\alpha_l)-x_i\alpha_k^+\alpha_l^+\bigr] .
+\end{equation}
+If $q_i\le1$, then $\delta_2F_i\le\delta_2(\frac1{r^2}+1+r^2\alpha_k\alpha_l)=r^3(1-\theta+\theta\alpha_k\alpha_l)$. As $H=gP$, this proves (21) if $\alpha_k\le0$ or $\alpha_l\le0$; then $q_i\le1$ holds. Let $\alpha_k,\alpha_l>0$.
+
+\emph{Let $q_i\le1$.} For a label $w$ with neighbours of mass $\nu$ in the system of~$F_i$ we show
+\[
+F_i(r-\Pi_w)\ \ge\ r^3\alpha_k\alpha_l\bigl(q_i^++2(1-\nu)\bigr) .
+\]
+For $\nu=1$ this is (20). If $\nu<1$, add labels of mass $1-\nu$ to the neighbours, all from one row; both rows have enough. We choose this row so that the other one contains the larger mass outside the old set. This mass is at least $\frac{1+\alpha_k+\alpha_l}2$. So each new label is compatible with choices in the other row, outside the old set, of weight at least $z+\frac12(\alpha_k+\alpha_l-1)^+$, where $z$ counts the empty choice. This is at least $2r^3\alpha_k\alpha_l$: if $\alpha_k\alpha_l\le\frac34$, use $z>0.32>\frac32r^3$; otherwise $\alpha_k+\alpha_l>\frac32$, and $0.32+\frac14>2r^3$. So the weight of a hit increases by at least $2r^3\alpha_k\alpha_l(1-\nu)$, and (20) for the larger set gives the claim. Adding over $w$, and using $x_i\le2$, we find $G_i\ge r^3\alpha_k\alpha_l(x_iq_i^++2\ell_i)\ge r^3\alpha_k\alpha_lx_ig$. This proves (21).
+
+\emph{Let $q_i>1$.} The weight of the choices that contain a neighbour of $w$ is at most the larger of the sums $\frac1r+r\alpha_k$, $\frac1r+r\alpha_l$ of the single rows, so at most $\frac1r+r$. Hence $G_i\ge x_i\bigl(r^3\alpha_k\alpha_l+r(q_i-1)\bigr)$. Compared with the case $q_i\le1$, the first term in (21) is larger by $\delta_2H(q_i-1)$. This is at most $x_ir(q_i-1)$, because $x_i\ge\beta_i\ge P\ge H$ and $\delta_2\le r$. So (21) holds again.
+
+\lead{Three rows: three variables.} Let $p=u_1u_2+u_1u_3+u_2u_3$, $q=u_1u_2u_3$ and
+\[
+Y=\sum_iu_i\bigl[P(1-\theta+\theta\alpha_k\alpha_l)-x_i\alpha_k^+\alpha_l^+\bigr] .
+\]
+As in the proof of Lemma~4, $(1-A_0)(C+\delta_2H)\ge A_0r+a$. So the terms of (3) with $k\le1$, multiplied by $F(a)$, are at most
+\[
+-(1-A_0)(1-s)F(a)+(1-A_0)\sum_iu_i(\delta_2HF_i-G_i)\ \le\ -(1-A_0)(1-s)F(a)+(1-A_0)r^3gY .
+\]
+The terms with $k=2,3$, multiplied by $F(a)$, are exactly $-(a^2-A_0r^2)\sum_iu_ku_l(\frac1r+r\alpha_i)+(A_0r^3+a^3)q$. If $p=0$, there are marks in only one row~$i$. Then $\alpha_k=\beta_k$, $\alpha_l=\beta_l$ and $x_i\ge\beta_i$, so $Y\le0$, and (18) follows as above. Let $p>0$. It is enough to prove
+\begin{equation}\tag{22}
+Y\ <\ M\Bigl[\sum_i(1-\kappa+\kappa\alpha_i)u_ku_l-1.7\,q\Bigr],\qquad\kappa=0.245 ,
+\end{equation}
+with $M=1.1$, $\theta_0=0$ for $r\le0.56$ and $M=1.013-0.096P$, $\theta_0=0.069$ for $r\ge0.56$. Here $\theta_0$ will replace~$\theta$. The bracket is positive, since $\alpha_i\ge-u_i$ and $p\ge9q$. That (22) is enough follows from $(1-A_0)g\le r$, $\frac1r+r\alpha_i=c(1-\frac rc+\frac rc\alpha_i)$ and
+\[
+\frac rc\le\kappa,\qquad\frac{c(a^2-A_0r^2)}{r^4}\ge M,\qquad\frac{A_0r^3+a^3}{c(a^2-A_0r^2)}\le1.7,\qquad\theta\ge\theta_0 .
+\]
+For these bounds let $\sigma=(a+\delta_3)r^2/a^2<1$, which increases in~$r$. In the second bound replace $A_0$ by $a+\delta_3P$. The left side is then affine in $P$ and decreases in~$r$, so $P\in\{0,1\}$ and the right end of each range suffice. The third quotient is at most $(\kappa\sigma+\frac ac)/(1-\sigma)$, with $\frac ac\le0.21$ always and $\frac ac\le0.188$ for $r\ge0.56$. The program checks the numbers.
+
+\lead{Three rows: the vertices.} $Y$ decreases in~$\theta$; replace $\theta$ by~$\theta_0$. Fix the $u_i$ and let only $\beta_1,\beta_2,\beta_3\in[0,1]$ vary. Divide each interval at~$u_i$. If $\beta_k\le u_k$ and $\beta_l\le u_l$, then $\alpha_k\alpha_l\le u_ku_l$, and in the other cases $\alpha_k\alpha_l\le\alpha_k^+\alpha_l^+$. With these bounds the left side of (22) becomes convex in each $\beta_i$ on each part. The right side is concave in each~$\beta_i$, as $M$ does not increase and the bracket does not decrease. So it is enough to consider $\beta_i\in\{0,u_i,1\}$. If some $\beta_i=0$, then $P=0$, and the left side is at most~$0$. Four cases remain.
+
+\emph{All $\beta_i=1$.} With $x_i\ge1+s-u_i$ we get $Y\le s(p-2q)-\theta_0(2p-3q)\le(1-2\theta_0)p-(2-3\theta_0)q$. The right side of (22) is $M\bigl(p-(1.7+3\kappa)q\bigr)$. The difference is affine in $q/p\in[0,\frac19]$ and positive at both ends.
+
+\emph{One $\beta_i=u_i=:d$.} Let $f,h$ be the two other $u$'s. Then $x_i=1$, and $d+f+h\le1$ gives $Y\le(1-\theta_0-\theta_0d)\,d(f+h)-(1-\theta_0d)q$. The right side of (22) is $M\bigl[d(f+h)+0.755fh-2.19q\bigr]$. The difference is at least $0.055\,d(f+h)+(0.692-1.29d)fh$. This is positive because $fh\le\frac14(1-d)(f+h)$ and the quadratic polynomial $0.22d+(0.692-1.29d)(1-d)$ has negative discriminant.
+
+\emph{Two, $\beta_1=u_1$ and $\beta_2=u_2$.} Now $P=u_1u_2\le\frac14$, and the left side is at most $(1-\theta_0)u_1u_2+\frac14\theta_0q$. As $u_1+u_2\ge4u_1u_2$, the right side is at least $M(u_1u_2+1.075q)$. If $u_1u_2=0$, the left side is $0$ and the right side positive.
+
+\emph{All $\beta_i=u_i$.} The left side is at most $q$, and the right side at least $0.917\,(0.755p-1.7q)$, which is larger as $p\ge9q$.
+
+This proves (22), and (18) for $m=3$, strictly for $p>0$.\pmark
+
+\lead{Proof of Theorem 5.} For $n=1$ the row is not used with probability $\frac zc$. Let $n\ge2$. Delete a row~$i$ and apply (18) to the neighbours of each label $y\in i$. By (6) we get
+\begin{equation}\tag{23}
+B_i\ \ge\ z+2a+2\delta_{n-1}+(aR_{n-1}-\delta_{n-1})\ell_i\ \ge\ c-2R_{n-1}=B^\circ ,
+\end{equation}
+since $aR_m\ge\delta_m$ for $m\ge1$. Row $i$ is not used with probability $\frac z{B_i}$. This is the bound, as $B^\circ=(r^{-n}+r^n)/P_{n-1}$ and $P_{n-1}=(r^{-n}-r^n)/(r^{-1}-r)$.
+
+\lead{Equality.} Let $n\ge3$ and let equality hold for the row~$v_1$. Call a set of marks in a system of $m\ge1$ full rows with $j\ge1$ \emph{tight} if it is avoided with probability exactly $1-R_m=a+\delta_m$. By (18) a tight set has mass~$1$, no conflicts, and lies in one row~$v$. Let $m\ge2$. The quotient for the row $v$ is then $\frac1{R_m}=c-R_{m-1}$. As in (23), the labels $w$ in the other half of $v$ show that it is at least $z+1+a+\delta_{m-1}+(aR_{m-1}-\delta_{m-1})\ell$, where $\ell$ is now the sum over this half; the system without $v$ has $j\ge1-\ell$. So $\ell=0$, and the neighbours of each $w$ form a tight set in the system without~$v$, where again $j\ge1$.
+
+Equality in (23) gives $\ell_{v_1}=0$, and the neighbours of each label of $v_1$ are tight in the system without~$v_1$. Choose a label of $v_1$; its neighbours are a half $X_2$ of a row~$v_2$. Let $Y_2$ be the other half. Delete $v_1$, choose a label in~$Y_2$, and continue. This gives an order $v_1,\dots,v_n$ of all rows, with halves $X_i,Y_i$ of $v_i$ for $i\ge2$. After $v_1,\dots,v_{i-1}$ are deleted, $X_i$ has no conflicts, and for $i<n$ every label of $Y_i$ has all its conflicts with one half of one later row, which is free after $v_i$ is deleted.
+
+Put $Y_1=v_1$. For $k<n$ all labels of $v_k$ have conflicts with $v_{k-1}$ or later rows: those in $X_k$ with the chosen label of $Y_{k-1}$, and those in $Y_k$ with later rows. So no half of $v_k$ is free after $v_i$ is deleted if $i<k-1$, and the labels of $Y_i$ have conflicts only with $v_{i+1}$ or~$v_n$. In $v_{i+1}$, for $i+1<n$, only $X_{i+1}$ is free then. In $v_n$, for $i<n-1$, the free labels have mass at most~$1$, since a label of $Y_{n-1}$ has neighbours of mass $1$ there. So the labels of $Y_i$ with conflicts in $v_{i+1}$ are in conflict with all of $X_{i+1}$ and have mass at most~$1$, and similarly for~$v_n$. For $i=1$ both masses must be~$1$. So one half $X'$ of $v_n$ has all its conflicts with~$v_1$. The labels of $Y_{n-1}$ are therefore in conflict with all of the other half, and this half has no other conflicts. Hence for $1<i<n-1$ all labels of $Y_i$ have their conflicts with~$X_{i+1}$. This is the ring.\pmark
+
+\parttitle{9}{Checks and sources}
+\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-transversals}{\lean{computations/partial-transversals}} of the repository has three programs without dependencies. \lean{constants.py} proves the numerical statements of Sections~5 to~7 with rational numbers, and \lean{same_size.py} those of Section~8; it also compares the rows of $255$ small systems with the ring. \lean{small_cases.py} tests Theorems~1 and~2 on random systems with up to six rows by complete enumeration and exact fractions; this is evidence only. It also computes the numbers for Figure~1 in floating point.
+
+\lead{Lean.} For $t\le\tau$, that every row is used with probability above $1-1/\sqrt{1+4t}$, and that this fails for every $t>\tau$, is proved in Lean \cite{3}. The inequality of Theorem~1 is proved there for $t\le2$ (\lean{total_ring}), and also that of Theorem~5 (\lean{row_ring}). For graphs and $t=2$ the total weight is at least $4^n+1$ (\lean{partial_transversals_ring}). The bound for $E_3$ in Sections~6 and~8 is the case $j=2$ of \lean{capped_contraction}. The Lean proof uses a simpler form of~(9), with $c\,E_2$ on the right. Then $K$ gets smaller, but it is still positive for $r\le\frac12$. The cases of equality, Theorem~2, and everything for $t>2$ except the threshold $\tau$ are not formalized.
 
 \lead{What is open.} We do not know where Theorem~1 stops being true, or whether it does. Each coefficient of $Q$ could be at least that of the ring; this is the question of \cite[Section~13]{1}, and it would give Theorem~1 for all~$t$ and the conjecture for all rows.
 

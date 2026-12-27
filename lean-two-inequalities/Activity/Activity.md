@@ -40,7 +40,7 @@ $$
 1-\frac1{\sqrt{1+4t}}\cdot\frac{\rho^{2n}-(\rho-1)^{2n}}{\rho^{2n}+(\rho-1)^{2n}} ,
 $$
 
-its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves the first inequality for *t* ≤ 4.54, with the case of equality. The Lean proof stops at *t* = 2 and does not treat equality.
+its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves the first inequality for *t* ≤ 4.54 and the second for *t* ≤ *τ*, with the cases of equality. The Lean proof stops at *t* = 2 and does not treat equality.
 
 **Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is at least 4ⁿ + 1. For *t* = 2 we have ρ = 2, so this is the comparison with the ring, and the ring attains it.
 
