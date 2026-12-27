@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={More independent transversals},pdfsubject={Better general lower bounds for the number of independent transversals},pdfkeywords={independent transversals, counting, reconfiguration, local lemma, list colouring}}
+\field{COMBINATORICS}\version{Version 1}\paperdate{27 December 2026}
+\shorttitle{More independent transversals}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Local steps}\slashsep\hyperref[sec:5]{Random marks}\slashsep\hyperref[sec:7]{Checks}}
+\setlength{\bibwidth}{1.7em}
+\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\FF}{\mathcal F}
+\begin{document}
+\papertitle[29]{More independent transversals}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
+{\small\lead{Abstract.} Let a graph have $n$ disjoint rows of $2d$ vertices, and let every vertex have at most $d$ neighbours in the other rows. We prove that the graph has at least $(d/7.629)^n$ independent transversals; the constant was~$9$. For every $d$ we also give an explicit bound $F(d)^n$, which is larger than the earlier general bounds known to us for $3\le d\le5708$; for example $F(10)>5.01$ and $F(1000)>185.7$. Both bounds hold in every component of the reconfiguration graph. As a consequence, independent random variables whose values all have load at most $\frac12$ avoid all conflicts with probability at least $15.258^{-n}$. The conjectured number $2d^n$ remains open. The proofs are written proofs with exact computations. They are not formalized.\par}
+
+\parttitle{1}{Results}
+A graph is given with $n\ge1$ disjoint \emph{rows} of $2d$ vertices, $d\ge1$. We call the vertices \emph{labels}. Every label has at most $d$ neighbours in the other rows. Edges inside a row play no role, and we discard them. An \emph{independent transversal} has one label in every row and no edge. By Haxell's theorem~\cite{3} there is one. Buys, Kang and Ozeki conjectured that there are at least $2d^n$, the number for a ring of rows; see \cite[Conjecture~4]{2}.
+
+A nonempty family $\FF$ of independent transversals is \emph{closed} if it contains every independent transversal that differs in one row from a member of~$\FF$. The family of all independent transversals is closed, and so is every component of the reconfiguration graph, in which two of them are joined if they differ in one row.
+
+\thmbox{THEOREM 1}{Every closed family has at least $(d/7.629)^n$ members.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+\thmbox{THEOREM 2}{Let $d\ge2$, $(c_0,c_1,c_2,c_3)=(1,3,6,\frac{37}3)$ and $K_k=(k+2)d-(k+1)$. Every closed family has at least $F(d)^n$ members, where
+\[
+\log F(d)=\int_1^\infty\max_{0\le k\le3}\frac{(k+1)(d-1)}{c_k\theta+K_k}\,\frac{d\theta}\theta .
+\]\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+On an interval $[\alpha,\beta]$ on which the maximum is attained by one $k$, the integral is
+\[
+\frac{(k+1)(d-1)}{K_k}\Bigl[\log\Bigl(1+\frac{K_k}{c_k\alpha}\Bigr)-\log\Bigl(1+\frac{K_k}{c_k\beta}\Bigr)\Bigr],
+\]
+so $F(d)$ is elementary. With $k=0$ alone one gets $(2d)^{(d-1)/(2d-1)}$, the bound of Cames van Batenburg, Haxell, Kang and Wdowinski~\cite{2}. The earlier bound for large $d$ was $d/9$ \cite[Theorem~4]{1}.
+
+\begin{center}\small\begin{tabular}{@{}l@{\hspace{7mm}}rrrrrrr@{}}\toprule
+$d$&$3$&$5$&$10$&$50$&$100$&$1000$&$5000$\\\midrule
+$F(d)$&$2.120$&$3.031$&$5.011$&$17.10$&$29.58$&$185.7$&$672.9$\\
+$d/7.629$&$0.39$&$0.65$&$1.31$&$6.55$&$13.10$&$131.0$&$655.3$\\
+$(2d)^{(d-1)/(2d-1)}$, \cite{2}&$2.048$&$2.783$&$4.133$&$9.771$&$13.96$&$44.64$&$99.96$\\
+$d/9$, \cite{1}&$0.34$&$0.56$&$1.12$&$5.56$&$11.12$&$111.2$&$555.6$\\\bottomrule\end{tabular}\end{center}
+\tabcap{1}{Bases of the bounds. The first two rows are rounded down, the others up. For every integer $3\le d\le5708$ the first row is the largest of the four, and for $d\ge5709$ the second row is larger than the last two. For $d=2$ the sharp bound $2^{n+1}$ is known~\cite{4}.}
+
+\stmt[clay]{COROLLARY 3} \emph{(a) Let $X_1,\dots,X_n$ be independent random variables with a symmetric measurable conflict relation between values of different variables. If for every $i$ almost every value of $X_i$ is in conflict with the other variables with probabilities that add up to at most $\frac12$, then there is no conflict with probability at least $15.258^{-n}$.}
+
+\emph{(b) Let every vertex of a graph with $n$ vertices have a list of at least $2d$ colours, and let each colour in the list of $v$ occur in the lists of at most $d$ neighbours of~$v$. Then there are at least $(d/7.629)^n$ proper colourings from the lists.}
+
+\emph{(c) Let the edges of a multigraph of maximum degree at most $D\ge2$ be coloured with $n$ colours, each used for at least $4(D-1)$ edges. Then there are at least $\bigl(\frac{2(D-1)}{7.629}\bigr)^n$ matchings with exactly one edge of each colour.}\upr
+\pf In \cite{1} these are Theorems~1, 7 and~8 with $18$, $9$ and $9$ in place of $15.258$, $7.629$ and $7.629$. The proof of (a) there uses only that every graph as above has at least the share $c^{-n}$ of all $(2d)^n$ transversals, for a constant $c$ and all~$d$. By Theorem~1 this holds for $c=2\cdot7.629$. Then (b) and (c) follow from (a) for uniform variables.\pmark
+
+\lead{The plan.} A member of $\FF$ is changed in one row, the \emph{root}, with the help of changes in up to three other rows. Section~2 counts such steps forwards and backwards. Up to two helpers were used in~\cite{5}, with $99/16$ in place of~$6$; the third helper and the smaller constant are new. It needs an inequality for three sets, proved in Section~3. Theorem~2 follows in Section~4. For large $d$ we first move to a transversal in which most labels are marked (Section~5), and Section~6 combines this with the steps.
+
+\parttitle{2}{Local steps}
+Give every label the mass $\frac1d$ and write $\int_j$ and $\int_S$ for the sum with these masses over the labels of row~$j$ or of the rows in~$S$. A row has mass $2$, and the neighbours of a label have mass at most~$1$. Let $s_j(u)$ be the mass of the neighbours of $u$ in row~$j$.
+
+Let $D(\sigma)$ be a set of rows for every $\sigma\in\FF$; the assignment is arbitrary. A \emph{step} from $\sigma$ with at most $k$ helpers changes one row $i\in D(\sigma)$, the root, and at most $k$ rows outside $D(\sigma)$, and leads to a $\sigma'\in\FF$. We allow that the new label of the root is the old one. A step gets a \emph{weight}, a factor times $\frac1d$ for every row that is written, the root included.
+
+\stmt[clay]{LEMMA 4} Let $0\le k\le3$. There are weighted steps with at most $k$ helpers such that
+\entry{(a)}{the steps from $\sigma$ have total weight at least $(k+2)\,|D(\sigma)|-n$;}
+\entry{(b)}{for every $\sigma'\in\FF$, every row $i$ and every label $v$ of row $i$, the steps to $\sigma'$ with root $i$ from members $\sigma$ with $\sigma_i=v$ have total weight at most $c_k/d$.}
+A step that writes the old label into the root changes no other row, and its weight is $(k+1)/d$.\upr
+
+\lead{Costs.} Fix $\sigma$ and put $D=D(\sigma)$, $r=|D|$, and $H$ for the other rows. The \emph{blockers} of a label $u$ are the rows $j$ with $\sigma_j$ adjacent to $u$; let $\beta(u)$ be their set, $b(u)=|\beta(u)|$, and $h(u)=1$ if $\beta(u)$ meets $D$, and $0$ otherwise. A label is \emph{free} if $b(u)=0$. A free label may be written, and the result is in~$\FF$. For numbers $f_j\ge0$ let $(Cf)(u)=\sum_{j\in\beta(u)\cap H}f_j$. As the neighbours of one label have mass at most~$1$, over all rows
+\begin{equation}\tag{1}
+\int b\le n,\qquad\int h\le r,\qquad\int Cf\le\sum_{j\in H}f_j .
+\end{equation}
+For $j\in H$ let $L^0_j=0$, $L^1_j=\int_j[b>0]$, $L^2_j=\int_j(b+h+CL^1)$ and $L^3_j=\int_j(b+2h+CL^2)$. Then $L^1\le L^2\le L^3$. For every $u$ in a row of $D$ we find steps that write $u$ into the root, of total weight, without the factor $\frac1d$ of the root, at least
+\begin{equation}\tag{2}
+k+1-b(u)-k\,h(u)-(CL^k)(u).
+\end{equation}
+This proves (a). For $k\ge1$ we have $\int_DCL^k\le\sum_{j\in H}L^k_j-\int_HCL^k\le\int_H\bigl(b+(k-1)h\bigr)$ by (1) and $L^{k-1}\le L^k$. So the integral of (2) over $D$ is at least $2(k+1)r-\int b-k\int h\ge(k+2)r-n$. For $k=0$ this is clear.
+
+If $h(u)=1$ or $b(u)>k$, then (2) is at most $0$, and we need no step. If $u$ is free, write $u$ alone, with the factor $k+1$. The old label $\sigma_i$ is free, so it is written only in this way. From now on $h(u)=0$ and $1\le b(u)\le k$.
+
+For (b) the principle is the same throughout. Given $\sigma'$, the root and its old label, $\sigma$ is determined by the old labels of the helpers. Each of them will be a neighbour of a label of~$\sigma'$. Its factor $\frac1d$ turns the number of possibilities into a mass, and one $\frac1d$ remains for the root. The factors depend only on the graph and on $\sigma'$, not on~$D(\sigma)$, which only decides whether a step is allowed. Steps with $u$ free contribute $k+1$ to $c_k$. In particular $c_0=1$.
+
+\lead{One helper.} Let $k=1$ and $\beta(u)=\{j\}$. Write a free label $v$ of row $j$ that is not adjacent to~$u$, then~$u$, with the factor~$1$. These $v$ have mass at least $2-L^1_j-s_j(u)\ge1-L^1_j$, which is (2). Backwards, $\sigma_j$ is a neighbour of~$u$, so these steps contribute at most~$1$, and $c_1=2+1$.
+
+\subsection*{Two helpers, with an extra condition}
+The following rule is used twice. Let $w$ be a label of a row~$j$.
+\begin{itemize}
+\item For $k=2$, $j$ is the root and $w=u$. Put $A=H$ and $a_l=0$ for all~$l$.
+\item For $k=3$, $u$ is a label for the root with $\beta(u)=\{j\}$, $j\in H$, and $w$ is a label of row~$j$ that is not adjacent to~$u$. Put $A=H\setminus\{j\}$ and $a_l=s_l(u)$ for $l\in A$. All labels written into rows of $A$ must be non-adjacent to~$u$, except for one temporary label below. At the end $u$ is written.
+\end{itemize}
+For $l,m\in A$ let $p_{lm}$ be the mass of the labels $y$ of row $l$ with $\beta(y)=\{m\}$. So $\sum_lp_{lm}\le1$. The steps have total weight, without the factor for $w$ (and~$u$), at least
+\begin{equation}\tag{3}
+3-b(w)-2h(w)-\sum_{l\in\beta(w)\cap H}\Bigl(L^2_l+2a_l+\sum_mp_{lm}a_m\Bigr).
+\end{equation}
+If $w$ is free, write it with the factor~$3$. If $h(w)=1$ or $b(w)\ge3$, (3) is at most~$0$. In the other cases all blockers of $w$ are in~$A$.
+
+\emph{One blocker, $\beta(w)=\{l\}$.} Put $t=s_l(w)$ and $\omega=\frac2{2-t}$, so $1\le\omega\le2$. The labels $y$ of row $l$ that are not adjacent to $w$ (or $u$) have mass at least $2-t-a_l$. Give $y$ the cost $g(y)=b(y)+h(y)+(CL^1)(y)$; then $\int_lg=L^2_l$.
+\begin{itemize}
+\item If $y$ is free, write $y$, $w$ with the factor~$\omega$.
+\item If $\beta(y)=\{m\}$ with $m\in A$, write $z$, $y$, $w$ with the factor~$1$, for every free $z$ in row $m$ that is not adjacent to $w$, $y$ (or~$u$). As $s_m(w)\le1-t$, these $z$ have mass at least $2-L^1_m-(1-t)-1-a_m=t-L^1_m-a_m$. Together with $g(y)\ge1+L^1_m$ this is at least $1+t-a_m\ge\omega-a_m$, because $(1+t)(2-t)\ge2$.
+\item If $k=3$ and $\beta(y)=\{j\}$: if $L^1_j\ge1$, then $g(y)\ge2\ge\omega$. Otherwise the free labels of row $j$ have mass more than~$1$, so one of them is not adjacent to~$y$. Write the first such label, then $y$, then $w$ into row $j$ again, with the factor~$\omega$. The temporary label may be adjacent to $u$, because $u$ is written later.
+\item In all other cases $b(y)+h(y)\ge2$, so $g(y)\ge2\ge\omega$.
+\end{itemize}
+So $y$ has steps of weight at least $\omega-g(y)-a_m[\beta(y)=\{m\},m\in A]$, and integrating over $y$ gives at least $\omega(2-t-a_l)-L^2_l-\sum_mp_{lm}a_m\ge2-2a_l-L^2_l-\sum_mp_{lm}a_m$. This is~(3).
+
+\emph{Two blockers $l,m$ of $w$.} Write two free labels that are adjacent neither to each other nor to $w$ (or $u$), then $w$, with the factor~$2$. Let $\ell=L^1_l+L^1_m+a_l+a_m$. It is enough to get $1-\ell$, and we may assume $\ell<1$. The free labels that are possible in the two rows have masses $x\le y\le2$ with $x+y\ge P$, $P=3-\ell>2$. A label has neighbours of mass at most $1$, so the pairs have mass at least $x(y-1)\ge(P-y)(y-1)\ge\frac{P-2}2$. The last step holds because the middle is concave in $y\in[\frac P2,2]$ and equals $\frac{P(P-2)}4$ and $P-2$ at the ends.
+
+\emph{Backwards.} Fix $\sigma'$, the row $j$ and its old label, and put $t_l=s_l(w)$, so $\sum t_l\le1$. The free $w$ contributes~$3$. The steps with one helper contribute at most $\sum_l\frac{2t_l}{2-t_l}$; for a given $\sigma$ only one of the cases with factor $\omega$ applies. The steps with $z,y,w$ contribute at most~$1$: the old label of row $l$ is a neighbour of~$w$, and that of row $m$ a neighbour of~$y$. Two blockers contribute at most $2\sum_{l<m}t_lt_m\le\sum_lt_l(1-t_l)$. Since $\frac2{2-t}\le1+t$, the sum is at most
+\begin{equation}\tag{4}
+4+\sum_lt_l\Bigl(\frac2{2-t_l}+1-t_l\Bigr)\le6 .
+\end{equation}
+For $k=2$, (3) is (2) and (4) gives $c_2=6$.
+
+\subsection*{Three helpers}
+\emph{One blocker, $\beta(u)=\{j\}$.} Use the rule for all $w$ in row $j$ that are not adjacent to~$u$. Their mass is at least $2-s_j(u)$. The terms $b+2h+CL^2$ in (3) add up to at most~$L^3_j$. Each $\sigma_l$ has neighbours of mass at most $1$ in row~$j$, so the other terms add up to at most $\sum_l2a_l+\sum_{l,m}p_{lm}a_m\le3\sum_la_l\le3(1-s_j(u))$. In total we get at least $3(2-s_j(u))-L^3_j-3(1-s_j(u))=3-L^3_j$, which is~(2). Backwards, $\sigma_j$ is a neighbour of~$u$, and for each such label (4) applies. So these steps contribute at most~$6$.
+
+\emph{Three blockers.} Let $\delta=1-\sum_{j\in\beta(u)}L^1_j$. We need $1-\sum L^3_j\le\delta$, and may assume $\delta>0$. The free labels of the three rows that are not adjacent to $u$ have total mass $S\ge6-(1-\delta)-1=4+\delta$. By Lemma~5 below, the triples of such labels without an edge have mass at least $\frac{S-4}2\ge\frac\delta2$. Write each of them, and then~$u$, with the factor~$2$. Backwards we get at most $2\sum_{j<l<m}s_js_ls_m\le\frac13$, all at~$u$.
+
+\emph{Two blockers, $\beta(u)=\{j,l\}$.} Put $s=1-s_j(u)-s_l(u)$. In rows $j$ and $l$ look only at the labels not adjacent to~$u$; their mass is $3+s$. Let $x$ and $y$ be the masses of the free ones in the two rows; we name the rows so that $x\le y$ and $x$ belongs to row~$j$. A \emph{single} is a label with exactly one blocker and this blocker in~$H$. Let the singles have mass $\alpha$ in row $j$ and $\alpha'$ in row~$l$, and all remaining labels mass~$B$. So
+\[
+x+y+\alpha+\alpha'+B=3+s .
+\]
+Let $\Lambda=\int_{\{j,l\}}CL^2$. For a single $v$ with blocker $m$ put $S_v=L^1_m+s_m(u)$ if $m\ne j,l$, and $S_v=L^1_m$ otherwise. By (1) the integral of $S_v$ over all singles is at most $\Lambda+s$. A remaining label has $b+2h\ge2$. So $L^3_j+L^3_l\ge\alpha+\alpha'+2B+\Lambda$, and (2) is at most
+\[
+T=x+y-1-s-B-\Lambda .
+\]
+We may assume $T>0$. The steps are the following.
+\begin{itemize}
+\item \emph{Pairs.} Two free labels in rows $j$ and $l$, not adjacent, then~$u$, with the factor $\frac4{1+s}$. Let $M$ be the mass of these pairs.
+\item \emph{Singles.} A single $v$ in one of the two rows, a free $z$ in the other, and, if the blocker $m$ of $v$ is not $j$ or~$l$, a free $q$ in row~$m$; no two of $v,z,q,u$ adjacent. Write $q$, $z$, $v$, $u$. The factor is $\frac2{1+s}$. If $m$ is the other row, write $z$, $v$, $u$ with the factor $\frac4{1+s}$.
+\end{itemize}
+Let $P_v$ be the mass of the pairs $(z,q)$ for~$v$, or twice the mass of the $z$ if $m$ is the other row. Let $P$ be the integral of $P_v$ over the singles. We have to show
+\begin{equation}\tag{5}
+4M+2P\ \ge\ (1+s)\,T .
+\end{equation}
+Consider a single $v$ in row $j$, and let $t$ be the mass of its neighbours among the free labels of row $l$ (those counted in~$y$). Then
+\begin{equation}\tag{6}
+P_v+M\ge(y-t)(x+t-S_v),\qquad P_v\ge b_0(y-t-1),\qquad\int_{\text{singles of }j}t\ \le\ y(1-x)+M,
+\end{equation}
+where $b_0\ge\max(0,1+t-S_v)$ is the mass of the possible $q$, or $b_0=2$ if $m=l$. Indeed $s_m(v)\le1-t$, which gives the bound for~$b_0$. A free label $z$ of row $l$ that is not adjacent to a mass $e(z)$ of the $x$ free labels has neighbours of mass at most $1-x+e(z)$ elsewhere. So $P_v\ge(y-t)(b_0-1+x)-M$, which gives the first inequality, and integration over $z$ gives the third. The second holds since $q$ has neighbours of mass at most~$1$. If $m=l$, then $P_v=2(y-t)$, and the first inequality follows from $M\ge y(x-1)$. By symmetry the same holds for singles in row $l$ with $x$ and $y$ exchanged. Note also that $M\ge x(y-1)$.
+
+\emph{Case $y\le1+x$.} Put $w=\max(y-1,0)\le x$. For row $j$ use $t(y-t)\ge wt$ in the first inequality of (6), integrate, and use the third. For row $l$ use $t(x-t)\ge0$, and $x\le y$ in the terms with~$S_v$. The sum is
+\begin{align*}
+P+(3+s-w)M\ \ge\ {}&yT+xy(s-w)+y\max(1-y,0)+B\bigl(M+y(1-x)\bigr),
+\end{align*}
+and the last term is not negative. If $y\le1$, then $T\le x+y-1\le xy$ and $T\le y$, so the right side is at least $sT+yT+(1-y)T=(1+s)T$. If $y\ge1$ and $w\le s$, then $T\le x+w-s\le x\le xy$, and it is at least $yT+(s-w)T=(1+s)T$. If $w>s$, then $M\ge xw$ gives $xy(w-s)\le(y-s)M$, since $\frac yw\ge1$. So $P+4M\ge yT\ge(1+s)T$. In all cases $P+4M\ge(1+s)T$, which implies~(5).
+
+\emph{Case $y>1+x$.} Put $z=y-1$ and $Q=x+z$. Then $0\le x<z\le1$, $M\ge xz$ and $T=Q-B-\Lambda-s$. As $\alpha'\le2-y$, we have $\alpha\ge1+s-x-B$. We claim that for every single $v$ of row~$j$, with $E=Q-S_v$ and $E_+=\max(E,0)$,
+\begin{equation}\tag{7}
+2(P_v+M)\ \ge\ E_++\tfrac12E_+^2 .
+\end{equation}
+Let $E>0$, $e=\frac E2$ and $a=y-t$. Then $z\le a\le1+z$ and $b_0\ge2-x+E-a$, and $e<z$ because $E\le Q<2z$. By (6), $P_v+M\ge a(1+E-a)$, and for $a\ge1$ also $P_v+M\ge(2-x+E-a)(a-1)+xz$. The first bound is concave in~$a$. It equals $e+e^2$ at $a=1+e$, and at $a=z$ it exceeds $e+e^2$ by $(z-e)(1-z+e)\ge0$. The second is concave too. It equals $e+e^2+x(z-e)$ at $a=1+e$ and $z(1+2e-z)\ge e+e^2$ at $a=1+z$. So $P_v+M\ge e+e^2$ in both ranges, which is~(7).
+
+For all real $E$ we have $E_++\frac12E_+^2\ge(1+s)E-\frac12s^2$. Integrate over the singles of row~$j$:
+\[
+4M+2P-(1+s)T\ \ge\ (4-2\alpha)M+(1+s)\bigl((\alpha-1)Q+B\bigr)-\tfrac12\alpha s^2 .
+\]
+As $\alpha\le2$, we may replace $M$ by~$xz$. The slope in $\alpha$ is then $(1+s)Q-2xz-\frac12s^2\ge0$, because $Q\ge2xz$ and $Q>s$. So we may put $\alpha=1+s-x-B$. With $\rho=s-x$ the right side becomes
+\[
+2(1-\rho)xz+(1+s)\rho Q-\tfrac12(1+\rho)s^2+B\bigl[2xz+(1+s)(1-Q)+\tfrac12s^2\bigr].
+\]
+The bracket is not negative, as $Q-1\le xz$ and $1+s\le2$. If $\rho\le0$, use $Q\le2z$: the other terms are at least $2z(s+\rho^2)-\frac12(1+\rho)s^2\ge0$, since $s\le x<z$. If $\rho\ge0$, use $Q\ge s$ and $z\ge x$: they are at least $2(1-\rho)x^2+\frac12(\rho^2-x^2)+\frac12\rho s^2\ge\frac32(1-\rho)x^2+\frac12\rho^2\ge0$. This proves~(5).
+
+\emph{Backwards.} Fix $\sigma'$ and the two rows, and put $t_j=s_j(u)$. The old labels $\sigma_j,\sigma_l$ are neighbours of~$u$. For given $\sigma$ the steps with the factor $\frac4{1+s}$ exclude each other. In the steps with a $q$ the old label of its row is a neighbour of~$v$, and $v$ can be in either of the two rows. So we get at most $\frac8{1+s}t_jt_l$ with $1+s=2-t_j-t_l$. As $\frac1{2-t_j-t_l}\le\frac14\bigl(\frac1{1-t_j}+\frac1{1-t_l}\bigr)$, the sum over all pairs is at most $2\sum_j\frac{t_j}{1-t_j}\sum_{l\ne j}t_l\le2$. (If some $t_j=1$, all other $t_l$ are $0$.)
+
+Altogether $c_3=4+6+2+\frac13=\frac{37}3$. This proves Lemma~4 except for Lemma~5.\pmark
+
+\parttitle{3}{Three sets}
+\stmt[clay]{LEMMA 5} Let $X,Y,Z$ be finite sets of labels with masses, of total masses $x,y,z\le2$, with some pairs of labels of different sets joined. Let the neighbours of every label have total mass at most~$1$. Then the triples in $X\times Y\times Z$ without an edge have mass $M\ge\frac12(x+y+z-4)$. The factor $\frac12$ is best possible.\upr
+\pf Let $z\le y\le x$, $x=1+\alpha$, $y=1+\beta$, $z=1+\gamma$, and let $S=x+y+z-4=\alpha+\beta+\gamma-1>0$. Put $q=1+\alpha+\beta$ and $E=\frac{q^2}4-\frac q2$. For $\zeta\in Z$ with neighbours of masses $p$ in $X$ and $p'$ in $Y$ let $r=1-p-p'$. The other labels have masses $u=1+\alpha-p$ and $v=1+\beta-p'$ with $u+v=q+r$. Let $\Delta=\frac12|u-v|$. The edges between them have mass at most $\min(u,v)$. So the triples with $\zeta$ have mass
+\begin{equation}\tag{8}
+M_\zeta\ \ge\ uv-\min(u,v)=E+a(\Delta),\qquad a(\Delta)=\tfrac{r(q-1)}2+\tfrac{r^2}4+\Delta-\Delta^2 .
+\end{equation}
+As $u\le1+\alpha$ and $v\le1+\beta$, we have $\Delta\le\Delta^*=\frac12(1+\alpha-\beta-r)$. Let $C=\frac14(1-(\alpha-\beta)^2)$. Then $E+C=\alpha\beta$ and $a(\Delta^*)=C+\alpha r$.
+
+\emph{Case A: $z\le1$.} Let $\eta=\alpha+\beta-1$. Then $x+y>3$ gives $\eta,\alpha,\beta\in[0,1]$. As $a$ is concave, (8) gives $M\ge z\min(E,\alpha\beta)$. Here $E=\frac\eta2(1+\frac\eta2)\ge\frac\eta2$ and $\alpha\beta\ge\eta$. So $M\ge\frac12z\eta\ge\frac12(\eta-(1-z))=\frac12S$.
+
+From now on $0<\gamma\le\beta\le\alpha\le1$.
+
+\emph{Case B: $S(1+\gamma)\ge2\gamma^2$.} Let $\tau$ be the mean of $r$ over $Z$. The edges between $X$ and $Y$ have mass $f$ with $2f\le x+y-z(1-\tau)$. With $\kappa=\frac12(\gamma-z\tau)$ this gives $M_\zeta\ge uv-f\ge E+b(\Delta)$, $b(\Delta)=\frac{rq}2+\frac{r^2}4+\kappa-\Delta^2$. The functions $a$ and $b$ agree at $\Delta_0=\kappa+\frac r2$, with the value $\lambda(r)=\kappa-\kappa^2+r(\frac q2-\kappa)$. If $0\le\Delta\le\Delta_0$, then $b(\Delta)\ge\lambda(r)$. If $\Delta\ge\Delta_0\ge0$, then $a(\Delta)\ge\min(\lambda(r),C+\alpha r)$, since $a$ is concave. If $\Delta_0<0$, this holds too, because $a(0)-\lambda(r)=\Delta_0^2-\Delta_0\ge0$. The minimum is concave in $r\in[0,1]$, so we may compare it with its chord. The mean over $Z$ is
+\begin{equation}\tag{9}
+\frac Mz-E\ \ge\ (1-\tau)\min(\lambda(0),C)+\tau\min(\lambda(1),C+\alpha).
+\end{equation}
+Let $G=\frac\gamma2-\frac{\gamma^2}4$. From $0\le\alpha-\beta\le1-\gamma$ we get $C\ge G$. As $-\frac12\le\kappa\le\frac\gamma2\le\frac12$, also $\lambda(0)=\kappa(1-\kappa)\le G$. So the first minimum is $\lambda(0)$. From $\alpha+\beta+\gamma>1$ and the order we get $\alpha\ge\frac13$, $\alpha+\beta\ge\frac23$ and $2(\alpha-\beta)\le3\alpha-1$. Hence $\lambda(1)=\frac q2-\kappa^2\ge\frac56-\frac14=\frac7{12}$, and $C+\alpha\ge\frac14+\alpha-\frac{3\alpha-1}8\ge\frac7{12}$. So the right side of (9) is at least $h(\tau)=(1-\tau)\kappa(1-\kappa)+\frac7{12}\tau$. Its derivative is $\frac34\bigl(\gamma-z\tau-\frac13\bigr)^2\ge0$, so it is at least $h(0)=G$. Finally $2z(E+G)=S(1+\gamma)(1-\gamma+\frac S2)\ge S$ by the assumption of this case.
+
+\emph{Case C: $S(1+\gamma)<2\gamma^2$.} As $2\gamma\le1+\gamma$, we have $S<\gamma$. So $\alpha+\beta<1$, and any two of $\alpha,\beta,\gamma$ add up to less than~$1$. Let $f,g,h$ be the masses of the edges $XY$, $XZ$, $YZ$. For $V\in\{X,Y,Z\}$ let $P_V$ be the integral over $V$ of the product of the masses of the neighbours in the other two sets. Inclusion and exclusion gives $M=xyz-zf-yg-xh+P_X+P_Y+P_Z-(\text{triangles})$, and the triangles have mass at most~$P_X$. Let $s_X=x-f-g$, $s_Y=y-f-h$, $s_Z=z-g-h$; these are not negative. Solving for $f,g,h$ we get
+\[
+M\ \ge\ B_0+P_Y+P_Z+\tfrac12s_X(y+z-x)+\tfrac12s_Y(x+z-y)+\tfrac12s_Z(x+y-z),
+\]
+with $B_0=S+\frac{S^2}2-(\alpha\beta+\beta\gamma+\gamma\alpha)+\alpha\beta\gamma$. All three factors $y+z-x$ etc.\ are positive.
+
+Take a label of $Y$ or $Z$, whose set has mass $1+o$, and let the other two sets have masses $1+a$ and $1+a'$. Let its neighbours there have masses $p$ and $p'$, let $r=1-p-p'$, and let $M_v$ be the mass of the triples with it. As in (8), $M_v\ge(1+a'-p')(a-p)$ and $M_v\ge(1+a-p)(a'-p')$; also $M_v\ge0$. For every $\mu\ge0$
+\[
+pp'+\mu M_v+\tfrac r2(1+a+a'-o)\ \ge\ \min\bigl(\mu aa',\,a(1-a),\,a'(1-a')\bigr).
+\]
+Indeed the factor of $r$ is at least $a$ and at least $a'$, since the pair sums are below~$1$. If $p\le a$, the left side is at least $p(1-p)+\mu(a'+p)(a-p)$, which is concave in $p$ with the values $\mu aa'$ and $a(1-a)$ at $0$ and~$a$. The case $p'\le a'$ is the same. If $p\ge a$ and $p'\ge a'$, then $pp'$ is concave on $p+p'=1-r$, and at the ends $p=a$ and $p'=a'$ the left side is at least $a(1-a)$ and $a'(1-a')$.
+
+Use this with $\mu=1$ on $Z$ and $\mu=1+t$ on $Y$, where $t=\frac{\beta-S}\alpha$. Here $\beta-S=1-\alpha-\gamma>0$, so $0<t\le1$. The minimum is $\alpha\beta$ on $Z$. On $Y$ it is $(1+t)\alpha\gamma=\gamma(\alpha+\beta-S)=\gamma(1-\gamma)$, which is at most $\alpha(1-\alpha)$. Adding everything, with $M=\int_YM_v=\int_ZM_v$,
+\[
+(3+t)M\ \ge\ B_0+(1+\beta)\gamma(\alpha+\beta-S)+(1+\gamma)\alpha\beta=S(1-\gamma-\beta\gamma)+\tfrac{S^2}2+\beta\gamma(3\alpha+\beta).
+\]
+So $M\ge\frac S2$ follows from $\Phi\ge0$, where $\Phi=\beta\gamma(3\alpha+\beta)-S\bigl[\frac12+\frac t2+\gamma+\beta\gamma-\frac S2\bigr]$. Fix $\gamma$ and $S$, and so $N=\alpha+\beta=1+S-\gamma$. As $t=-1+\frac{1-\gamma}{N-\beta}$ is convex in~$\beta$, $\Phi$ is concave in $\beta\in[\gamma,\frac N2]$, and it is enough to look at the ends. Let $\delta=\frac{2\gamma^2}{1+\gamma}-S>0$ and $R=1-2\gamma-\gamma^2$. From $2\gamma\le N$ we get $3\gamma-1\le S<\frac{2\gamma^2}{1+\gamma}$, so $R>0$ and $\gamma<\frac12$. For $\beta=\frac N2$
+\[
+\Phi=\frac{(\gamma-S)(2-2\gamma+S)}{2N}\bigl[R+(1+\gamma)\delta\bigr]\ge0 .
+\]
+For $\beta=\gamma$ we have $t\le\frac{\gamma-S}\gamma$, and with this larger value
+\[
+\Phi\ \ge\ \frac{\gamma^2R}{1+\gamma}+(1+\gamma)(1-2\gamma)\delta+\frac{1+\gamma}{2\gamma}\delta^2\ \ge\ 0 .
+\]
+
+\emph{The factor.} Let $Z$ be one label of mass~$1$. Let $X$ and $Y$ each have one label of mass $\frac12$, joined to~$Z$, and $m+1$ labels $x_i$ and $y_i$ of mass $\frac1m$, where $x_i$ and $y_j$ are joined if $i\ne j$. All assumptions hold for $m\ge2$, $x+y+z-4=\frac2m$, and only the triples $(x_i,y_i,Z)$ have no edge. So $M=\frac{m+1}{m^2}$, and the quotient $\frac{m+1}{2m}$ tends to~$\frac12$.\pmark
+
+\parttitle{4}{Agreement with a fixed transversal: Theorem 2}
+Fix $\tau\in\FF$. For $\sigma\in\FF$ let $D(\sigma)$ be the set of rows in which $\sigma$ agrees with $\tau$, and $A(\sigma)=|D(\sigma)|$. For $\theta\ge1$ let $W(\theta)=\sum_{\sigma\in\FF}\theta^{A(\sigma)}$, and let $\EE_\theta$ be the mean for the weights $\theta^{A(\sigma)}/W(\theta)$. Then $W(1)=|\FF|$ and $W(\theta)/\theta^n\to1$ for $\theta\to\infty$. As $\theta\frac d{d\theta}\log W=\EE_\theta A$,
+\begin{equation}\tag{10}
+\log|\FF|=\int_1^\infty\EE_\theta[n-A]\,\frac{d\theta}\theta .
+\end{equation}
+So Theorem~2 follows from
+\begin{equation}\tag{11}
+\EE_\theta[n-A]\ \ge\ \frac{(k+1)(d-1)}{c_k\theta+K_k}\,n\qquad(\theta\ge1,\ 0\le k\le3).
+\end{equation}
+\pf Take the steps of Lemma~4 for this $D(\sigma)$, without those that write the old label into the root. By (a) the rest has total weight at least $(k+2)A(\sigma)-n-\frac{k+1}dA(\sigma)$. Let such a step lead from $\sigma$ to $\sigma'$ with root~$i$. Then $\sigma_i=\tau_i\ne\sigma'_i$, and $\sigma$ does not agree with $\tau$ in the rows of the helpers. So $A(\sigma')\ge A(\sigma)-1$ and $\theta^{A(\sigma)}\le\theta\cdot\theta^{A(\sigma')}$. Add over all steps, and use (b) with $v=\tau_i$ for the $n-A(\sigma')$ possible roots:
+\[
+\EE_\theta\Bigl[(k+2)A-n-\frac{k+1}dA\Bigr]\ \le\ \frac{c_k\theta}d\,\EE_\theta[n-A].
+\]
+With $\mu=\EE_\theta[n-A]$ this says $K_k(n-\mu)-nd\le c_k\theta\mu$, and $K_k-d=(k+1)(d-1)$.\pmark
+
+\parttitle{5}{Random marks}
+Now we prove Theorem~1. First we describe a search among marked labels. It is the search of \cite[Lemma~A.2]{1}. Let $P$ be a set of marked labels and $X\in\FF$. Among the $Y\in\FF$ that agree with $X$ in all rows where the label of $Y$ is not marked, take those with the smallest number $m$ of unmarked rows. Fix the set $R$ of these rows for one of them, and let $\mathcal H_0$ be the family of all with this~$R$. Put $S_0=R$. In step $i$ the members of $\mathcal H_{i-1}$ have the same labels in $S_{i-1}$. Call a label \emph{uncovered} if it is in a row of $S_{i-1}$ and has no neighbour among these common labels and among the centres $a_1,\dots,a_{i-1}$. Let $a_i$ be the first uncovered label, in a fixed order, that is marked; if there is none, stop. Choose a member of $\mathcal H_{i-1}$ with the fewest neighbours of~$a_i$, let $Q_i$ be their set, and let $\mathcal H_i$ be the family of all members in which the neighbours of $a_i$ are exactly~$Q_i$. Add the rows of $Q_i$ to $S_{i-1}$ to get~$S_i$.
+
+The following holds for every~$i$: \emph{if a marked label is free for $Y\in\mathcal H_i$ and not adjacent to a centre, then its row is outside $S_i$, and writing it into $Y$ gives a member of~$\mathcal H_i$.} For $i=0$ this is the choice of~$m$. In a step, $Q_i$ is not empty, since otherwise $a_i$ would contradict the statement for $i-1$. Its rows are outside $S_{i-1}$, because $a_i$ is uncovered. A marked free label not adjacent to $a_i$ cannot be in a row of~$Q_i$, because this would lower the number of neighbours of~$a_i$; elsewhere it leaves $Q_i$ as it is. So the search ends, with $g$ centres and $b=\sum|Q_i|$ blockers, $g\le b\le n-m$. The $g+b$ centres and blockers are different marked labels: from step $i$ on, $a_i$ and the labels in $Q_i$ are covered, and the labels in $Q_i$ were in new rows. Let $W$ be the set of all labels that were uncovered at some step and passed over, or are uncovered at the end. They are not marked. At the end there are $2d(m+b)$ labels in the rows of~$S_g$, and at most $d(m+b)+dg$ are covered. So $|W|\ge d(m+b-g)$.
+
+\stmt[clay]{LEMMA 6} Let labels be marked independently with probability $1-e^{-K/d}$. Let $R$ be a set of $m$ rows with a label chosen in each. Let $0<\eta<1$, $K>K'>0$, $\kappa=K-K'$ and $c=\log K+\log\frac K{K'}-\log(1-\eta)$, with $c\ge0$ and $\kappa\ge\log\frac2\eta$. The probability that the search can end with this $R$ and these labels, from \emph{any} start $X\in\FF$ with these labels in~$R$, is at most $\exp((n-m)c-m\kappa)$.\upr
+\pf A \emph{history} is the sequence of the pairs $(a_i,Q_i)$. Together with the labels in $R$ it determines~$W$. A given history has probability at most $p^{g+b}(1-p)^{|W|}$, $p=1-e^{-K/d}$. We compare this with a random process that knows only $R$ and its labels. Let $p'=1-e^{-K'/d}$. Go through the uncovered labels in the fixed order, and declare each new one marked with probability~$p'$; answers are kept. At the first marked one let $N\le d$ be the number of its neighbours outside the present rows. Draw a number $q$, with probability $1-\eta$ for $q=1$ and $\eta2^{1-q}$ for $q\ge2$, and choose $q$ of these neighbours, all sets with the same probability. Stop without a result if $q>N$ or if a row is repeated. Different histories are different results. So the products
+\[
+(p')^g(1-p')^{|W|}\prod_i\pi(q_i)\tbinom{N_i}{q_i}^{-1}
+\]
+have a sum of at most~$1$, where $q_i=|Q_i|$ and $\pi$ is the law of~$q$. We have $\frac p{p'}\le\frac K{K'}$, $\frac{1-p}{1-p'}=e^{-\kappa/d}$, $p^q\binom Nq\le\frac{K^q}{q!}$ and $|W|\ge dm+d\sum_i(q_i-1)$. So the quotient of the two weights is at most $e^{-m\kappa}$ times the product over the centres of
+\[
+\frac K{K'}\cdot\frac{K^qe^{-\kappa(q-1)}}{q!\,\pi(q)}\ \le\ e^{qc}.
+\]
+For $q=1$ this is equality, and for $q\ge2$ it follows from $\frac2\eta e^{-\kappa}\le1$. As $\sum q_i=b\le n-m$ and $c\ge0$, the lemma follows.\pmark
+
+\subsection*{All stages at once}
+Let $\varrho=1.05$, $w=1.108$, $\eta=10^{-6}$, and for $j\ge0$
+\[
+\delta_j=0.0986\,\varrho^{-j},\quad z_j=7.69+0.0571\,j,\quad K_j=\frac{z_j}{\delta_j},\quad K'_j=\frac{1-\delta_j}{\delta_j}.
+\]
+So $\kappa_j=K_j-K'_j\ge67\varrho^j$, and $\sum_{l>j}\delta_l=20\,\delta_j$. Every label gets an independent exponential \emph{arrival time} of rate~$\frac1d$. Let $P_j$ be the set of the labels that arrive up to time~$K_j$. Almost surely some $P_J$ contains all labels; take the least such~$J$. Start with any member of $\FF$ and run the search with $P_{J-1},\dots,P_1,P_0$, each from the result of the one before. Stage $j$ \emph{fails} if $m>\delta_jn$. We stop at the first failure.
+
+When stage $j$ begins, at most $\delta_ln$ rows have a label outside $P_l$, for every $l>j$. This holds after stage~$l$, and it is kept, because later stages write only labels of smaller sets.
+
+\emph{One failure.} Fix $j$, a set $R$ of $m$ rows and labels $x_i$ in these rows. Given $P_j$, and if no $x_i$ is in it, the remaining times to their arrivals are independent and exponential. Let $x_i$ be in $P_{j+1+m_i}$ but in no earlier set. If stage $j$ is the first failure and ends with $R$ and these labels, then
+\[
+\sum_im_i=\sum_{l>j}\bigl|\{i\in R:x_i\notin P_l\}\bigr|\le20\,\delta_jn .
+\]
+An arrival in an interval of length $a$ has probability at most $\frac ad$. So $w^{-m_i}$ has mean at most $\frac{\nu_j}d$ with
+\[
+\nu_j=\sum_{l\ge0}(K_{j+1+l}-K_{j+l})\,w^{-l}=\varrho^j\Bigl(\frac{398549539}{4146130}+\frac{158167}{285940}\,j\Bigr),
+\]
+and by Markov's inequality the condition on $\sum m_i$ has conditional probability at most $w^{20\delta_jn}(\nu_j/d)^m$. The event in Lemma~6 depends only on~$P_j$. So we can multiply the two bounds. We do not condition on the start of the stage or on~$J$. There are at most $(2d)^m$ choices of the labels. With $\delta=\delta_j$ etc., stage $j$ is the first failure with probability at most
+\[
+w^{20\delta n}\sum_{m>\delta n}\binom nm(2\nu)^m\exp\bigl((n-m)c-m\kappa\bigr).
+\]
+Multiply the terms by $e^{\vartheta(m-\delta n)}\ge1$ with $\vartheta=c+\kappa-\log(2\nu)+\log\frac\delta{1-\delta}$. This is not negative, because $\nu\le2K$, $c\ge\log K$ and $\kappa\ge67\varrho^j\ge\log\frac4\delta$. The binomial theorem gives $e^{nF_j}$ with
+\begin{align*}
+F_j={}&(1-\delta)\bigl(2\log z+1-\log(1-\eta)\bigr)-z-\log\delta-2(1-\delta)\log(1-\delta)\\
+&+\delta\bigl(\log(2\nu)+20\log w\bigr).
+\end{align*}
+
+\emph{The first $220$ stages.} For small $j$ the number $F_j$ is not negative, and we use one more fact. Let every arrival time be the first point of a Poisson process of rate~$\frac1d$. For all $j<220$ together, the number $N$ of points of all $2dn$ processes up to $K=K_j$ is at least $2nK-n^{2/3}$, with probability tending to $1$ uniformly in~$d$, by Chebyshev's inequality. Let $\varepsilon=0.38\,\delta_j$, and multiply all rates by $1+\varepsilon$ up to time~$K$. The bound above holds for the new law, with $(1+\varepsilon)K$ for $K$ in Lemma~6 and the same~$K'$. The arrivals after $K$ do not change. The density of the old law with respect to the new one is $e^{2nK\varepsilon}(1+\varepsilon)^{-N}$. If $N\ge2nK-n^{2/3}$, it is at most $\exp\bigl(2nK(\varepsilon-\log(1+\varepsilon))+o(n)\bigr)$. The bound from Lemma~6 changes by $2(1-\delta)\log(1+\varepsilon)-\delta K\varepsilon$ per row. So the event that stage $j$ is the first failure and $N$ is this large has probability at most $e^{n(F'_j+o(1))}$ with
+\[
+F'_j=F_j-\bigl[2K-2(1-\delta)\bigr]\log(1+\varepsilon)+(2-\delta)K\varepsilon .
+\]
+For all $j<220$ the program proves $F'_j<-(j+1)/100000$; for $j=0$ it is less than $-0.00143$
+
+\emph{The other stages.} For $j\ge220$ we use $F_j$. It is at most the number $\bar F_j$ that we get when we replace the first term by $2\log z+1-\log(1-\eta)$ and leave out $-2(1-\delta)\log(1-\delta)\le2\delta$; the bracket is at least~$2$. The program finds $\bar F_{220}<-0.18$. From $j$ to $j+1$ the part of $\bar F_j$ without the last term drops by at least $0.0571-\frac{2\cdot0.0571}{z_{220}}-\log\varrho>10^{-5}$. The last term decreases, since $\nu_{j+1}/\nu_j$ decreases and $\log\frac{\nu_1}{\nu_0}<(\varrho-1)\bigl(\log(2\nu_0)+20\log w\bigr)$. So $\bar F_j<-(j+1)/100000$ for all $j\ge220$. Adding all bounds, we see that for large $n$, uniformly in~$d$, no stage fails with probability at least~$\frac23$.
+
+\parttitle{6}{The count}
+Give a label the \emph{score} $1$ if it is in $P_0$, and $0.768\,w^{1-l}$ if $l\ge1$ and it is in $P_l$ but not in $P_{l-1}$. Scores of different labels are independent, with mean at most
+\[
+\frac Zd,\qquad Z=K_0+0.768\,\nu_0=\frac{39340659122}{259133125}=151.8\dots
+\]
+Suppose that no stage fails, and let $X\in\FF$ be the final transversal. For every $l\ge0$ at most $\delta_ln$ rows of $X$ have a label outside~$P_l$. So the product of the scores of $X$ is at least $0.768^{\delta_0n}w^{-20\delta_0n}$. Scores are at most~$1$, so the same bound holds for the product over any set of rows.
+
+Let $\lambda=0.2033$, and first let $\lambda n$ be an integer. Let $A_r$ be the number of pairs $(I,Y)$ of a set $I$ of $r$ rows and a $Y\in\FF$ that agrees with $X$ on~$I$. Fix a set $I$ of $r$ rows, and use Lemma~4 with $D(\sigma)=I$ if $\sigma$ agrees with $X$ on $I$. The results of these steps agree with $X$ on $I$ without the root, and the old label of the root is that of~$X$. So
+\[
+\bigl((k+2)r-n\bigr)\,d\,\bigl|\{Y:Y=X\text{ on }I\}\bigr|\ \le\ c_k\sum_{i\in I}\bigl|\{Y:Y=X\text{ on }I\setminus i\}\bigr| .
+\]
+Every set of $r-1$ rows comes from $n-r+1$ sets~$I$. Hence
+\[
+(n-r+1)A_{r-1}\ge nd\,h\bigl(\tfrac rn\bigr)A_r,\qquad h(x)=\max\Bigl\{2x-1,\ \frac{3x-1}3,\ \frac{4x-1}6,\ \frac{3(5x-1)}{37}\Bigr\}.
+\]
+The function $h$ increases, and it is positive on $[\lambda,1]$. As $A_n=1$, we get
+\[
+A_{\lambda n}\ \ge\ \frac{(nd)^{(1-\lambda)n}}{((1-\lambda)n)!}\exp\Bigl(n\int_\lambda^1\log h(x)\,dx\Bigr).
+\]
+Now let $\Psi$ be the sum, over all $Y\in\FF$ and all sets $I$ of $\lambda n$ rows, of the product of the scores of $Y$ on~$I$. If no stage fails, keep only the pairs in which $Y$ agrees with $X$ on~$I$. So $\Psi\ge0.768^{\delta_0n}w^{-20\delta_0n}A_{\lambda n}$ with probability at least~$\frac23$. On the other hand $\EE\,\Psi\le|\FF|\binom n{\lambda n}(Z/d)^{\lambda n}$. With Stirling's formula and $\int_\lambda^1\log x\,dx=-(1-\lambda)-\lambda\log\lambda$ we get
+\[
+|\FF|\ \ge\ e^{-o(n)}\Bigl(\frac dC\Bigr)^n,\qquad\log C=\int_\lambda^1\log\frac x{h(x)}\,dx+\lambda\log Z-\delta_0\log0.768+20\,\delta_0\log w,
+\]
+where $o(n)$ does not depend on $d$ or~$\FF$. The integral is elementary; $h$ changes from one term to the next at $\frac23$, $\frac12$ and $\frac{19}{58}$. The program gives $\log C\le2.03193<\log7.629$.
+
+For arbitrary $n$ take $10000s$ disjoint copies of the graph, and the family of all choices of one member of $\FF$ in every copy. This family is closed. It has $10000sn$ rows and $|\FF|^{10000s}$ members. Take the root of order $10000s$ and let $s\to\infty$.\pmark
+
+\parttitle{7}{Checks, limits and sources}
+\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/more-transversals}{\lean{computations/more-transversals}} of the repository has two programs without dependencies. \lean{constants.py} proves all numerical claims of Sections~1, 5 and~6 with rational numbers and rational bounds for logarithms on both sides, without floating point. \lean{small_cases.py} proves the two identities at the end of Case~C by exact evaluation at more points than their degrees allow. It also tests the inequality of Section~6 on random graphs with $n\le6$ and Lemma~5 on random systems, with exact fractions. These tests are evidence only.
+
+\lead{Lean.} Nothing in this paper is formalized. The weaker bound $(d/9)^n$ for all closed families is verified in Lean in the same repository.
+
+\lead{What is open.} The conjecture asks for the base~$d$. The number $F(d)$ only has the order $d^{4/5}$, because in the integral the term with $k=3$ is close to $\frac45$ for $\theta$ small against~$d$. So Theorem~2 does not replace Theorem~1 for large~$d$. The parameters of Sections~5 and~6 come from a numerical search, and we do not claim that they are optimal. We do not know a rule of this kind that would lead to the base~$d$.
+
+\lead{Sources.} The bound for $k=0$ is that of~\cite{2}. The rules with one and two helpers are from \cite[Appendix~G]{5}, the second with a larger constant. The search, the comparison process and the idea of scores are from \cite{1,5}. New here are the constants $6$ and $\frac{37}3$, Lemma~5, the use of one arrival time for all stages, and Theorem~2. We searched for a better general bound on 27~December 2026 and found none; the search was not exhaustive.
+
+\references
+\bibentry{1}{Sinity. \href{https://hexagonmath.org/2612.06371}{\emph{Avoiding conflicts up to load one half}}. Hexagon 2612.06371, version~7 (2026).}
+\bibentry{2}{Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}. arXiv:2611.21966 (2026).}
+\bibentry{3}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
+\bibentry{4}{Sinity. \href{https://hexagonmath.org/2612.06302}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}}. Hexagon 2612.06302 (2026).}
+\bibentry{5}{Sinity. \href{https://hexagonmath.org/2612.05701}{\emph{Counting independent transversals at twice the maximum degree}}. Hexagon 2612.05701, version~12 (2026).}
+\provenance{AI systems found the proofs, wrote the programs and the text, and read the proofs a second time, under Sinity's direction. No independent human review is claimed.}
+\end{document}
