@@ -1,0 +1,14 @@
+name = "Percolation"
+version = "1.0.0"
+defaultTargets = ["ForestSampling", "Blockers"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ForestSampling"
+
+[[lean_lib]]
+name = "Blockers"

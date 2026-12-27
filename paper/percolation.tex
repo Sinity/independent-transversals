@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+\makeatother
+\hypersetup{pdftitle={When does an independent transversal survive?},pdfsubject={Random lists, minimum blocking sets and the ring}}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{27 December 2026}
+\shorttitle{When does an independent transversal survive?}
+\footlinks{\hyperref[sec:2]{Forests}\slashsep\hyperref[sec:3]{Splitting rows}\slashsep\hyperref[sec:4]{Six draws}\slashsep\hyperref[sec:5]{Blockers}\slashsep\hyperref[sec:8]{Checks}}
+\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}
+\newcommand{\F}{\mathcal F}\newcommand{\K}{\mathcal K}\newcommand{\C}{\mathcal C}
+\newcommand{\pairs}{\mathcal P}\newcommand{\hit}{\mathcal E}
+\newcommand{\IT}{\mathrm{IT}}\newcommand{\one}{\mathbf 1}
+\begin{document}
+\papertitle[27]{When does an independent\\transversal survive?}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} A graph has $n$ parts of $2d$ vertices and maximum degree at most $d$. Keep vertices independently with probability $p$. How small can the probability of retaining an independent transversal be? With $q=1-(1-p)^d$, the ring gives $2q^n-q^{2n}$. We prove this lower bound for forests of parts, for a class closed under splitting parts that includes the connected obstructions to reconfiguration, and for each fixed graph when $p$ is sufficiently close to one. In the last result the leading coefficient of failure is at most $n^2$, with equality exactly for the ring. For $n\ge3$ the sharp next bound is $n^2-2n+3$. If each part instead supplies $k$ independent draws, forests still beat or tie the ring for every $k$, but a ten-part graph does worse for $k=6$. We give the exact change of sign for a family of such graphs. The comparison for general $p$ and general graphs remains open.\par}
+
+\parttitle{1}{Two ways to sample}
+In each of $n\ge1$ rows the labels have positive masses summing to $2$. There are finitely many labels. A conflict joins two labels in different rows, and the total mass in conflict with any one label is at most $1$. A transversal chooses one label in every row. It is independent if it contains no conflict. Write $Z$ for the sum, over independent transversals, of the products of their label masses. With mass $1/d$ per label the count is $d^n Z$. Buys, Kang and Ozeki \cite{1} proposed an extremal problem for this count. In the numerical form of Cames van Batenburg, Haxell, Kang and Wdowinski \cite[Conjecture~4]{2}, the conjecture is $Z\ge2$.
+
+In the \emph{ring} \cite[Example~17]{2}, each row consists of two halves $A_i,B_i$ of mass one. For $n\ge2$ all labels of $A_i$ conflict with all of $B_{i+1}$, cyclically, with no other conflicts. An independent transversal uses only $A$'s or only $B$'s. At $n=1$ there are no conflicts. At $n=2$ we mean exactly two disjoint complete links. Splitting a label into twins of the same total mass has no effect on either sampling rule below.
+
+\lead{Poisson sampling.} Keep label $v$ independently with probability $1-e^{-s\mu_v}$, where $\mu_v$ is its mass and $s>0$. Write $\Pi(s)$ for the probability of success, meaning the retained labels admit an independent transversal. A set of mass $t$ is hit with probability $p_t=1-e^{-st}$. Write $q=p_1$. With equal masses this is ordinary vertex retention with $s=-d\log(1-p)$. The two ways to succeed on the ring are independent, so
+\[
+  \Pi_{\rm ring}(s)=2q^n-q^{2n}.
+\]
+As $s\downarrow0$, $\Pi(s)=s^nZ+O(s^{n+1})$. Indeed, each transversal contributes its product of masses to the leading term, and distinct transversals together require at least $n+1$ labels. Thus a general ring lower bound even for all sufficiently small $s$ would imply the counting conjecture. The leading term alone does not settle the comparison at equality.
+
+\lead{Fixed lists.} Make $k\ge1$ independent draws in each row, each with law $\mu/2$, and sample rows independently. Let $P_k$ be the success probability. The chance to hit a given half is $1-2^{-k}$ and the chance to hit both is $1-2^{1-k}$. Thus
+\[
+ P_{k,{\rm ring}}=2(1-2^{-k})^n-(1-2^{1-k})^n.
+\]
+Counting by positions, including repeated draws, the expected number of independent transversals is $(k/2)^n Z$. In particular $P_2\le Z$. The counterexamples of Section~4 leave the case $k=2$ open.
+
+\parttitle{2}{A forest of rows}
+Join two rows if there is any conflict between them. We first suppose this graph is a forest. For this section only, we need just the bound on conflicts \emph{into each neighbouring row} separately. We allow any independent row samples, including dependence within a row. Suppose for each row $i$ there are $0\le b_i\le q_i\le1$ such that a set of mass $t$ is hit with probability at least
+\[
+ \begin{cases}
+ q_i t & 0\le t\le1,\\
+ b_i+(q_i-b_i)t & 1\le t\le2 .
+ \end{cases} \tag{1}
+\]
+For Poisson sampling take $q_i=1-e^{-s_i}$ and $b_i=q_i^2$. For $k_i$ draws take $q_i=1-2^{-k_i}$ and $b_i=1-2^{1-k_i}$. These are the chords of the concave hit functions $1-e^{-s_i t}$ and $1-(1-t/2)^{k_i}$, respectively. In either model $b_i$ is the probability of hitting both halves.
+
+\thmbox{THEOREM A \quad FOREST COMPARISON}{Under (1), success in a forest has probability at least
+\[
+             2\prod_i q_i-\prod_i b_i .
+\]
+This is the ring value in each of the two models, even with row-dependent parameters. If a prescribed row must use a given subset of mass at least one, success still has probability at least $\prod_i q_i$.}
+
+\pf Start with that prescribed subset, root its tree there, and root any other tree arbitrarily. Expose one row at a time in parent-first order. A previous choice blocks mass at most one in a child. At every step the chance of hitting the remaining allowed set is at least $q_i$. This proves the restricted assertion, and works also for an unrestricted forest.
+
+For the first assertion, remove a leaf, allowing an isolated row. Write $Q=\prod q_i$ and $B=\prod b_i$ over the remaining rows. Let $A$ be success there. Before sampling the leaf, form the set $W$ of \emph{all} leaf labels that can be used with some successful choice on those rows. On $A$, $W$ has mass at least one. Off $A$ it is empty. Conversely, fixing a leaf label $v$ restricts at most one other row, its parent, to a set of mass at least one. The restricted assertion gives $\PP(v\in W)\ge Q$. Consequently
+\[
+                      \EE\mu(W)=\sum_v\mu_v\PP(v\in W)\ge 2Q .
+\]
+Use $q,b$ for the leaf parameters. Conditional on the old samples, (1) gives a success probability of at least $b\one_A+(q-b)\mu(W)$. By induction from the empty forest its expectation is at least
+\[
+                b(2Q-B)+2(q-b)Q=2qQ-bB .
+\]
+This is the claimed bound.\pmark
+
+The distinction between one extension and the whole set $W$ matters. Following just one old choice would give only $q\PP(A)$. The proof counts extensions both from that choice and from the new label.
+
+\parttitle{3}{Splitting rows under Poisson sampling}
+A \emph{balanced split} distributes a row into two groups $P,Q$ of mass one. The new rows are $P\cup L$ and $Q\cup R$, where $L,R$ are fresh groups of mass one in complete conflict with one another and with no other conflicts. We may also add conflicts between $P$ and $Q$, provided the system still satisfies the load bound. This allows edges internal to a previous row to become visible. Call a partition into two global independent sets \emph{balanced} if each set has mass one in each row.
+
+\thmbox{THEOREM B \quad SPLITTING AND UNIONS}{For common intensity $s>0$, the Poisson bound $\Pi(s)\ge2q^n-q^{2n}$ holds for forests and systems with a balanced partition, and remains true for systems generated from these by balanced splits and disjoint unions. In all these systems the probability of success using a prescribed set of mass $t$ in one row is at least $p_t q^{n-1}$.}
+
+\pf We keep both bounds in the induction. In a forest the second follows by starting with the prescribed set, and the first is Theorem~A. For a balanced partition use the two independent events of hitting every row in one colour. If the prescribed set has masses $u,v$ in the two colours, their union after the restriction has probability
+\[
+ (p_u+p_v)q^{n-1}-p_up_v q^{2n-2}\ge p_{u+v}q^{n-1}.
+\]
+Unions preserve both bounds by independence, since $(2x-x^2)(2y-y^2)-(2xy-x^2y^2)=2xy(1-x)(1-y)\ge0$ for $0\le x,y\le1$, and $2x-x^2\ge x$.
+
+Now split one row of a system on $n$ rows. Write $\hit_S$ for old success using the given subset $S$ of the old row. A hit in $R$ extends $\hit_P$, and a hit in $L$ extends $\hit_Q$. Their union of extensions has probability
+\[
+ q\,\Pi(s)+q(1-q)\PP(\hit_P\cap\hit_Q).
+\]
+Here the old events have union equal to old success. They are increasing in independent Bernoulli variables, so Harris's inequality gives $\PP(\hit_P\cap\hit_Q)\ge\PP(\hit_P)\PP(\hit_Q)\ge q^{2n}$. For completeness the correlation inequality follows by conditioning on the last bit and inducting on the others. The two conditional means are increasing functions of that bit and hence have nonnegative covariance. We obtain at least $q(2q^n-q^{2n})+q(1-q)q^{2n}=2q^{n+1}-q^{2n+2}$.
+
+For a restriction on an unsplit row any one old witness extends with probability $q$. For a restriction on $P\cup L$, write its two pieces as $S_1,S_2$, of masses $t_1,t_2$. Put $a=\PP(\hit_{S_1})$, $b=\PP(\hit_Q)$ and $c=\PP(\hit_{S_1}\cap\hit_Q)$. Requiring $\hit_{S_1}$ and a hit in $R$, or $\hit_Q$ and a hit in $S_2$, gives at least
+\[
+ qa+p_{t_2}b-qp_{t_2}c\ge q(1-p_{t_2})a+p_{t_2}b
+ \ge (p_{t_1}+p_{t_2}-p_{t_1}p_{t_2})q^n .
+\]
+Interchanging the rows gives the other case.\pmark
+
+\lead{Reconfiguration.} For equal masses suppose the graph on rows is connected, but the graph of independent transversals under single-row changes is disconnected. By Buys, Kang and Ozeki \cite{1} in the form of \cite[Theorem~1.1]{3}, some nonempty $h$ rows induce $h$ disjoint $K_{d,d}$'s. Indeed a smaller maximum degree would imply connectivity. All degrees there are saturated, so these are all the rows. The same criterion after any row deletion gives connectivity, since a proper saturated subsystem would again be isolated. Wdowinski's classification \cite[Definition~1.3 and Theorem~1.5]{3} therefore applies. In the elementary instance one whole shore of a distinct biclique lies in each row. Those shores and their complements form a balanced partition, even if a complementary shore meets several rows. The subsequent steps are balanced splits. Internal edges of intermediate rows can be ignored until their endpoints separate. This proves the comparison for these graphs without assuming that every elementary instance is a ring. For a related comparison, one can control the chance that two independent transversals agree on selected rows of these graphs \cite[Section~7]{5}.
+
+\parttitle{4}{Six draws can reverse the comparison}
+Split every row of an $m$-ring, $m\ge2$, into two, dividing each half equally between the new rows. In each new row the three masses are $1/2,1/2,1$, for groups $A,B,L$ respectively. Within a pair the two $L$'s conflict completely. All $A$'s of a pair conflict with all $B$'s of its cyclic successor. There are no further conflicts. This system $D_m$ has $2m$ rows and is already realized with $d=2$.
+
+\fig{1}{\begin{tikzpicture}[x=1.28cm,y=.61cm]
+\foreach \i in {0,1,2}{
+  \pgfmathsetmacro{\xx}{3.3*\i}
+  \foreach \h in {0,2}{
+    \draw[thinrule,rounded corners=3pt] (\xx-.2,\h-.53) rectangle (\xx+2.2,\h+.53);
+    \foreach \x/\name/\col in {0/B/jade,1/L/ink,2/A/clay}{
+      \node[circle,fill=\col,text=white,inner sep=2.3pt,font=\small\sffamily\bfseries] at (\xx+\x,\h) {\name};}}
+  \draw[ink,thick] (\xx+1,.44)--(\xx+1,1.56);}
+\foreach \i in {0,1}{
+  \foreach \j in {0,2}{\foreach \k in {0,2}{
+   \draw[muted] (3.3*\i+2.23,\j)--(3.3*\i+3.07,\k);}}}
+\end{tikzpicture}}{Three consecutive pairs. A line stands for every conflict between its endpoint groups. The links continue around the cycle.}
+
+\stmt{THEOREM C} For $1\le k\le5$, $P_k(D_m)>P_{k,{\rm ring}}$ for every $m\ge2$. For $k=6$ the inequality reverses exactly at $m=5$ and thereafter. For every $k\ge7$ it reverses for all $m\ge2$. For each fixed $k\ge6$ the ratio to the ring value tends to zero exponentially in $m$.
+
+\pf Every pair must use an external label, from $A$ or $B$. Once any $A$ is used, the next pair must use $A$ and cannot use $B$. Going around the ring shows that only one direction can be used. To use direction $A$ a pair must hit $A$ or $L$ in each row and hit $A$ somewhere. Put
+\[
+ c=2^{-k},\quad a=c^2,\quad b=(3/4)^k,\quad u=(1-c)^2,\quad v=(1-2c)^2 .
+\]
+The probabilities that a given direction is possible and that both directions are possible in one pair are, respectively,
+\[
+ x=(1-a)^2-(b-a)^2,\qquad
+ y=(1-2a)^2-2(b-a)^2+a .
+\]
+For the second formula exclude all-$A$ and all-$B$ samples in each row, then exclude absence of either direction in the pair, adding back all-$L$ samples. Independence between pairs gives
+\[
+ P_k(D_m)=2x^m-y^m,\qquad P_{k,{\rm ring}}=2u^m-v^m . \tag{2}
+\]
+We have $y\le x$, $v\le u$, and $y-v=2(x-u)-a+2a^2$. For $k=1,\dots,5$, substitution gives $x>u$, $y\ge v$. Factoring differences of powers yields $y^m-v^m<2(x^m-u^m)$.
+
+For $k\ge6$ we have $x-u=2c-3a-b^2+2ab<0$ since $b^2/c=(9/8)^k>2$. Thus $y<v$ and the ratio is at most $2(x/u)^m$. Once $2(u^m-x^m)>v^m-y^m$, it stays so. Indeed for $t>z\ge0$ the expression
+\[
+ \frac{t^{m+1}-z^{m+1}}{t^m-z^m}
+ =t+\frac{z^m}{\sum_{j=0}^{m-1} t^j z^{m-1-j}}
+\]
+increases in each endpoint. Divide the denominator of the second term by $z^m$ for monotonicity in $z$ and interchange $t,z$ for the other endpoint. Compare $(u,x)$ with $(v,y)$.
+
+For $k=6$ substitution in (2) gives a positive difference for $m=2,3,4$ and a negative one for $m=5$. For $k=7$ it is already negative for $m=2$. For $k\ge8$ and $m=2$, missing all four groups of either crossing biclique prevents success. Indeed this would force both pairs to use opposite shores of the other crossing link. Thus failure has probability at least $2b^4-c^4>12c^2$, since $2(81/64)^8-2^{-16}>12$. On the four-row ring, failure requires two distinct rows missing opposite directions, with probability at most $12c^2$ by the union bound.\pmark
+
+Theorem~B applies to exactly these split rings. Keeping each label independently and making a fixed number of draws in each row therefore lead to different extremal questions.
+
+\parttitle{5}{When almost every label is kept}
+A \emph{blocker} is a set of labels whose removal leaves no independent transversal. Write $c_2$ for the number of blockers of mass exactly two. Call a connected component of the conflict graph a \emph{unit biclique} if it is complete bipartite with each shore of mass one. Write $\K$ for their set. Each such component is isolated from every other label by saturation of the load bound. Each row meets at most one shore of any given unit biclique.
+
+\thmbox{THEOREM D \quad SHARP NUMBER OF MINIMUM BLOCKERS}{The minimum mass is two. We have $c_2\le n^2$, with equality exactly for the ring, up to splitting labels into twins. If $n\ge3$ and the system is not the ring, then
+\[
+                       c_2\le n^2-2n+3 ,
+\]
+with equality attainable for every $n\ge3$. If the row graph is connected and $|\K|<n$, then $c_2\le\binom{n+1}{2}$. With no unit biclique, $c_2=n$.}
+
+It follows that each fixed system other than the ring has $\Pi(s)>\Pi_{\rm ring}(s)$ for all sufficiently large $s$. Indeed,
+\[
+                     1-\Pi(s)=c_2 e^{-2s}+o(e^{-2s}).
+\]
+Failure is the union of the events of missing a blocker. Larger blockers and unions of two distinct minimum blockers have mass strictly greater than two. There are finitely many sets. The ring has $1-\Pi_{\rm ring}(s)=(1-q^n)^2\sim n^2e^{-2s}$. The comparison is pointwise in the system. The mass gap above two need not be uniform.
+
+\subsection*{Rigidity at mass two}
+For a graph $H$ write $\eta(H)$ for one plus the least dimension with nonzero reduced homology of its independence complex over $\mathbb F_2$, or infinity if none. The graph on no vertices has $\eta=0$. The homological topological Hall theorem of Meshulam, following Aharoni and Haxell \cite[Theorem~2.1]{4}, implies that if there is no independent transversal then some nonempty set $S$ of rows induces a graph with $\eta\le |S|-1$. An empty row gives this directly.
+
+For any induced system of labels, or any graph with the same load condition, we have
+\[
+            \eta(H)\ge \mu(H)/2 ,
+ \qquad\text{with equality only for a union of unit bicliques.} \tag{3}
+\]
+Here is the argument, including the strictness. Removing a unit biclique component subtracts two from the mass and one from finite $\eta$, since its independence complex is two disjoint simplices and disjoint union gives the join of complexes. We prove strictness for nonempty graphs without such components by induction on the sum of the numbers of vertices and edges. An isolated vertex gives a cone. For an edge $uv$ put $H'=H-uv$, $H''=H-(N(u)\cup N(v))$, using open neighbourhoods. Meshulam's deletion and explosion inequality is
+\[
+                   \eta(H)\ge\min\{\eta(H'),1+\eta(H'')\}.
+\]
+Indeed the relative chains for the independence complex of $H'$ modulo that of $H$ consist of faces containing $u,v$. Removing those two vertices identifies them with the augmented chains for $H''$ shifted up by two. Apply the exact sequence of the pair.
+
+Neither smaller graph has a unit biclique component. In $H'$ both endpoints have load strictly below one, and any component disjoint from both is unchanged. In $H''$ a unit biclique would already be isolated in $H$. If $H''$ is nonempty for some edge, induction proves strictness because at most mass two was removed. Otherwise every edge dominates the graph and $\mu(H)\le2$. Since $\eta(H)\ge1$, only mass two needs attention. In that case the neighbourhoods of the endpoints of every edge partition the graph into two sets of mass one. Fix an edge $uv$. Each $a\in N(v)$ has all its neighbours outside $N(v)$, by the partition for $av$, and has load one. Thus $N(a)=N(u)$. These are the two shores of a unit biclique, a contradiction. This proves (3).
+
+Let $V_S$ be the labels in rows $S$ and $H$ a blocker. Apply the Hall theorem after removing $H$. For some $S\ne\varnothing$,
+\[
+ |S|-1\ge\eta(G[V_S\setminus H])\ge |S|-\mu(H\cap V_S)/2 .
+\]
+Deleting one row attains the resulting minimum mass two. In the case of equality $H\subseteq V_S$, and all components on $V_S\setminus H$ are unit bicliques. Their loads leave no edge out. Write $V(\C)$ for the union of the vertices of bicliques in $\C\subseteq\K$. Thus every minimum blocker is
+\[
+ H=V_S\setminus V(\C),\quad V(\C)\subseteq V_S,\;
+ |\C|=|S|-1,\; V(\C)\text{ has no independent transversal on }S. \tag{4}
+\]
+Conversely each pair $(S,\C)$ satisfying (4) gives such a blocker. In particular with $\K$ empty there are exactly $n$.
+
+\subsection*{Two rules for the pairs}
+For the moment suppose the row graph is connected. Denote the family of pairs in (4) by $\pairs$ and order by inclusion in both coordinates. No nonempty proper group of rows can be filled completely by a union of components, as then it would be isolated. In particular, if $\C\ne\varnothing$, its row support is exactly $S$, since it meets at least $|\C|+1$ rows. A minimum blocker also determines its pair. Indeed if it arises from both $(S_1,\C_1)$ and $(S_2,\C_2)$ then every label in $S_1\setminus S_2$ belongs to $\C_1$. None of these components can meet $S_2$, since its labels there would belong to $\C_2$, forcing the whole component inside $S_2$. Hence the row difference is empty by connectivity. Reverse the roles to conclude.
+
+\lead{Rule 1.} In a strict extension $(S_0,\C_0)<(S,\C)$ the added components $\mathcal D=\C\setminus\C_0$ place mass at least one inside $V_{S_0}$. In particular there are at most two extensions with pairwise disjoint nonempty sets of added components.
+
+\pf Write $D=S\setminus S_0$. As $|D|=|\mathcal D|$, the mass $\epsilon$ added inside $V_{S_0}$ is also the mass missed by $\mathcal D$ in $V_D$. It is positive by connectivity. If it is less than one, choose an added label $v$ in a row $i\in S_0$. From $V_D$ remove everything outside $\mathcal D$ and the shore opposing $v$, losing at most $\epsilon+1<2$. The minimum-mass result on $D$ gives a transversal compatible with $v$. On $S_0\setminus\{i\}$, $\C_0$ misses strictly less than mass two since $v$ already accounts for positive missing mass in $i$. Use the same result there, with the empty choice allowed. The two choices together with $v$ contradict (4), since the components are disjoint. The last assertion uses the space of mass two left by $\C_0$.\pmark
+
+\lead{Rule 2.} If $S_1\cap S_2\ne\varnothing$ and $\C_1\cup\C_2$ does not fill all rows of the whole graph, the intersection and union of the two pairs, coordinate by coordinate, both belong to $\pairs$.
+
+\pf The difference between the row and component counts is at least one for both the intersection and union by connectivity and the non-filling assumption. Their sum is two, so both differences equal one. This also settles containments. For incomparable pairs put $S_0=S_1\cap S_2$, $\C_0=\C_1\cap\C_2$, $D_i=S_i\setminus S_0$, $\mathcal D_i=\C_i\setminus\C_0$. Each $\mathcal D_i$ contributes positive mass in $S_0$ by connectivity, since $|D_i|=|\mathcal D_i|>0$. These contributions are disjoint and total at most two, so each is less than two. Hence $\mathcal D_1$ alone admits a transversal on $D_1$. A transversal of $\C_0$ on $S_0$ would complete it, proving that the intersection satisfies (4).
+
+If a transversal existed for the union, it would have to use a label of $\mathcal D_1$ in $S_0$, or restriction to $S_2$ would contradict (4). Keep its choices on $D_1$ and on all rows of $S_0$ where it uses $\mathcal D_1$. On the remaining rows of $S_0$, $\C_0$ misses less than mass two. Completing there contradicts (4) for the first pair.\pmark
+
+\parttitle{6}{Counting two families of sets}
+A family $\F$ of nonempty subsets of an $m$-element set is \emph{closed on intersections} here if two members with nonempty intersection have both intersection and union in $\F$. We use the following additional property. If a member has two intersecting, distinct maximal proper members below it, it has no third maximal proper member below it.
+
+\stmt{SET-FAMILY LEMMA} Under these hypotheses the following bounds hold.
+\begin{enumerate}
+\item $|\F|\le\binom{m+1}{2}$.
+\item If $m\ge3$ and there is at most one member of size $m-1$, then $|\F|\le\binom m2+2$.
+\item If $m\ge2$, the whole set is absent, and any member of size $m-1$ contains all members, then $|\F|\le\binom m2$.
+\end{enumerate}
+
+\pf Restriction to a subset, keeping just the members contained in it, preserves both hypotheses. Induct on $m$ for the first bound, the cases $m=0,1$ being immediate. Distinct maximal members are disjoint. If the ground set is absent, sum the bounds for the maximal members. For disjoint proper pieces of sizes $a_i$, $\sum_i\binom{a_i+1}{2}\le\binom m2+1$ by concentrating the sizes up to $m-1$ and then one. This proves the first two bounds in that case. If the ground set is present and the maximal proper members are disjoint, add one for the ground set.
+
+Otherwise choose two intersecting maximal proper members, and call one of them $A$ with $|A|=a$. Its complement $B$ has size $b$. Every member meeting both pieces contains $B$, since its union with $A$ must be the whole set. These crossing members form a chain. Otherwise two incomparable ones have a union $W$ in the family. Extend each within $W$ to a maximal proper member there. They are distinct and both contain $B$. The set $W\cap A$ is a member, contained in neither of those two, so extending it gives a forbidden third. There are at most $a$ crossing members by size. The total is at most
+\[
+ \binom{a+1}{2}+\binom{b+1}{2}+a
+       =\binom{m+1}{2}-a(b-1).
+\]
+In the second assertion choose $A$ with $b\ge2$, giving $a(b-1)\ge m-2$. Finally, for the third assertion, if a member of size $m-1$ exists, apply the first assertion to it. Otherwise each maximal size is at most $m-2$ and $\sum_i a_i(a_i+1)\le m(m-1)$.\pmark
+
+\subsection*{The two families}
+If $|\K|<n$, use all pairs for the first family and leave the second empty. Otherwise fix $C^*\in\K$ and separate pairs according to whether they omit or contain $C^*$.
+
+\lead{Omitting $C^*$.} Record $S$ for each pair in the first family. Rule~2 applies to every intersecting pair here. Containment of row sets implies containment of component sets, since on the larger set their union has at most its number of rows minus one components. The record is therefore injective and closed on intersections.
+
+Suppose $S$ has three distinct maximal proper members $S_1,S_2,S_3$ below it with $S_1,S_2$ intersecting. Their union is $S$, so $S_3$ meets both, and every pair has union $S$. Writing $\C$ and $\C_i$ for the corresponding components, the three nonempty differences $E_i=\C\setminus\C_i$ are disjoint by Rule~2. The row differences are also disjoint and $|S\setminus S_i|=|E_i|$. Their total size is at most $|\C|=|S|-1$. Thus the triple intersection is nonempty. The three pairwise intersections give three extensions of the triple intersection by the disjoint sets $E_i$, violating Rule~1. The lemma gives at most $\binom{n+1}{2}$ pairs.
+
+\lead{Containing $C^*$.} Record $U=\K\setminus\C$ on the $n-1$ elements other than $C^*$. This is injective since $\C$ is nonempty and determines its support. Intersecting records allow Rule~2, since their component sets omit a common biclique and their rows include the support of $C^*$. If there were three maximal proper members as before, their pairwise unions would again equal $U$. The differences $U\setminus U_i$ would now give three disjoint extensions of the pair for $U$ itself. Indeed inclusion of nonempty component sets implies inclusion of their row supports. This contradicts Rule~1. The lemma gives at most $\binom n2$ further pairs, for a total of at most $n^2$.
+
+\parttitle{7}{The gap below the ring}
+In a disconnected row graph the minimum blockers belong to single components, so their counts add. Summing the connected bounds gives at most $(n-1)^2+1$. For $n=1$ the result is immediate. For $n=2$ the count is $2+|\K|$, with equality at four exactly for the ring. Suppose $n\ge3$. If $|\K|<n$ in the connected case then $\binom{n+1}{2}\le n^2-2n+3$. It remains to treat connected systems with $n$ unit bicliques.
+
+If each biclique meets exactly two rows, it contributes a whole unit to each, so the resulting connected multigraph on the rows is 2-regular. This is the ring. Otherwise choose $C^*$ meeting at least three rows. It contributes a whole unit to at most one row, since the two shores meet disjoint sets of rows.
+
+In the first family, a member of size $n-1$ omits a row supplied by just $C^*$ and one other omitted biclique. Each must give a whole unit there. Thus there is at most one such member and the second bound of the lemma gives $\binom n2+2$.
+
+In the second family $|U|\le n-2$, since $C^*$ already meets three or more rows. Suppose equality holds. The corresponding pair uses just $C^*$ and some $C'$ on three rows. Up to interchanging shores, one shore of $C^*$ occupies row $i$ and the other meets rows $j,k$. The component $C'$ cannot meet $i$, since one of its labels there and labels of the second shore in $j,k$ would be a transversal. Hence $C'$ uses only $j,k$. The singleton $\{C'\}$ cannot be a record. Indeed choose the second shore in both $j,k$. On all other rows, avoiding its opposite shore and $C'$ costs only mass one, so a transversal exists. This contradicts (4) for the proposed singleton. As $U$ omits only $C'$ from its ground set, any record containing $C'$ would either be this singleton or, by taking a union with $U$, give the whole ground set. Both are impossible. The third bound of the lemma gives at most $\binom{n-1}{2}$ records. Adding yields $n^2-2n+3$.
+
+\lead{Attainment.} Start with an $(n-1)$-ring and split just row zero evenly between two new rows, as in Section~4. Number the old links $0,\ldots,n-2$ along the cycle starting from zero. We exhibit distinct pairs in (4).
+\begin{itemize}
+\item There are $n$ single rows, and $\binom{n-2}{2}$ intervals of at least two rows among $1,\ldots,n-2$ with their internal links. The latter cannot cover all their rows since each link supplies at most one.
+\item Keep the new link, delete any nonempty interval of the ordered old links and keep the remaining prefix and suffix. Use their incident rows together with the two split rows. There are $\binom n2$ choices. Each retained old link must supply a nonsplit row, since there are as many such rows as retained old links, and each supplies at most one nonsplit row. Using one of the two split rows from an incident old link would exclude its opposite nonsplit shore. Thus only the new link remains to cover the two split rows, which is impossible.
+\end{itemize}
+Together these give $n^2-2n+3$. This completes Theorem~D.\pmark
+
+\parttitle{8}{Verification and scope}
+The source and checks are in \href{https://github.com/Sinity/independent-transversals/tree/master/lean-percolation}{\word{lean-percolation}} and \href{https://github.com/Sinity/independent-transversals/tree/master/computations/percolation}{\word{computations/percolation}}. The Lean project uses Lean and Mathlib 4.37.1. The following table specifies the division between formal and written arguments.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.17\linewidth}>{\raggedright\arraybackslash}p{.76\linewidth}@{}}\toprule
+\bd{Result}&\bd{What Lean verifies}\\\midrule
+Theorem A & \lean{forest_bound} for finite independent samples and rows added one at a time under the two hit bounds and the forward and backward compatibility conditions. \lean{poisson_chords} proves the exponential inequalities. Translation from row graphs and the fixed-list hit formula are written arguments.\\
+Theorem B & \lean{balanced_split_subset_step}, \lean{balanced_split_ring_closure}, \lean{poisson_hit_add} and \lean{ring_supermultiplicative} verify algebra only. The probabilistic proof and classification argument are written.\\
+Theorem C & \lean{six_draws} and \lean{seven_draws} check the signs of (2) at the stated finite cases. The counting formula and the all-size arguments are written.\\
+Theorem D & \lean{no_third_pred_card_le}, \lean{no_third_pred_stability_le} and \lean{no_third_pred_cap_le} prove the set-family lemma. The sum bounds are in Lean. The topology, reduction to two families and sharpness construction are written.\\\bottomrule
+\end{tabular}\end{center}
+
+The exact program checks the sample formulas independently on small blocks and counts minimum blockers in examples. These checks do not assume the graph-to-family reduction. The search for related results on 27 December 2026 covered counting, random lists, reconfiguration and topological Hall criteria. It was limited and gives no priority claim. The cited works supply the extremal question and example, the structural classification and the topological criterion. Our comparisons concern the probability of retaining at least one transversal and the number of minimum blockers.
+
+\references
+\bibentry{1}{P.~Buys, R.~J.~Kang and K.~Ozeki, \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}, arXiv:2407.04367.}
+\bibentry{2}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}, arXiv:2611.21966.}
+\bibentry{3}{R.~Wdowinski, \href{https://arxiv.org/abs/2604.21576}{\emph{Tight constructions for reconfigurations of independent transversals}}, arXiv:2604.21576.}
+\bibentry{4}{R.~Wdowinski, \href{https://arxiv.org/abs/2511.04863}{\emph{Hall's theorem for reconfigurations and higher dimensional topological connectedness}}, arXiv:2511.04863.}
+\bibentry{5}{Sinity, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}}, research preprint, 2026.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, formal proofs, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}
