@@ -1,5 +1,7 @@
 """Interval certificate for the ring bound at conflict strengths 0 < u <= 18/25.
 It proves the numerical statements of Section 7 of paper/soft-ring.pdf.
+The second part proves those of Section 10, for 18/25 <= u <= 1 and
+z >= 9/10 (u - 18/25).
 
 u = v = 4 p^2/(1+p^2)^2, 0 < p <= PMAX, and r = p x, 0 < x <= 1.
 Every quantity is enclosed by integers over 2^BITS with outward rounding.
@@ -64,7 +66,7 @@ def tail(kind, w, beta, gam, M, p2, start):
     rest = (bk + gk) * pw * Mp * INVF[KMAX + 1] * two
     return I(s.a, s.b + max(0, rest.b))
 
-def cell(P, X, late):
+def cell(P, X, late, start=[0.0]):
     """returns lower bounds (GD^,GS^) or an upper bound LS^ for the integrands in x"""
     p2 = P * P; kap = two / (U1 + p2)
     v = p2 * kap * kap
@@ -113,7 +115,7 @@ def cell(P, X, late):
         return GD.a, GS.a
     # late part; eps = p2^2*eh
     # any eh passing the test below is valid; search for a small one
-    guess = 0.0
+    guess = start[0]                 # the value of the cell before
     for _ in range(40):
         eh = q(int(guess * 10**9) + 1, 10**9)
         eps = pp[2] * eh
@@ -126,6 +128,7 @@ def cell(P, X, late):
     else:
         return None
     if (eh * (Ch / X - eps)).a < need.b: return None
+    start[0] = guess
     # eta := 2 d_2 is admissible
     if (bep / expo(p2 * bep * M)).a < (two * p2 * p2 * dh[2]).b: return None
     d2t = pp[2] * dh[2]                       # d_2 = p2*d2t
@@ -155,24 +158,57 @@ def cell(P, X, late):
             best = max(best, (qm / (U1 - two * g0)).b)
     return (M / X * I(0, best)).b
 
-def strip(P, N, x0guess=None):
-    """sum over x cells; early as long as it certifies, then late"""
-    GD = GS = LS = 0; late = False; sw = None
-    for i in range(N):
+def strip(P, N, end=None):
+    """sum over the first end x cells; early as long as it certifies, then late"""
+    GD = GS = LS = 0; late = False; sw = None; guess = [0.0]
+    for i in range(end or N):
         X = hull(q(i, N), q(i + 1, N))
         if not late:
             t = cell(P, X, False)
             if t is not None:
                 GD += t[0]; GS += t[1]; continue
             late = True; sw = i
-        t = cell(P, X, True)
+        t = cell(P, X, True, guess)
         if t is None: return ("fail", i)
         LS += t
     # Riemann sums have width 1/N
     return GD // N, GS // N, -((-LS) // N), sw
 
+def last(P, N):
+    """i with r0 <= p i/N, and k with r0 >= p k/N, for all p in P, where r0 belongs to
+    z = 9/10 (u - 18/25). As w(r+1/r) = 2+z decreases in r < 1, it is enough that
+    w(px + 1/(px)) is <= 2+z at x = i/N and >= 2+z at x = k/N."""
+    p2 = P * P; kap = two / (U1 + p2); v = p2 * kap * kap
+    bound = two + q(9, 10) * (v - q(18, 25))
+    val = lambda i: kap * (p2 * q(i, N) + q(N, i))
+    i = N                             # z >= 0, so r0 <= r1 = p
+    while i > 1 and val(i - 1).b <= bound.a: i -= 1
+    k = i
+    while val(k).a < bound.b: k -= 1
+    return i, k
+
+def part_two():
+    """G >= .02 u D + .0001 u^2 S, on cells of the width 25/10^4 or less"""
+    lo, den, cells = 5550, 10**4, 0
+    minD = minS = None
+    while lo < den:
+        fine = lo < 7000
+        hi = min(lo + (12 if fine else 25), den); N = 800 if fine else 400
+        while True:
+            P = hull(q(lo, den), q(hi, den)); i, k = last(P, N)
+            r = strip(P, N, i); cells += i
+            if r[0] != "fail" and r[3] <= k and 10000 * (r[1] - r[2]) >= 16 * ONE and 100 * r[0] >= 4 * 2 * ONE: break
+            if N < 800: N *= 2
+            elif hi - lo > 1: hi = lo + (hi - lo) // 2
+            else: raise SystemExit(("failed", lo, hi, i, r))
+        cD, cS = r[0] / ONE / 4, (r[1] - r[2]) / ONE / 16
+        print(f"p in [{lo},{hi}]/{den} N={N} end {i} switch {r[3]}  D {cD:.5f} u  S {cS:.6f} u^2", flush=True)
+        minD = min(minD or 9, cD); minS = min(minS or 9, cS); lo = hi
+    print("certified for 18/25 <= u <= 1, z >= 9/10 (u - 18/25); smallest coefficients", minD, minS, "cells", cells)
+
 if __name__ == "__main__":
     if not __debug__: raise SystemExit("run with assertions")
+    if sys.argv[1:] == ["2"]: part_two(); raise SystemExit
     PMAX = (5550, 10000)
     lo = 0; den = 10**4; step = 100; N0 = 200
     p = PMAX[0] / PMAX[1]
@@ -205,3 +241,4 @@ if __name__ == "__main__":
         minD = min(minD or 9, cD); minS = min(minS or 9, cS)
         step = max(1, min(200, (hi - lo) * 2)); lo = hi
     print("certified through u = 18/25; smallest coefficients", minD, minS, "cells", cells)
+    if sys.argv[1:] != ["1"]: part_two()

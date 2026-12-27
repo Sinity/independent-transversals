@@ -169,7 +169,7 @@
 \newcommand{\EE}{\mathbb E}\newcommand{\one}{\mathbf 1}
 \begin{document}
 \papertitle[25]{The ring bound for soft conflicts\\up to strength 18/25}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose one vertex from every row, and give the choice the weight $(1-u)^h$, where $h$ is the number of adjacent pairs in it. We prove that for $0<u\le\frac{18}{25}$ the sum of all weights is at least $d^n\bigl((1+s)^n+(1-s)^n\bigr)$ with $s=\sqrt{1-u}$, with equality only for the ring. Equivalently, if every edge is kept with probability $u\le\frac{18}{25}$, the expected number of independent transversals is smallest for the ring. This was known for $u\le\frac1{220}$. For $u=1$ it is the conjecture of Buys, Kang and Ozeki that there are at least $2d^n$ independent transversals, which stays open. The proof allows rows to be left empty at a cost and lowers this cost to nothing. At first the ring gains on every other system, and later it can lose. We bound the gain and the loss by the same two defects. This proof is written, with numerical constants checked in exact interval arithmetic, and not formalized. For every $u\le1$ we also prove, in Lean, that the ring is extremal if rows may stay empty and each empty row has weight $\frac{ud}2$ or more.\par}
+{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose one vertex from every row, and give the choice the weight $(1-u)^h$, where $h$ is the number of adjacent pairs in it. We prove that for $0<u\le\frac{18}{25}$ the sum of all weights is at least $d^n\bigl((1+s)^n+(1-s)^n\bigr)$ with $s=\sqrt{1-u}$, with equality only for the ring. Equivalently, if every edge is kept with probability $u\le\frac{18}{25}$, the expected number of independent transversals is smallest for the ring. This was known for $u\le\frac1{220}$. For $u=1$ it is the conjecture of Buys, Kang and Ozeki that there are at least $2d^n$ independent transversals, which stays open. The proof allows rows to be left empty at a cost and lowers this cost to nothing. At first the ring gains on every other system, and later it can lose. We bound the gain and the loss by the same two defects. This proof is written, with numerical constants checked in exact interval arithmetic, and not formalized. The same proof covers every $u\le1$ if rows may stay empty and each empty row has weight at least $\frac9{10}(u-\frac{18}{25})d$. For weights from $\frac{ud}2$ on we prove this in Lean.\par}
 
 \parttitle{1}{The result}
 We use weights. There are $n$ finite \emph{rows} of \emph{labels}. A label $x$ has a mass $\mu_x>0$, and every row has total mass~$2$. For labels $x,y$ of different rows there is a cost $c_{xy}=c_{yx}\in[0,1]$, and every label has \emph{load} $u_y:=\sum_x\mu_xc_{xy}\le1$. For $0<u\le1$ let
@@ -349,7 +349,7 @@ So by (14) $W(b-A^*)\le-\beta'(1-s)$, and $W\le e^{\beta'M}$ gives~(15).
 \end{equation}
 where $\gamma_0=\frac{\beta M}{1+\beta M}$. Fix the full system and a late~$r$. For a label $y$ and $m\ge1$ consider all systems that arise as follows. Keep exactly $m$ rows, not the row of~$y$. Reduce some of the masses in them, and replace the missing mass at the rate~$a$. Mark with $p(x)=c_{yx}$. Let $e_{y,m}$ be the supremum of $\max\bigl(a+d_mH+\eta(1-s)-A,\,0\bigr)$. By (15), $e_{y,m}\le\varepsilon+d_m$. By the formulas for one row and (16), $e_{y,1}=0$, since $\beta-d_1=\frac uc$.
 
-Take such a system with $m\ge2$ and free the marks; the target is at least $a\ge1-u$, so this is allowed. Let $x$ be a label of row~$i$. Its unmarked part has at most the mass $\mu_x(1-c_{yx})$. The system at $w=a$ without row $i$ is one of those for $x$ and $m-1$, since the unmarked parts of labels keep their costs with~$x$. So Lemma~2 holds with $\eta$ and
+Take such a system with $m\ge2$ and free the marks; by (15) the new mean is $A^*\ge b\ge1-u$, so $A\ge A^*$. Let $x$ be a label of row~$i$. Its unmarked part has at most the mass $\mu_x(1-c_{yx})$. The system at $w=a$ without row $i$ is one of those for $x$ and $m-1$, since the unmarked parts of labels keep their costs with~$x$. So Lemma~2 holds with $\eta$ and
 \[
 \epsilon_i=\epsilon_i(y)=\sum_{x\in i}\mu_x(1-c_{yx})\,e_{x,m-1}\ \le\ 2(\varepsilon+d_{m-1})\quad(m\ge3).
 \]
@@ -390,12 +390,12 @@ For a row $i$ of the full system, (6) gives $B_i-B^\circ\ge(\eta-d_{n-1})\ell_i-
 \[
 G(r_1)\ \ge\ \sigma_1\rho^2D+\sigma_2\rho^4S
 \]
-with explicit $\sigma_1,\sigma_2>0$. As $\rho^2\ge\frac u4$, the factor of $D$ is at least $\frac{\sigma_1}4u$, and that of $S$ at least $\frac{\sigma_2}{16}u^2$. The least values are $0.0620\,u$ and $0.000326\,u^2$, and for $u\le\frac12$ they are $0.0761\,u$ and $0.00545\,u^2$. This proves the two estimates in Theorem~1.
+with explicit $\sigma_1,\sigma_2>0$. As $\rho^2\ge\frac u4$, the factor of $D$ is at least $\frac{\sigma_1}4u$, and that of $S$ at least $\frac{\sigma_2}{16}u^2$. The least values are $0.0620\,u$ and $0.000325\,u^2$, and for $u\le\frac12$ they are $0.0761\,u$ and $0.00545\,u^2$. This proves the two estimates in Theorem~1.
 
 \lead{Equality.} It requires $D=S=0$. So every label has load exactly~$1$, all from one row. Let $X_{ik}$ be the set of labels of row $i$ with load $1$ from row~$k$. All their costs are with $X_{ki}$, and adding up the costs shows that $X_{ik}$ and $X_{ki}$ have the same mass. If it is positive, it is at least~$1$, since costs are at most~$1$. So either rows $i$ and $k$ have costs only with each other, or each row consists of two sets of mass~$1$, and the cost is $1$ on $X_{ik}\times X_{ki}$ whenever these are not empty. Therefore the system is a union of rings of sizes $n_1,\dots,n_h$, all at least~$2$, where size $2$ means a pair of rows with all loads~$1$. Then $F=\prod_i\bigl((1+s)^{n_i}+(1-s)^{n_i}\bigr)$. For $h\ge2$ and $s>0$ this is larger than $(1+s)^n+(1-s)^n$. So $h=1$.\pmark
 
 \parttitle{8}{Checks, limits and sources}
-\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/soft-ring}{\lean{computations/soft-ring}} has three programs without dependencies. \lean{soft_certificate.py} is part of the proof, as described in Section~7. It runs in a few seconds. \lean{soft_stress.py} compares (11) to (13), (15), (18) and Theorem~1 with complete enumeration on random and nearly extremal systems of three to five rows, in floating point. This is evidence only. \lean{reversal.py} belongs to Theorem~3.
+\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/soft-ring}{\lean{computations/soft-ring}} has three programs without dependencies. \lean{soft_certificate.py} is part of the proof, as described in Sections~7 and~10. Its two parts run in a few seconds and in about a minute. \lean{soft_stress.py} compares (11) to (13), (15), (18) and Theorem~1 with complete enumeration on random and nearly extremal systems of three to five rows, in floating point. This is evidence only. \lean{reversal.py} belongs to Theorem~3.
 
 \lead{Where the method stops.} For $\varepsilon=a-b$ the crude bound needs a solution of about $b=\exp(-u/(z+2b))$. For $z=0$ this is $2b\log\frac1b=u$, which has no solution for $u>\frac2e=0.7357\dots$. For hard conflicts the worst value of a single row really jumps in this way \cite{PT}. Our constants reach~$0.72$, close to this value. To go further one would need a bound for the loss that does not use a uniform bound for~$A$, as in \cite[Section~7]{PT}. The estimate there contains a factor $\frac1{z^2}$, so it does not reach $z=0$.
 
@@ -423,7 +423,7 @@ For a graph with $n$ rows of $2d$ vertices, in which every vertex has at most $d
 \]
 where $x$ takes at most one vertex from every row, $e(x)$ is the number of empty rows and $h(x)$ the number of adjacent pairs in~$x$.\flushend{\footnotesize\color{jade}\sffamily proved in Lean: \lean{ring_bound}, \lean{ring_bound_two}, \lean{graph_bound}}}
 
-For $n\ge3$ the right sides are the values of the ring, so the theorem covers all $z\ge\frac u2$. For $u=1$ it is the case of activity $t=\frac1z\le2$ in \cite{PT}. The case $u<1$ is not covered there. For $u>\frac{18}{25}$ we do not know the comparison at $z=0$. The case of equality is treated after the proof and is not in Lean.
+For $n\ge3$ the right sides are the values of the ring, so the theorem covers all $z\ge\frac u2$. For $u=1$ it is the case of activity $t=\frac1z\le2$ in \cite{PT}. The case $u<1$ is not covered there. Smaller $z$ are the subject of Section~10. The case of equality is treated after the proof and is not in Lean.
 
 \pf We may assume $u>0$. Let $l\ge2$; then $\beta\le\frac u2\le\frac12$ and $C=l-\beta\ge\frac32$. For all systems of $m\ge1$ rows as in Section~4 and all marks of mass $s\le1$ we show, by induction on~$m$,
 \begin{equation}\tag{19}
@@ -448,6 +448,28 @@ If a row $i$ is deleted from a full system of $n\ge2$ rows, (19) and (6) give $B
 \lead{Equality.} Let $n\ge3$ and $u>0$. Equality in Theorem~4 holds only for the ring, up to splitting labels into parts. Suppose it holds for some~$l$. The quotient of $Q$ and $Q^\circ_n$ does not increase and has a limit of at least~$1$, so it is $1$ from $l$ on, and all $B_i=B^\circ$ there. By (19) and (6) $B_i\ge B^\circ+d_{n-1}\ell_i$, hence $D=0$. The coefficients of all the products $u^i(1-u)^{4-i}x^j(1-2x)^{9-j}$ with $i=4$ are positive, so $\Lambda>0$. If a label has costs with two rows, then $E_2>0$ for its mark, (19) is strict, and $B_i>B^\circ$. So $S=0$ too. By the end of Section~7 the system is a union of rings of sizes $n_1,\dots,n_h\ge2$, and $Q=\prod_i(l^{n_i}+\beta^{n_i})$. This is larger than $l^n+\beta^n$ for $h\ge2$.
 
 In terms of random edges, the sum in Theorem~4 is the expected value, if every edge is kept with probability~$u$, of the sum of $(ud/2)^{e(x)}$ over the choices $x$ without an edge.
+
+\parttitle{10}{Every strength, with smaller weights}
+We now stop the proof of Theorem~1 at a positive~$z$. Then it also works for $u>\frac{18}{25}$.
+
+\thmbox{THEOREM 5}{Let $n\ge3$, $\frac{18}{25}\le u\le1$ and
+\[
+z\ \ge\ \tfrac9{10}\bigl(u-\tfrac{18}{25}\bigr).
+\]
+Let $l>1$ be the larger solution of $l+\frac ul=z+2$. Then $Q(z)\ge l^n+\bigl(\frac ul\bigr)^n$, with equality only for the ring, up to splitting labels into parts. If $z=\frac9{10}(u-\frac{18}{25})$, then more precisely
+\[
+\log\frac{Q(z)}{l^n+(u/l)^n}\ \ge\ 0.02\,u\,D+0.0001\,u^2S .
+\]\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+At $u=\frac{18}{25}$ this is Theorem~1. At $u=1$ it says $z\ge0.252$; there \cite{PT} has the better bound $z\ge\frac1{4.54}=0.2202\dots$. As $\frac9{10}(u-\frac{18}{25})<\frac u2$, the range contains that of Theorem~4, but the proof depends on a computation.
+
+\pf Sections~2 to~6 hold for $0<u\le1$ and all $r<\omega$ with $C>0$. This is the case for all $z>0$, also if $u=1$. As in Section~7 let $u=\frac{4\rho^2}{(1+\rho^2)^2}$, now with $0.555\le\rho\le1$, and $r=\rho x$. For smaller $\rho$ we have $u<0.7202$, and the computation in Section~7 applies: $r_0$ is late there, and leaving out the late part beyond $r_0$ keeps the bound. Let $z_0=\frac9{10}(u-\frac{18}{25})$, and let $r_0$ be the value of $r$ for $z=z_0$. For every small interval of $\rho$ the second part of \lean{soft_certificate.py} determines a number $\bar x$ with $r_0\le\rho\bar x$; it is enough that $\omega\bigl(\rho\bar x+\frac1{\rho\bar x}\bigr)\le2+z_0$. It divides $[0,\bar x]$ into intervals and proves that a first part of them is early, all others are late, and $r_0$ is not in the first part. Adding the bounds from (13) over the first part and those from (18) over the others, it finds
+\[
+\sigma_1\rho^2D+\sigma_2\rho^4S\qquad\text{with}\qquad\tfrac{\sigma_1}4\ge0.02,\quad\tfrac{\sigma_2}{16}\ge0.0001 .
+\]
+This is a lower bound for $G(r_0)$, because the bound (18) is negative and the interval up to $\rho\bar x$ is not shorter. For the same reason it is a lower bound for $G(r)$ if $r\le r_0$ is late. If $r$ is early, all terms in (13) up to $r$ are positive multiples of $D$ and~$S$. So $G(r)\ge0$ for all $z\ge z_0$, and equality requires $D=S=0$. Then the system is a union of rings, as shown at the end of Section~7, and by the product in the last part of Section~9 only one ring is possible.\pmark
+
+\lead{How far down.} The crude bound in Section~6 needs a solution of about $b=\exp(-u/(z+2b))$ near $a$. With $X=-\log b$ this is $z=\frac uX-2e^{-X}$. The minimum of the right side over $0<X\le2$ is $0$ at $u=\frac2e$ and $0.2204\dots$ at $u=1$. The bound for $z$ in Theorem~5 lies above this minimum by less than $0.04$. So a substantially smaller $z$ needs another bound for the loss.
 
 \references
 \setlength{\bibwidth}{3em}
