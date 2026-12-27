@@ -35,7 +35,7 @@ Also here: [statements](Challenge.lean) and [axiom report](IndependentTransversa
 
 **Supplement · 27 December 2026.** [Partial choices at positive activity](lean-two-inequalities/Activity/Activity.md): choices in some of the rows, with a weight *t* for each label. The exact range of *t* in which every row is used at least as often as in a long ring, and the resulting bound for the total weight. For *t* ≤ 2 also the comparison with the ring of the same size, for every row and for the total weight. All of this is proved in Lean. It says nothing about the conjecture itself, which is about choices in all rows.
 
-**Supplement · 27 December 2026.** [The second deletion inequality on six weighted rows](lean-two-inequalities/SixRows/Six.md) in Lean.
+**Supplement · 27 December 2026.** [The second deletion inequality on six weighted rows](lean-two-inequalities/SixRows/Six.md) extends the bound to six rows and characterizes equality in Lean.
 
 **Supplement · 27 December 2026.** [The second deletion inequality on five weighted rows](lean-two-inequalities/FiveRows/Five.md) extends the bound to five rows and characterizes equality in Lean.
 

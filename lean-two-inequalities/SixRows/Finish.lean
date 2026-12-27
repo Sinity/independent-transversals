@@ -27,9 +27,14 @@ lemma floor {o r i j : R} {t C : ℝ} (hij : i ≠ j) (hi : i ≠ r) (hj : j ≠
 
 /-- Select the largest excess and the largest one disjoint from it. Positive
 excesses form a matching, so these two values control every deletion. -/
-lemma low {o : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
+lemma lowData {o : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
     (hx : x o ≤ δ+t) (hx' : 0 < t → x o = δ+t)
-    (hy : ∀ k, k ≠ o → t ≤ δ-x k) : Result univ Z := by
+    (hy : ∀ k, k ≠ o → t ≤ δ-x k) :
+    ∃ (P : Finset R) (i j k l : R), i ≠ j ∧ k ≠ l ∧ P.card ≤ 2 ∧
+      0 ≤ (ρ x e δ i j)^2-(ρ x e δ k l)^2 ∧ (ρ x e δ i j)^2-(ρ x e δ k l)^2 ≤ 1 ∧
+      (o ∈ P → (ρ x e δ i j)^2-(ρ x e δ k l)^2 ≤ (1-t)^2) ∧
+      ∀ r ∈ univ, 5+t+(if r ∈ P then -((ρ x e δ i j)^2-(ρ x e δ k l)^2) else
+        ((ρ x e δ i j)^2-(ρ x e δ k l)^2))-(if r = o then 4*t else 0) ≤ Z r := by
   obtain ⟨i,_,j,_,hij,hmax⟩ := best (univ : Finset R) (by rw [card_univ,h.six]; decide) (ρ x e δ)
   let P : Finset R := {i,j}
   have hp : P.card = 2 := by simp [P,hij]
@@ -58,8 +63,8 @@ lemma low {o : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
           rw [hs₂,h.matching hij.symm hr'.2.symm hr'.1.symm hh]; exact hb
       exact hbest r (mem_sdiff.mpr ⟨mem_univ _,hr⟩) s (mem_sdiff.mpr ⟨mem_univ _,hs'⟩) hs.symm
     exact (all r s hs.symm).trans ((le_of_not_gt hpos).trans hb)
-  apply lowBranch (o := o) (A := a^2-b^2) hu hp.le ht ht'
-    (sub_nonneg.mpr (pow_le_pow_left₀ hb hab 2)) (by nlinarith [sq_nonneg b])
+  refine ⟨P,i,j,k,l,hij,hkl,hp.le,sub_nonneg.mpr (pow_le_pow_left₀ hb hab 2),
+    by change a^2-b^2 ≤ 1; nlinarith [sq_nonneg b],?_,?_⟩
   · intro ho
     have hm : a ≤ 1-t := by
       rcases ht.eq_or_lt with he|hg
@@ -80,22 +85,39 @@ lemma low {o : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
       have hr' : r ≠ i ∧ r ≠ j := by simpa [P] using hr
       exact h.floor hij hr'.1.symm hr'.2.symm ht hx hy (sq_nonneg b)
         (fun s hs ↦ pow_le_pow_left₀ (le_max_left _ _) (off r hr s hs) 2)
-  · intro r _
-    have hX : X x ≤ 4*δ := by
-      have hh := sum_le_sum (s := univ) (fun u _ ↦ show (x u)^2 ≤ 2*x u by
-        nlinarith [h.nn u,h.cap u])
-      rw [← mul_sum,h.total] at hh
-      unfold X; linarith
+
+/-- The bound for five deletions, and the only case in which it is attained. -/
+lemma lowSum {o i j k l : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
+    (hx' : 0 < t → x o = δ+t) (hij : i ≠ j)
+    (ha : (ρ x e δ i j)^2-(ρ x e δ k l)^2 ≤ 1) (r : R) :
+    30+2*((ρ x e δ i j)^2-(ρ x e δ k l)^2)+5*t ≤ ∑ s ∈ univ.erase r, Z s ∧
+    (∑ s ∈ univ.erase r, Z s = 30+2*((ρ x e δ i j)^2-(ρ x e δ k l)^2)+5*t → δ = 0) := by
+  have hX : X x ≤ 4*δ := by
+    have hh := sum_le_sum (s := univ) (fun u _ ↦ show (x u)^2 ≤ 2*x u by
+      nlinarith [h.nn u,h.cap u])
+    rw [← mul_sum,h.total] at hh
+    unfold X; linarith
+  have hX' : X x ≤ 4*δ^2 := by
     have hX' := sum_sq_le_sq_sum_of_nonneg (s := univ) (f := x) (fun u _ ↦ h.nn u)
     rw [h.total] at hX'
-    have gain' := h.gain hij ht (by linarith) hd hx'
-    apply fiveSum ht ht' hd hX _ _ _ _ (h.five r i j hij)
-    · unfold X; linarith
-    · nlinarith [sq_nonneg b]
-    · positivity
-    · unfold a; linarith [sq_nonneg b]
+    unfold X; linarith
+  have hH : 0 ≤ 2*(τ (e i j))^2 := by positivity
+  have hH' : 2*((ρ x e δ i j)^2-(ρ x e δ k l)^2)-4*(1-t)*δ ≤ 2*(τ (e i j))^2 := by
+    linarith [h.gain hij ht (by linarith) hd hx',sq_nonneg (ρ x e δ k l)]
+  have hf := h.five r i j hij
+  exact ⟨fiveSum ht ht' hd hX hX' ha hH hH' hf,
+    fun he ↦ fiveSum_eq ht ht' hd hX hX' ha hH hH' (hf.trans_eq he)⟩
 
-theorem unrestricted : Result univ Z := by
+lemma low {o : R} {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
+    (hx : x o ≤ δ+t) (hx' : 0 < t → x o = δ+t)
+    (hy : ∀ k, k ≠ o → t ≤ δ-x k) : Result univ Z := by
+  obtain ⟨P,i,j,k,l,hij,-,hp,ha,ha',he,lo⟩ := h.lowData ht ht' hd hx hx' hy
+  exact lowBranch (by rw [card_univ,h.six]) hp ht ht' ha ha' he lo
+    fun r _ ↦ (h.lowSum ht ht' hd hx' hij ha' r).1
+
+/-- The row with the largest deficit. -/
+lemma largest : ∃ (o : R) (t : ℝ), 0 ≤ t ∧ x o ≤ δ+t ∧ (0 < t → x o = δ+t) ∧ t ≤ δ ∧
+    ∀ k, k ≠ o → t ≤ δ-x k := by
   obtain ⟨o,_,hm⟩ := exists_max_image univ x (card_pos.mp (by rw [card_univ,h.six]; decide))
   let t := max 0 (x o - δ)
   have ht : 0 ≤ t := le_max_left _ _
@@ -111,6 +133,10 @@ theorem unrestricted : Result univ Z := by
     unfold t; apply max_le <;> linarith [h.nn o]
   have hy (k : R) (hk : k ≠ o) : t ≤ δ-x k := by
     unfold t; apply max_le <;> linarith [hm k (mem_univ _),(h.pair hk).1]
+  exact ⟨o,t,ht,hx,hx',hd,hy⟩
+
+theorem unrestricted : Result univ Z := by
+  obtain ⟨o,t,ht,hx,hx',hd,hy⟩ := h.largest
   rcases le_total t (1/2) with hl|hl
   · exact h.low ht hl hd hx hx' hy
   · have he := hx' (by linarith)

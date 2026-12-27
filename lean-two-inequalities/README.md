@@ -11,7 +11,7 @@ Here *Z* and *Z<sub>r</sub>* are counts with weights: every row has labels of to
 
 **Supplement · 27 December 2026.** [Partial choices at positive activity](Activity/Activity.md): the exact activity up to which every row of every system is used at least as often as in a long ring, with the resulting bound for the total weight. Lean proofs of both directions. For activity at most 2 also the comparison with the ring of the same size.
 
-**Supplement · 27 December 2026.** [The second deletion inequality on six weighted rows](SixRows/Six.md) proves positivity of every deletion count and the reciprocal bound in Lean. The equality classification has a written proof.
+**Supplement · 27 December 2026.** [The second deletion inequality on six weighted rows](SixRows/Six.md) extends the bound to six rows and characterizes equality in Lean.
 
 **Supplement · 27 December 2026.** [The second deletion inequality on five weighted rows](FiveRows/Five.md) extends the bound to five rows and characterizes equality in Lean.
 

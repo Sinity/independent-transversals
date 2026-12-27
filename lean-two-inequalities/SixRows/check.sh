@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# In lean-two-inequalities run lake build Check and lake env bash SixRows/check.sh
+# In lean-two-inequalities run
+# lake build Check FreeLabel.Restrict FreeLabel.Split TwoInequalities.EqualitySystems
+# lake env bash SixRows/check.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 out=$(mktemp -d)
@@ -40,5 +42,15 @@ compile . SystemPrice
 compile . ChargeJoin
 compile . Redistribute
 compile . SixRows
+compile . Tight
+compile ../FiveRows Average
+compile ../FiveRows Five
+compile ../FiveRows Rigidity
+compile ../FiveRows Equality
+compile . PairReduction
+compile . Rigid
+compile . SixEquality
 compile . Statement
-grep -F "'six_rows_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]" "$out/Statement.log"
+for name in reciprocal equality counts links; do
+  grep -F "'six_rows_$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$out/Statement.log"
+done

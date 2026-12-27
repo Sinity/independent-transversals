@@ -35,6 +35,30 @@ lemma fourSum {δ X β Z : ℝ} (ht : 1/2 ≤ t) (hd : t ≤ δ)
     mul_nonneg (show 0 ≤ t by linarith) (sub_nonneg.mpr hd),sq_nonneg (1-t),
     sq_nonneg (δ-t)]
 
+lemma fiveSum_eq {δ X H : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1/2) (hd : t ≤ δ)
+    (hx : X ≤ 4*δ) (hx' : X ≤ 4*δ^2) (ha : A ≤ 1)
+    (hh : 0 ≤ H) (hh' : 2*A-4*(1-t)*δ ≤ H)
+    (hz : 30+9*δ+13/5*δ^2-3/2*X+H ≤ 30+2*A+5*t) : δ = 0 := by
+  rcases le_total δ 1 with h|h
+  · have hs : 0 ≤ δ - t := by linarith
+    have key : 8/5*(δ-t) + 3/5*t^2 ≤ 0 := by
+      nlinarith [mul_nonneg hs (sub_nonneg.mpr h),mul_nonneg ht hs]
+    have h1 : t^2 ≤ 0 := by linarith
+    have h2 : t = 0 := by simpa using le_antisymm h1 (sq_nonneg t)
+    rw [h2] at key hs
+    linarith
+  · nlinarith
+
+lemma fourSum_eq {δ X β : ℝ} (ht : 1/2 ≤ t) (hd : t ≤ δ)
+    (hx : X ≤ 2*(δ^2+t^2)) (hb : β ≤ δ-t)
+    (hz : 24+14*δ-(6+2*δ)*β+4*δ^2-X/2 ≤ 22+18*t) : t = 1 ∧ δ = 1 := by
+  have key : 2*(1-t)^2 + 8*(δ-t) ≤ 0 := by
+    nlinarith [mul_nonneg (show 0 ≤ δ by linarith) (sub_nonneg.mpr hb),
+      mul_nonneg (show 0 ≤ t by linarith) (sub_nonneg.mpr hd),sq_nonneg (δ-t)]
+  have h1 : (1-t)^2 ≤ 0 := by linarith
+  have h2 : 1-t = 0 := by simpa using le_antisymm h1 (sq_nonneg (1-t))
+  constructor <;> nlinarith
+
 def Result (U : Finset R) (Z : R → ℝ) :=
   (∀ i ∈ U, 0 < Z i) ∧ (∑ i ∈ U, 1/Z i) ≤ 1
 

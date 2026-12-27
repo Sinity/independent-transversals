@@ -32,9 +32,12 @@ lemma firstCap {o k : R} {t : ℝ} (hk : k ≠ o) (ht : t ≤ 1) (hx : x o = δ+
   unfold ρ
   apply max_le <;> linarith
 
-lemma high {o : R} {t : ℝ} (ht : 1/2 ≤ t) (ht' : t ≤ 1)
-    (hd : t ≤ δ) (hx : x o = δ+t) : Result univ Z := by
-  apply highBranch (by rw [card_univ,h.six]) (mem_univ o) ht ht'
+/-- The bounds for a large deficit, and the only case in which the last one is attained. -/
+lemma highData {o : R} {t : ℝ} (ht : 1/2 ≤ t) (ht' : t ≤ 1)
+    (hd : t ≤ δ) (hx : x o = δ+t) : 4-2*t ≤ Z o ∧ (∀ i ∈ univ.erase o, 4+4*t ≤ Z i) ∧
+      ∀ i ∈ univ.erase o, 22+18*t ≤ ∑ j ∈ (univ.erase o).erase i, Z j ∧
+        (∑ j ∈ (univ.erase o).erase i, Z j = 22+18*t → t = 1 ∧ δ = 1) := by
+  refine ⟨?_,?_,?_⟩
   · have hh := h.anySingle o (sq_nonneg (1-t)) (fun k hk ↦
       pow_le_pow_left₀ (le_max_left _ _) (h.firstCap hk ht' hx) 2)
     nlinarith
@@ -50,10 +53,17 @@ lemma high {o : R} {t : ℝ} (ht : 1/2 ≤ t) (ht' : t ≤ 1)
   · intro i hi
     have hq := sum_sq_le_sq_sum_of_nonneg (s := univ.erase o) (f := x) (fun k _ ↦ h.nn k)
     rw [sum_erase_eq_sub (mem_univ o),sum_erase_eq_sub (mem_univ o),h.total,hx] at hq
-    apply fourSum ht hd _ _ (h.four o i (mem_erase.mp hi).1 (by linarith))
-    · unfold X; linarith
-    · rw [sum_erase_eq_sub hi,sum_erase_eq_sub (mem_univ o),h.total]
+    have hX : X x ≤ 2*(δ^2+t^2) := by unfold X; linarith
+    have hb : ∑ j ∈ (univ.erase o).erase i, x j ≤ δ-t := by
+      rw [sum_erase_eq_sub hi,sum_erase_eq_sub (mem_univ o),h.total]
       linarith [h.nn i]
+    have hf := h.four o i (mem_erase.mp hi).1 (by linarith)
+    exact ⟨fourSum ht hd hX hb hf,fun he ↦ fourSum_eq ht hd hX hb (hf.trans_eq he)⟩
+
+lemma high {o : R} {t : ℝ} (ht : 1/2 ≤ t) (ht' : t ≤ 1)
+    (hd : t ≤ δ) (hx : x o = δ+t) : Result univ Z := by
+  obtain ⟨hz,lo,hs⟩ := h.highData ht ht' hd hx
+  exact highBranch (by rw [card_univ,h.six]) (mem_univ o) ht ht' hz lo fun i hi ↦ (hs i hi).1
 
 lemma gain {o i j : R} {t : ℝ} (hij : i ≠ j) (ht : 0 ≤ t) (ht' : t ≤ 1)
     (hd : t ≤ δ) (hx : 0 < t → x o = δ+t) :
