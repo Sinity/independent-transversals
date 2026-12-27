@@ -21,7 +21,7 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "IndependentTransversals"
-roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "ConstantNine", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices", "OneLinkRows", "FiveQuarters", "MoreTransversals.Tilt", "MoreTransversals.TiltDescent", "MoreTransversals.TiltPair", "MoreTransversals.TiltBound", "MoreTransversals.TiltMain", "MoreTransversals.PaletteNine", "MoreTransversals.Assembly", "MoreTransversals.CountNine"]
+roots = ["IndependentTransversals", "Catalogue", "Transversals", "ConstantTen", "ConstantNine", "DegreeTwo", "PinExample", "RingExamples", "RegularPieces", "RingLinks", "DenseLinks", "OneFreeRow", "AverageDegree", "NoOverlap", "TwinHalves", "ProductLaw", "WeakLinks", "NestedHalves", "CoreRows", "MergeDense", "ShortRows", "TwoChoices", "OneLinkRows", "FiveQuarters", "MoreTransversals.Tilt", "MoreTransversals.TiltDescent", "MoreTransversals.TiltPair", "MoreTransversals.TiltBound", "MoreTransversals.TiltMain", "MoreTransversals.PaletteNine", "MoreTransversals.Assembly", "MoreTransversals.CountNine", "MoreTransversals.Levels", "MoreTransversals.LevelStage", "MoreTransversals.LevelSchedule", "MoreTransversals.LevelCount"]
 
 [[lean_lib]]
 name = "CheckOneLinkRows"
