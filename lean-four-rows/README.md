@@ -18,4 +18,15 @@ There are rows of labels with weights. A full row has weight 2, and the labels i
     lake exe cache get
     lake build
 
+## A second term
+
+[`Stability.lean`](Stability.lean) proves Theorem 1.1 of the paper *Four rows: stability of the ring* ([PDF](../paper/four-rows.pdf)). Every label has conflicts of total weight at most 1, *W* is the total weight of the wedges (a label and two labels in two other rows in conflict with it), and *T* that of the triangles.
+
+| Lean name | Statement |
+|---|---|
+| `FourStability.four_row_stability` | *Z* ≥ 2 + 2(4 − *e*) + (3/4)(*W* − *T*) for four full rows. |
+| `FourStability.triangle_le` | 3 *T* ≤ *W*, so the last term is at least *W*/2. |
+
+The statements and the definitions of *W* and *T* are in [`Stability/System.lean`](Stability/System.lean). `Core.lean` has the inequalities for one conflict and for finite sums, `Host.lean`, `Edges.lean` and `Count.lean` the counting in a system. This part is not in the Comparator files.
+
 All theorems use only `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry` and no `native_decide`. [`FourRowsChallenge.lean`](FourRowsChallenge.lean) has seven of the eight theorems without proofs, all except the elementary `surplus_condition`. Comparator compared the two files and accepted the proofs with Lean's own kernel and with the independent checker NanoDa, on our own machine: `lake comparator --config comparator.json`. They were written by AI agents, and no person has reviewed them.

@@ -1,6 +1,6 @@
 name = "ThreeRows"
 version = "0.1.0"
-defaultTargets = ["Check"]
+defaultTargets = ["Check", "Stability"]
 
 [[require]]
 name = "mathlib"
@@ -13,6 +13,10 @@ globs = ["ThreeRows.+"]
 
 [[lean_lib]]
 name = "Check"
+
+# Theorem 1.1 of paper/four-rows.pdf.
+[[lean_lib]]
+name = "Stability"
 
 # The statements without proofs, for Comparator.
 [[lean_lib]]

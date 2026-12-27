@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Four rows: stability of the ring}}
+\shorttitle{Four rows: stability of the ring}\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{3.3em}
+\begin{document}
+\papertitle[27]{Four rows:\\stability of the ring}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} Let a graph have four parts of $2d$ vertices, and let every vertex have at most $d$ neighbours, all outside its part. It is known that there are at least $2d^4$ independent transversals, and that each missing edge adds to this bound. We add a second term. It is proportional to the number of paths $xyz$ with vertices in three different parts minus the number of triangles with vertices in three different parts. The case of equality follows directly: it is a ring of four complete bipartite graphs $K_{d,d}$. The coefficient $\frac34$ of the new term cannot be replaced by a number larger than~$1$.\par}
+
+\parttitle{1}{Result}
+A \emph{system} has four rows. Each row is a finite set of labels with positive masses of sum $2$. Conflicts are symmetric and join labels of different rows. The \emph{load} of a label $x$ in a row is the mass of the labels of that row in conflict with $x$. We assume that the sum of the loads of each label is at most $1$. Let $F$ be the sum of the products $\mu(x_1)\mu(x_2)\mu(x_3)\mu(x_4)$ over all choices of one label from each row without conflicts. For a graph as in the abstract, give each vertex mass $1/d$. Then $d^4F$ is the number of independent transversals.
+
+All masses of configurations below are sums of products of the masses of their labels, which lie in different rows. Let $E$ be the mass of conflicts, $W$ the mass of \emph{wedges} (a label, the centre, and two labels in conflict with it), and $T$ the mass of triangles. Each row contributes at most $2$ to $2E$, so
+\[
+\Delta=4-E\ge0.
+\]
+Put $C=W-T$. A triangle has three wedges, so $3T\le W$ and $C\ge\frac23W$.
+
+\thmbox{THEOREM 1.1}{For every system with four rows,
+\[
+F\ \ge\ 2+2\Delta+\tfrac34\,C\ \ge\ 2+2\Delta+\tfrac12\,W .
+\]}
+
+The bound $F\ge2+2\Delta$ is (6.1$'$) in \cite{SR}, where it is also proved in Lean. The term with $C$ is new here. It measures how far the labels are from having all their conflicts in one row. The conjecture that $F\ge2$ for the analogous sum with any number of rows is from \cite{BKO,CHKW}. It is proved for at most seven rows, with the case of equality~\cite{SR}. For four rows it was first proved by BeiningWu~\cite{BW}, and the case of equality is due to science-prince~\cite{SPb}. BeiningWu's proof also gives (6.1) in \cite{SR}, which for $E<3$ is better than $2+2\Delta$.
+
+The case of equality is known \cite{SPb,SR}. Here it follows directly from Theorem~1.1.
+
+\stmt{COROLLARY 1.2} We have $F=2$ if and only if the rows can be put in a cyclic order, and each row divided into two halves of mass~$1$, such that the first half of each row is in complete conflict with the second half of the next row, and there are no other conflicts.\upr
+
+\pf Let $F=2$. Then $\Delta=0$ and $W=0$. So each label has load $1$ in one row and load $0$ in the others. For rows $i,j$ let $e_{ij}$ be the mass of the labels of row $i$ with load $1$ in row~$j$. This is the mass of conflicts between the two rows, so $e_{ij}=e_{ji}$. If $e_{ij}>0$, then $e_{ij}\ge1$, as a label of row $j$ has load $1$ in this set. The sums $\sum_je_{ij}$ are $2$, which gives $e_{12}=e_{34}$, $e_{13}=e_{24}$ and $e_{14}=e_{23}$. So these three numbers are $2,0,0$ or $1,1,0$ in some order. In the first case the rows form two pairs without conflicts between them. Each pair has compatible mass $4-2=2$, and $F=4$. In the second case each row has two halves, with load $1$ between corresponding halves of mass~$1$. So these conflicts are complete, and the rows form a ring. Conversely, a choice without conflicts in the ring uses only first halves or only second halves, so $F=2$.\pmark
+
+\stmt{EXAMPLE 1.3} The coefficient of $C$ cannot be larger than $1$. Let $0<t<1$. Take eight labels in cyclic order, in the rows $1,2,1,2,3,4,3,4$, with masses $t,t,1-t,1-t,t,t,1-t,1-t$ and conflicts between neighbours. Each row has one more label of mass $1$. The new labels of the rows $1,3$ are in conflict, and also those of the rows $2,4$. Then all loads have sum $1$, so $\Delta=0$. Direct calculation gives $T=0$ and $F-2=C=W=2t(1-t)$. (The program below checks this for six values of $t$. This is enough, as both sides are polynomials in $t$ of degree at most $4$.)\upr
+
+We do not know whether the theorem holds with coefficient $1$.
+
+\parttitle{2}{Expansion}
+For rows $i,j$ let $e_{ij}$ be the mass of the conflicts between them. Put
+\[
+M=e_{12}e_{34}+e_{13}e_{24}+e_{14}e_{23},\qquad B=6-2E+M .
+\]
+For a graph $G$ on four labels in different rows let $c(G)=\sum(-1)^{|S|}$, over the sets $S$ of edges of $G$ that connect the four labels. Let $c_4$ be the sum of $c(G)$ over all choices of four labels, weighted by mass, where $G$ is the graph of their conflicts. Expand $\prod(1-1_{xy})$ over the six pairs and collect the sets of edges by their components. One edge gives $-4E$, two disjoint edges give $M$, and a component with three labels gives $2(W-T)$. So
+\begin{equation}\tag{2.1}
+F=16-4E+M+2C+c_4=2+2\Delta+C+P,\qquad P=B+C+c_4 .
+\end{equation}
+We have to show $P\ge-\frac14C$.
+
+Let $H$ be the mass of paths with four labels in four rows, and $A$ the mass of stars, a label with three labels in conflict with it in the other rows. We write $\int$ for the sum over all conflicts $xy$, each counted once, with weight $\mu(x)\mu(y)$. For a conflict $xy$ let $k,l$ be the two other rows. Let $a,b$ be the loads of $x$ in $k,l$, and $c,d$ the loads of $y$ in $k,l$. Let $p$ and $q$ be the masses of the labels in $k$ and in $l$ that are in conflict with both $x$ and $y$. So $p\le\min(a,c)$ and $q\le\min(b,d)$. Put
+\[
+r=a+c,\quad s=b+d,\quad y_0=r-s,\quad U=pr+qs,\quad V=ps+qr,\quad Q=\int(a+b)(c+d).
+\]
+Counting by edges gives
+\begin{equation}\tag{2.2}
+W=\tfrac12\int(a+b+c+d),\qquad H=\int(ad+bc),\qquad A=\tfrac13\int(ab+cd),\qquad 3T=\int(p+q).
+\end{equation}
+
+\stmt{LEMMA 2.1} We have $-c_4\le H+A-\int\bigl(\frac12V-\frac13pq\bigr)$.\upr
+
+\pf All terms are sums over four labels in different rows, so it is enough to compare them for each graph $G$. Let $\tau$ be the number of spanning trees, which is the contribution to $H+A$. The integral of $V$ counts the choices of an edge, a triangle on it, and an edge from an end of the first edge to the fourth label. The integral of $pq$ counts the edges in two triangles. If $G$ is not connected, $c(G)=\tau=0$ and no such choice exists. The other graphs give the following table.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}\toprule
+$G$&$-c(G)$&$\tau$&$V$&$pq$\\\midrule
+tree&$1$&$1$&$0$&$0$\\
+cycle&$3$&$4$&$0$&$0$\\
+triangle and one edge&$2$&$3$&$2$&$0$\\
+$K_4$ without an edge&$4$&$8$&$8$&$1$\\
+$K_4$&$6$&$16$&$24$&$6$\\\bottomrule
+\end{tabular}\end{center}
+In each row $-c(G)\le\tau-\frac12V+\frac13pq$.\pmark
+
+\stmt{LEMMA 2.2} We have $\int(a^2+b^2+c^2+d^2)\le W-3A$. So $2H\le W-3A$.\upr
+
+\pf Collect the left side at the labels. A label with loads $u,v,w$ in the other rows contributes
+\[
+u(v^2+w^2)+v(u^2+w^2)+w(u^2+v^2)=(u+v+w)(uv+uw+vw)-3uvw\le uv+uw+vw-3uvw .
+\]
+The sums of $uv+uw+vw$ and $uvw$ are $W$ and $A$. The second claim follows from $2(ad+bc)\le a^2+b^2+c^2+d^2$.\pmark
+
+If $\Delta\ge1$, then $B\ge6-2E\ge0$. As $V\ge2pq$, Lemmas 2.1 and~2.2 give $-c_4\le H+A\le\frac12W\le C$. So $P\ge0$, and the theorem holds. Now let $\Delta\le1$.
+
+\parttitle{3}{Missing mass}
+The \emph{deficit} of a label is $1$ minus the sum of its loads. Let $D$ be the sum over all triangles of the mass times the sum of the three deficits.
+
+\stmt{LEMMA 3.1} If $\Delta\le1$, then $B+W-\frac12Q\ge D+\frac12\Delta(1-\Delta)\ge D$.\upr
+
+\pf For a conflict $xy$ let $\alpha$ be the load of $x$ in the row of $y$, and $\beta$ the load of $y$ in the row of $x$. Let $f,g$ be the deficits of $x,y$. Then $a+b=1-\alpha-f$ and $c+d=1-\beta-g$, so
+\[
+2W-Q=\int\bigl[1-(\alpha+f)(\beta+g)\bigr].
+\]
+Moreover
+\[
+\alpha\beta+f+g-(\alpha+f)(\beta+g)=f(c+d)+g(a+b)+fg\ \ge\ (f+g)(p+q),
+\]
+and $\int(f+g)(p+q)=2D$, since each label of a triangle is in two of its edges. Next, $\int\alpha\beta\le\sum e_{ij}^2$, because the sum of $\alpha\beta$ over all pairs of labels in the rows $i,j$ is $e_{ij}^2$. Let $\delta_i=2-\sum_je_{ij}\ge0$ be the sum of $\mu(x)f(x)$ over row~$i$. Then $\sum\delta_i=2\Delta$. A label with deficit $f$ occurs in $\int(f+g)$ with the factor $1-f$. By the Cauchy--Schwarz inequality in rows of mass~$2$,
+\[
+\int(f+g)=\sum_x\mu(x)f(x)(1-f(x))\le2\Delta-\tfrac12\sum\delta_i^2 .
+\]
+So $2W-Q\ge E-\sum e_{ij}^2-2\Delta+\frac12\sum\delta_i^2+2D$. The definitions give $\sum e_{ij}^2-2M=\sum\delta_i^2-\Delta^2$. Since $2B+E=12-3E+2M=3\Delta+2M$, we obtain
+\[
+2B+2W-Q\ \ge\ \Delta+\Delta^2-\tfrac12\sum\delta_i^2+2D\ \ge\ \Delta-\Delta^2+2D .
+\]
+The last step uses $\sum\delta_i^2\le(\sum\delta_i)^2=4\Delta^2$.\pmark
+
+\parttitle{4}{Triangles}
+\stmt{LEMMA 4.1} For each conflict, $\frac14y_0^2+\frac5{12}(ab+cd)+\frac12V-\frac13pq\ \ge\ \frac5{12}\bigl(U+\frac12V\bigr)$.\upr
+
+\pf From $(a-p)(b-q)+(c-p)(d-q)\ge0$ we get $ab+cd\ge V-2pq$. Also $U-V=(p-q)y_0$. After multiplication by $24$ it is enough to show
+\[
+6y_0^2+7(V-4pq)-10(p-q)y_0\ge0 .
+\]
+Here $V-4pq=p(s-2q)+q(r-2p)\ge0$. By symmetry between $k$ and $l$ let $h=p-q\ge0$. The claim is clear for $y_0\le0$ and for $y_0\ge2h$. Let $0<y_0<2h$. Then $s=r-y_0\ge2p-y_0$. So $V-4pq\ge p(2h-y_0)\ge h(2h-y_0)$, and the left side is at least $6y_0^2-17hy_0+14h^2$. This is not negative, since $17^2<4\cdot6\cdot14$.\pmark
+
+\stmt{LEMMA 4.2} We have $\int(U+\frac12V)=3T-D$.\upr
+
+\pf Consider a triangle with a label $x$. The two edges at $x$ contribute through $U$ the loads of $x$ in the rows of the two other labels, once each. Through $V$ they contribute the load of $x$ in the fourth row twice. So the triangle contributes the sum of all loads of its three labels, which is $3$ minus the three deficits.\pmark
+
+\lead{Proof of Theorem 1.1 for $\Delta\le1$.} We have $Q-2H=\int(a-b)(c-d)$ and
+\[
+y_0^2=(a^2+b^2+c^2+d^2)-2(ab+cd)+2(a-b)(c-d).
+\]
+With (2.2) and Lemma~2.2 this gives $\frac14\int y_0^2\le\frac14(W-3A)-\frac32A+\frac12Q-H$, and so
+\begin{equation}\tag{4.1}
+\tfrac14W+\tfrac12Q-H-A\ \ge\ \int\bigl[\tfrac14y_0^2+\tfrac5{12}(ab+cd)\bigr].
+\end{equation}
+By Lemma 2.1,
+\[
+P+\tfrac12C=B+\tfrac32(W-T)+c_4\ \ge\ \bigl(B+W-\tfrac12Q\bigr)+\bigl(\tfrac12W+\tfrac12Q-H-A\bigr)-\tfrac32T+\int\bigl(\tfrac12V-\tfrac13pq\bigr).
+\]
+Now use Lemma 3.1, (4.1), Lemma 4.1 and Lemma 4.2:
+\[
+P+\tfrac12C\ \ge\ D+\tfrac14W-\tfrac32T+\tfrac5{12}(3T-D)=\tfrac14C+\tfrac7{12}D\ \ge\ \tfrac14C .
+\]
+So $P\ge-\frac14C$, and (2.1) proves the theorem.\pmark
+
+\lead{Verification.} The proof is written out in full. The program \href{https://github.com/Sinity/independent-transversals/tree/master/computations/four-rows}{\word{computations/four-rows}} checks Lemma~2.1 for all $64$ graphs, the steps of the proof on $1500$ random systems, and Example~1.3, all in exact arithmetic. The random tests are not part of the proof. Theorem~1.1 is proved in Lean 4 with Mathlib, in \href{https://github.com/Sinity/independent-transversals/tree/master/lean-four-rows}{\word{lean-four-rows}}, as \word{FourStability.four\_row\_stability} and \word{FourStability.triangle\_le}. The Lean proof follows the text and uses only the axioms \word{propext}, \word{Classical.choice} and \word{Quot.sound}. Corollary~1.2 and Example~1.3 are not proved in Lean. We searched for related results on the day of this version. The search was not exhaustive, and we make no claim of priority.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{SPb}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{pull request \#288} (merged), 2026.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}
