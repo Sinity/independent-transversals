@@ -163,13 +163,13 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={The ring bound for soft conflicts up to strength 18/25},pdfsubject={A sharp lower bound for a partition function of the independent transversal problem},pdfkeywords={independent transversals, partition function, extremal graphs, soft constraints, stability}}
-\field{COMBINATORICS}\version{Version 1}\paperdate{27 December 2026}
+\field{COMBINATORICS}\version{Version 2}\paperdate{28 December 2026}
 \shorttitle{The ring bound for soft conflicts}
 \footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:2]{Vacancies}\slashsep\hyperref[sec:5]{Gain}\slashsep\hyperref[sec:6]{Loss}\slashsep\hyperref[sec:8]{Checks}}
 \newcommand{\EE}{\mathbb E}\newcommand{\one}{\mathbf 1}
 \begin{document}
 \papertitle[25]{The ring bound for soft conflicts\\up to strength 18/25}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose one vertex from every row, and give the choice the weight $(1-u)^h$, where $h$ is the number of adjacent pairs in it. We prove that for $0<u\le\frac{18}{25}$ the sum of all weights is at least $d^n\bigl((1+s)^n+(1-s)^n\bigr)$ with $s=\sqrt{1-u}$, with equality only for the ring. Equivalently, if every edge is kept with probability $u\le\frac{18}{25}$, the expected number of independent transversals is smallest for the ring. This was known for $u\le\frac1{220}$. For $u=1$ it is the conjecture of Buys, Kang and Ozeki that there are at least $2d^n$ independent transversals, which stays open. The proof allows rows to be left empty at a cost and lowers this cost to nothing. At first the ring gains on every other system, and later it can lose. We bound the gain and the loss by the same two defects. The proof is written, with numerical constants checked in exact interval arithmetic. It is not formalized.\par}
+{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose one vertex from every row, and give the choice the weight $(1-u)^h$, where $h$ is the number of adjacent pairs in it. We prove that for $0<u\le\frac{18}{25}$ the sum of all weights is at least $d^n\bigl((1+s)^n+(1-s)^n\bigr)$ with $s=\sqrt{1-u}$, with equality only for the ring. Equivalently, if every edge is kept with probability $u\le\frac{18}{25}$, the expected number of independent transversals is smallest for the ring. This was known for $u\le\frac1{220}$. For $u=1$ it is the conjecture of Buys, Kang and Ozeki that there are at least $2d^n$ independent transversals, which stays open. The proof allows rows to be left empty at a cost and lowers this cost to nothing. At first the ring gains on every other system, and later it can lose. We bound the gain and the loss by the same two defects. This proof is written, with numerical constants checked in exact interval arithmetic, and not formalized. For every $u\le1$ we also prove, in Lean, that the ring is extremal if rows may stay empty and each empty row has weight $\frac{ud}2$ or more.\par}
 
 \parttitle{1}{The result}
 We use weights. There are $n$ finite \emph{rows} of \emph{labels}. A label $x$ has a mass $\mu_x>0$, and every row has total mass~$2$. For labels $x,y$ of different rows there is a cost $c_{xy}=c_{yx}\in[0,1]$, and every label has \emph{load} $u_y:=\sum_x\mu_xc_{xy}\le1$. For $0<u\le1$ let
@@ -409,6 +409,45 @@ The graph is as follows. In a \emph{path} of rows, each row has a left and a rig
 So for $u$ near $1$ the comparison cannot follow from the sign of the derivative alone. In this example the ratio stays above~$1$.
 
 \lead{Sources.} Expansion about a neutral factor, the capacity $H$ and the bound of the loss are taken from our paper \cite{PT} on hard conflicts and empty rows, where $z\ge\frac1{4.54}$. New here are the version for costs in $[0,1]$, in particular (12), and that one can go to $z=0$. An earlier unpublished argument of ours, by differentiation in~$u$, reached $u\le\frac{21}{50}$. For the relation to other extremal results on partition functions see \cite[Section~8]{SC}. We know of no other result on this range of~$u$, but we have not made an exhaustive search.
+
+\parttitle{9}{Every strength, with empty rows}
+If empty rows keep some weight, the first half of the proof is enough, and it works for all~$u$ up to~$1$. We use the notation of Section~2, also for $u=1$, with $l=\omega/r$. So $l\beta=u$ and $z=l+\beta-2$, and $z$ increases with $l$ for $l\ge\omega$.
+
+\thmbox{THEOREM 4}{Let $n\ge1$, $0\le u\le1$, $l\ge2$ and $z=l+\frac ul-2$. Then $Q(z)\ge l^n+\bigl(\frac ul\bigr)^n$. In particular
+\[
+Q\bigl(\tfrac u2\bigr)\ \ge\ 2^n+\bigl(\tfrac u2\bigr)^n .
+\]
+For a graph with $n$ rows of $2d$ vertices, in which every vertex has at most $d$ neighbours in other rows, this says
+\[
+\sum_x\Bigl(\frac{ud}2\Bigr)^{e(x)}(1-u)^{h(x)}\ \ge\ d^n\Bigl(2^n+\bigl(\tfrac u2\bigr)^n\Bigr),
+\]
+where $x$ takes at most one vertex from every row, $e(x)$ is the number of empty rows and $h(x)$ the number of adjacent pairs in~$x$.\flushend{\footnotesize\color{jade}\sffamily proved in Lean: \lean{ring_bound}, \lean{ring_bound_two}, \lean{graph_bound}}}
+
+For $n\ge3$ the right sides are the values of the ring, so the theorem covers all $z\ge\frac u2$. For $u=1$ it is the case of activity $t=\frac1z\le2$ in \cite{PT}. The case $u<1$ is not covered there. For $u>\frac{18}{25}$ we do not know the comparison at $z=0$. The case of equality is treated after the proof and is not in Lean.
+
+\pf We may assume $u>0$. Let $l\ge2$; then $\beta\le\frac u2\le\frac12$ and $C=l-\beta\ge\frac32$. For all systems of $m\ge1$ rows as in Section~4 and all marks of mass $s\le1$ we show, by induction on~$m$,
+\begin{equation}\tag{19}
+A\ \ge\ A_0+2d_m(1-s),\qquad A_0=a+d_mH .
+\end{equation}
+For $m=1$ this is a direct computation. Let $m\ge2$. As $a\ge1-u$, we may free the marks. For smaller systems (19) contains $A\ge a$, so all quotients are at most $L=\frac1C$. Deleting row $i$ at $w=a$ gives, for $m\ge3$, by the estimate of $j$ in the proof of Lemma~2 and $P-P_i'\beta_i\le s-u_i$,
+\[
+(C+d_{m-1}H)T_i-1\ \le\ d_{m-1}(s-u_i)T_i .
+\]
+For $m=2$ the left side is at most~$0$, as shown there. With $T_i\le cT_{ik}$ the sum over $i$ with the weights $u_i$ is at most $cd_2E_2$. This is weaker than Lemma~2 by a factor of~$2$, but shorter. The identity at the beginning of the proof of Lemma~2 now gives
+\[
+-(1-A_0)+(A_0\beta+\gamma)E_1\ \le\ -(1-A_0)(1-s)+\beta c\,d_2E_2 .
+\]
+By (5) we have $\sum_{k\ge3}\frac{E_k}{k!}\le\frac{E_2}2\cdot\frac{4}{3(4C-1)}$. So the terms with $E_2$ and higher in (4) are together at most $-\frac{E_2}2\Lambda$ with
+\[
+\Lambda=\gamma^2-(a+d_2)\beta^2-2\beta c\,d_2-\frac{4\bigl((a+d_2)\beta^3+\gamma^3\bigr)}{3(4C-1)} .
+\]
+Put $x=\frac1l\in(0,\frac12]$. Then $\Lambda$ is $u^2$ times a polynomial in $u$ and~$x$, divided by a positive polynomial. The first polynomial is a sum of products $u^i(1-u)^{4-i}x^j(1-2x)^{9-j}$ with coefficients that are not negative; they are listed in the file \lean{EmptyRows/Algebra.lean} of the \href{https://github.com/Sinity/independent-transversals/tree/master/lean-soft-conflicts}{Lean project}. So $\Lambda\ge0$, and $W(A_0-A^*)\le-(1-A_0)(1-s)$. Finally $W\le\frac32$, because $\beta L\le\frac13$, and $3d_m\le3d_2\le1-A_0$, because $4d_2\le\beta$. This proves~(19).
+
+If a row $i$ is deleted from a full system of $n\ge2$ rows, (19) and (6) give $B_i\ge C+2d_{n-1}=B^\circ$. For $n=1$ this holds with equality. So by (2) the quotient of $Q$ and $l^n+\beta^n=Q^\circ_n$ does not increase with $l$ on $[2,\infty)$. As $Q\ge z^n$, its limit for $l\to\infty$ is at least~$1$.\pmark
+
+\lead{Equality.} Let $n\ge3$ and $u>0$. Equality in Theorem~4 holds only for the ring, up to splitting labels into parts. Suppose it holds for some~$l$. The quotient of $Q$ and $Q^\circ_n$ does not increase and has a limit of at least~$1$, so it is $1$ from $l$ on, and all $B_i=B^\circ$ there. By (19) and (6) $B_i\ge B^\circ+d_{n-1}\ell_i$, hence $D=0$. The coefficients of all the products $u^i(1-u)^{4-i}x^j(1-2x)^{9-j}$ with $i=4$ are positive, so $\Lambda>0$. If a label has costs with two rows, then $E_2>0$ for its mark, (19) is strict, and $B_i>B^\circ$. So $S=0$ too. By the end of Section~7 the system is a union of rings of sizes $n_1,\dots,n_h\ge2$, and $Q=\prod_i(l^{n_i}+\beta^{n_i})$. This is larger than $l^n+\beta^n$ for $h\ge2$.
+
+In terms of random edges, the sum in Theorem~4 is the expected value, if every edge is kept with probability~$u$, of the sum of $(ud/2)^{e(x)}$ over the choices $x$ without an edge.
 
 \references
 \setlength{\bibwidth}{3em}

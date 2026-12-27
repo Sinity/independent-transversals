@@ -1,6 +1,6 @@
 name = "SoftConflicts"
 version = "0.1.0"
-defaultTargets = ["Check", "CheckRemarks", "RemarksChallenge"]
+defaultTargets = ["Check", "CheckRemarks", "RemarksChallenge", "EmptyRows"]
 
 [[require]]
 name = "mathlib"
@@ -16,3 +16,10 @@ name = "SoftConflictsChallenge"
 
 [[lean_lib]]
 name = "RemarksChallenge"
+
+[[lean_lib]]
+name = "EmptyRows"
+globs = ["EmptyRows.+", "CheckEmptyRows"]
+
+[[lean_lib]]
+name = "EmptyRowsChallenge"

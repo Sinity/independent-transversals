@@ -1,0 +1,16 @@
+{
+  "challenge_module": "EmptyRowsChallenge",
+  "solution_module": "CheckEmptyRows",
+  "theorem_names": [
+    "EmptyRowsCheck.ring_bound",
+    "EmptyRowsCheck.ring_bound_two",
+    "EmptyRowsCheck.graph_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

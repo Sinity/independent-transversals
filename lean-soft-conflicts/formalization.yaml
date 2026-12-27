@@ -10,7 +10,9 @@ project:
     least d^n ((1+s)^n + (1-s)^n) with s = sqrt(1-u), and for u > 0 equality
     holds exactly for the ring, in which the rows form a cycle and each row
     faces its two neighbours with d labels each. A stronger inequality holds
-    for conflicts with values in [0,1] and u <= 1/100. The case u = 1, a
+    for conflicts with values in [0,1] and u <= 1/100. If rows may stay
+    empty, with the weight ud/2 or more for an empty row, the ring bound is
+    proved for all 0 <= u <= 1. The case u = 1 without empty rows, a
     conjecture of Buys, Kang and Ozeki on the number of independent
     transversals, is not proved.
   authors: ["Sinity"]
@@ -30,6 +32,12 @@ sources:
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06847"
     note: "Theorems 1.1 and 1.2 of the paper."
+  - title: "The ring bound for soft conflicts up to strength 18/25"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/soft-ring.pdf"
+    note: "Only Theorem 4, in Section 9."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
     type: paper
@@ -49,7 +57,8 @@ status:
     transversals and the comparison with Jensen's inequality in Section 1, and
     two rows in Section 7. Not formalized, in Section 7: that Theorem 1.2
     fails for two rows with a positive defect, and the remarks on labels with
-    weights and on the reach of the method.
+    weights and on the reach of the method. Of the paper on strength 18/25
+    only Theorem 4 is formalized, stated in CheckEmptyRows.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -65,7 +74,8 @@ automation:
 fidelity:
   divergences: >-
     Edges inside a row are allowed in ring_bound and do not count. In
-    log_bound the values of conflicts inside a row do not enter.
+    log_bound and in CheckEmptyRows the values of conflicts inside a row do
+    not enter.
 review:
   status: agent-reviewed
   reviewers: ["Anthropic Claude agents"]
@@ -96,4 +106,16 @@ alignment:
     - source: "paper, Section 7, two rows"
       lean: "CheckRemarks.two_rows"
       module: "CheckRemarks"
+      status: proved
+    - source: "paper on strength 18/25, Theorem 4"
+      lean: "EmptyRowsCheck.ring_bound"
+      module: "CheckEmptyRows"
+      status: proved
+    - source: "paper on strength 18/25, Theorem 4"
+      lean: "EmptyRowsCheck.ring_bound_two"
+      module: "CheckEmptyRows"
+      status: proved
+    - source: "paper on strength 18/25, Theorem 4"
+      lean: "EmptyRowsCheck.graph_bound"
+      module: "CheckEmptyRows"
       status: proved
