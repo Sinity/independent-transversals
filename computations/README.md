@@ -11,6 +11,7 @@ programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The
 
 | Directory | Result | Command (from the repository root) |
 |---|---|---|
+| [`energy-transversals/`](energy-transversals/) | (*d*/6.455)<sup>*n*</sup>, finite-degree bounds and a five-row energy minimum | `python3 -I computations/energy-transversals/constants.py` and `python3 -I computations/energy-transversals/example/crack.py` |
 | `degree-two/` | Maximum degree two, all *n*: at least 2<sup>*n*+1</sup>, equality only for rings | `python3 -I -B computations/degree-two/verify-degree-two.py` |
 | `few-rows/` | Four to seven rows, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring (Theorem 9.1 of the paper) | in `computations/few-rows`: `gunzip -k full_7.json.gz`, then `python3 symbolic.py 7` and `python3 equality.py 7` (NumPy); independently `python3 second_check.py full_7.json` |
 | `eight-rows/` | Maximum degree two, *n* ≤ 8, an independent proof | `python3 computations/eight-rows/run.py` |

@@ -1,0 +1,485 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\renewcommand*{\ttdefault}{lmtt}
+\hypersetup{pdftitle={Minimizing agreements between independent transversals},pdfsubject={A count in every reconfiguration component and an energy comparison},pdfkeywords={independent transversals, counting, reconfiguration, collision probability}}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{27 December 2026}
+\shorttitle{Minimizing agreements between independent transversals}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{Replacements}\slashsep\hyperref[sec:5]{Counting}\slashsep\hyperref[sec:6]{Energy}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\begin{document}
+\papertitle[27]{Minimizing agreements between\\independent transversals}{Sinity directed the research. AI systems developed the proofs, code and text.}
+{\small\lead{Abstract.} Partition a graph of maximum degree $d$ into $n$ parts of $2d$ vertices. We prove that every component under legal single-part changes contains at least $(d/6.455)^n$ independent transversals. The previous denominator was $7.629$. We choose a transversal minimizing an exponential moment of the number of agreements with a random target. Changing up to two other choices gives a differential inequality for every target law. We integrate it together with earlier bounds for the uniform law. We also study the least possible moment for two independent samples from the same law. We obtain the sharp ring comparison for a class closed under splitting parts. The conjectured count $2d^n$ remains open.\par}
+
+\parttitle{1}{The count and the choice of a target}
+There are $n\ge1$ disjoint rows of $2d$ labels, for an integer $d\ge1$. Each label has at most $d$ neighbours in the other rows. Discard edges within rows. An independent transversal chooses one label in every row, with no two choices adjacent. Such a transversal exists by Haxell's theorem~\cite{1}. Buys, Kang and Ozeki conjectured that there are at least $2d^n$ of them~\cite[Conjecture~4]{2}.
+
+A nonempty family $\FF$ of independent transversals is \emph{closed} if replacing a single choice by any other legal choice keeps the transversal in $\FF$. This includes the whole family and every connected component under these changes.
+\thmbox{THEOREM 1}{Every closed family has at least $(d/6.455)^n$ members.}
+For moderate $d$ the same method gives more. Here are lower bounds on $|\FF|^{1/n}$, rounded down, using the indicated switching points of Section~5.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+$d$&4&5&10&20&50&100&1000&5000\\\midrule
+Switch $a$&1&.694&.395&.223&.155&.124&.082&.077\\
+Base&2.602&3.082&5.292&9.211&19.42&34.14&218.85&794.93\\\bottomrule
+\end{tabular}\end{center}
+For example, the earlier bounds~\cite{3} at $d=10$ and $1000$ were $5.011$ and $185.7$ to the precision quoted there. The improvement in the universal denominator from $7.629$ to $6.455$ also improves the probability bound for avoiding conflicts from $15.258^{-n}$ to $12.91^{-n}$.
+
+\lead{Corollary.} Let $X_1,\ldots,X_n$ be independent random variables and let conflict between values of distinct variables be symmetric and measurable. Suppose for each $i$ and almost every $x$ under the law of $X_i$ that $\sum_{j\ne i}\PP(x\text{ conflicts with } X_j)\le1/2$. Then the probability of no conflict is at least $12.91^{-n}$.
+\pf Use the reduction in \cite[Theorem~1]{4}, as in \cite[Corollary~3]{3}. It takes as input a lower bound on the share of all $(2d)^n$ choices that are independent, valid for every $d$. Here that share is at least $(2\cdot6.455)^{-n}$.\pmark
+
+\parttitle{2}{A minimum of polynomials}
+Let $Q$ be any probability law on $\FF$. For a word $\sigma$ of labels and $t>0$, set
+\[
+ V_t(\sigma)=\EE_{\tau\sim Q}\prod_i(1+dt\,\ind_{\sigma_i=\tau_i}),
+ \qquad m_Q(t)=\min_{\sigma\in\FF}V_t(\sigma).
+\]
+The product is $(1+dt)$ raised to the number of agreements. We also evaluate $V_t$ on illegal words and on partial words, omitting factors at missing rows. Only the minimum is restricted to $\FF$.
+
+Fix a minimizing $\sigma$. In the local argument divide all potentials by $m_Q(t)$. Let $r_i$ be the resulting potential on omitting row $i$. Write $V_u$ for the resulting potential when the label of $i$ is replaced by $u$, and $V_{u,y}$ for two replacements, and so on. Set $z=2+t$. Give each label mass $1/d$, and use integral signs for sums with this mass. Then
+\[
+ V_u\ge r_i,\qquad \int_i V_u=z r_i,\qquad
+ t\,\frac{\mathrm d}{\mathrm dt}\log m_Q(t)=n-\sum_i r_i. \tag{1}
+\]
+The first assertion drops a factor at least one. For the second, the integral of each target's factor is $2+t$. For the third, differentiate the product for the minimizing word. The minimum follows a single polynomial between consecutive crossings. Distinct polynomials have finitely many crossings, and identical ones give the same derivative. We only use the derivative on these intervals.
+
+One further observation will allow us to compare an illegal word to legal ones. Keep all other choices fixed and integrate over replacements in a set of mass $m$ in one row. The integral is at most $m+t$ times the potential with that row omitted, hence at most $m+t$ times the potential before the replacement. This holds even if some targets give zero contribution to the extra term.
+
+\thmbox{THEOREM 2}{At every minimizing word, for every $Q$ and $t>0$,
+\[
+ \frac1n\sum_i r_i\ \ge\ g(t)=\frac{2/(2+t)+(1+s)/(1+t)}{3+s},\qquad
+ s=\begin{cases}
+  1/2 & t\le 2/7,\\
+  1/3 & 2/7<t\le1,\\
+  1/(1+2t)&t>1.
+ \end{cases}
+\]}
+The minimizer may change with $t$. This freedom matters. A fixed target makes it easy to count reverse steps for a uniform law~\cite{3}. Here we only need the potential of a legal change to be at least one, in the normalization of (1). We first prove the simpler bound with $s=0$.
+
+\parttitle{3}{How other rows can help}
+A \emph{blocker} of $u$ is a row whose choice in $\sigma$ is adjacent to $u$. A label is \emph{free} if there is no blocker, and is a \emph{single} if there is just one. All these terms refer to the original $\sigma$. Let
+\[
+ A=\frac1{1+t},\quad f_i=\text{mass of free labels in }i,\quad
+ x_i=(f_i-1)_+,\qquad D_i=\frac{f_i}{t+f_i}.
+\]
+Free labels include the present choice. Closure and minimality give $V_u\ge1$ for free $u$. Using $V_u\ge r_i$ on the rest gives $z r_i\ge f_i+(2-f_i)r_i$, or $r_i\ge D_i$.
+
+\lead{One helper.} If the sole blocker of $u$ is $j$, the free labels $y$ in $j$ avoiding $u$ have mass $m\ge x_j$. Write $y$ and then $u$. Both changes are legal, so $V_{u,y}\ge1$ and $m\le(m+t)V_u$. Thus $V_u\ge A x_j$.
+
+Here is the bound obtained from this alone. Charge $1-V_u$ to the blockers of $u$ at rate $1-Ax_j$ per blocker $j$, with an additional $\lambda=Az/2$ for every blocker after the first. For two or more blockers this covers the deficit since $2(1-A)+\lambda\ge1$. Each chosen label blocks mass at most one. The total excess mass of blocker incidences beyond the first is at most $n-\sum_i(2-f_i)=\sum_i(f_i-1)$. Integrating gives
+\[
+ z\sum_i r_i\ \ge\ n+\sum_i\bigl(A x_i-\lambda(f_i-1)\bigr).
+\]
+Add $(z/2)\sum_i r_i\ge(z/2)\sum_i D_i$. The function
+$A(f-1)_+-\lambda(f-1)+(z/2)f/(t+f)$ is concave on $[0,1]$ and $[1,2]$, with value $\lambda$ at all three endpoints. This proves Theorem~2 with $s=0$.
+
+\lead{Two helpers in sequence.} Write $c=\min(1/2,A)$ and put
+\[
+ h_i=\int_{\text{singles }y\text{ in }i} x_{k(y)},\qquad
+ b_i=A(f_i-1+c h_i)_+,
+\]
+where $k(y)$ is the sole blocker of $y$. Since $0\le h_i\le2-f_i$,
+\[
+ A x_i\le b_i\le A(1+x_i)/2\le A. \tag{2}
+\]
+We claim that a single $u$ in row $i$ with blocker $j$ satisfies $V_u\ge b_j$.
+
+Let $1-e$ be the mass forbidden by $u$ in row $j$. Consider the labels $y$ of $j$ avoiding $u$, of total mass $1+e$. A free $y$ gives $V_{u,y}\ge1$ as before. If $y$ has a sole blocker $k$, then
+\[
+ V_{u,y}\ge c(x_k-e)_+. \tag{3}
+\]
+Indeed, if $k\ne i$, use a free $w$ in $k$ avoiding both $u$ and $y$. The mass $m$ of such labels is at least $(x_k-e)_+$, since $u$ has at most mass $e$ of neighbours outside $j$. Write $w,y,u$ in that order. This gives $m\le(m+t)V_{u,y}$, which proves (3) since $a/(a+t)\ge ca$ for $0\le a\le1$. If $k=i$ and $x_i>0$, write temporarily a free label of $i$ compatible with $y$, possible since $f_i>1$. Then write $y,u$. If $x_i=0$ the right side is zero.
+
+Over the full row the weights $1$ on free labels and $c x_k$ on singles sum to $f_j+c h_j$. Excluding the neighbours of $u$ costs at most $1-e$. The deduction $ce$ in (3) costs at most $ce(2-f_j)$. Hence
+\[
+ (1+e+t)V_u\ge f_j-1+c h_j+e\bigl(1-c(2-f_j)\bigr).
+\]
+Now $1-c(2-f_j)\ge b_j$. To see this, replace $h_j$ by $2-f_j$ and check $f_j=0,2$, using convexity of the positive part. If $b_j>0$, the last display gives $V_u\ge b_j$, as claimed. Otherwise the claim is immediate.
+
+\lead{Two helpers side by side.} Suppose $u$ has precisely two blockers $j,k$, and $S=x_j+x_k>1$. In these rows the masses $p\le q$ of free labels avoiding $u$ sum to at least $1+S$, because both $x_j,x_k$ are positive. The mass $m$ of compatible pairs is at least $p(q-1)\ge(S-1)/2$. Indeed $(1+S-q)(q-1)$ is concave for $(1+S)/2\le q\le2$ and has this lower bound at both endpoints. Each pair can be written before $u$. Integrating over the pairs, each linear agreement term costs at most $2t$ since each fibre has mass at most two, and the term for two agreements costs at most $t^2$. Dropping both old factors thus gives
+\[
+ m\le(m+4t+t^2)V_u,\qquad V_u\ge\frac{S-1}{1+8t+2t^2}. \tag{4}
+\]
+
+\parttitle{4}{Paying for a replacement}
+Put $\beta=(1+s)z/2$, $\lambda=A\beta$ and $\gamma=As$, with $s$ as in Theorem~2. We use a credit $\gamma x_j$ for a single with blocker $j$. The same credit will be paid for locally in its own row.
+
+\lead{The total deficit.} Charge $q_j=1-b_j-\gamma x_j$ per blocker $j$ and $\lambda$ for every blocker after the first. These charges cover $1-V_u$, less the credit when $u$ is a single. For zero or one blocker this follows from Section~3. For $l\ge3$ blockers the charge is at least
+\[
+ l(1-A(1+s))+(l-1)\lambda\ge1.
+\]
+Indeed the slope is $1-A(1+s)+\lambda\ge1$, and at $l=3$ the value is $3-(1-t)A(1+s)\ge1$.
+
+For two blockers $j,k$, the required inequality, by (2), follows from
+\[
+ V_u\ge A\bigl(1+(s+1/2)S\bigr)-1-\lambda,\qquad S=x_j+x_k .
+\]
+The right side is negative at $S=1$. At $S=2$ it is
+$(1+s)(2-t)/(2(1+t))-1$, nonpositive for $t\ge2/7$. For smaller $t$ it is at most $1/(1+8t+2t^2)$, because
+\[
+ (1/2-7t/4)(1+8t+2t^2)-(1+t)
+ =-1/2+5t/4-13t^2-7t^3/2<0.
+\]
+Linearity in $S$ and (4) prove the assertion.
+
+A charge $q_j$ can be negative. To sum correctly, let $p_j\le1$ be the mass blocked by the old choice in $j$, counted even at labels with other blockers. The excess blocker mass equals $\sum_j p_j-\sum_i(2-f_i)$. Thus the total charge is
+$\sum_j p_j(q_j+\lambda)-\lambda\sum_i(2-f_i)$.
+Since $q_j+\lambda\ge0$, we may replace $p_j$ by one. The total deficit less credits is $2n-z\sum_i r_i-\gamma\sum_i h_i$. We have proved
+\[
+ z\sum_i r_i\ge n+\sum_i\bigl(b_i+\gamma x_i-\lambda(f_i-1)-\gamma h_i\bigr). \tag{5}
+\]
+
+\lead{The credit in one row.} Write $D(f)=f/(t+f)$ and let $L$ be its linear interpolation at $0,1,2$. We claim that
+\[
+ b_i+\beta r_i\ge A x_i+\gamma h_i+\beta L(f_i). \tag{6}
+\]
+For $f_i\ge1$ use $D\ge L$ and $c\ge s$. For $f=f_i<1$, suppress the row index. Since $z r\ge f+A h$ by (2) and the free labels, and $zD=f+(2-f)D$,
+\[
+ \beta r\ge\beta D+\frac{\beta}{z}\bigl(Ah-(2-f)D\bigr)_+.
+\]
+Here $D-L(f)=D-Af=A(1-f)D$. To prove (6) it suffices that
+\[
+ \beta\max\left\{A\,\frac{1-f}{2-f},\,cD\right\}\ge s . \tag{7}
+\]
+Indeed, if the first entry works then $\beta(D-L(f))\ge s(2-f)D$ and $\beta/z\ge s$, which pay for $\gamma h$. If the second works then $\beta(D-L(f))\ge As(1-f)/c$, and $b=A(c h-(1-f))_+$ supplies the rest.
+
+The first entry in (7) decreases and the second increases. At each indicated splitting point both entries multiplied by $\beta$ are at least the last column, by substitution.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Interval&$s$&Split at $f$&Lower bound\\\midrule
+$0<t\le2/7$&$1/2$&$2/5$&$1/2$\\
+$2/7<t\le1$&$1/3$&$1/2$&$1/3$\\
+$t>1$&$1/(1+2t)$&$t/(1+t)$&$1/(1+2t)$\\\bottomrule
+\end{tabular}\end{center}
+For example, the first row uses $3\beta A/8$ and $\beta/(2+5t)$, both minimized at $2/7$. This proves (7) and (6).
+
+Adding (6) to (5) after moving $\sum b_i$ to the left of (5) cancels the credits. The function
+\[
+ (A+\gamma)(f-1)_+-\lambda(f-1)+\beta L(f)
+\]
+is identically $\lambda$, by evaluation at $0,1,2$. Hence $(z+\beta)\sum_i r_i\ge n(1+\lambda)$. This is Theorem~2.\pmark
+
+\lead{Unequal parameters.} Give row $i$ the factor $1+d t_i\ind_{\sigma_i=\tau_i}$ with $0\le t_i\le t$. The bound on $\sum_i r_i$ still holds. In (1) the integral is $(2+t_i)r_i\le z r_i$, and all the upper bounds for integrals in Section~3 still apply. In fact (5) then holds with $\sum_i(2+t_i)r_i$ on the left, so
+\[
+ \sum_i r_i\ge n g(t)+\frac{\sum_i(t-t_i)r_i}{z+\beta}.
+\]
+Along a ray $t_i=a_i t$, $0\le a_i\le1$, the logarithmic derivative identity in (1) is unchanged.
+
+\parttitle{5}{Integration and the count}
+Now let $Q$ be uniform on $\FF$ and $N=|\FF|$. For each word in the family exactly one target agrees everywhere. Thus $m_Q(t)/(dt)^n\to1/N$ as $t\to\infty$. Integrating (1) gives, for any $a>0$,
+\[
+ \frac{\log N}n=\log(da)-\frac{\log m_Q(a)}n+
+ \int_a^\infty \frac{\sum_i r_i}{n}\,\frac{\dd t}{t}. \tag{8}
+\]
+The $r_i$ are taken at a minimizing word at each $t$. All logarithms are natural.
+
+\lead{Finite degrees.} For $d\ge2$, put $K_k=(k+2)d-(k+1)$ and $(c_0,c_1,c_2,c_3)=(1,3,6,37/3)$. By \cite[Section~4]{3}, for each fixed word in $\FF$ the mean number of disagreements under the uniform law tilted by $\theta^{\#\text{agreements}}$ is at least $n B_d(\theta)$, where
+\[
+ B_d(\theta)=\max_{0\le k\le3}\frac{(k+1)(d-1)}{K_k+c_k\theta}.
+\]
+This holds at the minimizer too. Since $m_Q(0)=1$, integrating in $\theta=1+dt$ up to $1+da$ and using (8) gives
+\[
+ \frac{\log N}n\ \ge\
+ \log\frac{da}{1+da}+\int_1^{1+da} B_d(\theta)\,\frac{\dd\theta}{\theta}
+ +G(a),\qquad G(a)=\int_a^\infty g(t)\,\frac{\dd t}t. \tag{9}
+\]
+This proves the table of Section~1 with the rational evaluations described below.
+
+\lead{An estimate for small $t$.} We use two inputs from \cite[Sections~5 and 6]{3}. First, for any fixed $\sigma\in\FF$, let $A_r$ count pairs $(I,\tau)$ with $\tau\in\FF$, $|I|=r$, and $\sigma,\tau$ agreeing on $I$. Then
+\[
+ (n-r+1)A_{r-1}\ge d(5r-n)A_r/(37/3),\qquad 1\le r\le n .
+\]
+Multiply by $(dt)^r$ and sum, including the valid zero left side at $r=0$. Since $\sum_r A_r(dt)^r=N V_t(\sigma)$, the mean $\bar r$ under these weights satisfies $(37/3)t(n-\bar r)\ge5\bar r-n$. At the minimizer, $\bar r=n-\sum_i r_i$ by (1), so
+\[
+ \frac1n\sum_i r_i\ge\frac4{5+37t/3}. \tag{10}
+\]
+
+Second, for all sufficiently large $n$ there are independent scores $W_v\in[0,1]$ on the labels, each with expectation at most $Z/d$. With probability at least $2/3$ some $X\in\FF$ has $\prod_i W_{X_i}\ge e^{-Ln}$, where now
+\[
+ Z=\frac{39340659122}{259133125},\qquad
+ L=0.0986\bigl(20\log(1.108)-\log(0.768)\bigr).
+\]
+These are the scores in the first two paragraphs of \cite[Section~6]{3}, from the simultaneous success of the nested random palettes there.
+
+For this paragraph $Q$ may be arbitrary. On success, for every target $\tau$,
+\[
+ e^{-Ln}\prod_i(1+dt\ind_{X_i=\tau_i})
+ \le\prod_i(1+dt W_{\tau_i}).
+\]
+Indeed multiply the left product by the scores of $X$ and compare each factor. Average in $\tau$, use $V_t(X)\ge m_Q(t)$, then average the right side over the scores without conditioning on $X$. This gives
+$(2/3)e^{-Ln}m_Q(t)\le(1+Zt)^n$.
+Apply the inequality to arbitrarily many disjoint copies, with the product family and product law. The minimum multiplies since the potential factors and choices in the copies are independent. Taking roots removes $2/3$ and the size restriction. Thus
+\[
+ m_Q(t)^{1/n}\le e^L(1+Zt). \tag{11}
+\]
+
+\lead{Proof of Theorem 1.} Return to the uniform law. Use (8) and (11) at $a=1/595$, then (10) up to $b=1/13$ and Theorem~2 thereafter. We get $N\ge(d/C)^n$ with
+\[
+ \log C=L+\log\frac{1+Za}{a}-
+ \int_a^b \frac4{5+37t/3}\,\frac{\dd t}t-G(b)<\log(6.455).
+\]
+For clarity, the three pieces of $g$ in order are
+\[
+ \frac{4}{7(2+t)}+\frac{3}{7(1+t)},\qquad
+ \frac{3}{5(2+t)}+\frac{2}{5(1+t)},\qquad
+ \frac{3}{4(2+t)}+\frac{3}{4(2+3t)}.
+\]
+Each integral of $1/(u+vt)$ against $\dd t/t$ from $p$ to $q$ is
+$u^{-1}\log((1+u/(vp))/(1+u/(vq)))$, with denominator one at infinity. The program \lean{constants.py} bounds each logarithm by a rational series with a geometric tail. It proves $\log(6.455)-\log C>0.00009$ and verifies (9) at the tabulated arguments.\pmark
+
+\parttitle{6}{The least energy of two samples}
+For $\sigma,\tau\in\FF$ let $K_t(\sigma,\tau)=(1+dt)^{\#\{i:\sigma_i=\tau_i\}}$. Define the energy
+\[
+ E(t)=\min_P P^{\mathsf T}K_tP ,
+\]
+where $P$ ranges over probability vectors on $\FF$. This is an optimization over the common law of two independent samples. For $t>0$ the matrix is positive definite. Indeed, for any real vector $v$,
+\[
+ v^{\mathsf T}K_t v=\sum_{S\subseteq[n]}(dt)^{|S|}
+       \sum_x\left(\sum_{\sigma:\,\sigma_S=x}v_\sigma\right)^2 . \tag{12}
+\]
+The term for the full set suffices for strict positivity. There is a unique minimizing law $P_t$ by compactness and strict convexity. Moving infinitesimally toward each point mass shows that $K_tP_t\ge E(t)\mathbf 1$ entrywise, with equality on the support by averaging. These conditions also suffice for optimality by expanding the quadratic form about $P_t$.
+
+\lead{Dual certificates.} In particular $E(t)=m_{P_t}(t)$, and
+\[
+ E(t)=\max_Q\frac{m_Q(t)^2}{Q^{\mathsf T}K_tQ}.
+\]
+Indeed $m_Q(t)\le P_t^{\mathsf T}K_t Q$ and Cauchy--Schwarz in the $K_t$ inner product gives the upper bound. Equality holds for $Q=P_t$. A single test law therefore gives both lower and upper bounds on $E(t)$.
+
+For any $0<a<t$, hold $Q=P_t$ fixed while varying the argument from $a$ to $t$. By (1), Theorem~2 and (11),
+\[
+ E(t)^{1/n}\le e^L(1+Za)\,\frac{t}{a}\exp\bigl(G(t)-G(a)\bigr).
+\]
+In particular $E(t)^{1/n}<8t\exp G(t)$ for $t\ge1/375$ by taking $a=1/375$ and using \lean{constants.py}. This bound allows any closed family. The better count of Theorem~1 used (10), for which the uniform target law was important.
+
+\lead{The sharp question.} Take the full family. Does
+\[
+ E(t)\ \le\ \frac{1+(1+t)^n}{2} \quad\text{for all }t\ge0 \ ? \tag{13}
+\]
+For a ring, split each row into two halves of size $d$, joining the second half completely to the first half of the next row cyclically. For $n\ge2$ all choices are in the same half throughout. Under the uniform law the potential is constant and equals the right side. For one row direct computation gives the same formula.
+
+At $t=0$ the first-order coefficient in (12) for a probability law is at least $n/2$, with equality exactly for uniform single-row marginals. Such a law exists by the fractional strong colouring theorem of Aharoni, Berger and Ziv~\cite{5}. Thus $E(t)=1+nt/2+O(t^2)$ as $t\downarrow0$, by comparing with this law. At the other end, the diagonal gives $E(t)\ge(1+dt)^n/N$, and the uniform law gives $\lim_{t\to\infty}E(t)/(1+dt)^n=1/N$. Hence (13) would imply the conjectured count.
+
+The \emph{uniform} law need not satisfy (13). In a five-row ring with $d=12$ remove one label from each half of a single row and put two isolated labels in their place. At $t=1/4$ the uniform energy divided by the ring value exceeds $1.04036$, but the minimum divided by that value lies between $0.98657826777$ and $0.98657826778$. The exact certificate \lean{example/crack.py} uses seven legal words of groups. Within a group choose a label uniformly and independently. Equal groups of size $m$ contribute $1+3/m$ to the kernel after averaging. The certified law has constant potential on all seven words, hence on every individual transversal, so it minimizes over \emph{all} laws.
+
+\parttitle{7}{A simultaneous comparison on projections}
+Give labels positive masses $\mu_i(u)$ summing to two in each row, each label forbidding total mass at most one. For a law $P$ on independent transversals, write $P_S$ for its marginal on the rows $S$ and $\mu_S$ for the product of their mass measures. Consider the condition
+\[
+ \sum_x\frac{P_S(x)^2}{\mu_S(x)}\le\frac12
+ \qquad(\varnothing\ne S\subseteq[n]). \tag{14}
+\]
+By expansion, the same law then works for all row parameters $t_i\ge0$ at once. For independent samples $\sigma,\tau$ from $P$,
+\[
+ \EE\prod_i\left(1+\frac{t_i}{\mu_i(\sigma_i)}
+     \ind_{\sigma_i=\tau_i}\right)\le\frac{1+\prod_i(1+t_i)}2.
+\]
+At mass $1/d$ and equal parameters this gives (13).
+
+A \emph{balanced split} divides one old row into sets $U,W$ of mass one each. Make two new rows $U\cup L$ and $W\cup R$ by adding fresh sets $L,R$ of mass one each. Preserve all old conflicts, and put in just the complete link between $L$ and $R$ as new conflicts.
+\thmbox{THEOREM 3}{Systems admitting a law satisfying (14) are closed under balanced splits, deletion of conflicts and disjoint unions. They include every system with at most two rows and every system whose labels partition into two independent sets each of mass one in every row.}
+\pf For one row take half its mass measure. For two rows apply \cite[Theorem~5.3]{6} to the compatible pairs, with each mass measure divided by two. Each label is compatible with probability at least $1/2$ in the other row. The theorem gives these marginals and a joint density with mean square at most two relative to their product. Rescaling gives (14). For the indicated partition, choose one of the two independent sets with equal probabilities, then sample the labels independently by mass on that side. This applies in particular to a ring. Each nonempty projection gives equality. Deleting conflicts keeps the law valid, and products multiply the left sides on the components meeting $S$.
+
+For a split, keep the old label and draw a fresh label by mass in the opposite row, independently conditional on the old choice. The resulting transversal is legal. Recording neither new row leaves the old projection unchanged. Recording both gives exactly the old sum of squares with the old row recorded, since the fresh probabilities equal the fresh masses and sum to one. Suppose just $U\cup L$ is recorded. For fixed values $y$ in the other recorded rows, write $p_w$ for the old joint probability of $y$ and $w\in W$. The contribution from $U$ is unchanged. For $L$, after removing the common factor $1/\mu(y)$, the contribution is
+\[
+ \sum_{\ell\in L}\frac{(\mu(\ell)\sum_{w\in W}p_w)^2}{\mu(\ell)}
+ =\left(\sum_{w\in W}p_w\right)^2
+ \le\sum_{w\in W}\frac{p_w^2}{\mu(w)}
+\]
+by Cauchy--Schwarz and $\mu(W)=1$. The argument for the other row is identical.\pmark
+
+The pointwise condition $P_S(x)\le\mu_S(x)/2$ would suffice but can fail already for two rows. With four labels of mass $1/2$ on each side, join three on each side in a six-cycle of conflicts. The singleton conditions force uniform marginals. The two triples must then be used together with probability at least $1/2$, but the three compatible pairs there have combined pointwise allowance only $3/8$.
+
+\lead{A consequence for reconfiguration.} For the full family of an ordinary graph as in Section~1, join two rows when there is a conflict between them. If this row graph is connected and the reconfiguration graph is disconnected, (14) holds. Indeed, after discarding all within-row edges, the adjacency convention of \cite{7} agrees with ours. By Buys, Kang and Ozeki, as stated in \cite[Theorem~1.1]{7}, some nonempty set of rows induces as many disjoint copies of $K_{d,d}$ as there are rows in that set, with no remaining vertices there. Every such subsystem is isolated by saturation, so these rows are all the rows. The same theorem shows that deleting any row gives a connected reconfiguration graph, since no proper saturated subsystem exists. The case $d=1$ also follows directly by following the matching edges between rows.
+
+We are now in \cite[Problem~1.2]{7}. By Wdowinski's Theorem~1.5 there, the instance comes from an elementary one by balanced splits. In Definition~1.3 of that paper, every row of the elementary instance contains a whole shore of its own complete bipartite component. The union of the designated shores and its complement give the two independent sets required by Theorem~3. During splitting retain even edges internal to intermediate rows. They cause no difficulty since the construction of the law uses only one old label from a split row.
+
+In particular, a counterexample to (13) with the fewest rows must have connected reconfiguration graph. Otherwise the preceding argument applies when the row graph is connected. If the row graph is disconnected, product laws on the components suffice, since
+$(1+x)(1+y)/4\le(1+xy)/2$ for $x,y\ge1$. In fact the minimum energy multiplies on disjoint unions, by the entrywise optimality conditions of Section~6.
+
+\parttitle{8}{Scope and checks}
+The local argument in Sections~2--4 uses only nonnegative weights on targets. The count in Section~5 additionally uses the earlier three-helper inequality and score construction~\cite{3}. The projection statement gives one law for every parameter on the indicated systems. It leaves (13) and the general count $2d^n$ open.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.46\linewidth}p{.48\linewidth}@{}}\toprule
+Statement&Verification\\\midrule
+Theorem~1, corollary and finite degrees&Written proofs and rational bounds for the numbers\\
+Theorem~2 and unequal parameters&Written proofs\\
+Energy identities and five-row example&Written proofs and exact rational example\\
+Theorem~3 and its consequence&Written proof using the earlier Lean theorem \lean{DenseLinks.two_rows}\\\bottomrule
+\end{tabular}\end{center}
+The \href{https://github.com/Sinity/independent-transversals/tree/master/computations/energy-transversals}{programs} use only the Python standard library. The numerical checks do not verify the general inequalities. We checked the recent literature on counting independent transversals and fractional strong colouring on 27 December 2026. The search was limited and we make no priority claim.
+
+\references
+\bibentry{1}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
+\bibentry{2}{Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}. arXiv:2611.21966 (2026).}
+\bibentry{3}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/346bf085c180fbdbddf1f5f00bb19a339c31227e/paper/more-transversals.pdf}{\emph{More independent transversals}}. Version 1 (2026).}
+\bibentry{4}{Sinity. \href{https://hexagonmath.org/2612.06371}{\emph{Avoiding conflicts up to load one half}}. Hexagon 2612.06371 (2026).}
+\bibentry{5}{Ron Aharoni, Eli Berger and Ran Ziv. \href{https://doi.org/10.1007/s00493-007-2086-y}{\emph{Independent systems of representatives in weighted graphs}}. Combinatorica \textbf{27} (2007), 253--267.}
+\bibentry{6}{Sinity. \href{https://hexagonmath.org/2612.05701}{\emph{Counting independent transversals at twice the maximum degree}}. Hexagon 2612.05701 (2026).}
+\bibentry{7}{Ronen Wdowinski. \href{https://arxiv.org/abs/2604.21576}{\emph{Tight constructions for reconfigurations of independent transversals}}. arXiv:2604.21576 (2026).}
+\provenance{AI systems developed the proofs, code and text and checked the arguments in separate sessions under Sinity's direction. No independent human review is claimed. Text CC BY 4.0, code Apache 2.0.}
+\end{document}
