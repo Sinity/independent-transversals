@@ -1,0 +1,552 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Partial independent transversals of a fixed size},pdfsubject={A sharp lower bound for the number of independent partial transversals of a given size},pdfkeywords={independent transversals, partial transversals, extremal graphs, cluster expansion, stability}}
+\field{COMBINATORICS}\version{Version 1}\paperdate{27 December 2026}
+\shorttitle{Partial transversals of a fixed size}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Blocks}\slashsep\hyperref[sec:6]{Ratios}\slashsep\hyperref[sec:7]{Logarithm}\slashsep\hyperref[sec:10]{Six rows}\slashsep\hyperref[sec:11]{Checks}}
+\newcommand{\hH}{\widehat H}\newcommand{\one}{\mathbf 1}
+\begin{document}
+\papertitle[25]{Partial independent transversals\\of a fixed size}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
+{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Let $N_k$ be the number of independent sets of $k$ vertices in $k$ different rows. We prove
+\[
+N_k\ \ge\ \frac{2n}{2n-k}\binom{2n-k}k\,d^k\qquad\text{for }3\le k\le n\text{ and }130k\le53n+260 ,
+\]
+and for $k=6$ and all $n\ge6$. This is the value of the ring of $n$ rows. So the bound is sharp for every $k$ up to $40.7\%$ of the rows. Before, this was known for $k\le5$ and for $k\le n/8000$. We determine the cases of equality, and for $130k\le53n+94$ we show that a system whose structure is far from that of the ring has exponentially more such sets. The proof compares single coefficients of two generating functions. It uses a change of variable that moves a singularity on the negative axis away, bounds for all partial sums of the resulting series, and a contour integral for their tails. The proofs are written, and use computations in exact arithmetic. They are not formalized. For $k=n$ the bound is the conjecture of Buys, Kang and Ozeki, which stays open.\par}
+
+\parttitle{1}{Results}
+We use weights. There are $n$ finite \emph{rows} of \emph{labels}. A label $x$ has a mass $\mu_x>0$, and every row has total mass~$2$. Some pairs of labels of different rows are in \emph{conflict}. The labels in conflict with one label have total mass at most~$1$. A \emph{choice} on a set of rows takes one label from each of these rows, no two in conflict, and its weight is the product of the masses. Let $T_k$ be the total weight of all choices on all sets of $k$ rows. For a graph as in the abstract all masses are $\frac1d$, and $N_k=d^kT_k$.
+
+In the \emph{ring} the rows are in cyclic order, each row has two halves of mass~$1$, and all labels of the second half of each row are in conflict with all of the first half of the next row. Choices of halves are independent sets in a cycle of length~$2n$, so the ring has
+\[
+T_k=R_{n,k}:=\frac{2n}{2n-k}\binom{2n-k}k .
+\]
+A \emph{full pair} consists of two rows in which every label has conflicts of mass~$1$. It has the same values $R_{2,k}$.
+
+\thmbox{THEOREM 1}{Let $3\le k\le n$ and $130k\le53n+260$. Then $T_k\ge R_{n,k}$ for all systems of $n$ rows. Equality holds exactly for the unions of rings and full pairs in which every component has more than $\frac k2$ rows, up to splitting labels into parts.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+For example, $k\le42$ is allowed for $n=100$, and $k\le409$ for $n=1000$. In \cite[Theorems 13.1 and 13.6]{CR} this inequality is proved for $k\le5$ and for $n\ge8000k$. For small $n$ the condition of Theorem~1 is empty for $k=6$ and $n<10$. We close this gap.
+
+\thmbox{THEOREM 2}{For all systems of $n\ge6$ rows $T_6\ge R_{n,6}$, with equality exactly for the unions of rings with at least four rows each.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+So for $k\le6$ the inequality holds for all $n\ge k$. To state the stability result, let $e_{ij}$ be the mass of the conflicts between rows $i$ and~$j$, that is, the sum of $\mu_x\mu_y$ over the pairs in conflict. For a set $U$ of three rows let $b(U)$ be the integral, over one label from each row, of the number of spanning trees of the conflict graph on them that remain after deleting broken circuits (Section~2): this number is $1$ for a path and $2$ for a triangle. Put
+\[
+D=n-\sum_{i<j}e_{ij}\ge0,\qquad C=\sum_{|U|=3}b(U)\ge0 .
+\]
+Both vanish for the ring. $D$ measures missing conflicts, and $C$ labels with conflicts in several rows.
+
+\thmbox{THEOREM 3}{Let $3\le k\le n$ and $130k\le53n+94$. Then
+\[
+\log\frac{T_k}{R_{n,k}}\ \ge\ 0.18\,D\,\frac{k(k-1)}{n^2}+0.01\,C\,\frac{k(k-1)(k-2)}{n^3} .
+\]\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+
+If $k$ is a fixed part of $n$ and $D$ or $C$ is at least a fixed part of~$n$, then $T_k$ exceeds $R_{n,k}$ by an exponential factor.
+
+\lead{What is not claimed.} The sum is over all sets of $k$ rows; a single set of $k$ rows can have fewer choices than the average for the ring. Nothing is said about $k$ close to~$n$. For $k=n$ the inequality is \cite[Conjecture~4]{BKO} of Buys, Kang and Ozeki. In \cite{PT} we compare the sums $\sum_kT_kt^k$ with those of the ring for $0<t\le4.54$. Neither result implies the other.
+
+\lead{The idea.} Let $Q(t)=\sum_kT_kt^k$, and compare it with the ring through a quotient of two polynomials $Z$ and $M_\circ$ in $y=t/(1+2t)$. A coefficient $T_k$ is a coefficient of $(1-2y)^{-(n-k+1)}Z(y)$. The logarithm of $Z/M_\circ$ starts with $Dy^2+(C+\dots)y^3$, but later terms have both signs. If the coefficients of the first factor grow fast enough, it suffices that the \emph{partial sums} of the logarithm at one point $w$ are positive. Both steps fail for large $k/n$, because $\log Z$ has a singularity near $y=-0.218$. The substitution $y=z/(1-az)$ does not change the coefficient $T_k$, but it moves this singularity to the left, and leaves room for a larger~$w$.
+
+\parttitle{2}{Blocks}
+Give the pairs of rows a fixed total order. For a set $U$ of at least two rows and one label from each of them, consider the graph of their conflicts. A \emph{broken circuit} is a cycle without its largest edge. Let $b(U)$ be the integral over all label choices, with the product of the masses, of the number of spanning trees without broken circuits. Subtrees of such trees again have no broken circuit. By Whitney's theorem the sum of $(-1)^{\#E}$ over the connected spanning sets $E$ of edges is $(-1)^{|U|-1}$ times this number. So $b(U)$ does not depend on the order, and $b(\{i,j\})=e_{ij}$. For a set $S$ of rows let
+\[
+Z(S;y)=\sum_{\text{disjoint }U_1,\dots,U_h\subseteq S}\ \prod_{l}(-1)^{|U_l|-1}b(U_l)\,y^{|U_l|},
+\]
+where all $|U_l|\ge2$ and $h=0$ is allowed. Let $Z(y)$ be this polynomial for all rows, and $M(y)$ the one with blocks of two rows only. For the ring only pairs occur; there $Z=M=M_\circ$. Expanding all conflicts and collecting connected components gives
+\begin{equation}\tag{2.1}
+Q(t)=(1+2t)^nZ(y),\qquad y=\frac t{1+2t}.
+\end{equation}
+For $j\le k$ the number $2^{k-j}\binom{n-j}{k-j}$ is the coefficient of $t^{k-j}$ in $(1+2t)^{n-j}$ and that of $y^{k-j}$ in $(1-2y)^{-(n-k+1)}$. Hence
+\begin{equation}\tag{2.2}
+T_k=[y^k]\,(1-2y)^{-(n-k+1)}Z(y).
+\end{equation}
+
+For $i\in S$ let $H_i(S)=Z(S\setminus i)/Z(S)$, and for a list $I$ of different rows let $H_I=Z(S\setminus I)/Z(S)$. Splitting $Z(S\setminus I')$ according to the block of the last row $i$ of $I$, where $I'$ is the rest of the list, we get
+\begin{equation}\tag{2.3}
+H_I=H_{I'}+\sum_{U\ni i,\ U\subseteq S\setminus I',\ |U|\ge2}(-1)^{|U|}b(U)\,y^{|U|}H_{I'\cup U}.
+\end{equation}
+
+\lead{Masses.} Let $C_j=\sum_{|U|=j}b(U)$, so $C_3=C$. For a row $i$ of a set $S$ let $B_j$ be the sum of $b(U)$ over $i\in U\subseteq S$ with $|U|=j$. Put $a_j=j^{j-1}/j!$. For $j\ge3$ we have
+\begin{equation}\tag{2.4}
+C_j\le\frac{2a_j}jC,\qquad C_{j+1}\le\frac j2C_j,
+\end{equation}
+\begin{equation}\tag{2.5}
+B_j\le a_jB_2,\qquad B_j\le\frac{2a_j}3B_3,\qquad B_j\le\frac j2B_{j-1}.
+\end{equation}
+In particular $B_2\le2$ and $B_3\le3$. To see this, sum over the $j^{j-2}$ labelled trees and all assignments of rows, and divide by $j!$, or by $(j-1)!$ if the row of the root is fixed. Integrating over a leaf costs at most~$1$. For the first bound in (2.4) keep a path of two edges of each tree. For the first bound in (2.5) keep one edge at the root. For the second one keep a path of two edges that contains the root, and choose it so that the root is its middle in one third of all trees, on average. This is possible: the root can be the middle in a fraction $1-(1-\frac1j)^{j-2}\ge\frac13$ of the trees, and it must be only in the star around it, a fraction $j^{2-j}\le\frac13$. A path with the root in the middle comes from two assignments of rows, one with the root at its end from one. So the average factor of $B_3$ is at most $\max(\frac13\cdot2,\frac23\cdot1)=\frac23$.
+
+For the last bounds mark a leaf, not the root, and delete it. It can be put back at one of the remaining vertices, at cost at most $1$ each. A tree has at least two leaves; this gives (2.4). In (2.5) a tree has two leaves other than the root, except for a path with the root at its end. Let $p_j$ be the mass of these paths. As they can be extended at one end only, $p_j\le p_{j-1}\le B_{j-1}$. So $2B_j-p_j\le(j-1)B_{j-1}$.
+
+\parttitle{3}{Links}
+\stmt{LEMMA 4} Let $L=\sum_{i<j}e_{ij}\max(1-e_{ij},0)$ and $\Delta=\frac43C-C_4$. Then $\Delta\ge0$ and
+\begin{equation}\tag{3.1}
+L\le2D+\tfrac97C+\tfrac{17}{14}\Delta,\qquad L\le2D+\tfrac94C .
+\end{equation}\upr
+\pf For a conflict $xy$ between rows $i,j$ let $p$ be the mass of conflicts of $x$ in row~$j$, and $q$ that of $y$ in row~$i$. Integrals $\int$ are over all conflicts, once for each pair. We have $\int_{ij}pq\le\min(e_{ij},e_{ij}^2)$, so $e_{ij}\max(1-e_{ij},0)\le\int_{ij}(1-pq)=\int_{ij}(2-p-q)-\int_{ij}(1-p)(1-q)$. A label with loads $p_1,p_2,\dots$ in the other rows and total load $\ell\le1$ contributes $\sum p_h(1-p_h)=\ell(1-\ell)+2\sum_{g<h}p_gp_h$ to the first integral. Let $T$ be the mass of triangles on three rows. The mass of paths with two edges on three rows, with triangles counted three times, is $C+T$. So
+\[
+L\le2D+2C+2T-S_*,\qquad S_*=\int(1-p)(1-q).
+\]
+Let $\tau_{xy}$ be the mass of common neighbours of $x$ and $y$. As $\tau_{xy}\le1-p,1-q$, we have $(1-p)(1-q)\ge\frac12\tau_{xy}(2-p-q)$. Let $O$ be the integral over triangles of the sum over its vertices of $1$ minus the loads towards the other two rows. Then $\int\tau_{xy}(2-p-q)=3T+O$, and $S_*\ge\frac12(3T+O)$. With $2T\le C$ the second bound in (3.1) follows.
+
+Consider trees without broken circuits on four rows. By extending a path at its end, the mass of paths is at most~$C$; by deleting a leaf of a star, the mass of stars is at most $\frac C3$. So $\Delta\ge0$, and the mass of paths is at least $C-\Delta$. Mark a leaf of a tree on four rows and delete it. This gives $3C_4-C\le3(C-2T)+2O$, since a path of two edges that is not in a triangle has total load at most $3$, and the two trees in a triangle have the loads counted by~$O$. So $O\ge3T-\frac32\Delta$.
+
+Now order the pairs of rows at random. $S_*$ is the mass of the ways to extend a conflict $xy$ by a neighbour $x'$ of $x$ not in the row of~$y$, and a neighbour $y'$ of $y$ not in the row of~$x$, where missing load is filled with dummies. Call it an event if $x'$ is in conflict with $y$, or $y'$ with $x$. The total mass of events is again $3T+O$. If the four labels are in different rows and there is one event, the path $x'xyy'$ contains a broken circuit with probability $\frac13$. For two events this probability is $\frac23-\int_0^1(\frac{1-v^2}2)^2dv=\frac8{15}$. In all other cases there is no path at all. So the lost mass is at least $\frac4{15}(3T+O)$, and
+\[
+S_*\ge C-\Delta+\tfrac4{15}(3T+O)\ge C+\tfrac85T-\tfrac75\Delta .
+\]
+Add $\frac57$ of this and $\frac27$ of $S_*\ge\frac12(3T+O)\ge3T-\frac34\Delta$. This gives $S_*\ge\frac57C+2T-\frac{17}{14}\Delta$, which proves~(3.1).\pmark
+
+\parttitle{4}{Pairs}
+We write $f\succeq g$ if every coefficient of the power series $f$ is at least that of~$g$.
+
+\stmt{LEMMA 5} For $n\ge3$
+\begin{equation}\tag{4.1}
+\log\frac{M(y)}{M_\circ(y)}\ \succeq\ Dy^2-L\,\Pi(y),
+\end{equation}
+\begin{equation}\tag{4.2}
+\Pi(y)=\sum_{i\ge2}\frac1{2i}\binom{2i}i\Bigl(\frac{2^i}{i+1}-1\Bigr)y^{2i}=\tfrac12y^4+\tfrac{10}3y^6+\cdots .
+\end{equation}\upr
+\pf Let $x=y^2$, and define power series with constant term $1$ by $B=1+2xB^2$, $p=1+xp^2$ and $q=(1-2xp)^{-1}$. Let $R_i(S)$ be the quotient of the pair polynomials of $S\setminus i$ and~$S$. Then $R_i(S)=(1-x\sum_{j\in S\setminus i}e_{ij}R_j(S\setminus i))^{-1}\preceq B$. In a path of $m$ rows of the ring the quotient at an end is $p_1=1$, $p_m=(1-xp_{m-1})^{-1}\preceq p$, and in the ring it is $q_n=(1-2xp_{n-1})^{-1}\preceq q$. For $j\in S$, $i\notin S$ we claim $R_j(S)-p_{|S|}\preceq F_{ij}$, where
+\[
+F_{ij}=xBp\Bigl(p\max(1-e_{ij},0)+\sum_{h\ne i,j}e_{jh}F_{jh}\Bigr).
+\]
+Indeed $R_j(S)-p_{|S|}=x\,R_j(S)\,p_{|S|}\bigl(\sum_he_{jh}(R_h(S\setminus j)-p_{|S|-1})+(\sum_he_{jh}-1)p_{|S|-1}\bigr)$ and $\sum_he_{jh}\le2-e_{ij}$; use induction and only then enlarge the factors. Summing with the weights $e_{ij}$ over ordered pairs gives
+\[
+\sum e_{ij}F_{ij}\preceq\frac{2xBp^2L}{1-2xBp}=2L(B-p).
+\]
+In the same way $\sum_i(R_i-q_n)\preceq xBq\sum e_{ij}F_{ij}-2xD=L(B-q)-2xD$, where we kept the unused degrees $2-\sum_je_{ij}$, whose sum is $2D$, and used $B-q=2xBq(B-p)$. Finally $2x\frac d{dx}\log M=n-\sum_iR_i$, since the left side marks a covered row. The same holds for the ring. Integrate, with $B=\sum\frac1{i+1}\binom{2i}i(2x)^i$ and $q=(1-4x)^{-1/2}$.\pmark
+
+\parttitle{5}{Deletion of a row in the complex plane}
+Let $t=\frac y{1-2y}$. For a set of labels, with masses that may be smaller than in the system, let $\Phi$ be the sum of $\prod t\mu_x$ over all choices, on any set of rows, of labels from this set. For complete rows $\Phi(S)=(1+2t)^{|S|}Z(S;y)$. We need regions without zeros, and bounds for $H_i$ there. A point $y$ is \emph{good} if one of the following holds. By symmetry let $\operatorname{Im}y\ge0$, and put $\phi=\arg t\in[0,\pi]$.
+\begin{itemize}
+\item[(a)] $\operatorname{Re}y\le-\frac12|y|$, and there are $v>1$ and $\beta$ with $|y|ve^\beta\le\beta$ such that with $\mu=2(\beta-|y|v)$, $c_2=\max(0,\min(v,\cos(2\arg y)+\mu))$, $c_3=\max(0,\min(v^2,-\cos(3\arg y)+\mu(v+1)))$
+\begin{equation}\tag{5.1}
+\frac\mu v-2|y|^2(v-c_2)-3|y|^3(v^2-c_3)\le1-\frac1v .
+\end{equation}
+\item[(b)] $\phi\le\frac\pi2$, and with $T=|t|$ one of these holds: $T\le\frac12$; or $T\le0.785$ and $\phi+\frac T2(1-\sin(\phi-T))\le\frac\pi2$; or $T\le1$ and $\cos(\phi+T)+2T\min(0,\cos2T)\ge0$. Then put $m=T$, $c=0$, $s=1$.
+\item[(c)] $\phi\ge\frac\pi2$, and there is $m\le0.78$ with $|t|e^{cm}\le\min(\frac12,ms)$, where $c=-\cos\phi$ and $s=\sin\phi$.
+\end{itemize}
+
+\stmt{LEMMA 6} Let $y$ be good. Then no $Z(S;y)$ vanishes. In case (a) $|H_i(S)|\le v$ and $|H_i(S)-1|\le\mu$ for all $S\ni i$. In cases (b) and (c)
+\[
+|H_i(S)|\le\frac{|1+2t|}{\delta},\quad|(1-2y)(H_i(S)-1)|\le\frac{2|y|me^{cm}}\delta,\qquad\delta=\max\bigl(s,|1+2t|-2|t|me^{cm}\bigr);
+\]
+and if a set of labels of mass $b\le2$ is deleted, $\Phi$ is multiplied by a factor $P$ with $|P-1|\le bme^{2cm}$.\upr
+\pf We fix $y$. \emph{Case (a).} We use induction on $|S|$. By (2.3) with $I'=\varnothing$, $H_i=(1-X)^{-1}$, where $X$ is the sum of $(-1)^{|U|}b(U)y^{|U|}$ times a product of $|U|-1$ quotients $H$ for smaller sets. The series $\sum_ja_jz^j$ is the solution of $\Theta=ze^\Theta$, so its value at $|y|v$ is at most $\beta$. By (2.5) $|X|\le\sum_{j\ge2}2a_j|y|^jv^{j-1}\le\frac\mu v$. The part of $|U|=2$ in this bound is $2|y|^2v$. In $\operatorname{Re}X$ we can replace it by $2|y|^2c_2$, because the smaller quotients differ from $1$ by at most~$\mu$. In the same way the part $3|y|^3v^2$ can be replaced by $3|y|^3c_3$, since a product of two quotients differs from $1$ by at most $\mu(v+1)$. So (5.1) gives $\operatorname{Re}(1-X)\ge\frac1v$. Hence $|H_i|\le v$ and $|H_i-1|=|H_iX|\le\mu$.
+
+\emph{Cases (b), (c).} We use induction on the number of rows with labels. For a label $x$ of row $i$ let $r_x$ be the factor by which $\Phi$ for the other rows changes if the neighbours of $x$ are deleted. Then $\Phi=\Phi_{-i}D_i$ with $D_i=1+t\sum_{x\in i}\mu_xr_x$, and $p_x:=\frac{\partial}{\partial\mu_x}\log\Phi=tr_x/D_i$. Deleting neighbours means decreasing masses, of total at most~$1$, to zero, so
+\begin{equation}\tag{5.2}
+r_x=e^{-J_x},\qquad J_x\text{ an integral of numbers }p\text{ of smaller systems over a mass at most }1 .
+\end{equation}
+We show by induction $D_i\ne0$, $|p_x|\le m$, $\operatorname{Re}p_x\ge-cm$ and $|D_i|\ge s$.
+
+In (b) let first $T\le\frac12$. We show $0\le\arg p_x\le\phi$. Then $|r_x|\le1$ and $-T\sin\phi\le\arg r_x\le0$. So the terms $tr_x$ have arguments in $[\frac\phi2,\phi]$, and their weighted sum has modulus at most~$1$. So $0\le\arg D_i\le\frac\phi2$, $|D_i|\ge1$, and the claim follows. Now let $T\le0.785$ and $\delta'=\frac T2(1-\sin(\phi-T))$ with $\phi+\delta'\le\frac\pi2$. We show $\operatorname{Re}p_x\ge0$ and $\operatorname{Im}p_x\ge-\delta'$. The terms $tr_x$ have arguments in $[\phi-T,\phi+\delta']$. Together with $0$ this interval has length at most $\frac\pi2$, so $\operatorname{Re}p_x\ge0$ and $|D_i|\ge1$. As $\operatorname{Re}D_i\ge1$, we have $|\frac1{D_i}-\frac12|\le\frac12$, and $\operatorname{Im}p_x\ge\frac12|tr_x|(\sin\arg(tr_x)-1)\ge-\delta'$. In the third case we show $\operatorname{Re}p_x\ge0$. The terms $tr_x$ have arguments in $[\phi-T,\phi+T]$ and nonnegative real parts. So $|D_i|\ge1$, and $\operatorname{Re}(tr_x\overline{D_i})\ge|tr_x|(\cos(\phi+T)+2T\min(0,\cos2T))\ge0$.
+
+In (c) we show $0\le\arg p_x\le\phi$ and $|p_x|\le m$. Then $\operatorname{Re}p_x\ge-cm$ and $|r_x|\le e^{cm}$. The terms $tr_x$ have arguments in $[\phi-m,\phi]\subseteq[\frac\phi2,\phi]$, and the sum has modulus at most $2|t|e^{cm}\le1$. So $0\le\arg D_i\le\frac\phi2$, and $|D_i|\ge\sin\phi$, the distance of $-1$ from the sector $[0,\phi]$. The claim follows from $|t|e^{cm}\le ms$.
+
+From $|1-r_x|\le me^{cm}$ and $H_i=(1+2t)/D_i$ we get $|D_i|\ge\delta$ and the bounds for $H_i$; note $|t(1-2y)|=|y|$ and $(1+2t)(1-2y)=1$. The last claim follows from (5.2) with mass $b$ in place of~$1$.\pmark
+
+\lead{The polygon.} All conditions are inherited in the direction of~$0$: $|t|$ and $\arg t$ increase with $|y|$ on a ray, since $\frac1t=\frac1y-2$ and $|y|<\frac12$. In (a) keep $v$ and let $\beta$ be the least solution of $|y|ve^\beta=\beta$. Then $\mu=\sum_{j\ge2}2a_j(|y|v)^j$, and the left side of (5.1) is $\sum_{j\ge4}2a_j|y|^jv^{j-1}+2|y|^2c_2+3|y|^3c_3$, which increases with~$|y|$. The program \lean{contour.py} has a polygon $\Gamma$ with $46$ sides, symmetric to the real axis, from $-0.2174$ to $0.32$ and up to $\pm0.34i$, star-shaped about~$0$. Each side is divided into $16$ segments. On each of them the program proves (a), (b) or (c), with bounds for $|y|$, $|1-2y|$ and $\arg y$ on the segment. So $Z(S;y)\ne0$ on and inside~$\Gamma$.
+
+\lead{The logarithm.} We also need the derivative of $\log(Z/M)$ on~$\Gamma$. Let $R_i(S)$ be as in Section~4, and let $g\ge1+2|y|^2g^2$. Then $|R_i(S)|\le g$. Let $v$ be a bound for all $|H_i(S)|$. For good $y$
+\begin{equation}\tag{5.3}
+\Bigl|y\frac d{dy}\log\frac{Z(y)}{M(y)}\Bigr|\le\frac{gK_1}{1-2vg|y|^2}\,C ,
+\end{equation}
+where $K_1=2(\beta-|y|v-|y|^2v^2)$ in case (a), and $K_1=3v^2|y|^2me^{2cm}$ in (b), (c), if the denominator is positive. The left side is $|\sum_i(R_i-H_i)|$. Let $\Lambda_i$ be the maximum of $|H_i(S)-R_i(S)|$ over all $S\ni i$. In case (a) subtract the two formulas $1-X$ for the reciprocals:
+\[
+\Lambda_i\le vg\Bigl(|y|^2\sum_je_{ij}\Lambda_j+\sum_{U\ni i,\,|U|\ge3}b(U)|y|^{|U|}v^{|U|-1}\Bigr).
+\]
+Sum over $i$, use (2.4) and $\sum_ie_{ij}\le2$. In cases (b), (c) order the neighbours of each label $x$ of row~$i$. A choice that hits these neighbours has a first one, $y'$, in a row~$j$. Then the neighbours $U_{xy'}$ of $y'$, and the earlier neighbours of $x$, outside the rows $i,j$ are avoided. With $\frac t{1+2t}=y$ this gives
+\begin{equation}\tag{5.4}
+\frac1{H_i(S)}=1-y^2\sum_{x\in i,\ y'\sim x}\mu_x\mu_{y'}\,H_j(S\setminus i)\,P_{xy'},
+\end{equation}
+where $P_{xy'}$ is the factor for deleting $U_{xy'}$ from $S\setminus\{i,j\}$, and its mass is at most~$2$. We have $\sum\mu_x\mu_{y'}\mu(U_{xy'})=B_3$ for the row~$i$: a path with two edges on three rows is counted once, wherever $i$ is, and in a triangle two of three countings overlap, which leaves two. So the sum in the bracket is replaced by $v\,me^{2cm}B_3|y|^2$, and the sum of $B_3$ over all rows is $3C$.
+
+\parttitle{6}{Ratios of coefficients}
+From now on
+\[
+a=0.6,\quad w=0.2155,\quad A=2+a,\quad y=\frac z{1-az},\quad Y=\frac w{1-aw}=0.2475\dots,\quad\tau=\tfrac{53}{130} .
+\]
+For a power series $f(z)$ let $[f]_r$ be the partial sum up to degree $r$ of $f(w)$. For every power series $f$ we have $[y^k]f(y)=[z^k](1-az)^{k-1}f(\frac z{1-az})$; it is enough to check this for $f=y^m$. So (2.2) becomes
+\[
+T_k=[z^k]f_1,\quad R_{n,k}=[z^k]f_0,\qquad f_\theta(z)=(1-Az)^{-(n-k+1)}(1-az)^n\,Z(y)^\theta M_\circ(y)^{1-\theta}.
+\]
+Fix $\theta\in[0,1]$, write $f_\theta=\sum f_mz^m$, and put
+\[
+X_j=w^{k-j}f_{k-j}\quad(0\le j\le k),\qquad X_{k+1}=0,\qquad\delta_j=X_j-X_{j+1}.
+\]
+
+\stmt{LEMMA 7} If $n\ge3$ and $k\le\tau n+0.73$, then
+\begin{equation}\tag{6.1}
+\delta_j\ge0\quad\text{and}\quad X_j\ge1\qquad(2\le j\le k).
+\end{equation}\upr
+
+\lead{One row.} Let $P(z)=1+pz-qz^2$ with $p=0.264821$, $q=0.683883$, and $F(z)=(1-Az)P(z)$. Let $\hH_I=(1-az)^{-|I|}H_I(y)$. We show for every row $i$ of every system
+\begin{equation}\tag{6.2}
+[F\,\hH_i]_r\le(1-\tau)P(w)\qquad(r\ge3).
+\end{equation}
+Multiplying (2.3) by $(1-az)^{1-|I|}$ gives $\hH_I=\hH_{I'}+az\hH_I+\sum(-1)^{|U|}b(U)z^{|U|}\hH_{I'\cup U}$. We compute numbers with $L_{r,l}\le[F\hH_I]_r\le U_{r,l}$ for all lists of $l$ rows. Let $L_{r,0}=U_{r,0}=[F]_r$, put $\kappa_j=2a_jw^j$, and abbreviate $L_j=L_{r-j,l+j-1}$, $U_j=U_{r-j,l+j-1}$, both $0$ for $j>r$. Then
+\begin{equation}\tag{6.3}
+\begin{aligned}
+L_{r,l}&=L_{r,l-1}+awL_1+\min\Bigl(0,\ \kappa_2L_2-\sum_{j\text{ odd}}c_j+\sum_{j\ge4\text{ even}}\kappa_j\min(0,L_j)\Bigr),\\
+U_{r,l}&=U_{r,l-1}+awU_1+\kappa_2U_2+\max\Bigl(0,-\kappa_3L_3+\sum_{j\ge4\text{ even}}c_j+\sum_{j\ge5\text{ odd}}\kappa_j\max(0,-L_j)\Bigr),
+\end{aligned}
+\end{equation}
+where $j\ge3$ in the first sum, $c_3=\kappa_3U_3$, $c_4=\kappa_4U_4$, and $c_j=\kappa_j\max\bigl(0,U_j-\frac2{jw}\max(0,L_{j-1})\bigr)$ for $j\ge5$. Indeed, by (2.5) the blocks of size $j$ have mass at most $a_jB_2$, which is $\frac{B_2}2\cdot2a_j$. In the first line $\frac{B_2}2\in[0,1]$ is a common factor. A good size $j-1$ pays for a part of the bad size~$j$, because $B_{j-1}\ge\frac2jB_j$. In the second line the pairs have mass at most $2$, and $\frac{B_3}3\in[0,1]$ is the common factor. All $U_{r,l}$ in the computation are nonnegative, as this needs. For $3\le r\le17$ the largest $U_{r,1}$ is less than $0.607260$, and $(1-\tau)P(w)>0.607298$.
+
+For $r\ge17$ we use the whole series. At real $y=Y$, that is $t=\frac Y{1-2Y}=0.49\dots$, the number $(1-2Y)H_i(Y)$ is the probability that row $i$ is empty in a random choice with weights $\prod t\mu_x$. By \cite[Theorem~3]{PT}, which is formalized for $t\le3$, it is at most $(1+4t)^{-1/2}=\bigl(\frac{1-2Y}{1+2Y}\bigr)^{1/2}$. Since $\frac{1-Az}{1-az}=1-2y$, we have $F\hH_i=(1-2y)P(z)H_i$, so
+\[
+(F\hH_i)(w)\le P(w)\Bigl(\frac{1-2Y}{1+2Y}\Bigr)^{1/2}<(1-\tau)P(w)-0.0113 .
+\]
+The part of the series of $F\hH_i$ beyond degree $r$ is that of $F/(1-az)$, which is less than $10^{-12}$ in absolute value, and that of $(1-2y)P(z)(H_i-1)$. By Cauchy's formula on $\Gamma$ the second is at most
+\begin{equation}\tag{6.4}
+\frac1{2\pi}\oint_\Gamma\bigl|(1-2y)(H_i(y)-1)P(z)\bigr|\,\Bigl|\frac wz\Bigr|^r\frac{|dy|}{|y|\,|1-y/Y|} ,
+\end{equation}
+because the kernel is $(\frac wz)^r\frac{dz}{z(z/w-1)}$, where $\frac{dz}z=\frac{dy}{y(1+ay)}$ and $\frac zw-1=\frac{y/Y-1}{1+ay}$. We have $|z|>w$ on $\Gamma$, so $r=17$ is the worst case. With Lemma~6 the program gets less than $0.0078$. This proves (6.2).
+
+\lead{All coefficients.} From $(1-Az)zf'=\bigl((n-k+1)Az+(1-Az)z(\log G)'\bigr)f$ with $G=(1-az)^nZ^\theta M_\circ^{1-\theta}$, multiplied by $P$, we get for $j\le k$, by comparing coefficients of degree $k-j$ and summation by parts,
+\begin{equation}\tag{6.5}
+(k-j)\,\delta_j=\sum_{r=1}^{k-j}Q_r^{(j)}\delta_{j+r},\qquad
+Q_r^{(j)}=Aw(n-k+1)[P]_{r-1}-\sum_{i\le r}(k-j-i)F_iw^i-E_r ,
+\end{equation}
+where $F=\sum F_iz^i$ and $E_r=-[F\,z(\log G)']_r$. Since $z\frac d{dz}$ marks a covered row, $-z(\log G)'$ is the sum over all rows of $\theta(\hH_i-1)+(1-\theta)(\hH_i^\circ-1)$, where $\hH^\circ$ belongs to the ring. As $\hH_i=1+az+(a^2+B_2)z^2+\cdots$ and the sum of $B_2$ over all rows is $2(n-D)$, we have, with (6.2) also for the ring,
+\begin{equation}\tag{6.6}
+\begin{gathered}
+E_1=naw,\qquad E_2=n\bigl(aw[F]_1+(a^2+2)w^2\bigr)-2\theta Dw^2,\\
+E_r\le nP(w)(Aw-\tau)\quad(r\ge3).
+\end{gathered}
+\end{equation}
+So we have lower bounds for all $Q_r^{(j)}$ that are affine in $n,k,j$. For $k\le\tau n+0.73$, $j\ge2$ and $n\ge3$ they are nonnegative; it is enough to check one point and three slopes. Now $\delta_k=X_k=1$, and (6.5) proves (6.1) by induction for $j=k-1,\dots,2$.\pmark
+
+\parttitle{7}{Partial sums of the logarithm}
+Let $h=\log(Z/M)$ and
+\[
+\ell=h+Dy^2-L\,\Pi(y),\qquad D'=Dw^2,\qquad C'=Cw^3,\qquad S_r=[\ell]_r ,
+\]
+as series in $z$. By Lemma~5 $\log(Z/M_\circ)\succeq\ell$.
+
+\stmt{LEMMA 8} For all systems with $n\ge3$ rows
+\begin{equation}\tag{7.1}
+S_r\ge0.82\,D'+0.10\,C'\qquad(r\ge5).
+\end{equation}\upr
+\pf \emph{Interpolation.} Let $Z_s$ be the polynomial $Z$ with a factor $s$ for each block of at least three rows, so $Z_1=Z$ and $Z_0=M$. Then
+\begin{equation}\tag{7.2}
+h=\int_0^1\sum_{j\ge3}(-1)^{j-1}y^j\sum_{|U|=j}b(U)\,H_U\,ds
+\end{equation}
+with quotients $H$ for $Z_s$. We divide $[0,1]$ into $32$ parts. For $s\le\sigma$, the end of a part, we bound $[\hH_I]_r$ as in (6.3), now starting from $L_{r,0}=U_{r,0}=1$, and with $\kappa_j$ replaced by $\sigma\kappa_j$ for $j\ge3$. All payments remain correct for each $s\le\sigma$, since all sizes $j\ge3$ have the factor $s$. The common factors are $\frac{B_2}2$ in the first line, where $s\le\sigma$ enlarges only what is subtracted, and $\frac s\sigma\cdot\frac{B_3}3\le1$ in the second. Let $\epsilon_r$ be the least of the three sums $\kappa_2L_2-\cdots$ in the first line of (6.3) for $l=1,2,3$, or $0$ if this is negative. Put $G_r=awG_{r-1}+\epsilon_r$ and $G_{-1}=0$. For a set $U$ of three rows
+\begin{equation}\tag{7.3}
+[\hH_U]_r\ge L_{r,3}+\tfrac12G_r\sum_{\{i,j\}\cap U\ne\varnothing}e_{ij}.
+\end{equation}
+To see this delete the three rows one after the other. In each step the sum in (6.3) has the factor $\frac12B_2$, where $B_2$ is the mass of the links to rows not yet deleted. These three numbers add up to the sum in (7.3). The term $aw[\hH_I]_{r-1}$ carries over the gain of the previous degree. That sum is at least $3-\frac12\sum_{i\in U}(2-d_i)$ with $d_i=\sum_je_{ij}$. Summing over $U$ with the weights $b(U)$, and using $B_3\le3$ and $\sum_i(2-d_i)=2D$, we lose at most $3D$ of $3C$.
+
+\emph{Degrees up to $24$.} Note $y^jH_U=z^j\hH_U$ for $|U|=j$. Let $\pi=\Pi(Y)$, $\lambda_j=\frac{\kappa_j}jL_{r-j,j}$, $\nu_j=\frac{\kappa_j}jU_{r-j,j}$, now with $\kappa_j=2a_jw^j$ again since (7.2) has no factor $s$, and $\beta_r=\frac32w^3G_{r-3}$. By (2.4), (3.1), (7.2) and (7.3), $S_r$ is at least the mean over the $32$ parts of $D\,d_r+C\,c_r$, where
+\begin{equation}\tag{7.4}
+\begin{aligned}
+d_r&=w^2-2\pi-\beta_r,\\
+c_r&=\lambda_3+\beta_r-\tfrac97\pi-\max\bigl(\nu_4,\tfrac43\cdot\tfrac{17}{14}\pi\bigr)\\
+&\quad+\sum_{j\ge5\text{ odd}}\Bigl(\min(0,\lambda_j)+\min\Bigl(0,\frac{2a_{j+1}}{(j+1)a_j}\max(0,\lambda_j)-\nu_{j+1}\Bigr)\Bigr).
+\end{aligned}
+\end{equation}
+The maximum stands for $\frac34C_4\nu_4+\frac{17}{14}\Delta\pi$ with $C_4+\Delta=\frac43C$. In the last sum a good odd size pays for the next even one, by the second bound in (2.4). The result is at least $0.823\,D'+0.102\,C'$ for $5\le r\le24$.
+
+\emph{The whole series.} At real $Y$ let $V=1.166792$, so $V\ge1+2Y^2V^2$. By induction on $|S|$ all quotients $H_i$ for $Z_s$ lie between $1$ and $V$, and $H_i\ge1+\eta B_2$, where
+\begin{equation}\tag{7.5}
+\begin{gathered}
+\eta=Y^2-\tfrac12\Bigl(\rho_3+\sum_{j\ge5\text{ odd}}\rho_j'\Bigr)>0,\qquad\rho_4+\sum_{j\ge6\text{ even}}\rho_j'\le3Y^3,\\
+\rho_j=2a_jY^jV^{j-1},\qquad\rho_j'=\max\bigl(0,\rho_j-\tfrac{4a_j}jY^{j-1}\bigr).
+\end{gathered}
+\end{equation}
+Indeed write $H_i=(1-X)^{-1}$ as in Lemma~6. The two conditions give $\eta B_2\le X\le2Y^2V\le1-\frac1V$, where again a size $j-1$ pays for size~$j$. We use $H_U\ge1+\eta\sum e_{ij}$ for $|U|=3$, with the sum in (7.3), and $1\le H_U\le V^{|U|}$ for the others. So the value of $\ell$ at $w$ is at least $D\,d_*+C\,c_*$ with
+\begin{equation}\tag{7.6}
+\begin{aligned}
+d_*&=w^2-2\pi-3\eta Y^3,\\
+c_*&=Y^3(1+3\eta)-\tfrac97\pi-\tfrac43\max\bigl((YV)^4,\tfrac{17}{14}\pi\bigr)+\sum_{j\ge6\text{ even}}\frac{2a_j}j\min\Bigl(0,\frac{2Y^{j-1}}{j-1}-(YV)^j\Bigr).
+\end{aligned}
+\end{equation}
+This is more than $0.843\,D'+0.160\,C'$.
+
+\emph{Degrees beyond $24$.} The coefficients of $z\frac{dh}{dz}$ are $j$ times those of~$h$. Bounding the part of $z\frac{dh}{dz}$ beyond degree $r$ at $xw$ by Cauchy's formula, and integrating over $\frac{dx}x$ from $0$ to~$1$, we see that $h(w)$ and $[h]_r$ differ by at most
+\begin{equation}\tag{7.7}
+\frac1{2\pi(r+1)}\oint_\Gamma\Bigl|z\frac{dh}{dz}\Bigr|\Bigl|\frac wz\Bigr|^r\,\frac{w}{\operatorname{dist}(z,[0,w])}\Bigl|\frac{dz}z\Bigr| .
+\end{equation}
+Here $z\frac{dh}{dz}=(1+ay)\,y\frac{dh}{dy}$, and (5.3) applies. For $r=24$ the program gets less than $0.042\,C'$. The other two terms of $\ell$ have $[Dy^2]_r\ge D'$, which is all we used in $d_*$, and $[\Pi]_r\le\pi$. So $S_r\ge0.843D'+(0.160-0.042)C'$ for $r\ge24$.\pmark
+
+\lead{Small degrees.} We have $S_2=D'$ and $S_3=(1+2aw)D'+C'$. The coefficient of $y^4$ in $\ell$ is $-C_4-\frac12L$. With $C_4\le\frac43C$ and the second bound in (3.1)
+\begin{equation}\tag{7.8}
+\begin{gathered}
+d_LD'+c_LC'\le S_4\le d_UD'+c_UC',\qquad d_U=1+2aw+3a^2w^2,\quad c_U=1+3aw,\\
+d_L=d_U-w^2>1.2,\qquad c_L=c_U-\bigl(\tfrac43+\tfrac98\bigr)w>0.85 .
+\end{gathered}
+\end{equation}
+
+\parttitle{8}{Proof of Theorem 1}
+By (2.2) $T_3-R_{n,3}=2(n-2)D+C$. So let $k\ge4$. Since $\log(Z/M_\circ)$ and $\ell$ agree up to degree~$3$ and $f_\theta$ has the coefficients $w^{j-k}X_j$, we have, as soon as $X_j\ge0$ for $j\ge4$,
+\[
+w^k\frac d{d\theta}[z^k]f_\theta=w^k[z^k]f_\theta\log\frac Z{M_\circ}\ \ge\ w^k[z^k]f_\theta\,\ell=\sum_{j=2}^kS_j\delta_j .
+\]
+
+\lead{The main range.} For $k\le\tau n+0.73$ all $\delta_j$ in the sum are nonnegative and $\delta_k=1$. All $S_j$ are at least $0.82D'+0.10C'$, except that $S_2=D'$. So the derivative is nonnegative, and it is positive if $D+C>0$.
+
+\lead{Two more rows.} Let $\tau n+0.73<k\le\tau n+2$. The bounds for $Q_r^{(j)}$ from (6.6) are still nonnegative for $j\ge5$, and for $j=2,3,4$ they are at least $-1.23$, $-0.79$ and $-0.357$. So $\delta_j\ge0$ and $X_j\ge1$ for $j\ge5$, and $X_4\ge(1-\frac{0.357}{k-4})X_5>0$ if $k\ge5$; for $k=4$ we have $X_4=1$. We cannot control the signs of $\delta_2,\delta_3,\delta_4$. But (6.5) expresses $\delta_2$ by the later differences, then $\delta_3$, then~$\delta_4$. For $k\ge5$ this gives $\sum_{j\ge2}S_j\delta_j=\sum_{j\ge5}T_j\delta_j$ with
+\begin{equation}\tag{8.1}
+\begin{gathered}
+T_3=S_3+\frac{Q_1^{(2)}}{k-2}D',\qquad T_4=S_4+\frac{Q_2^{(2)}}{k-2}D'+\frac{Q_1^{(3)}}{k-3}T_3,\\
+T_j=S_j+\frac{Q_{j-2}^{(2)}}{k-2}D'+\frac{Q_{j-3}^{(3)}}{k-3}T_3+\frac{Q_{j-4}^{(4)}}{k-4}T_4\qquad(j\ge5),
+\end{gathered}
+\end{equation}
+and for $k=4$ the sum is $T_4$. Here $Q_1^{(j)}$ is known exactly, and $Q_2^{(j)}$ exceeds its lower bound by at most $2w^2n$.
+
+For $k\le29$ there are $82$ pairs $(n,k)$ in the strip. In each case the program computes lower bounds for the factors of $D'$ and $C'$ in all $T_j$, $j\ge5$, and in $T_4$ for $k=4$, from (7.1), (7.8) and the values in (7.4). They are all at least $0.05$. For $k\ge30$ we have $\frac{Q_1^{(2)}}{k-2}\le0.012$, $\frac{Q_2^{(2)}}{k-2}\le0.244$ and $\frac{Q_1^{(3)}}{k-3}\le0.031$, since these are affine conditions for $n\le(k-0.73)/\tau$. So $T_3=d_3D'+C'$ with $0<d_3<1.28$, and $0\le T_4\le1.61D'+1.43C'$. For $j\ge5$
+\[
+T_j\ge\Bigl(0.82-\frac{1.23}{28}-\frac{1.28\cdot0.79}{27}-\frac{1.61\cdot0.357}{26}\Bigr)D'+\Bigl(0.10-\frac{0.79}{27}-\frac{1.43\cdot0.357}{26}\Bigr)C',
+\]
+where both brackets are positive. As $\delta_k=1$, the derivative is again nonnegative, and positive if $D+C>0$. Integrate over $\theta$.
+
+\lead{Equality.} It requires $D=C=0$. Then every label has conflicts of mass exactly $1$, all with labels of one row. Let $X_{ij}$ be the set of labels of row $i$ with conflicts in row~$j$. $X_{ij}$ and $X_{ji}$ have the same mass, and if it is positive it is at least~$1$. So the system is a union of full pairs and rings. Let $\mathcal R_m(t)=\sum_kR_{m,k}t^k$ for $m\ge2$, $\mathcal R_1=1+2t$ and $\mathcal R_0=2$. These are the sums of the $m$-th powers of two numbers with product~$t^2$. So
+\[
+\mathcal R_a\mathcal R_b=\mathcal R_{a+b}+t^{2b}\mathcal R_{a-b}\qquad(a\ge b).
+\]
+If every component has more than $\frac k2$ rows, we can join the components one after the other without changing the coefficient of~$t^k$. Otherwise join all but a smallest component, of $b\le\frac k2$ rows, first. This does not increase the coefficient. The last step has the additional term $t^{2b}\mathcal R_{n-2b}$, whose coefficient at $t^k$ is positive since $0\le k-2b\le n-2b$. So $T_k>R_{n,k}$.\pmark
+
+\parttitle{9}{Proof of Theorem 3}
+Let $k\le\tau n+0.73$, which is $130k\le53n+94$ for integers. Put $h_*(z)=0.82Dz^2+0.10Cz^3$. For $3\le m\le k$ the argument of Section~8 also applies to the coefficient of degree $m$ of $f_\theta\log(Z/M_\circ)$, with the same $f_\theta$: only the ratios in (6.1) are used. So all coefficients of $\frac d{d\theta}f_\theta-h_*f_\theta$ up to degree $k$ are nonnegative. Solving this differential equation in~$\theta$ we get $f_1\succeq e^{h_*}f_0$ up to degree~$k$, that is
+\begin{equation}\tag{9.1}
+T_k\ge\sum_{2r+3s\le k}\frac{(0.82D)^r(0.10C)^s}{r!\,s!}\,\varphi_{k-2r-3s},\qquad f_0=\sum\varphi_mz^m .
+\end{equation}
+
+\lead{The ring.} For the ring $\hH_i$ agrees up to degree $k$ with $\frac{1}{1-az}(1-4y^2)^{-1/2}=\frac{g(z)}{1-Az}$, where $g(z)=\bigl(\frac{1-Az}{1+(2-a)z}\bigr)^{1/2}=\sum g_jz^j$. So $m\varphi_m=(2n-A(k-m))\varphi_{m-1}-n\sum_{j\ge2}g_j\varphi_{m-j}$ for $m\le k$. Here $g_2=0.8$, $g_3=-2.32$, $g_4=0.528$, and from $(j+1)g_{j+1}=(1.2j-2)g_j+3.64(j-1)g_{j-1}$ all later $g_j$ are negative. So the partial sums of $\sum_{j\ge2}g_jw^{j-2}$ are at least the smaller of the one with $j\le3$ and the full sum, and both exceed $0.262$. By (6.1) for $\theta=0$ and summation by parts the last sum in the recurrence is at least $0.262\,\varphi_{m-2}$. As $\varphi_k=R_{n,k}>0$, all $\varphi_m$ are positive. Dropping the sum we get $\varphi_{m-2}\ge\frac{m-1}{2n}\varphi_{m-1}$. Together
+\[
+m\varphi_m\le\bigl(2n-0.131(m-1)-A(k-m)\bigr)\varphi_{m-1}\le\mathcal L\,\varphi_{m-1},\qquad\mathcal L=2n-0.131(k-1).
+\]
+Hence $\varphi_{k-j}\ge(k)_j\,\mathcal L^{-j}R_{n,k}$ with $(k)_j=k(k-1)\cdots(k-j+1)$.
+
+\lead{Falling factorials.} Let $x=0.82D/\mathcal L^2$, $x'=0.10C/\mathcal L^3$ and
+\[
+W_i(\vartheta)=\sum_{2r+3s\le i}\frac{(i)_{2r+3s}}{r!\,s!}(\vartheta x)^r(\vartheta x')^s .
+\]
+By (9.1) $T_k/R_{n,k}\ge W_k(1)$. $W_i$ counts sets of disjoint ordered pairs and triples from $i$ things. So $W_i=W_{i-1}+2(i-1)\vartheta xW_{i-2}+3(i-1)(i-2)\vartheta x'W_{i-3}$, and $W_i\le(1+\vartheta\rho)W_{i-1}$ for $i\le k$ with $\rho=2(k-1)x+3(k-1)(k-2)x'$. Therefore
+\[
+\frac d{d\vartheta}\log W_k=\frac{(k)_2xW_{k-2}+(k)_3x'W_{k-3}}{W_k}\ge\frac{(k)_2x}{(1+\vartheta\rho)^2}+\frac{(k)_3x'}{(1+\vartheta\rho)^3}.
+\]
+Integrate and use $\frac{2+\rho}{2(1+\rho)^2}\ge(1+\rho)^{-3/2}$. With $\mathcal B^2=\mathcal L^2(1+\rho)$ this gives
+\begin{equation}\tag{9.2}
+\log\frac{T_k}{R_{n,k}}\ge0.82D\,\frac{(k)_2}{\mathcal B^2}+0.10C\,\frac{(k)_3}{\mathcal B^3}.
+\end{equation}
+By (2.5) $B_3\le\frac32B_2$, and summing over all rows gives $C\le n-D$. So $\mathcal B^2=\mathcal L^2+1.64D(k-1)+0.3C\frac{(k-1)(k-2)}{\mathcal L}\le\mathcal L^2+1.64n(k-1)$. With $v=\frac{k-1}n<\tau$ we have $\mathcal B^2/n^2\le(2-0.131v)^2+1.64v$. This increases in~$v$ and is less than $4.459$ at~$\tau$. Theorem~3 follows from $0.18\cdot4.459<0.82$ and $0.01\cdot4.459^{3/2}<0.10$.\pmark
+
+\parttitle{10}{Proof of Theorem 2}
+\lead{Eight rows or more.} Let $n\ge8$. Expand $T_6=[y^6](1-2y)^{-(n-5)}Z(y)$ by the blocks. Let $M_2,M_3$ be the sums over sets of two and three disjoint pairs of rows of the products of the $e_{ij}$, and $\Delta_2,\Delta_3$ their differences from the ring. With $J=\binom{n-4}2$
+\begin{equation}\tag{10.1}
+T_6-R_{n,6}\ge16\binom{n-2}4D+4J\Delta_2-\Delta_3+\Bigl(8\binom{n-3}3-2(n-5)(n-3)\Bigr)C-4JC_4 .
+\end{equation}
+The terms $2(n-5)(n-3)C$ bound a block of three rows with a disjoint pair. Two blocks of three rows, and a block of four with a pair, contribute positive terms, and blocks of five and six rows contribute $2(n-5)C_5-C_6\ge0$ by (2.4).
+
+\emph{Pairs.} Let $H=\sum_{i<j}e_{ij}\max(e_{ij}-1,0)$, and let $\mathcal W$ be the mass of paths with two edges on three rows, where a triangle counts three times. Let $\mathcal U$ be the mass of those whose ends are not in conflict, so that $2\mathcal W=3C-\mathcal U$. For a conflict between rows $i,j$ let $r,s$ be the loads of its two labels in all other rows, and $\mathcal R=\int rs\le\mathcal W$. As in Section~3 we get for a link of mass at most~$1$, with $p,q$ as there, $e_{ij}(1-e_{ij})\le\int_{ij}(1-pq)$ and
+\[
+1-pq\le(1-p-r)+(1-q-s)+r+s-rs,\qquad\text{so}\qquad L\le2D+2\mathcal W-\mathcal R .
+\]
+With $E=n-D$ and $d_i=\sum_je_{ij}$ we have $2M_2=E^2-\sum d_i^2+\sum e_{ij}^2$, $d_i^2\le2d_i$ and $\sum e_{ij}^2=E-L+H$. For the ring this is $n^2-3n$. So
+\[
+\Delta_2\ge-(n-\tfrac32)D-\tfrac12(L-H)\ge-(n-\tfrac12)D-\mathcal W+\tfrac12\mathcal R+\tfrac12H .
+\]
+Moreover
+\[
+3\Delta_3\le(n-6)\Delta_2+4nD+nH+3L .
+\]
+To see this extend a set of two disjoint pairs, of masses $e$ and $f$, by a third one. The unused rows contain the mass $n-D-8+e+f+\sum(2-d_i)$ over the four used rows, plus the mass of the cross links between the two pairs. The terms $2-d_i$ contribute at most $4nD$ in all, because each row is in sets of weight at most~$2n$. The excess of $e+f$ over $2$ contributes at most $nH$. A cross link of mass $e$ is counted with weight at most $(2-e)^2$, and $e(2-e)^2\le e+3e\max(1-e,0)$, so all of them contribute at most $n+3L$. For the ring we have equality with $n$.
+
+\emph{Four rows.} For a graph on four labels in different rows let $\beta_0$ be the number of trees without broken circuits, $P_0$ the number of paths with three edges, and $X_0$, $Y_0$ the numbers of ways to extend a path of two edges, whose ends are not adjacent, by an edge to the fourth label from one of its ends, or from its middle. A check of the six connected graphs gives $\beta_0\le\frac12P_0+\frac14X_0+\frac13Y_0$. Integration gives
+\[
+C_4\le\tfrac12\mathcal R+\tfrac14\cdot2\,\mathcal U+\tfrac13\mathcal U=\tfrac12\mathcal R+\tfrac56\mathcal U .
+\]
+
+\emph{Together.} Put $\mathcal A=4J-\frac{n-6}3$. We insert everything in (10.1). The factors of $2\mathcal W-\mathcal R\ge0$ and $\mathcal R$ are $-(\frac{\mathcal A}2+1)\ge-(2J+\frac23)$ and $-2J$. With $\mathcal U\le C$ the result is at least $\alpha_DD+\alpha_CC+\alpha_HH$, where with $z=n-8$
+\[
+\begin{aligned}
+\alpha_D&=\tfrac23z^4+10z^3+\tfrac{152}3z^2+\tfrac{605}6z+\tfrac{157}3,\\
+\alpha_C&=\tfrac43z^3+\tfrac{31}3z^2+21z+\tfrac{14}3,\qquad\alpha_H\ge z^2+\tfrac{13}2z+8 .
+\end{aligned}
+\]
+All coefficients are positive. The program \lean{six.py} checks the table of graphs and these polynomials.
+
+\lead{Six and seven rows.} Divide all masses by~$2$. Let $\Psi$ be the probability that six random labels, from a random set of six rows, have no conflict. We need $\Psi\ge\gamma$ with $\gamma=\frac2{64}$ for $n=6$ and $\gamma=\frac7{64}$ for $n=7$, since $T_6=64\binom n6\Psi$. The files \lean{six-of-six.json.gz} and \lean{six-of-seven.json.gz} write $\Psi-\gamma$ as a combination, with positive coefficients, of expectations that are not negative. Each is given by a partition of at most six slots into rows, a graph on the slots, and at most two marked slots. Give the classes of slots different random rows, and choose the labels of all slots independently, also within one row. The expectation is that of the indicator that the conflicts between slots of different rows are exactly the edges of the graph, times a factor $\frac12-(\text{load of }x)\ge0$ for each marked slot~$x$. There are $2071$ terms without marks, $719$ with one and $238$ with two. The program \lean{six_certificate.py} expands both sides in the expectations of products of conflict indicators, and finds that all $1609$ coefficients agree, in integers.
+
+For equality all these expectations vanish. The terms with six different rows contain every graph on six vertices that has a vertex of degree at least two, and one term with a mark says that every label has load~$\frac12$. So no label has conflicts in two rows, and $D=C=0$. The same follows for $n\ge8$ from positive coefficients. The end of Section~8 applies for every~$n$, and gives the case of equality.\pmark
+
+\parttitle{11}{Checks, limits and sources}
+\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-counts}{\lean{computations/partial-counts}} contains the programs. \lean{certificate.py} and \lean{contour.py} do the computations of Sections 5 to 9 with fractions and with integers that are rounded in the safe direction. It takes a few seconds. \lean{six.py} and \lean{six_certificate.py} belong to Section~10. An older, independent program gave the same partial sums in (6.3) and (7.4). \lean{stress.py} is evidence only: in floating point it compares (2.4), (2.5), (3.1), (4.1), (6.1), (6.2), (7.1) and the theorems with complete enumeration, on random systems with up to six rows and on unions of them with up to $48$ rows.
+
+\lead{Limits.} The number $\frac{53}{130}$ has no meaning. For the ring itself the argument with these $a$ and $w$ would allow $k\le0.418n$, and the partial sums in (6.3) and (7.4) lose the rest: our bounds for them get worse with the degree. For $k$ near $\frac n2$ one would need $Y$ near $0.3$, where (7.6) fails. At a fixed activity $t$ the comparison with the ring is known up to $t=4.54$ \cite{PT}, which corresponds to $Y=0.45$. So the problem is in the partial sums, not in the value at~$w$.
+
+\lead{Sources.} The expansion (2.1) is the cluster expansion of statistical mechanics, and the regions without zeros in Lemma~6 are of the kind studied for the hard-core model in \cite{PR}. The inequality for $k\le5$, and the case of equality with the identity for $\mathcal R_a\mathcal R_b$, are from \cite{CR}. The certificate for $k=6$ was found with the search programs of \cite{IT}. When independent sets of $k$ vertices in different rows exist at all, also for smaller rows, is studied in \cite{HMZ}. We know of no other sharp bound for their number. We searched again on the day of this version, but not exhaustively.
+
+\references
+\setlength{\bibwidth}{3em}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki. \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}. Random Structures Algorithms 67 (2025), e70025; arXiv:2407.04367.}
+\bibentry{CR}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{\emph{Clear rows: a counting conjecture for independent transversals}} (2026).}
+\bibentry{HMZ}{P.~Haxell, A.~Mittal and Y.~Zhao. \href{https://arxiv.org/abs/2506.09515}{\emph{Partial independent transversals in multipartite graphs}}. arXiv:2506.09515.}
+\bibentry{IT}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}} (2026).}
+\bibentry{PR}{H.~Peters and G.~Regts. \href{https://arxiv.org/abs/1701.08049}{\emph{On a conjecture of Sokal concerning roots of the independence polynomial}}. Michigan Math. J. 68 (2019), 33--55; arXiv:1701.08049.}
+\bibentry{PT}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/master/paper/partial-transversals.pdf}{\emph{Partial independent transversals and the ring}} (2026).}
+\provenance{AI systems found the proofs, wrote the programs and the text, and read the proofs a second time, under Sinity's direction. No independent human review is claimed. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
+\end{document}
