@@ -29,6 +29,8 @@ All these results are proved in Lean. More classes, some of them also proved in 
 
 Also here: [statements](Challenge.lean) and [axiom report](IndependentTransversals.lean) of the main Lean project, [provenance](formalization.yaml), [computations](computations/).
 
+**Supplement · 27 December 2026.** [The second deletion inequality on five weighted rows](lean-two-inequalities/FiveRows/Five.md) extends the bound to five rows and characterizes equality in Lean.
+
 **Supplement · 27 December 2026.** [The second deletion inequality on forests](lean-two-inequalities/Forests.md) holds for any number of rows and arbitrary link masses under the paper’s hypotheses. The note includes a Lean proof.
 
 ## What is proved in Lean
