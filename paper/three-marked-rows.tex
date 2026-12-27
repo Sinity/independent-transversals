@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Eight rows need three marked rows}}
+\shorttitle{Eight rows need three marked rows}\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{3.3em}
+\begin{document}
+\papertitle[27]{Eight rows need\\three marked rows}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} How many independent transversals must a graph with $n$ parts of $2d$ vertices have, if every vertex has at most $d$ neighbours outside its part? Buys, Kang and Ozeki asked whether the answer is $2d^n$. For $n\le7$ this has a computer-assisted proof by short nonnegative combinations of pattern probabilities, with at most two correction factors in each term. We show that such combinations cannot work for eight parts: every one that proves any positive lower bound has a term with correction factors in three different parts. The proof compares two graphs. On all graphs in which the conflicts form a matching of half parts, three factors are enough, and we give an exact identity with $19$ terms. The question for eight parts remains open.\par}
+
+\parttitle{1}{Certificates}
+A \emph{system} has $n$ rows. Each row has finitely many labels with a probability distribution. Conflicts are symmetric and join labels of different rows, and for each label $x$ the probabilities of the labels in conflict with it have sum $m(x)\le\frac12$, over all other rows. Draw one label from each row independently. Put
+\[
+F=2^n\Pr(\text{there is no conflict}).
+\]
+For a graph with parts of $2d$ vertices and at most $d$ neighbours outside the part, with uniform distributions, $d^nF$ is the number of independent transversals. The conjecture \cite{BKO,CHKW} is $F\ge2$. The \emph{ring} attains it: every row has two halves of probability $\frac12$, and the first half of row $i$ is in conflict with the second half of row $i+1$, cyclically.
+
+For $n\le7$ the paper \cite{SR} proves $F\ge2$ with certificates of the following form. Take a random order of the rows. A \emph{pattern} $H$ consists of rows $r_1,\dots,r_k$, not necessarily distinct, and a set of pairs of positions. We draw a label $x_i$ from row $r_i$ for each $i$, independently also for equal rows. Let $1_H$ indicate that the pairs of positions in conflict are exactly the pairs of $H$. A label also has the \emph{factor} $s(x)=1-2m(x)\ge0$. A certificate for $F\ge c$ is an identity
+\begin{equation}\tag{1.1}
+F-c=\sum_Ha_H\,\mathbb E\bigl[1_H\,s(x_{i_1})\cdots s(x_{i_t})\bigr],\qquad a_H\ge0,
+\end{equation}
+which holds for all systems with $n$ rows. The positions $i_1,\dots,i_t$ depend on the term and may be equal. The \emph{cost} of a term is $k+t$, the number of positions and factors. Each factor can be written with one more draw, so terms of cost at most $n$ are combinations of probabilities of patterns on $n$ positions, as is $F$. We consider certificates of cost at most~$n$. For $n\le7$ there are such certificates for $c=2$ with $t\le2$.
+
+A row is \emph{marked} in a term if one of the positions $i_1,\dots,i_t$ is in it.
+
+\thmbox{THEOREM 1.1}{Let $n=8$ and $c>0$. Every certificate \textnormal{(1.1)} of cost at most $8$ has a term without conflicts, $H=\varnothing$, with at least three marked rows.}
+
+\thmbox{THEOREM 1.2}{For $n=8$ and $c=2$ there is an identity \textnormal{(1.1)} of cost at most $8$ with $19$ terms and at most three factors in each term, which holds for all systems of half-row matchings.}
+
+A \emph{half-row matching} is a system in which each row has two labels of probability $\frac12$, and every label is in conflict with at most one other label. The proof of Theorem~1.1 only uses (1.1) for two systems of this kind. So on this class three is the exact number. The identity of Theorem~1.2 fails for other systems (Section~4).
+
+\parttitle{2}{Two systems}
+Let $E$ be the system of eight rows without conflicts, and let $A$ consist of a ring of four rows and four rows without conflicts. Then $F(E)=2^8$ and $F(A)=2\cdot2^4$. For an expression $T$ in (1.1) let
+\[
+\Lambda(T)=8\,T(A)-T(E).
+\]
+Then $\Lambda(F-c)=8(2^5-c)-(2^8-c)=-7c<0$. So one term on the right side of (1.1) has $\Lambda<0$.
+
+If a term requires a conflict, its value on $E$ is $0$, and $\Lambda\ge0$. Consider a term without conflicts. On $E$ its value is $1$. On $A$ all labels of the ring have $m=\frac12$ and $s=0$, and the labels of the other rows have $s=1$. So the value on $A$ is the probability that all marked rows are placed outside the ring, and the draws in the ring have no conflict. More draws or more factors in a marked row do not change it. If there are $q$ marked rows, they cost at least $2q$. So the other rows have at most $8-2q$ positions.
+
+\stmt{LEMMA 2.1} In a system $A$ the value of a term without conflicts, of cost at most $8$ and with $q$ marked rows, is at least $R_q/8$, where
+\[
+R_0=1,\qquad R_1=\tfrac{19}{14},\qquad R_2=\tfrac{73}{70},\qquad R_3=\tfrac{18}{35},\qquad R_4=\tfrac4{35}.
+\]
+Equality holds if the other $8-2q$ positions are in different rows.\upr
+
+So $\Lambda\ge0$ for all terms with $q\le2$, which proves Theorem~1.1.\pmark
+
+There are $114$ cases for Lemma~2.1, given by $q$ and the numbers of positions in the unmarked rows. The program \word{profiles.py} goes through all placements of the rows and all choices of halves. The next section has a proof by hand.
+
+\parttitle{3}{More rows}
+For $n\ge2q$ rows and a ring of $L\le n$ rows, let $m=n-2q$, and write $(x)_j=x(x-1)\cdots(x-j+1)$. Let
+\begin{equation}\tag{3.1}
+R_q(n,L)=\frac1{(n)_L}\sum_{j=0}^L\frac{2^jL}{L+j}\binom{L+j}{2j}(q)_j(m)_{L-j}.
+\end{equation}
+
+\stmt{THEOREM 3.1} Let $c>0$, and let $2\le L\le n$. If $R_{q'}(n,L)\ge1$ for all $q'<q$, then every certificate \textnormal{(1.1)} of cost at most $n$ has a term without conflicts with at least $q$ marked rows.\upr
+
+\pf Let $A$ consist of a ring of $L$ rows and $n-L$ rows without conflicts, and let $\Lambda=2^{L-1}T(A)-T(E)$. Then $\Lambda(F-c)=-(2^{L-1}-1)c<0$. As before we need the smallest value on $A$ of a term without conflicts with $q'$ marked rows. We show that it is $2^{1-L}R_{q'}(n,L)$. We write $q$ for~$q'$.
+
+\emph{Different rows are the worst case.} Suppose that an unmarked row has $a+b$ positions with $a,b\ge1$. There are at most $n-q$ positions in total, so at least one row is not used. Move $b$ positions to it. Fix the places of all other rows and their draws, without conflicts, and the two places for the two rows, but not their order. Let $u,v$ be the probabilities that one draw at these two places has no conflict with the other draws. The probability of no conflict was $\frac12(u^{a+b}+v^{a+b})$. Now it is at most $\frac12(u^av^b+u^bv^a)$, since the new draws can also be in conflict with each other. The difference is at least $\frac12(u^a-v^a)(u^b-v^b)\ge0$. Finally we can add positions in new rows until the cost is~$n$.
+
+\emph{The value.} Now there are $q$ marked rows, $m$ rows with one position and $q$ rows without a position. Suppose that $j$ given rows of the ring have no position and the other $L-j$ rows of the ring have one. This has probability $(q)_j(m)_{L-j}/(n)_L$. If $j=0$, the draws have no conflict with probability $2\cdot2^{-L}$. If $j\ge1$, the ring falls into $j$ intervals with $\ell_1,\dots,\ell_j\ge0$ positions, and an interval has $\ell+1$ choices without conflict. So the probability is $2^{j-L}\prod(\ell_i+1)$. The sum of $\prod(\ell_i+1)$ over all sets of $j$ rows of the ring is
+\[
+\frac Lj\,[z^{L-j}]\,(1-z)^{-2j}=\frac Lj\binom{L+j-1}{2j-1}=\frac{2L}{L+j}\binom{L+j}{2j}.
+\]
+Multiplication with $2^{L-1}$ gives (3.1).\pmark
+
+For $n=8$ and $L=4$ this is Lemma~2.1. The best choices of $L$ give the following numbers of marked rows, computed with \word{profiles.py} in exact arithmetic.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+\bd{Rows} $n$&$4$&$7$&$8$&$11$&$13$&$20$&$40$&$100$\\\midrule
+\bd{Marked rows needed}&$1$&$2$&$3$&$4$&$5$&$8$&$16$&$44$\\\bottomrule
+\end{tabular}\end{center}
+At most $\lfloor n/2\rfloor$ marked rows are possible at cost~$n$.
+
+\parttitle{4}{Half-row matchings}
+In a half-row matching the rows form paths and rings. For eight rows there are $75$ types. The identity of Theorem~1.2 is in the file \word{identity.txt}. Its terms are products of blocks in disjoint rows. A block is a ring of rows, a path of rows, a path of rows with one more draw with a factor in its first row, or a single draw. Only one term has no conflicts. It has three marked rows and two draws in other rows, in agreement with Theorem~1.1. The program \word{identity.py} builds each of the $75$ systems, counts the blocks by their definition, and compares both sides.
+
+The identity does not extend to all systems. Take rows of four labels, a ring of two rows and a ring of six rows, and delete two conflicts between the first two rows as in the program. Then $F-2=3$, and the $19$ terms have the sum $\frac{341}{112}>3$. So the identity is not even a lower bound for $F-2$. Theorem~1.1 says which terms are needed for eight rows. We do not know whether a certificate exists.
+
+\lead{Verification.} Theorem~3.1 is a written proof. Lemma~2.1 and Theorem~1.2 use exact programs in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/three-marked-rows}{\word{computations/three-marked-rows}}, which need only Python. Nothing here is verified in Lean. We searched for related results on the day of this version. The search was not exhaustive, and we make no claim of priority.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}
