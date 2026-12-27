@@ -29,6 +29,8 @@ All these results are proved in Lean. More classes, some of them also proved in 
 
 Also here: [statements](Challenge.lean) and [axiom report](IndependentTransversals.lean) of the main Lean project, [provenance](formalization.yaml), [computations](computations/).
 
+**Supplement · 27 December 2026.** [The second deletion inequality on forests](lean-two-inequalities/Forests.md) holds for any number of rows and arbitrary link masses under the paper’s hypotheses. The note includes a Lean proof.
+
 ## What is proved in Lean
 
 All starred statements are restated with their definitions in [`Challenge.lean`](Challenge.lean), the input for Comparator. The others are proved in the same build and covered by the axiom report printed by [`IndependentTransversals.lean`](IndependentTransversals.lean).
