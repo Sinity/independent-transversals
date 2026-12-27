@@ -28,7 +28,21 @@ $$
 
 The right side in part 3 is the ring's value up to a factor 1 + *o*(1), as *n* grows.
 
-**Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is more than 4ⁿ. This is part 3 at *t* = 2.
+**The ring of the same size.** Put ρ = (1+√(1+4*t*))/2. The ring with *n* rows has the total weight ρ²ⁿ + (ρ−1)²ⁿ. For 0 < *t* ≤ 2 and every system of *n* ≥ 1 rows,
+
+$$
+Q(t)\ge\rho^{2n}+(\rho-1)^{2n},
+$$
+
+and every row is used with probability at least
+
+$$
+1-\frac1{\sqrt{1+4t}}\cdot\frac{\rho^{2n}-(\rho-1)^{2n}}{\rho^{2n}+(\rho-1)^{2n}} ,
+$$
+
+its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves the first inequality for *t* ≤ 4.54, with the case of equality. The Lean proof stops at *t* = 2 and does not treat equality.
+
+**Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is at least 4ⁿ + 1. For *t* = 2 we have ρ = 2, so this is the comparison with the ring, and the ring attains it.
 
 **Labels that meet few rows.** Suppose every label has neighbours in at most *q* other rows. Put *r* = (√(1+4*t*) − 1)/2 and *x* = *r*/(1+2*r*). Then the bound 1 − 1/√(1+4*t*) holds for every row of all these systems **if and only if**
 
@@ -44,14 +58,15 @@ These are choices on some of the rows, at a positive activity. The conjecture of
 
 ## Lean
 
-All statements above are proved in Lean, with no additional hypotheses. [`CheckActivity.lean`](../CheckActivity.lean) states them with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight` only.
+All bounds above are proved in Lean, with no additional hypotheses. That the two expressions for the ring of the same size are its values is a short computation in the [paper](../../paper/partial-transversals.pdf), Section 2, and not part of the Lean files. [`CheckActivity.lean`](../CheckActivity.lean) states them with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight` only.
 
 | Statement | Lean name |
 |---|---|
 | Parts 1 and 2, with 3.070868 < τ < 3.070873 | `row_threshold` |
 | Part 1, strict, with the equation for τ | `row_strict` |
 | Part 3 | `total_weight` |
-| Graphs | `partial_transversals` |
+| The ring of the same size: total weight, one row | `total_ring`, `row_ring` |
+| Graphs: more than 4ⁿ, at least 4ⁿ + 1 | `partial_transversals`, `partial_transversals_ring` |
 | At most *q* rows, exact range of *t* | `row_threshold_of_cap` |
 | *q* = 2 and *q* = 1 | `row_threshold_two`, `row_of_one` |
 
@@ -67,12 +82,15 @@ For part 2, a label of the root row meets *q* rows in blocks of mass 1/*q*, and 
 
 Part 3 follows by integration, because *t*·*Q*′/*Q* is the mean number of used rows.
 
+For the ring of the same size the bound *a* is improved by a correction that depends on the number of rows, on the mass of the marked labels and on the total mass of the conflicts. When a row is deleted, the correction for the remaining rows pays for its own loss. The terms from the third on are then bounded by a geometric series. This is enough for *t* ≤ 2, by an explicit polynomial inequality.
+
 | File | Content |
 |---|---|
 | [`Signs`](Signs.lean), [`Sign`](Sign.lean), [`Scalar`](Scalar.lean), [`Digits`](Digits.lean) | signs of the partial sums, the equation for τ and its digits |
 | [`Coeff`](Coeff.lean), [`Abel`](Abel.lean), [`Polynomial`](Polynomial.lean), [`Newton`](Newton.lean) | coefficients of the expansion, also with a cap |
 | [`Expansion`](Expansion.lean), [`Avoid`](Avoid.lean) | removing the conflicts of the marks, and the induction |
 | [`Main`](Main.lean), [`Cap`](Cap.lean) | rows, total weight and graphs, without and with a cap |
+| [`RingStep`](RingStep.lean), [`RingAvoid`](RingAvoid.lean), [`RingGood`](RingGood.lean), [`RingCompare`](RingCompare.lean) | the ring of the same size: the polynomial step, the correction, the induction, the comparison |
 | [`Gadget`](Gadget.lean), [`Sharp`](Sharp.lean), [`CapSharp`](CapSharp.lean) | the finite trees above the threshold |
 
 ## Checking it
@@ -84,6 +102,6 @@ lake exe cache get
 lake build CheckActivity
 ```
 
-This prints the axioms of the seven statements: `propext`, `Classical.choice` and `Quot.sound`. [`partial_choices.py`](../../computations/two-inequalities/partial_choices.py) tests the inequalities with exact fractions on small systems, independently of the Lean files. It also evaluates a tree at *t* = 3.1 whose root is used with probability 0.7268193…, below the limit 0.7268208….
+This prints the axioms of the ten statements: `propext`, `Classical.choice` and `Quot.sound`. [`partial_choices.py`](../../computations/two-inequalities/partial_choices.py) tests the inequalities with exact fractions on small systems, independently of the Lean files. It also evaluates a tree at *t* = 3.1 whose root is used with probability 0.7268193…, below the limit 0.7268208….
 
 AI systems developed and checked the argument, the formalization and the exposition under Sinity's direction. No independent human review is claimed. We know of no earlier statement of this threshold, but have not made an exhaustive search.

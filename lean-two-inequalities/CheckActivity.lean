@@ -1,5 +1,6 @@
 import Activity.CapSharp
 import Activity.Digits
+import Activity.RingCompare
 
 /-!
 # Partial choices at positive activity: the statements
@@ -48,6 +49,35 @@ theorem partial_transversals [Nonempty R] {d : ℕ} (hd : 0 < d) (G : SimpleGrap
     (4 : ℝ) ^ Fintype.card R <
       ∑ x with IsChoice G univ x, (2 / d : ℝ) ^ #{r | x r ≠ none} :=
   Neutral.graph_four_pow hd G rows degree
+
+/-- **One row, compared with the ring of the same size.** For `0 < t ≤ 2` every row of every system
+with `n` rows is used at least as often as a row of the ring with `n` rows. Here
+`ρ = (1 + √(1 + 4t)) / 2`. -/
+theorem row_ring (hG : IsSystem G m) {t : ℝ} (ht : 0 < t) (ht2 : t ≤ 2) (i : R) :
+    let ρ := (1 + √(1 + 4 * t)) / 2
+    let n := Fintype.card R
+    1 - 1 / √(1 + 4 * t) *
+        ((ρ ^ (2 * n) - (ρ - 1) ^ (2 * n)) / (ρ ^ (2 * n) + (ρ - 1) ^ (2 * n))) ≤
+      (∑ x with IsChoice G univ x ∧ x i ≠ none, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x) /
+        ∑ x with IsChoice G univ x, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x :=
+  Neutral.ringOcc_le hG ht ht2 i
+
+/-- **The total weight, compared with the ring of the same size.** For `0 ≤ t ≤ 2` it is at least
+that of the ring with `n` rows. -/
+theorem total_ring [Nonempty R] (hG : IsSystem G m) {t : ℝ} (ht : 0 ≤ t) (ht2 : t ≤ 2) :
+    let ρ := (1 + √(1 + 4 * t)) / 2
+    ρ ^ (2 * Fintype.card R) + (ρ - 1) ^ (2 * Fintype.card R) ≤
+      ∑ x with IsChoice G univ x, weight (fun v ↦ t * m v) (fun _ ↦ 1) univ x :=
+  Neutral.ringZ_le hG ht ht2
+
+/-- **Graphs, compared with the ring.** The total weight in `partial_transversals` is at least
+`4 ^ n + 1`, its value for the ring. -/
+theorem partial_transversals_ring [Nonempty R] {d : ℕ} (hd : 0 < d) (G : SimpleGraph (Σ r, L r))
+    (rows : ∀ r, Fintype.card (L r) = 2 * d)
+    (degree : ∀ v : Σ r, L r, #{u | u.1 ≠ v.1 ∧ G.Adj v u} ≤ d) :
+    (4 : ℝ) ^ Fintype.card R + 1 ≤
+      ∑ x with IsChoice G univ x, (2 / d : ℝ) ^ #{r | x r ≠ none} :=
+  Neutral.graph_ring hd G rows degree
 
 /-- The label `v` has neighbours of positive mass in at most `q` other rows. -/
 def MeetsAtMost (q : ℕ) (G : SimpleGraph (Σ r, L r)) (m : (Σ r, L r) → ℝ) : Prop :=
@@ -116,6 +146,9 @@ theorem row_of_one (hG : IsSystem G m) (hc : MeetsAtMost 1 G m) {t : ℝ} (ht : 
 #print axioms row_strict
 #print axioms total_weight
 #print axioms partial_transversals
+#print axioms row_ring
+#print axioms total_ring
+#print axioms partial_transversals_ring
 #print axioms row_threshold_of_cap
 #print axioms row_threshold_two
 #print axioms row_of_one

@@ -163,14 +163,14 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={Partial independent transversals and the ring},pdfsubject={The ring minimizes the weighted number of partial independent transversals up to activity 4.54},pdfkeywords={independent transversals, hard-core model, partition function, occupancy, phase transition}}
-\field{COMBINATORICS}\version{Version 1}\paperdate{27 December 2026}
+\field{COMBINATORICS}\version{Version 2}\paperdate{27 December 2026}
 \shorttitle{Partial independent transversals and the ring}
 \footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{The worst row}\slashsep\hyperref[sec:4]{The comparison}\slashsep\hyperref[sec:8]{Checks}}
 \setlength{\bibwidth}{1.7em}
 \newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\one}{\mathbf 1}
 \begin{document}
 \papertitle[27]{Partial independent transversals\\and the ring}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose vertices in some of the rows, at most one in each and no two adjacent, and give a choice of $k$ vertices the weight $(t/d)^k$. We prove that for $0<t\le4.54$ the total weight is at least that of a ring with the same number of rows, with equality only for the ring if $n\ge3$. We also determine, for every $t$, how rarely a given row can be used in the worst case. Up to $t=3.0708\dots$ the worst case is a long ring. At $t=4.5373\dots$ the worst value jumps from more than $0.67$ to less than $0.19$. So beyond this point the worst case of a single row is far too weak for the first theorem, and our proof adds up the losses of all rows. These are written proofs with exact computations. The statement up to $3.0708\dots$ for a single row is verified in Lean. Nothing here decides how many choices use \emph{all} rows.\par}
+{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. Choose vertices in some of the rows, at most one in each and no two adjacent, and give a choice of $k$ vertices the weight $(t/d)^k$. We prove that for $0<t\le4.54$ the total weight is at least that of a ring with the same number of rows, with equality only for the ring if $n\ge3$. We also determine, for every $t$, how rarely a given row can be used in the worst case. Up to $t=3.0708\dots$ the worst case is a long ring. At $t=4.5373\dots$ the worst value jumps from more than $0.67$ to less than $0.19$. So beyond this point the worst case of a single row is far too weak for the first theorem, and our proof adds up the losses of all rows. These are written proofs with exact computations. The first theorem for $t\le2$, without the case of equality, and the statement up to $3.0708\dots$ for a single row are verified in Lean. Nothing here decides how many choices use \emph{all} rows.\par}
 
 \parttitle{1}{Results}
 We use weights. There are $n\ge1$ finite \emph{rows} of \emph{labels}. A label $y$ has a mass $\mu_y>0$, and every row has total mass~$2$. Some pairs of labels of different rows are in \emph{conflict}. The labels in conflict with one label have total mass at most~$1$. A \emph{choice} is a set of labels, at most one from each row and no two in conflict. For $t>0$ let
@@ -185,7 +185,7 @@ t=\frac r{(1-r)^2},\qquad0<r<1 .
 \]
 Then the ring has the value $Q^\circ_n(t)=t^n(r^{-n}+r^n)$ (Section~2).
 
-\thmbox{THEOREM 1}{For $0<t\le4.54$ and all systems of $n\ge1$ rows, $Q(t)\ge Q^\circ_n(t)$. For $n\ge2$ equality holds only for the ring, up to splitting labels into parts.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+\thmbox{THEOREM 1}{For $0<t\le4.54$ and all systems of $n\ge1$ rows, $Q(t)\ge Q^\circ_n(t)$. For $n\ge2$ equality holds only for the ring, up to splitting labels into parts.\flushend{\footnotesize\color{clay}\sffamily written proof; the inequality for $t\le2$ in Lean: \lean{total_ring}}}
 
 In \cite[Theorem~13.2]{1} this is proved for $t\le1/1.65=0.60\dots$, there also with different activities in the rows. The proof gives a lower bound for the difference. Let $u_{yi}$ be the mass of the labels of row $i$ in conflict with~$y$, let $u_y=\sum_iu_{yi}\le1$, and put
 \[
@@ -436,7 +436,7 @@ At $r=\frac12$ we have $t=2$, at $r=0.619$ we have $t>4.25$, and at $r=0.628061$
 \parttitle{8}{Checks and sources}
 \lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-transversals}{\lean{computations/partial-transversals}} of the repository has two programs without dependencies. \lean{constants.py} proves the numerical statements of Sections~5 to~7 with rational numbers. \lean{small_cases.py} tests Theorems~1 and~2 on random systems with up to six rows by complete enumeration and exact fractions; this is evidence only. It also computes the numbers for Figure~1 in floating point.
 
-\lead{Lean.} For $t\le\tau$, that every row is used with probability above $1-1/\sqrt{1+4t}$, and that this fails for every $t>\tau$, is proved in Lean \cite{3}. The other results of this paper, in particular Theorems~1 and~2, are not formalized.
+\lead{Lean.} For $t\le\tau$, that every row is used with probability above $1-1/\sqrt{1+4t}$, and that this fails for every $t>\tau$, is proved in Lean \cite{3}. The inequality of Theorem~1 is proved there for $t\le2$ (\lean{total_ring}), together with the statement for a single row that Section~5 gives: for $t\le2$ every row of a system of $n$ rows is used at least as often as in the ring with $n$ rows (\lean{row_ring}). For graphs and $t=2$ the total weight is at least $4^n+1$ (\lean{partial_transversals_ring}). The Lean proof uses a simpler form of~(9), with $c\,E_2$ on the right. Then $K$ gets smaller, but it is still positive for $r\le\frac12$. The case of equality, Theorem~2, and everything for $t>2$ except the threshold $\tau$ are not formalized.
 
 \lead{What is open.} We do not know where Theorem~1 stops being true, or whether it does. Each coefficient of $Q$ could be at least that of the ring; this is the question of \cite[Section~13]{1}, and it would give Theorem~1 for all~$t$ and the conjecture for all rows.
 
