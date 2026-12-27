@@ -8,7 +8,7 @@ In the ring there are 2*d*<sup>*n*</sup>: each chosen vertex "points" to the nei
 
 **The conjecture.** Buys, Kang and Ozeki conjectured that there are always at least 2*d*<sup>*n*</sup>. Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4. It is open.
 
-**All graphs.** Every component under legal single-row changes contains at least (*d*/6.455)<sup>*n*</sup> independent transversals. For *d* = 10 and 1000 the respective bases exceed 5.292 and 218.85. [*Minimizing agreements between independent transversals*](paper/energy-transversals.pdf) gives the written proof and [exact computations](computations/energy-transversals/). The full count with these constants has no Lean verification here.
+**All graphs.** Every component under legal single-row changes contains at least (*d*/6.455)<sup>*n*</sup> independent transversals. For *d* = 10 and 1000 the respective bases exceed 5.292 and 218.85. [*Minimizing agreements between independent transversals*](paper/energy-transversals.pdf) gives the written proof and [exact computations](computations/energy-transversals/). The inequality with two helpers behind it is verified in Lean (`CheckTilt.tilt_low`, `tilt_mid`, `tilt_high`). The rule with three helpers, the random palettes and the full count with these constants have no Lean verification here.
 
 The weaker bound (*d*/9)<sup>*n*</sup> is verified in Lean. Its written proof is in Appendix A of [*Avoiding conflicts up to load one half*](paper/local-lemma.pdf), and the Lean statements are `CheckNine.uniform_count` and `CheckNine.closed_count`, accepted by Comparator with Lean's kernel and NanoDa.
 
@@ -56,6 +56,8 @@ On 24 December 2026 the Palomar registry checked all starred statements at commi
 | Lean name | Statement |
 |---|---|
 | `CheckNine.uniform_count`, `CheckNine.closed_count` | At least (*d*/9)<sup>*n*</sup> independent transversals, in total and in every closed family (Theorem 4 and Appendix A of [*Avoiding conflicts up to load one half*](paper/local-lemma.pdf)). The proof is in `ConstantNine`; Comparator with Lean's kernel and NanoDa accepted `comparator-nine.json`. |
+| `CheckTilt.tilt_low`, `tilt_mid`, `tilt_high` | For every closed family, every nonnegative weight on the choices and every *s* > 0: the lower bound with up to two helpers for the potentials without one row, at a member of least potential (Theorem 2 of [*Minimizing agreements between independent transversals*](paper/energy-transversals.pdf), with *t* = *s*/*d*). The ranges are 7*s* ≤ 2*d*, *s* ≤ *d* and *s* ≥ *d*. The proof is in `MoreTransversals`. |
+| `CheckTilt.closed_count_cube`, `count_cube` | With one helper only: ((2*d* + 1)(4*d* + 1))<sup>*n*</sup> ≤ 27<sup>*n*</sup>*N*<sup>3</sup> for the number *N* of independent transversals in a closed family, and in total. For large *d* this is weaker than (*d*/9)<sup>*n*</sup>. |
 | `Transversals.uniform_count_ten`\*, `component_count_ten`\* | At least (*d*/10)<sup>*n*</sup> independent transversals, in total and in every component under single-part changes (Theorems 3.1 and 3.2). The proof is in `ConstantTen`. |
 | `Transversals.uniform_count`\*, `component_count`\* | The same with (*d*/20)<sup>*n*</sup>, as corollaries. |
 | `Transversals.full_exists` | Haxell's theorem for closed families of partial transversals. |
