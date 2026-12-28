@@ -1,0 +1,316 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Packing and covering independent transversals by cylinders}}
+\shorttitle{Packing and covering independent transversals by cylinders}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{2em}
+\begin{document}
+\papertitle[25]{Packing and covering independent\\transversals by cylinders}{Research preprint. AI systems developed the arguments and text under Sinity's direction.}
+{\small\lead{Abstract.} A cylinder prescribes labels in a nonempty set of rows. Give a prescription on $s$ rows capacity $2^{n-s}$. With four labels per row and conflict degree at most two, we determine the maximum packing of legal words through four rows. Fractional packing never improves the value there, but exactly two systems up to isomorphism need fractional covers to attain it. Each packs 31 words and costs 32 to cover integrally. A row extension theorem gives connected examples with additive gap $2^h$ after $h$ further rows, including examples of unbounded treewidth. A product rule gives the sharp pointwise probability factor $4/3$ when every row component has size at most four.\par}
+
+\parttitle{1}{A strengthening of a counting problem}
+Let $G$ be a simple conflict graph on $n\ge1$ rows of $2d$ labels, $d\ge1$ integral. Edges join different rows and the maximum label degree is at most $d$. A legal word chooses one label in each row without a conflict. Write $W$ for this set of independent transversals. Join two rows in the \emph{row graph} when an edge runs between them.
+
+A \emph{cylinder} fixes a pattern $a$ on a nonempty subset $S$ of rows. Give it capacity $b_S=d^{n-|S|}$. A fractional packing assigns nonnegative masses to legal words with mass at most $b_S$ in each cylinder. A fractional cover assigns nonnegative weights to cylinders with weight at least one through each word of $W$. Cost is the sum of weights times capacities. Write $I$ for the maximum integral packing size, $M$ for the fractional maximum and $T$ for the minimum integral cover cost. Full cylinders have capacity one. Integral packings are sets and integral covers need no repetitions. By finite linear programming duality $M$ is also the least fractional cover cost. In particular
+\[
+                        I\le M\le T\le 2d^n,
+\]
+where the last cover uses all labels in one row.
+
+The conjectured count is $|W|\ge 2d^n$ \cite{1,2}, known for $d=2$ \cite{3}. The stronger requirement $M=2d^n$ is equivalent, by scaling, to a law $P$ on $W$ satisfying
+\[
+                  P_S(a)\le \frac{1}{2d^{|S|}} \qquad(S\ne\varnothing). \tag{1}
+\]
+It implies $d^{|S|}\sum_a P_S(a)^2\le1/2$ by summation. The six-cycle in \cite[Section 7]{4} already separates (1) from the square condition. For $M>0$ the least common multiplier on the right of (1) is $2d^n/M$. This relaxation multiplies even singleton bounds. We impose no additional equality of marginals in that optimization.
+
+\parttitle{2}{A census in degree two}
+Two systems have the same type when one is obtained from the other by permuting rows and permuting labels within rows. Maximality means no edge can be added under the degree and row restrictions.
+
+\thmbox{THEOREM 1 (COMPUTER-ASSISTED)}{For $d=2$ and $1\le n\le4$ we have $I=M$. Also $M=T$ except for exactly two types, both nonmaximal on four rows, with $I=M=31$ and $T=32$. Both have covers with weights in $\{0,1/2\}$ of cost 31. The smallest $M$ on four rows is 24. Exactly one maximal type attains it. The largest multiplier through four rows is $4/3$.}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Rows & Maximal & Maximal with (1) & All deficient & Edge-minimal deficient\\\midrule
+1 & 1 & 1 & 0 & 0\\
+2 & 3 & 2 & 2 & 1\\
+3 & 196 & 181 & 48 & 5\\
+4 & 47\,338 & 46\,731 & 5\,216 & 92\\\bottomrule
+\end{tabular}
+\end{center}
+Here deficient means $M<2^{n+1}$. The final column keeps $n$ fixed. Excluding types with a row of isolated labels leaves $1+4+87=92$ minimal obstructions. They remain obstructions in larger graphs by restricting a putative law. Completeness is asserted only through four rows. Theorem 1 concerns these optima, with no assertion about every vertex of a polytope.
+
+\lead{Reading the examples.} Each connected component of the label graph is a path \word{P} or cycle \word{C}. Digits in order give row numbers, with each occurrence a distinct label. A single digit after \word{P} gives an isolated vertex. Assign the next unused label of that row from zero on each occurrence, reading from left to right. The two exceptions and the unique worst maximal type are
+\[
+\begin{array}{cl}
+ E_1 & \word{C010102 P121303232 P3}\\
+ E_2 & \word{C010102 P2323031213}\\
+ H   & \word{C010101 C232323 C0213}.
+\end{array}
+\]
+
+In $H$ the alternating six-cycles leave one spare label per row. The four-cycle joins both spares on the first side to both on the second. At least one side must therefore choose two nonspares. Only three pairs of nonspares are compatible on each side. The resulting six cylinders cost $6\cdot4=24$ altogether.
+
+\lead{Why the two exceptions cost an extra unit.} For each we exhibit 31 packed words and a double cover of cost 62. These witnesses prove $I=M=31$. An integral cover costing 31 must use only tight cylinders, each containing exactly its capacity of packed words. Moreover they must be disjoint \emph{on the packing}, since charging any packed word twice exceeds the budget. Overlap elsewhere is harmless.
+
+For an exact search, pick an uncovered legal word with the fewest remaining tight cylinders through it. Branch on every such cylinder. Erase its covered words and remove every cylinder sharing a packed word with it. An empty option list for an uncovered word refutes that branch. With the ordering in \lean{gap.py} the two searches on 69 and 59 legal words visit just 7 and 8 nodes, including the roots and failed leaves. Neither reaches a cover. The one-row cover costs 32. The standalone program \lean{verify.py} checks the two examples and $H$ without the census files.
+
+\parttitle{3}{Why the finite proof covers every graph}
+\lead{Maximal graphs.} A maximal graph has all degrees two, or its vertices of degree below two lie in one row, or they form an isolated edge. Indeed any two such vertices in different rows must already be adjacent, exhausting their degrees. This gives a labelled count independent of the list of representatives.
+
+For a prescribed degree sequence keep the counts of labels needing one and two edges in each row. Remove a particular positive-demand label and choose its required neighbours from the other rows, multiplying by binomial coefficients for each row and demand class. Choose distinct neighbours using the original class sizes, then decrement their demands. The empty demand vector counts once. Sum over the three cases above, choosing the exceptional row and its labels or the isolated edge when present. For one through four rows the labelled totals are
+\[
+                        1,\quad186,\quad6\,916\,662,\quad294\,180\,218\,172.
+\]
+
+For each supplied code check the row sizes, degrees, adjacency rules and maximality. For each permutation of the row names minimize each path up to reversal and each cycle up to rotations and reversal, and sort the component list. Taking the smallest such tuple identifies an orbit. Reject repeated orbits. If $r$ distinct tuples arise before this final minimum, the orbit contains
+\[
+                  r\,(4!)^n\bigg/\left(\prod_C a_C\prod_t m_t!\right)
+\]
+labelled graphs. Here $a_C$ counts row-colour-preserving symmetries of a component, one for an isolated vertex, and $m_t$ is the multiplicity of a coloured component type for fixed row names. These are exactly the automorphisms preserving each row. The orbit totals agree with the independent counts.
+
+\lead{Certifying many full packings at once.} Use the game of \cite{5}. Choose an unvisited row and partition its labels into two pairs. Branch on which pair survives. Both the row and partition may depend on previous outcomes. After all rows, colour each surviving pair with both colours so that surviving conflicts are bichromatic. Success requires such a colouring at every leaf.
+
+Use the two colour classes at every leaf. Different leaves give disjoint word sets because the first differing branch uses disjoint pairs. For any prescribed nonempty pattern on $S$, the branch at each row of $S$ is forced whenever visited. The outcomes at the other $n-|S|$ visits determine at most one compatible leaf, even in an adaptive tree. At most one colour class there matches the pattern. This gives a packing of size $2^{n+1}$.
+
+The checker stores a bit for each box of retained pairs. For a full box it tries the $2^{n-1}$ colour orientations up to global reversal and accepts if one avoids every monochromatic conflict. For a partly filled box, take the disjunction over blank rows and partitions of the conjunction of the two successor bits. This recursion is exact by induction on the number of blanks. Complementary pairs are three positions apart in a six-valued digit. Shifts compare their bits and a mask selects the start of each group. This evaluates many states together. The checker needs success only for graphs lacking explicit word lists.
+
+\lead{Certificates and descent.} On the other maximal types check the supplied sets directly. Enumerate legal words, count each packed word in all $2^n-1$ cylinders containing it and check capacities. For a deficient type also verify a matching fractional cover by multiplying through by the supplied denominator and checking coverage and cost with integers. Thus the optimizer used to find witnesses is outside the proof.
+
+From every deficient type delete each edge in turn, reducing the components to canonical form. Cutting a cycle gives a path starting at the cut. Cutting a path gives its two pieces. Check the same certificates on every distinct child. The checker verifies that the additional bank is exactly this recursively reached set of 25\,756 nonmaximal types. A full packing persists under any further deletion and still matches the trivial integral cover. Every graph extends to a maximal one by adding edges, so reversing those additions proves coverage. The deficient maximal values are
+\[
+\begin{array}{c|rrrrrrr}
+ n=4,\ M&24&26&27&28&29&30&31\\\hline
+ \text{types}&1&2&1&105&22&274&202 .
+\end{array}
+\]
+For two rows the sole deficient maximal value is 7. For three rows there are seven at 14 and eight at 15. These numbers and the two exact searches finish the proof of Theorem 1.\pmark
+
+\parttitle{4}{Disjoint systems}
+\stmt{THEOREM 2} Let systems $G,H$ on $g,h\ge1$ rows with the same $d$ have no cross conflicts. Suppose each has $I=M$. Write $a=M(G), b=M(H)$. Then
+\[
+         I(G\sqcup H)=M(G\sqcup H)=L:=\min\{ab,d^h a,d^g b\}.
+\]
+If both also have $T=M$, the union does too.\upr
+
+\pf Take products of covers, or extend a cover on just one side. This gives the three upper bounds with integral weights when available. If either value is zero the conclusion follows. Otherwise form a simple bipartite graph on optimal packs with $L$ edges. Distribute degrees on the $a$ left vertices as evenly as possible. Give them consecutive neighbours cycling through the $b$ right vertices without restarting. The maximum left degree is at most $\min(b,d^h)$ and the maximum right degree at most $d^g$.
+
+Concatenate the two words on each edge. A cylinder prescribing both sides contains at most the product of the original capacities by simplicity. A one-sided cylinder meets its bound by the degree bound on that side. This gives the required integral packing.\pmark
+
+\stmt{COROLLARY 3} At $d=2$ with every row component of size at most four, $I=M$ and the least multiplier in (1) is the maximum of the component multipliers, at most $4/3$.\upr
+\pf Theorem 1 gives $M/2^n\ge3/2$ on each component. The product formula on normalized values takes the minimum of the two values and their product, hence the smaller value. The example $H$ with any number of isolated rows attains the bound.\pmark
+
+\parttitle{5}{A row extension that preserves the gap}
+\thmbox{THEOREM 4}{Add a row with at least $d$ labels free of backward conflicts. Each remaining label has at most $d$ backward conflicts. Write primes for the enlarged system. Then
+\[
+              M'=dM,\quad T'=dT,\quad I'\ge dI.
+\]
+If $I=M$ then $I'=dI$.}
+
+\pf Put $B=d^n$. Pair $d$ clean labels individually with the $d$ remaining labels. For each pair make a copy of an old packing of mass $m\le2B$. The words incompatible with the partner must go to the clean label. Their mass $f$ is at most $d(B/d)=B$, by summing the old singleton capacities at the neighbours. Put total mass $\max(f,m-B)$ on the clean side, filling from compatible words, and send the rest to the partner. Each receives at most $B$. For an integral packing the allocation can be integral.
+
+Old cylinders gain a factor $d$ in both mass and capacity. In a mixed cylinder fixing one new label each old word contributes at most its old mass, and capacity equals that of the corresponding old cylinder. This proves both lower bounds on packings. Conversely projecting and dividing by $d$ gives a feasible fractional packing. This operation need not preserve integrality.
+
+A cover lifts at $d$ times the cost. For the reverse integer bound, charge each pair one copy of every old-only cylinder at its old cost, plus the actual costs of all cylinders specifying either label of the pair. Summing charges gives exactly the new cost. Each pair pays at least $T$:
+\begin{itemize}
+\item If the clean singleton is absent, restriction to its slice gives an old cover of cost at most the charge.
+\item If only the clean singleton is used among the two, the partner slice covers all compatible old words. The clean singleton's cost $B$ buys the excluded neighbours' singleton cylinders, covering every remaining word.
+\item If both are used they cost $2B\ge T$ already.
+\end{itemize}
+Thus $T'\ge dT$. The integral packing equality when $I=M$ follows by squeezing.\pmark
+
+The clean-label assumption matters. With one old row and one new row the six-cycle with an edge between the spare labels has no clean new label. The two spare singleton cylinders and three compatible numbered pairs cost seven, below eight.
+
+\stmt{COROLLARY 5} For every $h\ge0$ there is a connected row graph on $4+h$ rows with $d=2$ and
+\[
+                    I=M=31\cdot 2^h,\qquad T=32\cdot2^h .
+\]
+The row graphs may have unbounded treewidth.\upr
+\pf Begin with either $E_i$. Its path meets all rows and has an endpoint of degree one. From there attach a path of $h$ rows with one conflict per link. Or attach a square grid at one corner by one conflict and append the grid in row-major order. Use different labels for all edges incident at any one new row. Each new row has at most two backward edges, including at the first corner. Apply Theorem 4 repeatedly.
+
+For completeness, in an $r$ by $r$ grid take all crosses formed by a row and a column. They are connected and pairwise intersect. In any tree decomposition the bags meeting each cross form a subtree. Pairwise intersecting subtrees have a common node (root the tree and take a deepest subtree top). Its bag meets every cross, hence has size at least $r$, since fewer vertices miss some row and some column.\pmark
+
+The additive gap grows without bound, while the ratio stays $32/31$. The integral packing question for general connected systems beyond four rows remains open here.
+
+\parttitle{6}{Verification scope}
+\begin{center}\small
+\begin{tabular}{@{}p{.44\linewidth}p{.51\linewidth}@{}}\toprule
+\bd{Statement} & \bd{Verification}\\\midrule
+Theorem 1 & Written reduction and integer certificate replay, no Lean census.\\
+Theorem 2 and Corollary 3 & Written proofs using Theorem 1 for the corollary.\\
+Theorem 4 and Corollary 5 & Written proofs. Lean verifies the charge sum and its iteration under the stated slice inequalities, in \lean{Peel.lower} and \lean{Peel.amplify}.\\\bottomrule
+\end{tabular}
+\end{center}
+Run \lean{python3 -I check.py} in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/cylinder-packing}{the computation directory} with Python 3.10 or later. No solver is required. The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/CylinderPacking}{Lean supplement} uses Lean 4.37.1. The interpretation of the charges and both base costs lie outside the formal calculation.
+
+\references
+\bibentry{1}{P. Buys, R. J. Kang and K. Ozeki. \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}. Random Structures \& Algorithms \textbf{67} (2025), e70025.}
+\bibentry{2}{W. Cames van Batenburg, P. Haxell, R. J. Kang and R. Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}} (2026), Conjecture~4.}
+\bibentry{3}{Sinity. \href{https://sinity.github.io/math/papers/degree-two-or-seven-rows.pdf}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}} (2026).}
+\bibentry{4}{Sinity. \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026).}
+\bibentry{5}{Sinity. \href{https://sinity.github.io/math/papers/row-orders.pdf}{\emph{When the next row depends on a coin}} (2026).}
+\provenance{AI systems developed and checked the arguments, programs, formal proofs and text under Sinity's direction. No independent human review. A limited search on 28 December 2026 covered counts, spread distributions and packing of independent transversals. No priority claim. Text CC BY 4.0, code Apache 2.0.}
+\end{document}
