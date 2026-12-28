@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={The one-row star}}
+\shorttitle{The one-row star}\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{3.3em}
+\begin{document}
+\papertitle[27]{Necessary conditions\\for the one-row star}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} We study a weighted form of the counting conjecture of Buys, Kang and Ozeki for independent transversals. Suppose that it fails for the maximum degree $d\ge44$, and take a counterexample with the smallest number of rows. It was known that every cut between two groups of rows has at least $4d-2$ conflicts, and that equality leaves one possible form: a single row whose labels, except one, have two conflicts each. We give necessary conditions for this case. Choose one of the two neighbours of each label. The other rows without a chosen neighbour are more than $2.4\,d$ in number, have more than $0.35\,d^3$ conflicts among themselves, and no $0.2\,d$ of them meet all these conflicts. The case itself remains open.\par}
+
+\parttitle{1}{Results}
+Let $G$ be a graph whose vertices, called \emph{labels}, are divided into $n$ \emph{rows} of $k=2d$ labels each. Edges, called \emph{conflicts}, join labels of different rows, and every label has at most $d$ conflicts. A \emph{transversal} contains one label from each row and no conflict. We consider the statement that for all positive weights $w_v$
+\begin{equation}\tag{1.1}
+\sum_T\prod_{v\in T}w_v\ \ge\ 2d^n\Bigl(\prod_vw_v\Bigr)^{1/k}.
+\end{equation}
+With $w=1$ this is the conjecture that there are at least $2d^n$ independent transversals \cite{BKO,CHKW}. A \emph{minimal failure} is a graph with the smallest number of rows, for a fixed~$d$, that violates (1.1) for some weights. Theorem~1.1 of \cite{C} says the following for $d\ge44$. If the rows of a minimal failure are divided into two groups, there are at least $4d-2$ conflicts between the groups. If there are exactly $4d-2$, then one group is a single row. This row has one label without conflicts and $m=2d-1$ labels with two conflicts each. The $2m$ neighbours, called \emph{leaves}, are different, and leaves that belong to different labels of the row are in different rows and not in conflict.
+
+We study a minimal failure with such a cut. Remove the single row. For each of its $m$ labels with conflicts choose one of the two leaves and call it $a_i$, and call the other one $b_i$ $(1\le i\le m)$. The rows of the $a_i$ are $m$ different rows, the \emph{terminals}. The remaining rows are the \emph{helpers}. Let $N$ be their number.
+
+Put $p=\frac1k$, $s=\frac12-p$, $e=2-p$, and
+\[
+\beta=s\bigl(1-e^{-1/(2s)}\bigr),\qquad L=\frac\beta{1-\beta},\qquad B(c)=\frac c2-\frac{mp^2}s .
+\]
+
+\stmt{THEOREM 1.1} Let $d\ge44$. For every choice of the leaves $a_i$ in a minimal failure with a cut of $4d-2$ conflicts:
+
+(a) $N>m-2e+2\beta\,(B(m)-2e)$.
+
+(b) If $t$ helpers are marked and $h$ is the number of conflicts between unmarked helpers, then
+\[
+t+2hp^2+e\ >\ \tfrac12L\,B(m+t)+\tfrac12(1-L)\,mp .
+\]\upr
+
+\stmt{COROLLARY 1.2} In particular $N>2.4\,d$, there are more than $0.35\,d^3$ conflicts between helpers, and every set of helpers that meets all these conflicts has more than $0.2\,d$ members.\upr
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\bd{Least number of}&$d=44$&$d=48$&$d=100$&$d\to\infty$\\\midrule
+helpers&108&119&256&$2.63\,d$\\
+conflicts between helpers&31\,693&41\,974&422\,417&$0.462\,d^3$\\
+helpers that meet all these conflicts&10&11&24&$0.261\,d$\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{The bounds of Theorem~1.1: (a), (b) with $t=0$, and (b) with $h=0$.}
+
+Before, $N\ge m-2$ was known \cite[Theorem 7.1]{C}. With (a) the graph has more than $4.4\,d$ rows. There are at most $Nd^2$ conflicts between $N$ helpers, so by (b) a positive fraction of them must be present if $N$ is of order~$d$. The theorem does not exclude the star.
+
+\lead{Proof of Corollary 1.2.} The numbers $s$, $\beta$, $L$ increase with~$d$, and $\beta>0.313$, $L>0.4556$ at $d=44$. Also $mp^2/s<0.024$ and $e<2$. So (a) gives $N>2d-5+0.626\,(d-4.53)>2.4\,d$. With $B(m)>d-0.53$, (b) gives for $t=0$
+\[
+h>2d^2\bigl[0.2278\,(d-0.53)-2\bigr]>0.35\,d^3,
+\]
+and for $h=0$, with $B(m+t)=B(m)+\frac t2$, it gives $t>0.2278\,(d-0.53)-2+0.1139\,t$ and so $t>0.2\,d$.\pmark
+
+\parttitle{2}{What we use}
+All logarithms are natural. We need the following facts from \cite[Section 6]{C}. Consider the rows that remain after the single row is removed.
+
+\emph{The fill.} Add the conflicts between $a_i$ and $b_{i+1}$ for all $i$ modulo~$m$. Every label still has at most $d$ conflicts. From now on conflicts and transversals refer to this graph. Let $A$ be the event that a random transversal contains all $a_i$, and $A'$ that it contains all~$b_i$. The two events exclude each other.
+
+\emph{The law.} There is a probability law $\mu$ on the transversals under which every label has probability $p$, with the following property. Let $F=1_A+1_{A'}$, and $\eta=\mu(A)+\mu(A')-p$. Then $0<\eta\le p$, and $\mu$ maximizes, among the laws with these marginals, the entropy minus a differentiable function of $\eta$, whose derivative at $\mu$ is $\lambda=2\log(k/\eta)$. Each of $\mu(A)$, $\mu(A')$ is at most $p$, so each is at least~$\eta$.
+
+\emph{Exchange.} Let $T_1,T_2$ be transversals of positive probability. Suppose that we get transversals $T'_1,T'_2$ if we exchange their labels in some of the rows. Then these have positive probability, and
+\begin{equation}\tag{2.1}
+\mu(T_1)\mu(T_2)=e^{\lambda\Delta}\mu(T'_1)\mu(T'_2),\qquad\Delta=F(T'_1)+F(T'_2)-F(T_1)-F(T_2).
+\end{equation}
+Indeed, we can move the same small mass from $T_1,T_2$ to $T'_1,T'_2$. This keeps the marginals. If $\mu(T'_1)$ or $\mu(T'_2)$ were $0$, the entropy would have an infinite derivative. So the move is possible in both directions, and the derivative is~$0$.
+
+\emph{Connection.} Let $X$ have the law $\mu$ conditioned on $A$, and let $Y$ have the law $\mu$, independent of~$X$. Draw an arc from row $i$ to row $j$ if the label $X_i$ is in conflict with $Y_j$. Components are those of the graph without directions. Then the terminals $i$ with $X_i\ne Y_i$ are all in one component, except with probability at most $\mu(A)/k^2$.
+
+If we exchange $X_i$ and $Y_i$ for all rows $i$ of some components, we get two transversals again, since no arc leaves or enters a component. The graph without directions stays the same.
+
+\parttitle{3}{Weights on the labels of one row}
+\stmt{LEMMA 3.1} In every row there are numbers $\omega_v\ge0$ with sum $1$ such that for each function $g$ of the other rows of a transversal, $0\le g\le1$,
+\begin{equation}\tag{3.1}
+\mathbb E\bigl[1_{\{v\in Y\}}\,g(Y)\bigr]\ \ge\ \omega_v\bigl(s_v-\mathbb E[1-g(Y)]\bigr),
+\end{equation}
+where $s_{a_i}=s+\mu(A)$, $s_{b_i}=s+\mu(A')$ and $s_v=\frac12$ for all other labels.\upr
+
+\pf Fix the row. We say that a label $v$ of the row \emph{fits} a transversal $T$ if it has no conflict with the labels of $T$ in the other rows, and then $T^v$ is $T$ with the label of our row replaced by~$v$. For labels $v,u$ let
+\[
+M_g(v,u)=\mathbb E\bigl[\,1\{u\in Y,\ v\text{ fits }Y\}\;g(Y)\;e^{-\lambda(F(Y^v)-F(Y))_+}\bigr].
+\]
+We show that there are $\omega_v\ge0$ with sum $1$ such that
+\begin{equation}\tag{3.2}
+\omega_vM_g(v,u)=\omega_uM_g(u,v)\qquad\text{for all }v,u\text{ and all }g .
+\end{equation}
+
+\emph{Laws near $\mu$.} In every direction that keeps the marginals, the derivative at $\mu$ of the entropy minus $\lambda\,\mathbb EF$ is the derivative of the function that $\mu$ maximizes, so it is not positive. The entropy is strictly concave. So $\mu$ is the only maximum of the entropy minus $\lambda\,\mathbb EF$ among the laws with its marginals. Let $\mu_j$ be the maximum of the same function for the marginals of $(1-\frac1j)\mu+\frac1j\nu$, where $\nu$ is the uniform law on all transversals. Some law with these marginals is positive on all transversals, and at $0$ the entropy has an infinite derivative. So $\mu_j$ is positive on all transversals, and by Lagrange multipliers there are numbers $w_v>0$ and $c$, which depend on~$j$, with
+\[
+\mu_j(T)=c\,e^{-\lambda F(T)}\prod_{v\in T}w_v .
+\]
+We can scale the weights in our row to have the sum~$1$. The maximum for $\mu_j$ is at least the value at $(1-\frac1j)\mu+\frac1j\nu$, which tends to the value at~$\mu$. So every limit point of the $\mu_j$ has the marginals of $\mu$ and at least its value. Hence $\mu_j\to\mu$. For a subsequence the weights in our row converge to numbers~$\omega_v$ with sum~$1$.
+
+\emph{Balance.} Let $u\in T$ and let $v$ fit~$T$. Then
+\[
+w_v\,\mu_j(T)\,e^{-\lambda(F(T^v)-F(T))_+}=w_u\,\mu_j(T^v)\,e^{-\lambda(F(T)-F(T^v))_+},
+\]
+since both sides are $c\,w_uw_v\,e^{-\lambda\max(F(T),F(T^v))}$ times the weights of the labels of $T$ in the other rows. Multiply by $g(T)=g(T^v)$ and sum over~$T$. This gives (3.2) for $\mu_j$ in place of $\mu$, and in the limit for~$\mu$.
+
+\emph{Conclusion.} Sum (3.2) over $u$. On the right, $M_g(u,v)$ is at most the left side of (3.1), and the weights have sum~$1$. On the left, the sum of $M_g(v,u)$ over $u$ is at least the same sum with $g=1$, minus $\mathbb E[1-g]$. The label $v$ fits $Y$ with probability at least $1-dp=\frac12$. So for $g=1$ the sum is at least $\frac12$ minus the probability that putting in $v$ increases~$F$. This is possible only for a leaf. For $v=a_i$ all other $a_j$ must be in $Y$, but not $a_i$. The probability of this is at most $p-\mu(A)$. The same holds for $b_i$ with $A'$.\pmark
+
+Let $c_v=\omega_vs_v$. With $g=1$ in (3.1), $c_v\le p$.
+
+\stmt{LEMMA 3.2} Let $C$ consist of the terminals and $t$ helpers, and $c=m+t$. Then $\sum_{v\in C}c_v\ge B(c)$.\upr
+
+\pf The sum of $\frac12\omega_v$ is $\frac c2$. For a leaf we lose $\omega_v(\frac12-s_v)$, and $\omega_v\le p/s$. For the two leaves with index $i$, the sum of $\frac12-s_v$ is $2p-\mu(A)-\mu(A')<p$.\pmark
+
+\stmt{LEMMA 3.3} Let $x$ be a label of a row outside $C$, let $W$ be the sum of $c_v$ over the labels $v$ in $C$ in conflict with~$x$, and let $q$ be the probability that $Y$ contains such a label. Then $\frac q{1-q}\ge2LW$.\upr
+
+\pf Let $\nu$ be the number of labels of $Y$ in $C$ in conflict with $x$, and $G(u)=1-\mathbb E(1-u)^\nu$ for $0<u<1$. For each $v$ counted in $W$ let $\nu_v$ be the same number without the row of~$v$. If $v\in Y$, then $\nu=\nu_v+1$. By (3.1) with $g=(1-u)^{\nu_v}$, where $\mathbb E[1-g]\le G(u)$,
+\[
+G'(u)=\sum_v\mathbb E\bigl[1_{\{v\in Y\}}(1-u)^{\nu_v}\bigr]\ge\sum_v\omega_v(s_v-G(u))\ge W\Bigl(1-\frac{G(u)}s\Bigr),
+\]
+since $\omega_v\le c_v/s$. As $G(0)=0$, we get $q=G(1)\ge s(1-e^{-W/s})=:\hat q(W)$. The function $\hat q/(1-\hat q)$ is concave in $W$, since its second derivative has the sign of $s\,e^{-W/s}-(1-s)<0$. It is $0$ at $W=0$ and $L$ at $W=\frac12$. Finally $W\le dp=\frac12$.\pmark
+
+\parttitle{4}{Helpers that are attached}
+Take $X,Y$ and the arcs from Section~2. Let $C$ consist of the terminals and $t$ marked helpers, $c=m+t$. Let $O$ be the set of the other helpers and $h$ the number of conflicts between them. Conflicts of the fill contain some $a_i$, so they are not counted in~$h$. We call a row of $O$ \emph{attached} if its component contains a row of~$C$. Let $J$ be the mean number of attached rows.
+
+For a label $x$ of a row in $O$ let $p_x$ be the probability of $x\in X$, and $\varrho_x$ the probability that $x\in X$ and its row is not attached. For $v$ in $C$ let $g_v$ be the sum of $\varrho_x$ over the labels $x$ in $O$ in conflict with~$v$.
+
+\stmt{LEMMA 4.1} $\varrho_x\le p$.\upr
+
+\pf Exchange $X$ and $Y$ on all components without a row of~$C$. We get $X',Y'$, and $Y'$ contains $x$ if $x\in X$ and its row is not attached. The map is injective. $X'$ still satisfies $A$. We claim that $F(Y')=F(Y)$. The event $A$ depends on the terminals only. $X$ contains no $b_i$, so $Y'$ satisfies $A'$ only if $Y$ does. If $Y$ satisfies $A'$, then $b_{i+1}\in Y$ is in conflict with $a_i\in X$. So the rows of all $b_i$ are attached or in $C$, and $Y'$ satisfies~$A'$. By (2.1) the probabilities do not change, and $\varrho_x$ is at most the probability of $x\in Y'$, which is at most~$p$.\pmark
+
+By the lemma, $g_v\le dp=\frac12$. Put $b=\sum_{v\in C}p\,(\frac12-g_v)$. Then $b\ge\frac12mp$, since $g_{a_i}=0$: $X$ contains $a_i$ and so no label in conflict with it.
+
+\stmt{LEMMA 4.2} $J\ge L\,(B(c)-2b)$.\upr
+
+\pf Let $x$ be a label in $O$ with $W$ and $q$ as in Lemma~3.3. If $x\in X$ and $Y$ contains a label of $C$ in conflict with $x$, then the row of $x$ is attached. So $\varrho_x\le p_x(1-q)$, and
+\[
+J=\sum_x(p_x-\varrho_x)\ge\sum_x\varrho_x\frac q{1-q}\ge2L\sum_x\varrho_xW_x=2L\sum_{v\in C}c_vg_v .
+\]
+Now use $g_v=\frac12-(\frac12-g_v)$, Lemma~3.2 and $c_v\le p$.\pmark
+
+\parttitle{5}{Counting arcs}
+Let $D$ be the number of terminals with $X_i\ne Y_i$. Then $\mathbb ED=m(1-p)$, and $D=0$ means that $Y$ satisfies~$A$. So $D-1_{\{D>0\}}$ has the mean $m(1-p)-1+\mu(A)$. The event that these terminals are not connected has probability at most $\mu(A)/k^2$, so on it this variable contributes less than~$\mu(A)$. As $mp=1-p$, on the event that they are connected it contributes more than
+\begin{equation}\tag{5.1}
+m-(1-p)-1=m-e .
+\end{equation}
+
+A label $x$ gives an arc to $Y$ with mean number $p\deg(x)\le\frac12$. For $x$ in $O$ we split $p_x=\varrho_x+(p_x-\varrho_x)$. The first part gives arcs into $C$ of mean number $\sum_x\varrho_x\,p\deg_C(x)=p\sum_{v\in C}g_v=\frac c2-b$, and into $O$ of at most $2hp^2$. The second part gives at most $\frac J2$ in total.
+
+\lead{Proof of (b).} The number of arcs minus the number of attached rows is nonnegative in every component. In a component with $c'\ge1$ rows of $C$ it is at least $c'-1$. So if the $D$ terminals are connected, the difference is at least $D-1_{\{D>0\}}$. By (5.1) the mean number of arcs is more than $m-e+J$. The rows of $C$ give at most $\frac c2$ arcs. So
+\[
+m-e+J<\frac c2+\frac c2-b+2hp^2+\frac J2,\qquad\text{that is}\qquad b+\frac J2<t+e+2hp^2 .
+\]
+Insert Lemma~4.2, and then $b\ge\frac12mp$ with the factor $1-L>0$.\pmark
+
+\lead{Proof of (a).} Let $t=0$. Let $V$ be the number of arcs that start in terminals. Look at the graph with only these arcs. Each arc reduces the number of components that consist entirely of terminals with $X_i\ne Y_i$ by at most one. So there are at least $D-V$ of them. If the $D$ terminals are connected in the whole graph, all but at most one of these components have an arc from a helper. So at least $D-V-1_{\{D>0\}}$ arcs go from helpers to terminals. As $\mathbb EV\le\frac m2$, their mean number is more than $\frac m2-e$ by the proof of (5.1). By the estimates above it is at most $\frac m2-b+\frac J2$. So $b<\frac J2+e$, and with Lemma~4.2, $J>L(B(m)-J-2e)$. As $\frac L{1+L}=\beta$, this is $J>\beta\,(B(m)-2e)$. The mean number of all arcs is at most $\frac{m+N}2$ and more than $m-e+J$. This is (a).\pmark
+
+\parttitle{6}{Scope}
+The proofs are written, not formalized in Lean, and depend on Theorem~1.1 and Section~6 of the working paper~\cite{C}. An exact program in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/star-cut}{\word{computations/star-cut}} checks the numbers in Table~1 and in the proof of Corollary~1.2.
+
+The law $\mu$ comes from a minimal failure of the weighted inequality. A smallest counterexample for the numbers of transversals alone would not give it. We searched for related results on the day of this version. The search was not exhaustive. We make no claim of priority.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{C}{Sinity, \emph{Small cuts in the weighted independent transversal problem}, working paper, 2026, \href{https://sinity.github.io/math/preprints/weighted-cuts/weighted-cuts.pdf}{PDF}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}
