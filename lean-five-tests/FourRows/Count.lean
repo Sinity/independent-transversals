@@ -65,7 +65,8 @@ theorem w_eq (i j k : Fin 4) : w G i j k = ∑ a, ∑ b, ∑ c, e G i j a b * e 
   simp only [w, d, sum_mul_sum]
 
 /-- Sums over choices of one label per row, in any order of the rows. -/
-theorem sum_choice {i j k l : Fin 4} (h : Distinct i j k l) (F : α → α → α → α → ℤ) :
+theorem sum_choice {R : Type*} [AddCommMonoid R] {i j k l : Fin 4} (h : Distinct i j k l)
+    (F : α → α → α → α → R) :
     ∑ f : Fin 4 → α, F (f i) (f j) (f k) (f l) = ∑ a, ∑ b, ∑ c, ∑ g, F a b c g := by
   let φ : (Fin 4 → α) → α × α × α × α := fun f => (f i, f j, f k, f l)
   have hc : ∀ x : Fin 4, x = i ∨ x = j ∨ x = k ∨ x = l := by revert i j k l; decide
@@ -82,7 +83,8 @@ theorem sum_choice {i j k l : Fin 4} (h : Distinct i j k l) (F : α → α → �
   exact Fintype.sum_bijective φ hφ _ _ fun f => rfl
 
 /-- Sums over four vertices split into rows and labels. -/
-theorem sum_vertices (F : (Fin 4 × α) → (Fin 4 × α) → (Fin 4 × α) → (Fin 4 × α) → ℤ) :
+theorem sum_vertices {R : Type*} [AddCommMonoid R]
+    (F : (Fin 4 × α) → (Fin 4 × α) → (Fin 4 × α) → (Fin 4 × α) → R) :
     ∑ x : (Fin 4 × α) × (Fin 4 × α) × (Fin 4 × α) × (Fin 4 × α), F x.1 x.2.1 x.2.2.1 x.2.2.2
       = ∑ r : Fin 4 × Fin 4 × Fin 4 × Fin 4, ∑ a, ∑ b, ∑ c, ∑ g,
           F (r.1, a) (r.2.1, b) (r.2.2.1, c) (r.2.2.2, g) := by
