@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Avoiding forbidden pairs at the price of one bit}}
+\field{PROBABILITY}\version{Research preprint}\paperdate{28 December 2026}
+\shorttitle{Avoiding forbidden pairs}\footlinks{}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\papertitle{Avoiding forbidden pairs\\ at the price of one bit}{Written proofs, not formalized. No human mathematical review.}
+Two random choices $x$ and $y$ have prescribed laws $\mu$ and $\nu$. Some pairs $(x,y)$ are forbidden. How much must the two choices know about each other, if a forbidden pair must never occur? We measure this by the mutual information. One bit is enough under a sharp condition on the forbidden pairs. This is a lemma from our paper~\cite{4}, whose proof we repeat. The new result is that beyond this condition no finite amount of information is enough in general.
+
+Let $\mu$ and $\nu$ be probability laws on finite sets, with all probabilities positive, and let $F$ be the set of forbidden pairs. For given $x$ let $r(x)$ be the probability under $\nu$ of all $y$ with $(x,y)\in F$, and let $s(y)$ be the probability under $\mu$ of all $x$ with $(x,y)\in F$. Let $e=\sum_x\mu(x)r(x)=\sum_y\nu(y)s(y)$ be the probability of $F$ for independent choices. A \emph{coupling} is a joint law with the marginals $\mu$ and $\nu$. We describe it by its density $f(x,y)$ with respect to the product law. Its mutual information is $I=\sum\mu(x)\nu(y)f\log_2f$.
+
+\thmbox{THEOREM 1}{Let $\frac12\le b<1$, and let $r(x)\le b$ and $s(y)\le b$ for all $x$ and $y$. Suppose that $b=\frac12$ or $e\le b(1-b)$. Then there is a coupling with $f=0$ on $F$ and
+\[ \sum_{x,y}\mu(x)\nu(y)f(x,y)^2\le2 . \]
+In particular its mutual information is at most one bit.\upr}
+
+This is Lemma~2.1 of~\cite{4}, where it is applied to independent transversals.
+
+For example, let $x$ and $y$ be uniform on two groups of $2d$ items such that every item clashes with at most $d$ items of the other group. Then $b=\frac12$. A coupling without clashes with information at most $1$ has entropy at least $2\log_2(2d)-1=\log_2(2d^2)$. So there are at least $2d^2$ pairs without a clash, which is easy to see directly. For $n$ groups instead of two, Buys, Kang and Ozeki~\cite{1} conjectured that there are always at least $2d^n$ choices of one item from each group without a clash.
+
+The number $2$ is best possible for every~$b$, by an example from~\cite{4}. Let $F=A\times C$ with $\mu(A)=b$ and $\nu(C)=1-b$. Then $r\le1-b\le b$, $s\le b$ and $e=b(1-b)$. A coupling that avoids $F$ must join $A$ with the complement of $C$, and the complement of $A$ with $C$. By the Cauchy--Schwarz inequality the sum is at least $1+1$. If $\nu(C)$ is larger than $1-b$, then there is no coupling that avoids~$F$. So the condition on $e$ cannot be relaxed. One could hope that this is the only obstacle, and that a small excess of $e$ does little harm whenever $F$ can be avoided at all. This is not the case.
+
+\thmbox{THEOREM 2}{Let $\frac12<b<1$, $\eps>0$ and $K>0$. There are $\mu$, $\nu$ and $F$ with $r\le b$, $s\le b$ and $e<b(1-b)+\eps$ such that some coupling avoids $F$ and is positive on all pairs outside $F$, but every coupling that avoids $F$ has mutual information more than~$K$.\upr}
+
+\lead{Earlier work.} Whether a coupling can avoid $F$ at all is decided by a theorem of Strassen~\cite{2}: this is possible if and only if every set $A$ satisfies $\mu(A)\le\nu(N(A))$, where $N(A)$ is the set of all $y$ that are allowed for some $x\in A$. The coupling with the least information is the solution of a Schr\"odinger problem and can be computed by alternating scaling, going back to Sinkhorn~\cite{3}. Apart from~\cite{4} we did not find the two theorems in the literature, but the search was limited.
+
+\lead{How this was made.} AI systems found and checked the arguments and wrote the text under the author's direction.
+
+\parttitle{1}{One bit is enough}
+We write $\int g\,d\nu$ for $\sum_yg(y)\nu(y)$ and similarly for $\mu$. Let $0<t<1$, and let $W(x,y)=t$ for $(x,y)\in F$ and $W=0$ otherwise. First we punish forbidden pairs only partially, by the factor $1-W$, and at the end $t\to1$. Put
+\[ (Tg)(x)=\frac1{1-tr(x)}\int W(x,y)g(y)\,d\nu(y),\qquad (Ug)(y)=\frac1{1-ts(y)}\int W(x,y)g(x)\,d\mu(x). \]
+
+\lead{The main estimate} is
+\begin{equation} T(ts)\le t\cdot tr,\qquad U(tr)\le t\cdot ts . \tag{1} \end{equation}
+For the first inequality let $\sigma(x)$ be the sum of $\nu(y)s(y)$ over all $y$ with $(x,y)\in F$. Then $\sigma\le br$ because $s\le b$, and $\sigma\le e$. We claim $\sigma\le r(1-r)$. If $r(x)\le1-b$, this follows from $\sigma\le br$. This covers all $x$ if $b=\frac12$. Otherwise $1-b<r(x)\le b$, and $r(1-r)\ge b(1-b)\ge e\ge\sigma$. So $T(ts)=t^2\sigma/(1-tr)\le t^2r(1-r)/(1-tr)\le t^2r$. The second inequality follows in the same way.
+
+\lead{Iteration.} Let $a_0=c_0=1$, $a_{k+1}=1+Tc_k$ and $c_{k+1}=1+Ua_k$. Both sequences are nondecreasing. The first differences satisfy $a_1-a_0=tr/(1-tr)\le tr/(1-tb)$ and $c_1-c_0\le ts/(1-tb)$. By (1) the next differences are at most $t$, $t^2$, \dots{} times these bounds. So the sequences converge, and the limits satisfy
+\[ a=1+Tc,\qquad c=1+Ua . \]
+
+\lead{The coupling.} From $(a-1)(1-tr)=\int Wc\,d\nu$ we get for every $x$
+\[ \int(1-W)(a+c-1)\,d\nu=(a-1)(1-tr)+\int(1-W)c\,d\nu=\int c\,d\nu . \]
+In the same way $\int(1-W)(a+c-1)\,d\mu=\int a\,d\mu$ for every $y$. Integrate the first equation over $\mu$ and the second over~$\nu$. This shows that both constants are equal. Call them $M\ge1$. So
+\[ f=(1-W)\,\frac{a+c-1}M \]
+is the density of a coupling. Under this coupling $x$ and $y$ have the laws $\mu$ and $\nu$. Therefore
+\[ \iint f^2\,d\mu\,d\nu\le\iint f\,\frac{a+c-1}M\,d\mu\,d\nu=\frac{\int a\,d\mu+\int c\,d\nu-1}M=2-\frac1M\le2 . \]
+
+\lead{The limit.} We have $a-1\le\frac1{1-b}\int c\,d\nu=\frac M{1-b}$, and the same for $c$. So $f\le(1-t)\bigl(1+\frac2{1-b}\bigr)$ on~$F$. The density $f(x,y)$ is at most $1/\mu(x)$. By compactness a sequence $t\to1$ gives a limit density, which is $0$ on $F$ and satisfies the bound in the theorem. By Jensen's inequality its information is at most $\log_2\iint f^2\,d\mu\,d\nu\le1$.\ \pmark
+
+\parttitle{2}{Beyond the condition}
+\emph{Proof of Theorem 2.} Let $0<w<\min(1-b,2b-1)$ and $h=\frac w2$, and let $n\ge2$. The probabilities are
+\[ \mu(x_0)=b-w,\qquad \mu(x_i)=\tfrac wn\ (1\le i\le n),\qquad \mu(x_*)=1-b, \]
+\[ \nu(y_0)=b-w+h,\qquad \nu(y_i)=\tfrac wn\ (1\le i\le n),\qquad \nu(y_*)=1-b-h. \]
+Allowed are the pairs $(x_0,y_0)$, $(x_i,y_0)$ and $(x_i,y_i)$ for $1\le i\le n$, and all pairs with $x_*$. All other pairs are forbidden.
+
+\lead{Forbidden probabilities.} We have $r(x_0)=1-b+w-h$, $r(x_i)=1-b+w-h-\frac wn$ and $r(x_*)=0$. These numbers are less than $b$ since $w<2b-1$. Moreover, $s(y_0)=0$, $s(y_i)=b-\frac wn$ and $s(y_*)=b$. Hence
+\[ e=(b-w)(1-b+w-h)+w\bigl(1-b+w-h-\tfrac wn\bigr)=b(1-b)+\frac{bw}2-\frac{w^2}n . \]
+This is less than $b(1-b)+\eps$ if $w\le\eps$.
+
+\lead{A coupling exists.} Send $x_0$ to $y_0$. Let every $x_i$ go to $y_0$ with total probability $\frac h{2n}$ and otherwise to $y_i$. Let $x_*$ go to $y_0$ with probability $\frac h2$, to each $y_i$ with probability $\frac h{2n}$, and to $y_*$ with probability $1-b-h$. The marginals are correct, and all allowed pairs have positive probability.
+
+\lead{Every coupling is expensive.} In a coupling that avoids $F$ all of $x_0$ goes to $y_0$. So only the probability $h$ is left at $y_0$ for all other $x$. Let $D$ be the event that $(x,y)$ is one of the pairs $(x_i,y_i)$ with $1\le i\le n$. Its probability $p$ is at least $w-h=\frac w2$. For independent choices it is $q=\frac{w^2}n$. The mutual information is at least the relative entropy of the indicator of $D$, that is
+\[ p\log_2\frac pq+(1-p)\log_2\frac{1-p}{1-q}\ge p\log_2\frac1q-1\ge\frac w2\log_2\frac n{w^2}-1 . \]
+Here we used that the binary entropy is at most~$1$. For fixed $w$ this tends to infinity with~$n$.\ \pmark
+
+The sets have to grow with $K$, because the mutual information is never more than the logarithm of the number of elements.
+
+\lead{Checks.} The program \href{https://github.com/Sinity/independent-transversals/blob/master/computations/forbidden-pairs/forbidden_pairs_check.py}{\lean{forbidden_pairs_check.py}} tests the construction of Section~1 on random relations and computes the least information in the examples of Section~2 numerically. For $b=0.75$, $w=0.2$ and $n=48$ it is about $1.39$ bits, much more than the simple lower bound. The proofs do not use the program.
+
+\begin{thebibliography}{9}
+\bibitem{1} P. Buys, R. J. Kang and K. Ozeki, Reconfiguration of independent transversals, \emph{Random Structures Algorithms}~67 (2025), e70025, \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.
+\bibitem{2} V. Strassen, The existence of probability measures with given marginals, \emph{Ann. Math. Statist.}~36 (1965), 423--439.
+\bibitem{3} R. Sinkhorn, A relationship between arbitrary positive matrices and doubly stochastic matrices, \emph{Ann. Math. Statist.}~35 (1964), 876--879.
+\bibitem{4} Sinity, Small cuts in the weighted independent transversal problem, working paper, 2026, \href{https://sinity.github.io/math/preprints/weighted-cuts/weighted-cuts.pdf}{PDF}.
+\end{thebibliography}
+\end{document}
