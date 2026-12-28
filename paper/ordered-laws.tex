@@ -1,0 +1,360 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Sampling independent transversals in a prescribed order}}
+\shorttitle{Sampling independent transversals in a prescribed order}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{2em}
+\begin{document}
+\papertitle[26]{Sampling independent transversals\\in a prescribed order}{Research preprint. AI systems developed the arguments and text under Sinity's direction.}
+{\small\lead{Abstract.} Can we fill four-label rows in order, uniformly in each row, with no conditional probability above one half? Suppose every label has at most two conflicts, all between rows. If every legal history rules out at most two labels and every triple in the next row meets at most five backward conflicts, every admissible prefix law extends. Six can fail. The proof prices a pentagon using the last row it meets. We also construct row-minimal obstructions of every size from four onwards, and laws meeting all simultaneous collision bounds that require a single block of arbitrarily many rows in a conditional version of those bounds.\par}
+
+\parttitle{1}{The extension question}
+A finite simple graph has $n\ge1$ ordered rows of $2d$ labels, $d$ a positive integer. Edges are conflicts between different rows. Every label has degree at most $d$. A legal word, or independent transversal, selects one label in each row without a conflict. An \emph{ordered law} is a probability distribution on legal words with uniform row marginals, such that at every positive history $h$ of earlier rows,
+\[
+                 \Pr(X_i=x\mid h)\le 1/d
+\]
+for each label of the next row. A conflict at that row is \emph{backward} if its other endpoint is earlier. A history forbids a label if it contains a neighbour of that label.
+
+\thmbox{THEOREM 1}{Let $d=2$. At each row assume that every legal history forbids at most two labels, and each triple in the row meets at most five backward conflicts. Then an ordered law exists. In fact any ordered law on an initial segment can be continued without changing that law. Five is best possible.}
+
+For nonempty $S$, the marginal of an ordered law satisfies
+\[
+  \max_z P_S(z)\le \frac{1}{2d^{|S|}},\qquad
+  M_S(P):=(2d)^{|S|}\sum_z P_S(z)^2\le 2^{|S|-1}. \tag{1}
+\]
+Indeed, keeping only some earlier coordinates averages the conditional distributions. Start with the first recorded label, of probability $1/(2d)$, then multiply by at most $1/d$ per further label. The second bound follows by summation. Restriction therefore preserves the ordered property itself.
+
+\lead{Context.} Either bound for the full set implies at least $2d^n$ words by Cauchy--Schwarz, the count proposed in \cite{1,2}. That count is already known at $d=2$ \cite{3}. Uniform marginals alone follow from fractional strong colouring \cite{4}. The simultaneous square bounds, balanced splits and the six-cycle failure of the pointwise bound appear in \cite[Section 7]{5}. See also \cite{6} for forest attachments. We study the additional requirement on every positive history, allowing several earlier rows to influence the next. Our negative examples concern particular sampling rules.
+
+\parttitle{2}{A cut and the pentagon}
+Fix a prefix law $P$ and a new row $Y$. For $T\subseteq Y$ let $k_T(h)$ count its forbidden labels. Uniform extension with the conditional cap is equivalent to
+\[
+   \mathbb E_P\min\{1,(|T|-k_T)/d\}\ \ge\ |T|/(2d)
+                      \qquad(T\subseteq Y). \tag{2}
+\]
+Send mass $P(h)$ to each history, then at most $P(h)/d$ to each compatible label, then at most $1/(2d)$ per label to the sink. For labels $T$ on the sink side the other labels contribute $1-|T|/(2d)$ to the cut. Placing each history on its cheaper side gives the left side of (2) as the remaining capacity. Apply max-flow min-cut. A unit flow saturates supplies and demands.
+
+\stmt{PROPOSITION 2} In any degree, it suffices that each legal history forbids at most $d$ labels and that deleting a least loaded label leaves at most $d^2$ backward conflicts at every row.\upr
+\pf For $s=|T|\le d$, (2) needs $\mathbb E k_T\le s/2$, by uniform marginals and the degree bound. For $s=2d$ use the history hypothesis. For $d<s<2d$, (2) asks for $\mathbb E(k_T-s+d)_+\le(2d-s)/2$. The positive part is at most $k_T(2d-s)/d$ by the chord on $[0,d]$. Every proper subset meets at most $d^2$ backward edges, so $\mathbb E k_T\le d/2$. Apply the cut successively, starting with the empty prefix.\pmark
+
+\lead{Proof of Theorem 1.} Only triples remain. Fix one, $T$. Since $k_T\le2$, (2) reduces to $\Pr(k_T=2)\le1/2$. The following observation lets us use the hypothesis on \emph{all} legal histories.
+
+Any mutually compatible set of at most three old labels in distinct rows, each hitting $Y$, extends to a legal old word. Each label has at most one neighbour in the old rows. A random prefix word avoids their union of old neighbours with probability at least $1-3/4>0$, by uniformity. Overwrite the selected rows. The resulting word need not have positive mass.
+
+Give price one to each old label hitting two members of $T$, and set these labels aside. Make a graph on the remaining old labels hitting $T$. Join two if they are compatible, in distinct rows and hit different members. A triangle could be extended and would forbid the triple. Thus the graph is triangle-free. The event $k_T=2$ requires either a label set aside or a selected edge.
+
+If two labels were set aside there is at most one remaining incidence. If one was set aside, at most three vertices remain and one vertex suffices to cover all edges if any exist. Otherwise there are at most five vertices. In the bipartite case take the smaller side. In each case we have spent at most two units of price, hence the expected price selected is at most $2/4$. The only remaining possibility is a chordless pentagon, by considering a shortest odd cycle.
+
+\lead{The last row of the pentagon.} Its vertices form an independent set of size one or two. In the first case give the four earlier vertices price $1/2$ each. In the second, give the unique common neighbour price one and the other two earlier vertices price $1/2$ each. The last row is free.
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+\foreach \x/\last/\full in {0/0/9,6/2/1}{
+\begin{scope}[xshift=\x cm]
+\foreach \i in {0,...,4}{\coordinate (p\i) at (90-72*\i:1.28);}
+\draw[thick,muted] (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+\foreach \i in {0,...,4}{
+\ifnum\i=0 \node[circle,fill=jade,text=white,minimum size=7mm] at (p\i) {$0$};
+\else\ifnum\i=\last \node[circle,fill=jade,text=white,minimum size=7mm] at (p\i) {$0$};
+\else\ifnum\i=\full \node[circle,fill=warm,draw=clay,minimum size=7mm] at (p\i) {$1$};
+\else \node[circle,fill=sea,draw=jade,minimum size=7mm] at (p\i) {$\frac12$};
+\fi\fi\fi}
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\figcaption{1}{Prices on the five old labels. Dark vertices belong to the last row represented.}
+
+Condition immediately before that row. With no earlier selected vertex an edge is impossible. With at least two, or one of price one, the price already pays for probability one. A sole earlier vertex of price $1/2$ has at most one neighbour in the last row, selected with conditional probability at most $1/2$. Thus the conditional probability of an edge is bounded by the earlier price. Its expectation is $1/2$. The prices may depend on $T$ while the prefix law stays fixed. This proves all cuts.
+
+\lead{Sharpness.} Take two rows $0,1,2,*$ and forbid unequal numbered pairs \cite{5}. The three numbered histories leave only the matching label and the star. Even the weaker requirement $4\sum p_j^2\le2$ on the conditional probabilities forces a fair split there, as does the pointwise cap. The star would have probability at least $3/8>1/4$. The triple of numbers meets six edges. Delete just the conflict $(0,1)$ and choose fairly from the respective pairs
+\[
+        \{0,1\},\quad\{1,*\},\quad\{2,*\},\quad\{0,2\}.
+\]
+Each column occurs twice, giving the required marginals.\pmark
+
+\lead{Why the prefix matters.} In three old rows name two labels $y,v$ in the first, $u,x$ in the second and $w$ in the third. The only old edge is $yw$. Join $v,u$ to the first new label, $w,x$ to the second and $y$ to the third. These conditions give the pentagon $y,u,w,v,x,y$. No triangle exists and each old label hits at most one new label, so no legal history forbids three. All hypotheses hold.
+
+Now prescribe another old law. Select each pentagon edge with probability $1/8$ and no named labels with probability $3/8$. In unfilled rows pick independently and uniformly from unnamed labels. This legal law has uniform marginals. For the three pairs in lexicographic order and the full triple, respectively, the values of $M_S/2^{|S|}$ are
+\[
+                   25/64,\quad 7/24,\quad 7/24,\quad 11/32.
+\]
+Thus all square bounds in (1) hold. Yet the probability of two hits is $5/8$, violating (2). The ordered hypothesis on a given prefix cannot simply be replaced by the square bounds.
+
+\parttitle{3}{Minimal failures of unbounded size}
+Call an ordered graph an obstruction if it has no ordered law. Minimality here means that deleting any row suffices, with the remaining order fixed. We also consider the \emph{square rule}, replacing the conditional cap by $4\sum p_j^2\le2$ and retaining uniform marginals. It too is preserved by restriction, by convexity.
+
+\thmbox{THEOREM 3}{For each $n\ge4$ there is a minimal obstruction at $d=2$ in which every legal history forbids at most two labels and no two rows contain the six-cycle of Section 2. For the square rule there are minimal obstructions of every size $n\ge3$, without the history restriction.}
+
+\lead{Inserting rows.} Suppose two labels $A$ of one row have just the same single neighbour $y$ in a later row. Replace those edges by inserting a row $Z=Z'\cup Z''$ of two pairs immediately after the source row. Put all four conflicts from $A$ to $Z'$ and both from $Z''$ to $y$. Repeat with $Z''$ as the new source pair. The degree bound is preserved.
+
+In any legal law with uniform marginals, selecting in $A$ is almost surely equivalent to selecting in $Z''$. Indeed the events for $A$ and $Z'$ are disjoint and each has probability $1/2$. Forgetting the inserted row therefore restores legality and preserves either rule. Conversely choose fairly on the determined half, with a fresh coin independent of the old word. Later conditional laws given the old history are unchanged. Insertion preserves feasibility in both directions.
+
+For minimality we need the base deletions and one additional feasible graph $F$, obtained by inserting once but omitting all $A$--$Z'$ edges. Deleting an unrelated old row leaves insertions into a base deletion. Deleting the target leaves a chain hanging from $A$, which needs only fresh fair coins. Deleting the source gives insertions into $F$ with the source deleted. Deleting an inserted row leaves a hanging initial chain and, if there is a next row, that row starts the free chain of $F$ with further insertions. If there is none, start with $F$ restricted to the old rows. In each case hanging chains use the same conditional construction. This proves minimality for any number of insertions.
+
+\lead{The pointwise base.} Number labels consecutively from zero in groups of four. Use the edges
+\[
+\begin{gathered}
+ (1,11),(1,13),(2,7),(2,12),(3,7),(3,12),\\
+ (4,8),(6,8),(9,15),(10,15),(11,13).
+\end{gathered}
+\]
+Take $A=\{4,6\}$ and $y=8$. In a hypothetical law the hits on $12,13,15$ are respectively selections in $\{2,3\},\{1,11\},\{9,10\}$. Each event has probability $1/2$ since $1$ and $11$ conflict. Three hits are impossible. No hits means selecting $0$ and $8$. The probability of two hits therefore equals $1/2+\Pr(0,8)$, at most $1/2$ by (2).
+
+But $7$ can occur only after $0$ or $1$. Their combined probability is $1/2$, so uniformity forces conditional probability $1/2$ for $7$ after each. Likewise $8$ can occur only after $5$ or $7$, and must have conditional probability $1/2$ at every positive history ending in either. Thus $\Pr(0,8)\ge\Pr(0,7,8)=1/16$, a contradiction.
+
+The edges show directly that no pair contains a six-cycle and that at most two labels are forbidden at any step. New links between pairs cannot contain a six-cycle. A new row loses zero or two labels. At row $8$--$11$ the only possible hits are still $8$ and $11$, and at the final row the same exclusion of three hits still holds. These assertions are about legal histories even when their probability is zero.
+
+\lead{The square base.} Use
+\[
+ (0,4),(0,8),(1,4),(1,8),(3,7),(3,10),(5,9),(6,9),(7,10).
+\]
+Here $A=\{5,6\}$ and $y=9$. Hits on $8,9,10$ are selections in $\{0,1\},\{5,6\},\{3,7\}$. Again each has probability $1/2$, since $3$ and $7$ conflict, and no three occur together. No hits means $(2,4)$. On every two-hit history the two surviving labels must be equally likely. One of them is $11$, so
+\[
+       1/4=\Pr(11)\ge \tfrac12\bigl(1/2+\Pr(2,4)\bigr).
+\]
+Now $4$ can occur only after $3$ and would be forced there, violating the square rule.
+
+\lead{Finite positive certificates.} For the first base, \lean{family.json} lists rational laws for the four deletions and $F$. For each table the verifier checks support, total mass, all marginal sums and $2P(hx)\le P(h)$ at every prefix by summing entries. For the second base each deletion has a two-row law obtained by assigning a compatible pair to each first label with each second label appearing twice. The checker tries all $6^4$ assignments until it finds one. For $F$, use the second-row pairs
+\[
+             (5,7),\quad (6,7),\quad (4,6),\quad (4,5)
+\]
+in first-label order. Choose in $Z''$ for first label $2$ or $3$, in $Z'$ otherwise. Finally take the two smallest available labels. Choose fairly within each indicated pair. The checker verifies the resulting 32 words. This completes the proof.\pmark
+
+Restriction implies that no finite list of forbidden ordered row subgraphs can characterize feasibility, even under the two extra restrictions in the first assertion. Deleting conflicts can only help. The obstructions do not rule out other orders.
+
+\parttitle{4}{When the only block is the whole system}
+An ordered partition into blocks asks for the second bound of (1) on every nonempty subset $T$ of each individual block, and additionally
+\[
+             M_T(P(\cdot\mid h))\le 2^{|T|} \tag{3}
+\]
+at every positive history on earlier blocks. For singleton blocks at degree two this is the square rule. A single block asks exactly for the simultaneous square bounds.
+
+\stmt{LEMMA 4} These conditions imply all simultaneous square bounds. Adjacent blocks may be merged.\upr
+\pf If $T$ is the part of a projection in its last block and $S$ the nonempty earlier part, convexity preserves (3) on conditioning just on $X_S=z$. Hence
+\[
+ M_{S\cup T}=(2d)^{|S|}\sum_{z:P_S(z)>0}P_S(z)^2 M_T(P(\cdot\mid z))
+       \le 2^{|T|}M_S .
+\]
+Induct, starting with the unconditional bound in the first block met. For a merge apply this argument inside the two blocks unconditionally, then given the preceding history with the relaxed bound (3) from the start. Conditioning on a history that omits an intermediate block just takes a mixture.\pmark
+
+\thmbox{THEOREM 5}{For every $n\ge2$ there is a degree-two system on $n$ rows with a unique law meeting all simultaneous square bounds. It admits no ordered partition into two or more blocks meeting both block requirements.}
+
+\lead{A tight law.} Start with Section 2's six-cycle, now on $a_0,a_1,a_2,o$ and $b_0,b_1,b_2,q$. Put mass $1/6$ on each $(a_i,b_i)$ and $1/12$ on each $(a_i,q),(o,b_i)$. This has uniform marginals and $M_{\rm all}=2$. Its density $f$ relative to the uniform product equals $4/3$ times the number of numbered labels on legal pairs, and zero elsewhere. Any competing legal density $g$ with uniform marginals has $\langle g,f\rangle=2$. Thus $\|g\|_2^2=2+\|g-f\|_2^2$, proving uniqueness.
+
+\lead{Splitting preserves uniqueness at equality.} Split a row into pairs $U,W$ and replace it by $U\cup L,W\cup R$ with fresh pairs $L,R$ joined completely. Keep all old edges. In a simultaneous law the new rows have uniform marginals by (1). Exactly one fresh label occurs almost surely. Forgetting it gives a legal law on the old rows. For projections recording the split row, recording both new rows instead multiplies $M$ by at least two, by Cauchy--Schwarz on the two fresh choices. Thus the old law is simultaneous. If its full bound is tight, equality is forced in that Cauchy--Schwarz inequality for the full word, so the fresh choice must be fair given the old word.
+
+Conversely the fair lift works \cite[Theorem 3]{5}. Recording both rows doubles $M$, recording neither leaves it unchanged, and recording only one replaces two probabilities of the old projection by their average twice. This cannot increase $M$. Consequently uniqueness and full equality persist.
+
+\lead{The chain.} Keep the $b$-row $Y$ intact. Split the other row, always splitting the last row next, $n-2$ times. At step $j$ the row left behind is $R_j=U_j\cup\{l_j,l'_j\}$ and the new last row gets the remaining two labels and $\{r_j,r'_j\}$. Join the two fresh pairs completely. Use
+\[
+ U_1=\{a_0,a_1\},\qquad U_2=\{a_2,r_1\},\qquad
+ U_j=\{r'_{j-2},r_{j-1}\}\quad(j\ge3).
+\]
+Call the final row $R_{n-1}$. These instructions apply only to steps actually taken. Every word in the support shows the original choice $x$ on the $a$-row, the choice on $Y$, and one label per link. Given $x$, independent fair bits determine the latter labels. The side shown at a link depends only on $x$ and preceding bits. All $r_j,r'_j$ imply $x\ne o$, since the right side is used only when the label being split belongs to $U_j$.
+
+\lead{Ruling out two blocks.} By Lemma 4 it suffices to exclude a partition $(A,B)$ with both blocks nonempty. Put $m=|B|$ and $D=2^m$. Full equality forces $M_B(P(\cdot\mid h))=D$ for every positive history on $A$, by equality in the lemma. Thus if completion weights are $w$ in any common units,
+\[
+                    \left(\sum w\right)^2=D\sum w^2. \tag{4}
+\]
+Fix a possible view of the $R$-rows in $A$. Let $N_i,N_o$ count completions on the $R$-rows for $x=a_i,o$ respectively and $S=\sum_i N_i$. Each such completion combines with each allowed positive choice on $Y$ for that $x$.
+
+\lead{If $Y\in A$.} For each possible $b_i$ the weights are proportional to two for $a_i$, one for $o$. For $q$ they are equal. Hence
+\[
+  (2N_i+N_o)^2=D(4N_i+N_o),\qquad S=D\ \text{if }S>0.
+\]
+The first equality also holds for an absent $b_i$, with both sides zero. If $N_o=0$, exactly one $N_i$ equals $D$ and the others vanish. For $N_o>D$ there is no nonnegative root, and for $N_o=D$ only zero. When $0<N_o<D$ the quadratic has one positive and one negative root, so all three $N_i$ coincide and $3N_i=D$, impossible. Every view therefore determines $x$ and has $D$ completions.
+
+No row of $B$ can contain an original label. Otherwise take a word showing that label, possible by uniformity. Its view fixes $x$, leaving just $m-1$ unseen links, hence at most $2^{m-1}$ completions. Thus $B$ shows $m$ links and all $2^m$ bit choices for them must occur with the view fixed. Any $R_j$ in $B$ has $3\le j\le n-2$. Take a word showing $r_{j-1}$ there and flip just that link's bit. Its side stays fixed, so $r'_{j-1}$ now appears in $R_{j+1}$. This row also lies in $B$. Iteration reaches the last row containing $o$, a contradiction.
+
+\lead{If $Y\in B$.} Each numbered choice of $x$ contributes weights two and one, and $o$ contributes three ones. Equation (4) gives
+\[
+               9(S+N_o)^2=D(5S+3N_o).
+\]
+If $N_o=0$ this gives $9S=5D$, and if $S=0$ it gives $3N_o=D$. Neither is possible. Yet any $R$-row in $A$ contains an original label or a right-side label that decides whether $x=o$. A view showing it exists by uniformity. This proves Theorem 5.\pmark
+
+The example allows a short proof by undoing splits. It obstructs the conditional block method alone. Whether unrestricted simultaneous square bounds always hold remains open here.
+
+\parttitle{5}{What can be checked}
+\begin{center}\small
+\begin{tabular}{@{}p{.43\linewidth}p{.52\linewidth}@{}}\toprule
+\bd{Statement} & \bd{Verification}\\\midrule
+Theorem 1, sufficient condition, and Proposition 2 & Written proofs. Finite checks of pentagon prices and prescribed prefix.\\
+Theorem 1, sharpness and one deletion & Lean, namespace \lean{SharpSix}, declarations \lean{shapes}, \lean{obstruction}, \lean{feasible}.\\
+Theorem 3 & Written reductions and contradictions, exact finite positive certificates.\\
+Lemma 4 and Theorem 5 & Written proofs. Chain checks for $2\le n\le7$.\\\bottomrule
+\end{tabular}
+\end{center}
+Run \lean{python3 -I check.py} in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/ordered-laws}{the computation directory} with Python 3.10 or later. The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/OrderedLaws}{Lean supplement} uses version 4.37.1. Its real kernel has row and column sums one, hence gives the joint law upon division by four. The obstruction even allows the cap to vary between the two kinds from history to history.
+
+\references
+\bibentry{1}{P. Buys, R. J. Kang and K. Ozeki. \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}. Random Structures \& Algorithms \textbf{67} (2025), e70025.}
+\bibentry{2}{W. Cames van Batenburg, P. Haxell, R. J. Kang and R. Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}} (2026), Conjecture~4.}
+\bibentry{3}{Sinity. \href{https://sinity.github.io/math/papers/degree-two-or-seven-rows.pdf}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}} (2026).}
+\bibentry{4}{A. Graf, D. G. Harris and P. Haxell. \href{https://arxiv.org/abs/1907.00033}{\emph{Algorithms for weighted independent transversals and strong colouring}}, Section 6, on the fractional theorem of Aharoni, Berger and Ziv.}
+\bibentry{5}{Sinity. \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026).}
+\bibentry{6}{Sinity. \href{https://sinity.github.io/math/papers/forest-laws.pdf}{\emph{Projection laws on weighted row forests}} (2026).}
+\provenance{AI systems developed and checked the arguments, programs, formal proofs and text under Sinity's direction. No independent human review. A limited literature search on 28 December 2026 covered counting, spread distributions and uniform marginals of independent transversals. No priority claim. Text CC BY 4.0, code Apache 2.0.}
+\end{document}
