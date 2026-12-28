@@ -1,0 +1,433 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\renewcommand*{\ttdefault}{lmtt}
+\hypersetup{pdftitle={Counting independent transversals with three helpers}}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\shorttitle{Counting independent transversals with three helpers}
+\footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:4]{Packing}\slashsep\hyperref[sec:6]{Integration}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\av}{\overline r}
+\begin{document}
+\papertitle[26]{Counting independent transversals\\with three helpers}{Under Sinity's direction, AI systems developed the arguments, code, formal proofs and text. There has been no independent human review.}
+
+\lead{Abstract.} In a graph of maximum degree $d$ with $n$ parts of size $2d$, every component of independent transversals under single-part changes has more than $(d/5.973)^n$ members. We minimize an agreement potential against a fixed distribution. To change one choice we pack legal changes in up to three other parts. A flow controls the load on individual choices, and an ordering of the changes charges simultaneous agreements only once. For larger parameters we use two helpers and interpolate using the free mass in each part.
+
+\parttitle{1}{The count and the potential}
+Choose one label from each of $n\ge1$ finite rows. Each label has positive mass $\mu$, each row has mass two, and conflicts are symmetric between rows. Each label forbids total mass at most one. A word is legal if none of its labels conflict. Call a nonempty family $\FF$ of legal words closed if every legal change of one entry stays in the family.
+
+\thmbox{THEOREM 1}{Every closed family has product mass
+$\sum_{\sigma\in\FF}\prod_i\mu(\sigma_i)>5.973^{-n}$.
+In particular, taking mass $1/d$ per label gives the count in the abstract for integer $d\ge1$.}
+
+Haxell's theorem~\cite{1} ensures existence in the graph setting. Cames van Batenburg, Haxell, Kang and Wdowinski~\cite{2} proved exponential supersaturation. We improve the denominator $6.455$ of~\cite{3} by refining its differential inequality. The conjecture of Buys, Kang and Ozeki~\cite{5} that the whole family has size at least $2d^n$ remains open. See also~\cite[Conjecture 4]{2}.
+
+Fix a law $Q$ on $\FF$, $0\le t_i\le t$, $t>0$. Minimize over $\sigma\in\FF$ the potential
+\[
+ \EE_{\tau\sim Q}\prod_i(1+t_i{\bf1}_{\sigma_i=\tau_i}/\mu(\tau_i)).
+\]
+Divide all values by this minimum. At a minimizer write $r_i$ for the value omitting factor $i$, and $V_u,V_{u,w},\ldots$ for values replacing entries by the indicated labels, even on illegal words. Integrals use label masses. With any other entries fixed, omission value $r'$ and insertion values $v_y$ in row $j$, we have $v_y\ge r'$ and
+$\int_j(v_y-r')=t_jr'$. Thus $\int_j(v_y-v)_+\le tv$ for $v\ge r'$.
+Put
+\[
+ z=2+t,\quad A=(1+t)^{-1},\quad D(f)=f/(t+f),\quad \av=n^{-1}\sum_i r_i.
+\]
+Old entries conflicting with $u$ are its blockers. Call labels with zero, one or two blockers free, singles or doubles. On free labels $V_u\ge1$ by closure. Hence with free mass $f_i$,
+$zr_i\ge\int_i V_u\ge f_i+(2-f_i)r_i$, so $1\ge r_i\ge D(f_i)$.
+
+\parttitle{2}{Changing two other entries}
+Set $x_i=(f_i-1)_+$, $h_i=\int_{\text{singles in }i}x_j$ with $j$ the blocker, and
+\[
+ y_i=(h_i-(1-f_i)_+/A)_+,\qquad
+ b_i=Ax_i+A^2y_i=A(f_i-1+Ah_i)_+.
+\]
+Since $h_i\le2-f_i$, $x_i+y_i\le1$.
+
+\stmt{Single} If $u$ in row $i$ has blocker $j$, then $V_u\ge\max(D(x_j),b_j)$.
+\pf Free choices in $j$ avoiding $u$ have mass at least $x_j$. Write one, then $u$. Integrating $V_{u,w}\ge1$ there gives $V_u\ge D(x_j)$ by the insertion bound.
+
+Assume $v=V_u<A$, and put $R=tv/(1-v)$. Let $u$ forbid mass $1-e$ in $j$ and masses $e_k$ elsewhere, with $e_i=0$. Thus $\sum e_k\le e$. On compatible $w$ in $j$, $(V_{u,w}-v)_+/(1-v)$ is at least one for free $w$ and at least $A(x_k-e_k-R)$ for a single blocked by $k$. Indeed for $k\ne i$ the free choices in $k$ avoiding both labels have mass at least $a=(x_k-e_k)_+$. Write one, then $w,u$. Integration gives $V_{u,w}\ge D(a)$, and for $a\ge R$,
+$(D(a)-v)/(1-v)=(a-R)/(a+t)\ge A(a-R)$. For $k=i$ and $x_i>0$ temporarily write a free choice in $i$ avoiding $w$, then $w,u$. Otherwise the lower bound for $k=i$ is trivial.
+
+Integrate these lower bounds, using zero on other types. Excluding incompatible labels costs at most $1-e$. Each $k$ blocks at most unit mass, so the $e_k$ deductions cost at most $Ae$. The integral of the positive part divided by $1-v$ is at most $R$. Hence
+\[
+ R(1+A(2-f_j))\ge N+(1-A)e,\qquad N=f_j-1+Ah_j.
+\]
+If $N>0$, then $v\ge N/(N+t(1+A(2-f_j)))\ge AN$, since $N+tA(2-f_j)\le1$.\pmark
+
+\stmt{Double} With blockers $j,k$ and $S=x_j+x_k>1$,
+$V_u\ge(S-1)/(1+4t+2t^2)$.
+\pf Free masses $p\le q$ avoiding $u$ have sum $s\ge1+S$. Compatible pairs have mass $m\ge p(q-1)\ge s(s-2)/4$ by concavity in $q\in[s/2,2]$. Write the pair before $u$. Integrating over pairs, the constant, linear and quadratic terms cost at most $m,st,t^2$ times the value omitting both blockers, at most $V_u$. Thus $V_u\ge m/(m+st+t^2)\ge(S-1)/(S-1+4t+2t^2)$.\pmark
+
+\parttitle{3}{Two ways to sum the estimates}
+\subsection*{Row prices}
+For $t\le1$ and $0<L\le1$ put $M=LA/(2z)$, $g=1/z+M$ and $P_i=g-M(2x_i+y_i)$. For each blocked label assign $(X,Y)=(x_j,y_j)$ for a single, $(0,(S-1-2t)_+)$ for a double and $(0,0)$ otherwise. With $r$ in its own row,
+\[
+ \sum_{\text{blockers }j}P_j\ge g-M(2X+Y),\qquad
+ V_u\ge AX+A^2Y,\quad V_u\ge AX+Ar(1-X). \tag{1}
+\]
+Indeed $g/M\ge3+2t$ and $2x+y\le1+x\le2$. For doubles compare the first potential bound with Section~2 at $S=1+2t$ and $2$, using
+$(1+t)^2-(1-2t)(1+4t+2t^2)=7t^2+4t^3$ when $2t<1$. The last bound follows from $\max(r,D(X))$, since the two alternatives meet at $r=D(X)$.
+
+In each row $\int X=h$, $\int Y=H$ on blocked mass. It suffices for $\av\ge g$ to prove
+\[
+ r\ge gf+M(2h+H-2x-y). \tag{2}
+\]
+Indeed add integrated blocker prices and subtract the row's own price. By (1) the result is at least $g$, and each nonnegative price is used on mass at most one. For $f\ge1$ the right side is at most $gf+M(4-3f)$, below $D$ by checking $1,2$ and using concavity.
+
+For $B=1-f>0$ either of two tests suffices. Using $h+H\le1+B$, $h-y\le B/A$ and $zD(f)-f=(1+B)D(f)$ gives the capacity test
+\[
+ (1+B)D(f)\ge L(A+B/2). \tag{C}
+\]
+Alternatively (1) gives
+$V_u-LAX-LAY/2\ge(1-L/(2A))Ar(1-X)+(1-L)AX$.
+Integrating and using $zr\ge f+\int_{\rm blocked} V_u$ gives the sufficient test
+\[
+ (2-L/A)D(f)(1+B-h)+2(1-L)h\ge L(f-(h-B/A)_+). \tag{P}
+\]
+Check $h=0,B/A$ only, since the difference is piecewise linear and nondecreasing past the second knot. For $L=1$, (C) holds up to $B=(1-2t-t^2)/(1+t)$ and (P) from $B=2t/(1-t+t^2)$ onwards by substitution. They overlap through $t=0.19$, since $1-5t-t^3-t^4\ge0$. This gives $\av\ge(A+1/z)/2$ there.
+
+\subsection*{Interpolation}
+Let $B_0$ be the positive root of $B_0^2+(1+t)B_0=1$. For any $t>0$ we claim
+\[
+ \av\ge g(t;s)=1/z+(A/z)(1+s)/(3+s),\quad
+ s=(1+2t-c)^{-1},\quad 0\le c\le\min(t,2B_0(1+B_0)/z). \tag{3}
+\]
+Put $\beta=(1+s)z/2$, $\lambda=A\beta$, $\gamma=As$. In particular $s\le A$. On a label with $l\ge1$ blockers charge
+$\sum_j(1-b_j-\gamma x_j)+\lambda(l-1)$ over its blockers. This covers $1-V_u$ after adding $\gamma x_j$ on singles. For $l\ge3$ the charge is at least $l(1-A(1+s))+\lambda(l-1)$, increasing and at least one at three. For doubles the required lower bound on $V_u$ is at most
+$A(2A+(1-A+s)S)-1-\lambda$. At $S=1$ it is nonpositive. At $S=2$ it is negative for $t\ge2$ and otherwise largest at $s=A$. Comparison with Section~2 then reduces to $17t^2+20t^3+6t^4\ge0$. Interpolate linearly. Including $\lambda$ per incidence gives nonnegative charges, so using the unit load bound and subtracting $\lambda$ per blocked label yields
+\[
+ z\sum r_i\ge n+\sum_i(b_i+\gamma x_i-\lambda(f_i-1)-\gamma h_i).
+\]
+Let $J$ interpolate $D$ linearly at $0,1,2$. We show
+$b+\beta r\ge Ax+\gamma h+\beta J(f)$.
+For $f\ge1$ this follows by concavity and $s\le A$. Otherwise set $B=1-f$. It suffices that $\beta(r-Af)\ge s\min(Ah,B)$.
+Integrating the last potential inequality of (1), valid for all $t$, gives
+\[
+ r\ge\max\{D(f),D((f+Ah)/(1+A(2-f)))\}.
+\]
+This bound is constant up to $h_0=1-B^2$ and increasing concave thereafter. Check $\min(h_0,B/A)$ and, if larger, $B/A$. At the first knot for $f>0$ the condition is
+$\beta\max(AD(f),B/((t+f)(1+B)))\ge s$.
+The two entries decrease and increase in $B$, meeting at $B_0$. For $f=0$ the first knot is trivial. At the second knot $B\ge B_0$ the lower bound on $(r-Af)/B$ is
+\[
+ A-\frac{tA^2(1+1/B)}{1+t+tA(1+B)},
+\]
+increasing from $AD(1-B_0)$. Thus it suffices that $s\le\beta AD(1-B_0)$, exactly the second upper bound on $c$ since
+$2+2t-2/(zAD(1-B_0))=2B_0(1+B_0)/z$.
+Adding $\beta\sum r_i$ to both sides of the summed inequality now gives (3), as $(A+\gamma)x-\lambda(f-1)+\beta J(f)=\lambda$ at all three knots and hence throughout.\pmark
+
+\parttitle{4}{Packing changes with three helpers}
+We now prove $\av\ge4/(5+10t)$ for $0<t\le1/13$. We adapt the forward changes of~\cite[Section 2]{4}. The target law stays fixed. What matters here is how often a given new label occurs, including on steps that change three other entries.
+
+Write $B(u)$ for the old blockers and $b=|B(u)|$. For a row set $D$ with complement $H$, let $h(u)$ indicate a blocker in $D$, and $Cg(u)=\sum_{j\in B(u)\cap H}g_j$. Define on $H$
+\[
+ L^1_j=\int_j{\bf1}_{b>0},\quad L^2_j=\int_j(b+h+CL^1),\quad
+ L^3_j=\int_j(b+2h+CL^2).
+\]
+These increase with superscript. For $u$ in row $i$ let
+$W(u)=\max_{D\ni i}(4-b-3h-CL^3)_+$.
+For every $D$,
+$\int_D CL^3\le\sum_H L^3-\int_H CL^3\le\int_H(b+2h)$
+by unit blocker loads. Thus $\int_D W\ge8|D|-\int b-3\int h\ge5|D|-n$.
+Integrate this for $D=\{i:1-r_i\ge s\}$ over $0<s<1$ to get
+\[
+ 5\sum_i(1-r_i)-n\le\sum_i(1-r_i)\int_i W. \tag{4}
+\]
+
+Fix a maximizing set for each root $u$ with $W>0$. Then $b\le3$ and $h=0$. We supply mass $W$ of lists of replacements in distinct other rows, before multiplying by $\mu(u)$. Densities including marginal densities are relative to products of label masses. We may always thin by scaling. Each list together with $u$ gives a word in $\FF$. For $b=0$ take the empty list with weight four. Call the replacements for the blockers of $u$ primary.
+
+\subsection*{One blocker}
+Let $j$ block $u$. For $k,l\in H\setminus\{j\}$ let $a_k$ be the mass $u$ forbids in $k$, and $p_{kl}$ the mass of singles in $k$ blocked by $l$, extending by zero elsewhere. For each primary $w$ avoiding $u$ supply density
+\[
+ \left(3-b(w)-2h(w)-\sum_{k\in B(w)\cap H}
+ (L^2_k+2a_k+\sum_l p_{kl}a_l)\right)_+. \tag{5}
+\]
+Its integral is at least $3-L^3_j=W$. Indeed the extra deductions total at most $3\sum a_k$ by unit column sums, and excluding mass forbidden by $u$ in $j$ costs at most three times that mass.
+
+A free $w$ gets three. For a single $w$ blocked by $k\in H$, let $c$ be the mass it forbids in $k$. The choices $y$ in $k$ avoiding $u,w$ have mass at least $2-c-a_k$. Give free $y$ weight $2/(2-c)$. For a single $y$ blocked by $l\in H\setminus\{j\}$ take a free $z$ in $l$ avoiding $u,w,y$ with joint density one. Available mass is at least $c-L^1_l-a_l$ since $w$ spends at most $1-c$ there. Write $z,y,w,u$ in that order. If instead $j$ alone blocks $y$ and $L^1_j<1$, temporarily write a free choice in $j$ avoiding $y$, then $y,w,u$. Give this $y$ weight $2/(2-c)$ and omit the temporary choice from the list.
+
+The density at $y$ plus $b(y)+h(y)+CL^1(y)$ is at least $2/(2-c)$ less $a_l$ in the external single case, since $1+c\ge2/(2-c)$. Unused patterns cost at least two. Integration gives (5) after thinning. The density at $y$ is at most two and at $(y,z)$ at most one.
+
+For a double $w$ with blockers $k,l\in H$ use compatible free choices in those rows avoiding $u,w$, writing both before $w,u$. If their masses are $p\le q$, positive demand (5) is at most
+$1-L^1_k-L^1_l-a_k-a_l\le p+q-2$. Use constant density on compatible pairs. Their mass is at least $p(q-1)\ge(p+q)(p+q-2)/4$. Joint and marginal densities are at most two, the latter since $(p+q-2)q\le2p(q-1)$. In all remaining cases (5) vanishes.
+
+\subsection*{Two blockers}
+In the two rows $j,k$ use compatible primaries avoiding $u$. Both may be free, or one may be a single $v$ blocked in $H$. If its blocker is the opposite primary row, write that free primary first. Otherwise take a free $z$ in the blocking row compatible with $u$ and both primaries, and write $z$, the free primary, $v$, then $u$. Call this single external.
+
+We require densities at most two per primary, four per primary pair, two per triple and one per external pair $(v,z)$. Make a network directed from the $j$ side to the $k$ side. Source and sink arcs have twice the primary masses as capacities. Subdivide external choices on their own side with nodes $(v,z)$ joined to $v$ by arcs of capacity $\mu(v)\mu(z)$ oriented toward the sink. Each legal crossing has capacity four times product mass for two labels or twice product mass for three. Only one side can be external. A flow of value $W$ gives the bounds, since the row of $z$ is fixed by $v$ and has mass two.
+
+A cut pays for removing primary mass $a$ and auxiliary pair mass $d$, then pays all surviving crossings. We prove their capacity is at least $W-2a-d$. Let $u$ forbid mass $1-s$ in $j,k$ together. Split the other $3+s$ into surviving free masses $x\le y$, surviving singles blocked in $H$ of masses $\alpha,\beta$ respectively, and waste $B$ including all removed primaries. Put $L=\int_{j,k}CL^2+d$ on the original rows. Then
+\[
+ W-2a-d\le T=x+y-1-s-B-L.
+\]
+Indeed $b+2h$ charges at least one per single and two per original waste label outside the forbidden mass. Moving free mass or singles to waste decreases the right side by at most twice that mass.
+
+For external $v$ blocked by $l$ put $S_v=L^1_l+s_l(u)+\zeta_v$, adding the mass forbidden by $u$ in $l$ and deleted auxiliary mass there for $v$. For internal singles use just $L^1_l$. Then $\int S_v\le L+s$ over singles by unit blocker loads. Let $M$ be compatible free pair mass. For a single on the $x$ side let $c$ be its neighbour mass in the opposite free set, $a_v=y-c$, $b_0$ the available mass of $z$ avoiding $u,v$ after deletions, and $P_v$ compatible pair mass between these two available sets. For internal singles put $b_0=2$, $P_v=2a_v$. We have
+\[
+ \begin{aligned}
+ b_0&\ge1+c-S_v,& P_v+M&\ge a_v(b_0-1+x)\ge(y-c)(x+c-S_v),\\
+ P_v&\ge b_0(a_v-1),&\int_{x\text{ side}}c&\le y(1-x)+M .
+ \end{aligned}
+\]
+The first bound uses the degree of $v$. Each opposite free choice already spends $x$ less its compatible free mass on the first free set, giving the second and last estimates. For internal singles use $M\ge y(x-1)_+$. The third follows from the degree at $z$.
+
+Write $P=\int P_v$ over both sides. We need $4M+2P\ge T$, so suppose $T>0$.
+If $y\le1+x$ put $w=(y-1)_+\le x$. Using $c(y-c)\ge wc$, integration on the first side gives at least
+\[
+ xy\alpha-y(x-w)(1-x)-y\int_{x\text{ side}} S_v-(\alpha+x-w)M .
+\]
+Add the exchanged bound using zero for $w$ on the other side. Substitute $\alpha+\beta=3+s-x-y-B$ and discard $B(M+y(1-x))\ge0$. This gives
+\[
+ P+(3+s-w)M\ge yT+xy(s-w)+y(1-y)_+ .
+\]
+For $y\le1$ use $T\le y$. For $y\ge1$ and $w\le s$ the right side is at least $T$. Otherwise $xy(w-s)\le(y-s)M$ since $M\ge xw$. Thus $P+4M\ge T$.
+
+If $y>1+x$ put $q=y-1$, $Q'=x+q$, so $x<q\le1$, $M\ge xq$. On the first side $2(P_v+M)\ge E=Q'-S_v$. Indeed for $E>0$, $q\le a_v\le1+q$, $b_0\ge2-x+E-a_v$ and $E/2\le q$. Up to $a_v=1+E/2$ use $a_v(1+E-a_v)$ as lower bound for $P_v+M$, and thereafter $(2-x+E-a_v)(a_v-1)+xq$. Both are concave with endpoint values at least $E/2$, using $q(1+E-q)\ge E/2$.
+Hence $2P+2\alpha M\ge\alpha Q'-L-s$. It suffices that $(4-2\alpha)M\ge(1-\alpha)Q'-B$. This is immediate for $\alpha\ge1$. Otherwise $1-\alpha\le x+B$ since $\beta\le2-y$. For $Q'\le1$ the right side is at most $xQ'\le2xq$. For $Q'>1$ it is at most $x+(1-\alpha)xq$ since $Q'-1\le xq$, and $q\ge1/2$ suffices. This proves the cut estimate and hence the packing by max-flow min-cut.
+
+\subsection*{Three blockers}
+Free labels avoiding $u$ in the three rows have total mass at least $5-\sum L^1_j\ge4+W$. Give compatible triples capacity twice product mass and labels capacity three times their mass. Fill greedily until no triple can be increased. Saturated labels of total mass $a$ account for at least $a$ of filled triples, counting each at most three times. If $a<W$, the other triples are full and carry at least $W-a$ by the weighted three-set inequality~\cite[Lemma 5]{4}. Thin to $W$. Densities on labels, pairs and triples are at most $3,4,2$ respectively. Write the free labels before $u$.
+
+\parttitle{5}{Charging an agreement once}
+For fixed $\tau$ put $F_v=t_j{\bf1}_{v=\tau_j}/\mu(v)$ for a label in row $j$. Order each list root first, then primaries, then later generations, breaking ties by row. This is independent of the order of writing. Expand
+\[
+ \prod_v(1+F_v)=1+\sum_v F_v\prod_{w\text{ later}}(1+F_w).
+\]
+Restore unchanged factors. The constant term is bounded by the old product omitting the root. In each summand restore also the old factors in all changed rows except that of $v$ for an upper bound. Without the later factors the normalized expectation of this summand is $q_v=V_v-r_j$, with $\int_j q_v=t_jr_j$. We bound the density at each $v$ including all later factors \emph{before} averaging the target.
+
+\lead{Root.} The cost is at most four. For one blocker, conditional on primary $w$ before its mass, the descendant integral including bonuses is at most $3$ for free $w$, $2+4t+t^2$ for a single and $1+4t+2t^2$ for a double. For a single the first descendant bonus costs at most $2t$ and the terminal bonus at most $(2+t)t$, since its row is fixed once the first descendant is given. For a double use the pair and marginal densities. Integrating over $w$, the base mass is at most three. For one, two and three blockers respectively the resulting bounds are
+\[
+ \begin{aligned}
+ &3+3t+(2+t)(4t+2t^2),\\
+ &2+4t+4t^2+2t(2+t)^2,\\
+ &1+9t+12t^2+2t^3.
+ \end{aligned}
+\]
+The middle line uses the unique external orientation when present and the triple density two. All three are at most four at $1/13$ and increasing.
+
+\lead{Helpers.} For a fixed $v$ in $j$, group by parent $w$, an earlier label blocked by $j$. A primary has the root as parent, the extra helper of a two-blocker root has the external single as parent, and other descendants have their immediate predecessor. Fix $w$ before its mass.
+
+If $w$ is a single, as root it costs at most three when $v$ is free and $3-t$ otherwise by the descendant bounds above. As primary under a single root it costs at most two for free $v$ and $2+t$ otherwise, allowing a terminal bonus. Under a double root the external pair density is at most one. These root alternatives are exclusive per root label, and the old choice in the row of $w$ blocks root mass at most one. Finally $w$ may be second generation in a chain. Then $v$ is terminal with density at most one and both earlier parent masses integrate successively to at most one. The total is at most six.
+
+If $w$ is a double, as root it costs at most $2+4t+2t(2+t)$ by the primary marginal, pair and triple bounds. As primary under a single root it costs at most $2+2t$ with a possible sibling bonus. Again the sum is at most six. With three blockers it can only be a root and costs at most $3+8t+2t^2$. Finally all possible $w$ together have mass at most one since the old label in $j$ blocks them.
+
+All final words have normalized value at least one. The constant terms contribute at most $\sum_i r_i\int_i W$. Subtracting these and using (4) gives
+$5\sum_i(1-r_i)-n\le(4+6)\sum_i t_i r_i$.
+This proves the claimed three-helper bound.
+
+\parttitle{6}{Integration and certificate}
+Set $t_i=t$ and let $m_Q(t)$ be the unnormalized minimum. The palette estimate~\cite[(11)]{3} gives
+\[
+ m_Q(t)^{1/n}\le e^{L_0}(1+Zt),\quad Z=\frac{39340659122}{259133125},
+ \quad L_0=\frac{493}{5000}(20\log(277/250)-\log(96/125)).
+\]
+For rational masses replace each label by $d\mu$ identical copies for a common denominator $d$, lifting all conflicts and all words in $\FF$. Closure persists. Choose target copies independently and uniformly given the word, preserving the averaged factors. For real masses approximate in the rational polytope of row totals and conflict constraints by rational convex combinations of its vertices. Positivity eventually holds and the finite minimum is continuous.
+
+Away from finitely many polynomial crossings, differentiation gives
+$t(\log m_Q)'=n(1-\av)$. Use the following lower bounds $g$ on $\av$ starting at $a=1/(4Z-10)$.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Interval & Bound\\\midrule
+$a$ to $0.0598$ & $4/(5+10t)$ from Section 5\\
+$0.0598$ to $0.19$ & $(A+1/z)/2$\\
+$0.19$ to $0.30$ & Row prices or (3) with $s=A$\\
+$0.30$ to $0.50$ & (3) with $s=A$\\
+$0.50$ to $32$ & (3) with rational correction below\\
+$32$ to infinity & (3) with $c=0$\\\bottomrule
+\end{tabular}
+\end{center}
+For $t\le1/2$, $B_0\ge1/2$, so $2B_0(1+B_0)/z\ge3/5$ and $c=t$ works in (3). Take $Q$ proportional to product mass on $\FF$, of total product mass $M$. Each potential has leading coefficient $1/M$ from the diagonal term. Integrating to infinity after subtracting $n\log t$ therefore gives
+\[
+ M\ge C^{-n},\qquad \log C=L_0+\log((1+Za)/a)-\int_a^\infty g(t)\,\frac{dt}t.
+\]
+We give details of the rational certificate in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/helper-bounds}{\lean{envelope.py}}. On each thousandth $[p,q]$ between $0.19$ and $0.30$ search for $L$ in multiples of $10^{-5}$ with a cut in $B$ in multiples of $10^{-4}$. Below the cut check (C) at $q$ and both endpoints in $B$. After dividing by $A$ the left decreases in $t$, the right increases, and clearing gives a concave quadratic in $B$. Above the cut check (P) at zero after cancelling $f$ for $f>0$, using $q$ and the cut. At $h=B/A$ use $q$ in $(2-L/A)D(f)(1-tB)$ and $p$ in $2(1-L)B(1+t)$. Check the cleared quadratic at the endpoints and any interior minimum. Use row prices if $L\ge2(2+p)/(4+3p)$, otherwise (3).
+
+Subdivide each doubling from $1/2$ to $32$ into 64 equal intervals $[p,q]$. Take $y$ the lower endpoint after 18 bisections of $[0,1]$ for $y(1+q+y)=1$. Set $c=\min(p,2y(1+y)/(2+q))$, valid by monotonicity of $B_0$.
+Each partial fraction $K/(u+vt)$ integrates against $dt/t$ to
+$(K/u)\log((1+u/(vp))/(1+u/(vq)))$, with denominator one at infinity. Reduce arguments by powers of two to $x\in[1,2]$. With $y=(x-1)/(x+1)$ sum $2y^{2j+1}/(2j+1)$ for $0\le j<26$, bounding the remainder by $2y^{53}/(53(1-y^2))$. Signed interval arithmetic on the 498 pieces yields
+\[
+ 5.9724304990<C<5.9724304991.
+\]
+This proves Theorem 1.\pmark
+
+\subsection*{Verification and sources}
+\begin{tabular}{@{}ll}
+\toprule
+Statement & Verification\\\midrule
+Sections 2--5 & Written proof only\\
+Theorem 1 & Written proof with scalar certificate\\
+Numerical enclosure in Section 6 & Exact Python rational arithmetic\\
+\bottomrule
+\end{tabular}
+
+Run \lean{python3 -IB envelope.py} in the linked directory. The computation checks only scalar inequalities and integration. A limited literature search on 28 December 2026 covered counting and reconfiguration of independent transversals. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
+\references
+\bibentry{1}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
+\bibentry{2}{Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}. arXiv:2611.21966 (2026).}
+\bibentry{3}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026).}
+\bibentry{4}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/more-transversals.pdf}{\emph{More independent transversals}} (2026).}
+\bibentry{5}{P.~Buys, R.~J.~Kang and K.~Ozeki. \href{https://doi.org/10.1002/rsa.70025}{\emph{Reconfiguration of independent transversals}}. Random Structures Algorithms \textbf{67} (2025), e70025.}
+\end{document}
