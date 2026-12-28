@@ -10,7 +10,7 @@ cd "$src"
 sha256sum ExactRows.lean Ring/*.lean Ring.lean CheckRing.lean
 export LEAN_PATH="$out:$LEAN_PATH"
 mkdir -p "$out/Ring"
-for mod in ExactRows Ring/Cycle Ring/Fibre Ring/Main Ring/Sharp Ring; do
+for mod in ExactRows Ring/Cycle Ring/Fibre Ring/Main Ring/Sharp Ring/Three Ring/Structure Ring/Four Ring/FourBound Ring/FourRows Ring/FourEquality Ring/Graph Ring; do
   lean -j1 -o "$out/$mod.olean" "$mod.lean"
 done
 lean -j1 CheckRing.lean | tee "$out/reports"
