@@ -1,5 +1,7 @@
 # Sampling independent transversals in a prescribed order
 
+The paper with this title is now part of [*Pointwise bounds for random independent transversals*](../../paper/pointwise.pdf), Sections 3 and 5.
+
 Run `python3 -I check.py` here with Python 3.10 or later. No solver or external packages are used.
 
 * The first check examines all 439 labelled triangle-free graphs on one to five vertices. It tests covers of size at most two and checks the conditional price inequality on all 1,440 choices of labelled pentagon, independent last set and earlier selection. It also constructs the prescribed prefix law, verifies its projections and the failure probability 5/8.

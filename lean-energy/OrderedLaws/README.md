@@ -1,5 +1,7 @@
 # Sharpness of the five-conflict bound
 
+For Section 3 of [*Pointwise bounds for random independent transversals*](../../paper/pointwise.pdf).
+
 Run `bash lean-energy/OrderedLaws/check.sh` from the repository root with the pinned Lean and Mathlib 4.37.1 dependencies available. The script compiles in a fresh directory and checks the named declarations for unexpected axioms.
 
 ## SharpSix.lean

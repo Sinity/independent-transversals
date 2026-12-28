@@ -1,5 +1,7 @@
 # Packing and covering independent transversals by cylinders
 
+The paper with this title is now part of [*Pointwise bounds for random independent transversals*](../../paper/pointwise.pdf), Section 6. The section numbers below are those of the [earlier paper](../../paper/cylinder-packing.pdf).
+
 From this directory use Python 3.10 or later. The checks use only the standard library, with assertions enabled.
 
 * `python3 -I verify.py` independently checks the three examples in Section 2 of the [paper](../../paper/cylinder-packing.pdf). It needs no data files. For the two exceptions it tests even the necessary condition of covering the unpacked words by tight cylinders disjoint on the packing. It prints a small incompatible set of requirements.

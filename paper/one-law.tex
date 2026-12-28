@@ -1,0 +1,965 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={One law for every projection of an independent transversal},pdfsubject={Probability laws on independent transversals whose projections all satisfy the sharp mean square bound},pdfkeywords={independent transversals, projections, couplings, forests, cacti, local lemma, Lean}}
+\shorttitle{One law for every projection}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{29 December 2026}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{Forests}\slashsep\hyperref[sec:4]{One row}\slashsep\hyperref[sec:6]{Cacti}\slashsep\hyperref[sec:7]{Large degree}\slashsep\hyperref[sec:9]{Lean}}
+\setlength{\bibwidth}{3.4em}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\cp}{\kappa}
+\makeatletter
+\newcommand{\wlem}[1]{\stmt{LEMMA #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof}}}
+\newcommand{\pthm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily #2}}}
+\newcommand{\pprop}[2]{\stmt{PROPOSITION #1}\gdef\@endtag{\textcolor{clay}{\sffamily #2}}}
+\newcommand{\pcor}[2]{\stmt{COROLLARY #1}\gdef\@endtag{\textcolor{clay}{\sffamily #2}}}
+\makeatother
+\begin{document}
+\papertitle[26]{One law for every projection\\of an independent transversal}{Research directed by Sinity. AI systems developed the proofs, Lean code, computations and text.}
+{\small\lead{Abstract.} A graph has rows of $2d$ vertices, and every vertex has at most $d$ neighbours in other rows. An independent transversal takes one vertex from every row and no two adjacent ones. We look for one probability law on the independent transversals such that two independent draws agree on any $s\ge1$ given rows with probability at most $1/(2d^s)$, for all sets of rows at once. Such a law gives at least $2d^n$ independent transversals of $n$ rows, which is the bound conjectured by Buys, Kang and Ozeki. We construct it in four cases: if the graph of rows is a forest, if the neighbours of each vertex lie in one other row, if $d=2$ and the graph of rows is a cactus, and if the rows form bounded blocks with forests inside and thin links between them. The first two cases allow arbitrary weights. The first, third and fourth theorems are proved in Lean. The exponent $2$ in the mean square bound is sharp already for two rows. This text replaces two earlier papers.\par}
+
+\parttitle{1}{The question and the results}
+A \emph{system} has finitely many \emph{rows}. Row $i$ is a finite set of \emph{labels} with a probability $\alpha_i$ that is positive on every label. \emph{Conflicts} are symmetric and join labels of different rows. The \emph{load} of a label is the total probability of the labels in conflict with it, summed over all other rows. We always assume that all loads are at most $\frac12$. A \emph{legal word}, or independent transversal, takes one label from every row and contains no conflict. The \emph{row graph} joins two rows if there is a conflict between them. A graph with rows of $2d$ vertices and at most $d$ neighbours of each vertex in other rows is the case of equal probabilities $\frac1{2d}$.
+
+For a law $P$ on words and a set $S\ne\varnothing$ of rows let $P_S$ be the marginal on $S$, let $\alpha_S=\bigotimes_{i\in S}\alpha_i$, and call
+\begin{equation}\tag{1}
+\Phi_S(P)=2^{-|S|}\sum_z\frac{P_S(z)^2}{\alpha_S(z)}
+\end{equation}
+the \emph{cost} of $S$. A law $P$ on the legal words is \emph{good} if $\Phi_S(P)\le\frac12$ for every nonempty set $S$ of rows. In other words, the density of every projection onto $s$ rows has mean square at most $2^{s-1}$ with respect to the product probability. The law must be the same for all $S$.
+
+\lead{What a good law gives.} \emph{Marginals.} For one row the cost is at least $\frac12$, with equality only for $\alpha_i$. So under a good law every row $i$ has the law $\alpha_i$.
+
+\emph{Agreement.} For rows of $2d$ equal labels $\Phi_S(P)=d^{|S|}\,\PP(X_S=X'_S)$ with independent draws $X,X'$ from $P$. They agree on $S$ with probability at most $1/(2d^{|S|})$.
+
+\emph{Counting.} By the Cauchy--Schwarz inequality the words on $S$ that extend to a legal word have $\alpha_S$-probability at least $2^{1-|S|}$. For $2d$ equal labels these are at least $2d^{|S|}$ words, and for all rows at least $2d^n$ independent transversals.
+
+\emph{All activities.} With $\mu_i=2\alpha_i$ and arbitrary $t_i\ge0$, expanding the product gives
+\begin{equation}\tag{2}
+\EE\prod_i\Bigl(1+\frac{t_i}{\mu_i(X_i)}\,\ind[X_i=X'_i]\Bigr)=1+\sum_{S\ne\varnothing}\Phi_S(P)\prod_{i\in S}t_i\ \le\ \frac{1+\prod_i(1+t_i)}2 .
+\end{equation}
+Conversely, for a fixed law (2) for all $t$ implies all bounds: take $t_i=t$ on $S$ and $0$ elsewhere, divide by $t^{|S|}$ and let $t\to\infty$. With a different law for each test this would be lost.
+
+\emph{Other exponents.} The density $\rho=P_S/\alpha_S$ has mean one, so $\int\rho^p\,d\alpha_S\le\bigl(\int\rho^2\,d\alpha_S\bigr)^{p-1}\le2^{(p-1)(|S|-1)}$ for $1\le p\le2$. For $p>2$ this fails (Proposition~8.1).
+
+Does every system have a good law? The bound $2d^n$ is a conjecture of Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO}, in this form \cite[Conjecture~4]{CHKW}. A positive answer would prove it. We give the answer in four cases.
+
+\thmbox{THEOREM 1.1}{A system has a good law in each of these cases.
+\entry{A}{The row graph is a forest.}
+\entry{B}{The labels in conflict with any given label lie in one other row. This row may depend on the label.}
+\entry{C}{Every row has four equally likely labels, and the row graph is a cactus: every block is a vertex, an edge or a cycle.}
+\entry{D}{Every row has $2d$ equally likely labels. The rows are divided into blocks of at most $k$ rows, the row graph of every block is a forest, and every label has at most $\delta_kd$ conflicts with any single row outside its block. Here $\delta_k>0$ depends only on~$k$.}\smallskip
+Cases A, C and D are proved in Lean.}
+
+Each case is a theorem below that says more. Theorem~3.1 has explicit laws and weights for A. Theorem~4.1 has a conditional bound for B. Theorem~6.1 also treats what may be attached to a cactus, and Theorem~7.1 prescribes the laws on the blocks. In A and B the probabilities $\alpha_i$ are arbitrary. In B, C and D the row graph may have cycles. In D there may be any number of rows, and a label may have conflicts with many rows, but the case says something only for $d\ge1/\delta_k$, and the $\delta_k$ from the proof are extremely small.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[x=1mm,y=1mm,row/.style={circle,fill=jade,inner sep=0pt,minimum size=2.1mm},ln/.style={ink,line width=.9pt}]
+\begin{scope}
+ \foreach \n/\x/\y in {a/14/20,b/6/12,c/22/12,d/1/4,e/11/4,f/18/3,g/27/4} \node[row] (\n) at (\x,\y) {};
+ \draw[ln] (a)--(b) (a)--(c) (b)--(d) (b)--(e) (c)--(f) (c)--(g);
+ \node at (14,-5) {\small A};
+\end{scope}
+\begin{scope}[xshift=38mm]
+ \foreach \n/\x/\y in {p/4/3,q/24/3,r/14/20}{\fill[jade!22] (\x-4,\y-1.6) rectangle (\x+4,\y+1.6);\draw[jade] (\x-4,\y-1.6) rectangle (\x+4,\y+1.6);\draw[jade] (\x,\y-1.6)--(\x,\y+1.6);}
+ \draw[ln] (6,3) .. controls (10,-1) and (18,-1) .. (22,3) (2,3) .. controls (0,12) and (6,17) .. (12,20) (26,3) .. controls (28,12) and (22,17) .. (16,20);
+ \node at (14,-5) {\small B};
+\end{scope}
+\begin{scope}[xshift=76mm]
+ \foreach \n/\x/\y in {a/3/16,b/3/6,c/11/11,d/18/18,e/25/13,f/21/5,g/29/20,h/14/2} \node[row] (\n) at (\x,\y) {};
+ \draw[ln] (a)--(b)--(c)--(a) (c)--(d)--(e)--(f)--(c) (e)--(g) (f)--(h);
+ \node at (15,-5) {\small C};
+\end{scope}
+\begin{scope}[xshift=114mm]
+ \foreach \n/\x/\y in {a/2/18,b/8/18,c/5/12,d/21/19,e/27/15,f/3/3,g/9/3,h/20/4,i/26/4,j/23/9} \node[row] (\n) at (\x,\y) {};
+ \draw[clay!75,line width=.35pt] (b)--(d) (c)--(d) (c)--(f) (c)--(j) (a)--(f) (e)--(i) (d)--(j) (g)--(h) (g)--(c) (b)--(j) (f)--(h) (e)--(j) (g)--(j);
+ \draw[ln] (a)--(c)--(b) (d)--(e) (f)--(g) (h)--(j)--(i);
+ \node at (15,-5) {\small D};
+\end{scope}
+\end{tikzpicture}
+\figcaption{1}{The four cases. Dots are rows, and lines are links, the sets of conflicts between two rows. In B the parts of a row point to different rows. In D the thin lines are links in which every label has few conflicts.}
+\end{figure}
+
+\lead{Operations.} Good laws multiply over components of the row graph, because $\frac12\cdot\frac12\le\frac12$. Deleting conflicts keeps a good law. A system can be attached at a row to another one if its law satisfies a conditional bound (Lemma~5.1). By \cite[Section~7]{EN} good laws also survive balanced splits, in which a row is cut into two halves and a complete link of new labels is put between them.
+
+\lead{Earlier work.} The simultaneous condition (1) is from \cite[Section~7]{EN}, with the case of two rows and all systems whose labels split into two independent sets, each with probability $\frac12$ in every row. The supplements \cite{SF} treated stars and forests with at most one exceptional link in each component. Case A contains them. The \emph{number} of independent transversals was known in more cases. For systems as in B with equal labels it is due to BeiningWu \cite{BW}, whose argument already has heavy pairs and a reduction to paths and cycles. See also \cite[Theorem~8.5]{IT}, and \cite[Theorem~3.1]{CR} and \cite[Section~4]{TI} for weights. For cacti and every $d$ the bound $2d^n$ is a theorem of science-prince \cite{SP}. What is new in C is one law for all projections. Counting results for thin links are in \cite[Section~7]{IT}. The singleton marginals alone are always possible, by the fractional strong colouring of Aharoni, Berger and Ziv \cite{ABZ,GHH}. Notes by JasonZhu314 and Valdemar1703 on the same problem \cite{LTS} use a matching polynomial for counts with one exceptional row and a marked switching inequality. We use neither. We made limited literature searches and claim no priority.
+
+\lead{Plan.} Section~2 studies one link. Its three estimates prove case A in Section~3. Section~4 treats case B with correlated fair signs. Section~5 is about attaching systems. Sections 6 and~7 treat cases C and~D. Section~8 has limits and open questions, Section~9 the state of verification. The appendix has a second proof for case~B, which varies the probabilities.
+
+\parttitle{2}{One link}
+Let $X,Y$ be two rows with probabilities $\alpha,\beta$. All integrals are with respect to these. For $x\in X$ let $B(x)\subset Y$ be the set of labels in conflict with $x$, let $C(x)$ be its complement and $u(x)=\beta(B(x))\le\frac12$. For $y\in Y$ define $B(y),C(y)\subset X$ and $v(y)=\alpha(B(y))\le\frac12$ in the same way. Then $U:=\int u=\int v$.
+
+\lem{2.1}{Thick.Link.exists_pot, Thick.Link.Pot.sumsq, balance, Ex_le}
+There are $h\ge0$ on $X$, $z\ge0$ on $Y$ and $0\le c\le1$ such that, with $a=h+c$ and $b=z+c$, the function
+\[
+f(x,y)=a(x)+z(y)=h(x)+b(y)\ \text{ if $x,y$ are not in conflict},\qquad f(x,y)=0\ \text{ otherwise},
+\]
+has mean one over $Y$ for every $x$ and over $X$ for every $y$, and $\int a=\int b=1$. Moreover
+\begin{gather}
+h(1-u)=\int_{B(x)}b,\qquad a(1-u)+\int_{C(x)}z=1,\qquad h=\int_{B(x)}(a(x)+z(y))\,d\beta(y),\tag{3}\\
+a\le2,\quad b\le2,\quad h\le\frac{2u}{1-u}\le4u,\quad z\le\frac{2v}{1-v}\le4v,\quad f\le4,\tag{4}\\
+\iint f^2=2-c,\qquad\int h(1-2u)+\int z(1-2v)=2cU,\tag{5}\\
+E(x):=\int f(x,y)\,(1-2v(y))\,d\beta(y)\ \le\ c+\tfrac12h(x).\tag{6}
+\end{gather}\upr
+We call $f$ the \emph{additive coupling} of the link. The probability $f\,d\alpha\,d\beta$ is a law on the legal pairs with the marginals $\alpha,\beta$.
+
+\pf For functions $A$ on $X$ and $B$ on $Y$ put $T(A,B)=\bigl(\int_{B(x)}B/(1-u),\ \int_{B(y)}A/(1-v)\bigr)$. This operator has nonnegative entries and row sums $\frac u{1-u},\frac v{1-v}\le1$. For $0<q<1$ let $(a_q,b_q)=c_q\sum_jq^jT^j\one$, where $c_q>0$ makes the two integrals add up to $2$. Along a subsequence $q\to1$ we get $(a,b)=c\one+T(a,b)$ with $c\ge0$ and $\int a+\int b=2$. Put $h=a-c$, $z=b-c$. The first formula in (3) holds by construction. So $\int f(x,y)\,d\beta(y)=(1-u)h+\int_{C(x)}b=\int b$, and the mean over $X$ is $\int a$. Both are equal, as they are the total mass of $f$, so they are one. This gives the second formula in (3) and $c\le1$. Adding $uh$ to the first formula gives the third.
+
+By (3), $a\le1/(1-u)\le2$, in the same way $b\le2$, and $h(1-u)\le2u$. On legal pairs $f=a+z$ with $z\le2$. This is (4). As $f=a+b-c$ where $f\ne0$, $\iint f^2=\int a+\int b-c=2-c$. From $\int(1-u)h=\int vb=\int vz+cU$ and its mirror image we get the second part of (5).
+
+For (6) fix $x$. By (5) the integral of $(a(x)+z)(1-2v)$ over $Y$ is $a(x)(1-2U)+2cU-\int h(1-2u)$. On the other hand it is $E(x)+\int_{B(x)}(a(x)+z)(1-2v)$. As $a=h+c$,
+\[
+E(x)=c+\int(h(x)-h(x'))(1-2u(x'))\,d\alpha(x')-\int_{B(x)}(a(x)+z)(1-2v).
+\]
+Let $m=\beta(B(x)\cap B(x'))$ and $\Delta(x')=\int_{B(x)\cap B(x')}(a(x)+z)$. By (3) $\Delta(x')\le h(x)$, and $h(x')\ge\int_{B(x)\cap B(x')}(a(x')+z)=\Delta(x')-(h(x)-h(x'))m$. So $(h(x)-h(x'))(1-m)\le h(x)-\Delta(x')$. If $h(x)\ge h(x')$ then $1-2u(x')\le1-m$ gives $(h(x)-h(x'))(1-2u(x'))\le h(x)-\Delta(x')$. If $h(x)<h(x')$ this is clear. Integrate over $x'$. Since $\int\Delta=\int_{B(x)}(a(x)+z)v$ and $h(x)=\int_{B(x)}(a(x)+z)$, we obtain $E(x)\le c+\int_{B(x)}(a(x)+z)v\le c+\frac12h(x)$.\pmark
+
+\lead{Admissible weights.} Let $\cp(l)=1/(1-\frac l2)$. A function $W\ge0$ on a row is \emph{admissible} for a function $l$ with values in $[0,\frac12]$ if $W\le\cp(l)$ and its mean is at most one. The constant one is admissible for every $l$. Note that
+\begin{equation}\tag{7}
+\cp(l)\,\cp(l')\le\cp(l+l'),\qquad \cp(\tfrac12-v)=\frac4{3+2v}\le\frac43 .
+\end{equation}
+In a tree of rows the weights will come from links that hang at the row. The next three lemmas say what happens if a row $Y$ with a weight $Z$ is hung at $X$. In all of them $Z\ge0$ is admissible for $\frac12-v$, the load that is still free at~$Y$.
+
+\lem{2.2 (THE PARENT IS RECORDED)}{Thick.Link.Pot.visible_A}
+$\displaystyle m(x):=\frac12\int f(x,y)^2Z(y)\,d\beta(y)\le\cp(u(x))$ for every $x$.\upr
+
+\pf Let $a=a(x)$, $u=u(x)$. By (4) $4v\ge z$, so $Z\le8/(6+z)$. On $C(x)$
+\[
+f^2Z\le\frac{8(a+z)^2}{6+z}\le\frac{4a^2}3+z\Bigl(2a+2-\frac{a^2}6\Bigr),
+\]
+because the right side times $6+z$ minus $8(a+z)^2$ is $\frac16z(2-z)(6-a)^2\ge0$. Integrate over $C(x)$ with $\int_{C(x)}z=1-a(1-u)$. This gives $2m\le2+e$ with
+\[
+e=2ua-\frac{(5-4u)a^2}6+\frac{(1-u)a^3}6=\frac23-\frac{(2-a)^3}{12}-(1-2u)\Bigl(a+\frac{a^2}3-\frac{a^3}{12}\Bigr).
+\]
+We need $e\le\frac{2u}{2-u}=2\cp(u)-2$. If $a\le1$, then $a^3\le a^2$ and $e\le2ua-\frac{(4-3u)a^2}6\le\frac{6u^2}{4-3u}\le\frac{2u}{2-u}$, since $4-9u+3u^2>0$ for $u\le\frac12$. If $1\le a\le2$, the last bracket is at least $1$, and with $w=1-2u$ we get $e\le\frac23-w\le\frac{2(1-w)}{3+w}=\frac{2u}{2-u}$.\pmark
+
+\lem{2.3 (MEANS ACROSS A LINK)}{Thick.Link.Pot.mean_A}
+If $W$ on $X$ is admissible for $\frac12-u$, then $\displaystyle\iint f^2WZ\le2-c(1-2U)\le2$.\upr
+
+\pf We may raise both means to one by interpolation with the bounds $\cp$. Put $L=W-1$, $M=Z-1$, and write $L_\pm$, $M_\pm$ for the positive and negative parts. Then $\int L=\int M=0$, $L_-\le1$ and $L_+\le\frac{1-2u}{3+2u}\le\frac13$, and similarly for $M$. In
+\[
+\iint f^2WZ=\iint f^2+\iint f^2L+\iint f^2M+\iint f^2LM
+\]
+the first term is $2-c$. By (3), $\int f(x,\cdot)^2=\int_{C(x)}(h+b)^2=2h-(1-u)h^2-\int_{B(x)}b^2+\int b^2$. So the second term is $\int\delta L$ with $\delta=2h-(1-u)h^2-\int_{B(x)}b^2$. In the last term we may replace $f^2$ by $f^2-(a^2+b^2-c^2)$. This is $2hz$ on legal pairs and $-(a^2+b^2-c^2)\le0$ on conflicts. As $2LM\le L_-+M_-+\frac13(L_++M_+)$ and $-LM\le L_++M_+$, the terms with $L$ are at most $\int(\gamma_-L_-+\gamma_+L_+)\,d\alpha$ with
+\begin{align*}
+\gamma_-&=-\delta+h\int_{C(x)}z=\int_{B(x)}b^2-h-c(1-u)h\ \le\ h(1-2u),\\
+\gamma_+&=\delta+\int_{B(x)}(a^2+b^2-c^2)+\frac h3\int_{C(x)}z\ \le\ h\bigl(2-(1-2u)h+2uc+\tfrac13\bigr)\ \le\ h(3+2u).
+\end{align*}
+Here we used $b\le2$, $\int_{B(x)}b=(1-u)h$ and $\int_{C(x)}z=1-(1-u)(h+c)$. Only one of $L_+,L_-$ is positive at a label. So these terms are at most $\int h(1-2u)$. Add the terms with $M$ and use (5): the total is at most $2-c+2cU$.\pmark
+
+\lem{2.4 (THE PARENT IS HIDDEN)}{Thick.Link.Pot.hidden_A}
+There are $t\in[0,1]$ and a function $W$ on $X$, admissible for $u$, such that for every $r\ge0$ on $X$
+\begin{equation}\tag{8}
+\frac12\int Z(y)\Bigl(\int f(x,y)r(x)\,d\alpha(x)\Bigr)^2d\beta(y)\ \le\ \frac t2\int Wr^2\,d\alpha+(1-t)\Bigl(\int r\,d\alpha\Bigr)^2 .
+\end{equation}\upr
+
+\pf Write $F^*r$ for the inner integral. \emph{Case $c\ge\frac12$.} The function $f-1$ has mean zero in both variables and $\iint(f-1)^2=1-c$. So $\int(F^*r)^2\le c(\int r)^2+(1-c)\int r^2$. As $Z\le\frac43$, (8) holds with $t=\frac43(1-c)$ and $W=1$, because $\frac{2c}3\le1-t$.
+
+\emph{Case $c\le\frac12$.} Raise the mean of $Z$ to one as before. Put $t=1-\frac c2$ and
+\[
+K(x,x')=\int f(x,\cdot)f(x',\cdot)Z\,d\beta,\quad m(x)=\int f(x,\cdot)Z\,d\beta,\quad D(x)=\int(K(x,x')-c)_+\,d\alpha(x').
+\]
+Then $K(x,x')r(x)r(x')\le c\,r(x)r(x')+(K-c)_+\frac12(r(x)^2+r(x')^2)$ shows $\int Z(F^*r)^2\le c(\int r)^2+\int Dr^2$. So (8) holds with $W=D/t$, and we have to prove
+\begin{equation}\tag{9}
+\int D\,d\alpha\le t,\qquad D\le t\,\cp(u)=\frac{2-c}{2-u}.
+\end{equation}
+Note that $\int m=\int Z=1$ and $m\le\frac43$.
+
+\emph{First bound.} We have $\int K(x,x')\,d\alpha(x')=m(x)$, hence $m-D=\int\min(K,c)\,d\alpha(x')$. As $f(x',\cdot)\ge c$ on $C(x')$, $K(x,x')\ge c\,k(x')$ with $k(x')=\int_{C(x')}f(x,\cdot)Z\le m$. So $\min(K,c)\ge ck/\max(1,m)$, and $\int k(x')\,d\alpha(x')=\int f(x,\cdot)(1-v)Z$. If $m\le1$, use $1-v\ge\frac12$. If $m\ge1$, use $(1-v)Z\ge\frac52Z-2$, which follows from $Z(3+2v)\le4$. This gives
+\begin{equation}\tag{10}
+D\le\bigl(1-\tfrac c2\bigr)m\ \text{ if }m\le1,\qquad D\le g(m):=m-\frac{5c}2+\frac{2c}m\le\bigl(1-\tfrac c2\bigr)m\ \text{ if }m\ge1,
+\end{equation}
+the last step because $(m-1)(4-m)\ge0$. So $\int D\le t\int m=t$, and the second part of (9) holds where $m\le1$. From now on $m=m(x)\ge1$.
+
+\emph{Second bound.} $K(x,x')-c$ is the mean of $f(x,\cdot)Z-c$ for the probability $f(x',\cdot)\,d\beta$. By convexity and integration over $x'$, $D\le\int(f(x,\cdot)Z-c)_+\,d\beta$. On $C(x)$ we have $f(x,\cdot)\ge c$, and $(Z-1)_+\le\frac{1-2v}{3+2v}\le\frac13(1-2v)$. By (6)
+\[
+D\le1-c(1-u)+\tfrac13E(x),\qquad m\le1+\tfrac13E(x),\qquad E(x)\le c+\tfrac12h(x)\le c+k,\quad k:=\frac u{1-u}\in[0,1].
+\]
+Put $M=1+\frac13(c+k)$. As $1-u=\frac1{1+k}$, the second bound says $D\le M-\frac c{1+k}$. As $2c\le1$, $g$ increases on $[1,\infty)$, so (10) gives $D\le g(M)$. The claim (9) is $(2+k)D\le(2-c)(1+k)$. So it is enough that one of these two numbers is nonnegative:
+\begin{align*}
+A&:=3\bigl((2-c)(1+k)^2-(2+k)(M(1+k)-c)\bigr)=k(1-k^2)+c(1-6k-4k^2),\\
+B&:=18\bigl((2-c)(1+k)M-(2+k)(M^2-\tfrac52cM+2c)\bigr)\\
+&\phantom{:}=2(3+k)k(1-k)-c(1-k)(5k+12)+c^2(20+7k).
+\end{align*}
+If $k\le\frac15$ then $A=(1-2c)k(1-k^2)+2c(\frac12-2k-2k^2-k^3)\ge0$, as the last bracket decreases and is $0.012$ at $\frac15$. If $k\ge\frac14$ then $B\ge0$, because
+\[
+4(20+7k)B=\bigl(2(20+7k)c-(1-k)(5k+12)\bigr)^2+(1-k)(81k^3+423k^2+504k-144)
+\]
+and the last bracket increases and is positive at $\frac14$. Let $\frac15\le k\le\frac14$ and $c_1=\frac{14}{25}-k$. If $c\le c_1$, then $A\ge0$: it is affine in $c$, nonnegative at $c=0$, and at $c=c_1$ it is $3k^3+\frac{94}{25}k^2-\frac{84}{25}k+\frac{14}{25}$, which decreases on this interval and is $\frac3{1600}$ at $\frac14$. If $c\ge c_1$, then $B\ge0$: it is convex in $c$, at $c_1$ its value $\frac{99}{25}k^2+\frac{1072}{625}k-\frac{56}{125}$ and its derivative $\frac{52}5-\frac{629}{25}k-9k^2$ are positive.\pmark
+
+An earlier version of this proof used a certificate of $61$ rectangles for a polynomial inequality in two variables. The estimate (6) makes it unnecessary. The certificate and its programs stay available \cite{FL}.
+
+\parttitle{3}{Forests}
+Let the row graph be a forest. For every link $e=\{i,j\}$ let $f_e$ be its additive coupling. The \emph{tree law} is
+\begin{equation}\tag{11}
+P(x)=\prod_i\alpha_i(x_i)\prod_{e=\{i,j\}}f_e(x_i,x_j).
+\end{equation}
+Integrating over leaves one after the other shows that this is a law on the legal words with marginals $\alpha_i$, and that leaving out a leaf gives the tree law of the rest. The \emph{free load} of a label is $l(x)=\frac12-\text{load}(x)$. For weights $w_i\ge0$ on the rows $i\in S$ let
+\begin{equation}\tag{12}
+\Phi_S(P;w)=2^{-|S|}\sum_z\frac{P_S(z)^2}{\alpha_S(z)}\prod_{i\in S}w_i(z_i).
+\end{equation}
+
+\thmbox{THEOREM 3.1}{Let all loads be at most $\frac12$ and let the row graph be a forest. The tree law $P$ satisfies $\Phi_S(P;w)\le\frac12$ for every nonempty set $S$ of rows and all weights $w_i$ that are admissible for the free loads. In particular $P$ is good. Moreover $P\le4^n\prod_i\alpha_i$.
+\leanend{Thick.forest_law_mass, Thick.mass_law, Thick.forest_law, Audit.stitch_theorem}}
+
+\pf Different components are independent, so the cost is a product over the components that $S$ meets, and one component is enough. Induct on its number of rows. If $S=\{i\}$ the cost is $\frac12\int w_i\,d\alpha_i\le\frac12$. Let $|S|\ge2$ and let $Y$ be a leaf with the neighbour $X$. Without $Y$ the free loads can only grow, and weights stay admissible. So if $Y\notin S$ leave it out.
+
+Let $Y\in S$. Then $R=S\setminus\{Y\}\ne\varnothing$, and the weight $Z=w_Y$ is admissible for $\frac12-v$. If $X\in S$, sum over the label of $Y$ first. This gives the cost of $R$ for the tree without $Y$, where $w_X$ is replaced by $w_Xm$ with $m$ from Lemma~2.2. In this tree the free load of $x\in X$ is $l(x)+u(x)$, where $l\le\frac12-u$ is the free load in the given tree. By Lemma~2.2 and (7) $w_Xm\le\cp(l)\cp(u)\le\cp(l+u)$. By Lemma~2.3 with $W=w_X$ the mean of $w_Xm$ is at most one. So the new weight is admissible.
+
+If $X\notin S$, fix the word $z$ on $R$ and apply Lemma~2.4 to the density $r(x)$ of $(z,x)$ with respect to $\alpha_R\otimes\alpha_X$ under the tree law without $Y$. The density of $(z,y)$ is $\int f(x,y)r(x)\,d\alpha(x)$. Summing over $z$ we get
+\begin{equation}\tag{13}
+\Phi_S(P;w)\ \le\ t\,\Phi_{R\cup\{X\}}(P;w,W)+(1-t)\,\Phi_R(P;w),
+\end{equation}
+where both costs are for the tree without $Y$. There the free load at $X$ is at least $u$, so $W$ is admissible. The induction hypothesis proves the bound. Finally, $f_e\le4$.\pmark
+
+For rows of $2d$ equal labels this gives at least $2d^{|S|}$ words on every set $S\ne\varnothing$ of rows that extend to independent transversals (\lean{Thick.card_restrictions}, \lean{Thick.card_transversals}).
+
+The induction needs the weights, because a recorded parent passes on a weight that can exceed one. For a link that is a complete bipartite graph between halves of two rows, $m=\frac43=\cp(\frac12)$ on these halves. The bound of Lemma~2.4 is attained there as well. Section~7 has a second class of weights for the same law.
+
+\parttitle{4}{Conflicts with one other row}
+Call a system \emph{simple} if for each label all labels in conflict with it lie in one row. A label with conflicts \emph{points} to this row. A row has a \emph{majority} if labels of probability more than $\frac12$ point to the same row. Two rows that point to each other in this way form a \emph{mutual majority}.
+
+\thmbox{THEOREM 4.1}{Every simple system has a good law $P$. For every row $i$ outside the mutual majorities, every label $x$ of $i$ and every nonempty set $S$ of other rows, $P$ also satisfies
+\begin{equation}\tag{14}
+\Phi_S\bigl(P(\,\cdot\mid X_i=x)\bigr)\le1 .
+\end{equation}
+If there are no mutual majorities, then $P_S(z)\le2^{|S|-1}\alpha_S(z)$ for all nonempty $S$ and all $z$.
+\flushend{\footnotesize\textcolor{clay}{\sffamily[written proof, Lemma 4.3 in Lean]}}}
+
+The idea is to give each block of one or two rows two ways to fill it, and to let a fair sign choose. Signs can be correlated to avoid conflicts while enough randomness is left. The delicate point is that a way to fill a block may depend on the labels proposed elsewhere. We ask for cancellation in the mean of the two ways, and test each way against the final density in the block.
+
+\wlem{4.2 (FAIR SIGNS)} Divide the rows into blocks $b$ and draw independent finite inputs $I_b$. Given all inputs $I$, draw a sign for every block. Each of them is fair given $I$, but they may be dependent. Given $I$ and the signs, draw the words on the blocks independently from the kernels $K_b^+$ or $K_b^-$, according to the sign. Both kernels may depend on all of $I$. Suppose that
+\[
+M_b=\tfrac12(K_b^++K_b^-)\ \text{ depends only on }I_b,\qquad Q_b=\EE M_b .
+\]
+For $\varnothing\ne J\subset b$ let $f_{b,J}=(Q_b)_J/\alpha_J$. Suppose that for every input of positive probability and every sign $s$
+\begin{equation}\tag{15}
+\EE_{K_b^s}f_{b,J}(X_J)\le2^{|J|-1}.
+\end{equation}
+Then the resulting law $P$ satisfies $\Phi_S(P)\le\frac12$ for all nonempty $S$, and (14) for every row that is a block. If every block is a single row, then $P_S\le2^{|S|-1}\alpha_S$.\upr
+
+\pf Let $S$ meet $k$ blocks in the sets $J_b$. Given the inputs, each pattern of the $k$ signs has probability at most $\frac12$, because one of them is fair. Sum the products of the kernels over all patterns with this bound. The sum factors into $2^{k-1}\bigotimes_b(M_b)_{J_b}$. The inputs are independent, so the mean is
+\begin{equation}\tag{16}
+P_S\le2^{k-1}\bigotimes_b(Q_b)_{J_b}.
+\end{equation}
+Divide by $\alpha_S$ and take the mean under $P_S$. Given inputs and signs the mean of the product of the $f_{b,J_b}$ factors. By (15) it is at most $2^{|S|-k}$. So $\Phi_S(P)\le2^{-|S|}2^{k-1}2^{|S|-k}=\frac12$.
+
+If the row $i$ is a block, then $Q_i=P_i=\alpha_i$ by the bound for $S=\{i\}$. Apply (16) to $S\cup\{i\}$ and divide by $\alpha_i(x)$. The factor for the other blocks is now $2^k$. Given inputs and signs, the condition $X_i=x$ does not change the kernels of the other blocks. So the same estimate gives (14). The last claim is (16).\pmark
+
+\lead{Two halves of a coupling.} Let $X,Y$ be a link as in Section~2, and let $V_X\subset X$, $V_Y\subset Y$ be sets of probabilities $p,q\le\frac12$ whose labels have no conflicts in this link. They may have conflicts elsewhere. A coupling of $\alpha$ and $\beta$ on the legal pairs whose density has mean square at most two is known \cite[proof of Theorem~3.1, (31)]{CK}, \cite[Theorem~5.3]{IT}, and Lemma~2.1 is an explicit one. Here we need two halves of such a coupling and must say how they use $V_X$ and $V_Y$.
+
+\lem{4.3}{ProjectionSplit.split_pair}
+There are functions $g_+,g_-\ge0$ on $X\times Y$ with integral $\frac12$ each, zero on conflicts, such that $f=g_++g_-$ has mean one in each variable and
+\begin{equation}\tag{17}
+\iint g_+f\le1,\qquad\iint g_-f\le1 .
+\end{equation}
+For some probability densities $a$ on $X$ and $b$ on $Y$ we have $g_+(x,y)=b(y)$, $g_-(x,y)=0$ on $V_X\times Y$, and $g_-(x,y)=a(x)$, $g_+(x,y)=0$ on $X\times V_Y$.\upr
+
+\pf For every $y$ choose $0\le R(x,y)\le1$, zero at labels $x$ in conflict with $y$, equal to one on $V_X$, with $\int R(x,y)\,d\alpha(x)=\frac12$. This is possible: fill the missing $\frac12-p$ with a constant fraction of the other legal labels. In the same way choose $T(x,y)$ with $\int T(x,y)\,d\beta(y)=\frac12$ for every $x$, equal to one on $V_Y$. Move from $y$ to $x$ with density $2(1-R(x,y))$ and from $x$ to $y$ with density $2(1-T(x,y))$. This finite chain has a stationary law $b\,d\beta$. Let $a\,d\alpha$ be the law in between. Then
+\[
+a(x)=2\int b(y)(1-R(x,y))\,d\beta(y),\qquad b(y)=2\int a(x)(1-T(x,y))\,d\alpha(x),
+\]
+so $a=0$ on $V_X$ and $b=0$ on $V_Y$. Put $g_+=bR$ and $g_-=aT$. Both have integral $\frac12$. Their integrals over $Y$ are $1-\frac a2$ and $\frac a2$, over $X$ they are $\frac b2$ and $1-\frac b2$. The formulas on the two strips follow from the choice of $R$ and $T$. As $g_+\le b$, $\iint g_+f\le\iint b(y)f(x,y)=1$, and in the same way $\iint g_-f\le1$.\pmark
+
+\lead{A label named before the sign.} Draw $u$ from $\alpha$ conditional on $V_X$ and $v$ from $\beta$ conditional on $V_Y$, independently, and omit empty sets. These two \emph{candidates} are the input of the block. Consider two options.
+\entry{$+$}{With probability $2p$ output $(u,y)$ with $y$ from $b\,d\beta$. Otherwise take the law with density $2g_+$ conditional on $(X\setminus V_X)\times(Y\setminus V_Y)$.}
+\entry{$-$}{With probability $2q$ output $(x,v)$ with $x$ from $a\,d\alpha$. Otherwise take the law with density $2g_-$ conditional on $(X\setminus V_X)\times(Y\setminus V_Y)$.}
+The mean over the candidates gives back $2g_+$ and $2g_-$. So $f$ is the density of $Q_b$. It is important that $f(u,y)=b(y)$ does not depend on $u$. So the mean of $f$ in the first option is $2\iint g_+f\le2$ also for given candidates, and the same is true for the second option. The densities of single rows are one. This proves (15) for all three projections.
+
+\subsection*{Proof of Theorem 4.1}
+Take each mutual majority as a block of two rows, and each other row as a block. The pairs are disjoint, because no row has two majorities. Draw independent inputs as follows. In each option at most one candidate can be in conflict with labels outside the block.
+
+\emph{Pairs.} Use the options above, where $V_X,V_Y$ are the sets of labels that do not point to the other row of the pair. Their probabilities are less than $\frac12$, and they have no conflicts within the pair. The two options have the candidates $u$ and $v$, if present. No other label of the output can have a conflict outside the block.
+
+\emph{A row without majority.} Arrange its labels as intervals on a circle of circumference one, with lengths given by their probabilities. Labels that point to the same row are put next to each other, and so are the labels without conflicts. Take a uniform point and its antipode. The two labels are the candidates and the outputs of the two options. Each has the law $\alpha_i$. Both point to different rows almost surely, because the labels that point to one row fill an interval of length at most $\frac12$. Labels without conflicts may be repeated.
+
+\emph{A row $X$ with majority $Y$ that is not mutual.} Let $A$ be the set of labels that point to $Y$ and $V$ the rest, with probability $p<\frac12$. If $p>0$, draw $u$ from $\alpha$ conditional on $V$ as the candidate of the option $+$. The option $-$ is a \emph{placeholder} for $Y$. No candidate points to~$Y$. The kernels will depend on the input at~$Y$.
+
+\emph{Signs.} For two rows $X,Y$ in different blocks at most one option at $X$ has a candidate pointing to $Y$ or a placeholder for $Y$. If both directions occur, join the two options. Two placeholders cannot face each other, because mutual majorities are pairs. Every option faces at most one row, and at most one option faces back. So these edges form a matching. Join also the two options of every block. The union of two matchings has only even cycles. Colour every component properly with two colours and choose one colour in each component by a fair coin. This selects exactly one option in every block, and given the inputs every sign is fair.
+
+\emph{Filling a row $X$ with majority $Y$.} Let $y$ be the candidate of $Y$ that points to $X$, if there is one. As in Lemma~4.3 choose $0\le R_y\le1$ on $X$ with $\int R_y\,d\alpha=\frac12$, equal to one on $V$ and zero at labels in conflict with $y$. If there is no such candidate drop the last condition. With the restriction $\alpha|_A$ put
+\[
+K_X^+=2p\,\delta_u+2R_y\,\alpha|_A,\qquad K_X^-=2(1-R_y)\,\alpha|_A .
+\]
+Both have mass one, and their mean $p\,\delta_u+\alpha|_A$ does not depend on $y$. Its mean over $u$ is $\alpha$. So (15) holds, as it does for rows without majority.
+
+\emph{Legality.} Two candidates in conflict are never selected together. A label of a pair that is not a candidate has no conflict outside the block. For a row $X$ with majority $Y$ a label in $A$ can be in conflict only with a label of $Y$ that points to $X$. Such a label occurs only as a candidate, since $X$ is not a majority of $Y$. If it is selected, the placeholder is not, and the option $+$ avoids it. This covers all conflicts, also along directed cycles of majorities. Lemma~4.2 proves the theorem.\pmark
+
+\parttitle{5}{Attaching a system at a row}
+\wlem{5.1} Let two systems have exactly one row $i$ in common, with the same probabilities, and take the conflicts of both. Let $P^1$ be a good law for the first system and $P^2$ a good law for the second one with $\Phi_S(P^2(\,\cdot\mid X_i=x))\le1$ for all labels $x$ of $i$ and all nonempty sets $S$ of rows without $i$. Then $P(x^1,x^2)=P^1(x^1)\,P^2(x^2\mid x_i)$ satisfies $\Phi_S(P)\le\frac12$ for all nonempty $S$, is concentrated on legal words, and has the marginal $P^1$ on the first system.\upr
+
+\pf Both laws have the marginal $\alpha_i$ at $i$. So $P$ has the marginals $P^1$ and $P^2$. Let $S=S_1\cup S_2$ with $S_1$ in the first system and $S_2\ne\varnothing$ in the second one without $i$. We may assume $S_1\ne\varnothing$. Given a word $z$ on $S_1$, the conditional law $Q_z$ of $X_{S_2}$ is a mixture of laws $P^2(\,\cdot\mid X_i=x)$. The cost is convex, so $\Phi_{S_2}(Q_z)\le1$. Hence
+\[
+\Phi_S(P)=2^{-|S_1|}\sum_z\frac{P_{S_1}(z)^2}{\alpha_{S_1}(z)}\,\Phi_{S_2}(Q_z)\le\Phi_{S_1}(P^1)\le\tfrac12 .\tag*{\textcolor{jade}{$\blacksquare$}}
+\]
+
+\pcor{5.2}{written proof} Let a simple system be attached to a system with a good law at a common row that is outside the mutual majorities of the simple system. If the loads in the union are still at most $\frac12$, the union has a good law. It extends the given law.\upr
+
+This is (14) and Lemma~5.1. The operation can be repeated. The condition on the row is a condition in the attached system, and the lemma itself does not use the loads in the union.
+
+\lead{Example.} Take two triangles of rows with one row in common. Every row has three labels of probabilities $\frac14,\frac14,\frac12$. In each triangle put one conflict on each edge, such that the two small labels of a row are used for its two edges. The common row uses both small labels again in the other triangle. Now each of these has conflicts with two rows and load $\frac12$. The union is not simple and its row graph is no forest. No triangle has a majority, so Corollary~5.2 gives one law for all $31$ nonempty sets of rows.
+
+In a mutual majority (14) can fail for every good law. The link of Section~8 has only one good law, and there $\Phi_{\{Y\}}(P(\,\cdot\mid X=1))=2(\frac49+\frac19)=\frac{10}9$. This is why Section~3 needs weights, and why the next section has a more general way of attaching.
+
+\parttitle{6}{Cacti with rows of four labels}
+In this section every row has four equally likely labels, and a label has at most two conflicts. Then (12) reads
+\[
+\Phi_S(P;W)=2^{|S|}\sum_zP(X_S=z)^2\prod_{r\in S}W_r(z_r).
+\]
+A label without conflicts is a \emph{host}. Hosts will get weights, as in Section~3, but from a smaller class that is closed under products. For a set $A$ of one or two labels of a row let $W_A$ be $\frac43$ on $A$ and $\frac23$ on the other labels. For a set $H$ of labels let $\WW(H)$ consist of all functions $W\ge0$ on the row that are at most a convex combination of the constant $1$ and functions $W_A$ with $A\subset H$. This is a convex set, it contains with $W$ all smaller functions $\ge0$, and it grows with $H$. If $H\cap H'=\varnothing$, then
+\begin{equation}\tag{18}
+W\in\WW(H),\ W'\in\WW(H')\ \Rightarrow\ WW'\in\WW(H\cup H'),\qquad \sum_aW(a)\le4\ \text{ for }W\in\WW(H).
+\end{equation}
+For the first claim multiply the two convex combinations out. The product $W_AW_{A'}$ with $A\subset H$, $A'\subset H'$ is $\frac89$ on $A\cup A'$ and $\frac49$ elsewhere, so it is at most~$1$. The second holds because $\sum W_A=\frac83+\frac23|A|$.
+
+A law $P$ on the legal words of a system is \emph{strong} if $\Phi_S(P;W)\le\frac12$ for all nonempty $S$ and all weights $W_r\in\WW(H_r)$, $r\in S$, where $H_r$ is the set of hosts of the row~$r$. Strong laws are good. The cost is increasing and affine in each weight, so it is enough to test $W_r=1$ and $W_r=W_A$ with $|A|=\min(2,|H_r|)$.
+
+\thmbox{THEOREM 6.1}{Let all rows have four equal labels and all labels at most two conflicts.
+\entry{1.}{Every system whose row graph is a cactus has a strong law. In particular it has a good law.}
+\entry{2.}{If a system has a strong law and a system whose row graph is a cactus is attached to it at one common row, then the union has a strong law, if its labels have at most two conflicts.}
+\entry{3.}{Suppose some system has no strong law. Take one with the fewest rows and then with the most conflicts. Its row graph is connected, and every block with at most one cut vertex has at least two independent cycles. So every row has at least two neighbours. No link contains a $K_{2,2}$, and there are no seven successive rows with exactly two neighbours each.}
+\entry{4.}{Let $\mu\ge2$. If all systems with at most $\mu$ independent cycles in the row graph and at most $20(\mu-1)$ rows have strong laws, then all systems with at most $\mu$ independent cycles have strong laws.}
+\leanend{Cactus.cactus_strong, cactus_good, attach_cactus, minimal_structure, few_rows}}
+
+There may be any number of cycles of any lengths with any links. The proof is by hand up to one finite statement, Proposition~6.6.
+
+\lead{Why hosts get weights.} Let a row have two hosts, and let its other two labels both be in conflict with the same label~$a$. Given $a$ the row shows a host. With weight $\frac43$ on the hosts this has the cost $2(\frac14+\frac14)\frac43=\frac43$. In a larger system something will hang at the hosts and produce such weights. So (14) is not available. But $a$ has two conflicts, so in the rest of the system it is a host itself, and there a weight $\frac43$ at $a$ is allowed again.
+
+\subsection*{Rooted laws}
+Let $\rho$ be a row of a system $G_2$ and $D$ the set of its labels with two conflicts in $G_2$. Let $P_2$ be a law on the legal words of $G_2$ under which $\rho$ is uniform. For a nonempty set $S$ of other rows, weights $W_r\in\WW(H_r)$, $r\in S$, and $p\ge0$ on $\rho$ let
+\[
+K(a,a')=2^{|S|}\sum_zP_2(X_S=z\mid a)\,P_2(X_S=z\mid a')\prod_{r\in S}W_r(z_r),\qquad N(p)=\sum_{a,a'}K(a,a')p(a)p(a').
+\]
+The law $P_2$ is \emph{rooted at} $\rho$ if for all $S$ and $W$
+\entry{R1}{the function $a\mapsto K(a,a)$ lies in $\WW(D)$,}
+\entry{R2}{$\Phi_S(P_2;W)\le\frac12$, that is $N(p)\le\frac12$ for $p=\frac14$,}
+\entry{R3}{there are $t\in[0,1]$ and $V\in\WW(D)$ with $N(p)\le2t\sum_aV(a)p(a)^2+(1-t)\bigl(\sum_ap(a)\bigr)^2$ for all $p\ge0$.}
+These play the roles of the Lemmas 2.2 and~2.4. If $K(a,a)\le1$ for all $a$, then $K\le1$ by the Cauchy--Schwarz inequality, and R1 and R3 hold with $t=0$. This is condition (14).
+
+\lem{6.2}{Cactus.Rtd.glue}
+Let $G=G_1\cup G_2$ have at most two conflicts at each label, where $G_1$ and $G_2$ share only the row $\rho$ and there are no conflicts between other rows of $G_1$ and $G_2$. Let $P_2$ be rooted at $\rho$ and $P(x)=P_1(x^1)\,P_2(x^2\mid x_\rho)$.
+\entry{1.}{A law rooted at some row is strong.}
+\entry{2.}{If $P_1$ is strong, so is $P$.}
+\entry{3.}{If $P_1$ is rooted at a row $\rho_1$ of $G_1$, so is $P$.}\upr
+
+\pf \emph{Part 1.} For $S$ without $\rho$ this is R2, and for $S=\{\rho\}$ it is $\sum W_\rho\le4$. For $S=S_2\cup\{\rho\}$ with $S_2\ne\varnothing$ the cost is $\frac18\sum_aW_\rho(a)K(a,a)$. Hosts of $\rho$ are not in $D$. By (18) this is at most $\frac12$.
+
+Let $H_1$ be the set of hosts of $\rho$ in $G_1$. A label with two conflicts in $G_2$ has none in $G_1$, so $D\subset H_1$. A host of $\rho$ in $G$ lies in $H_1$ and not in $D$. So by (18)
+\begin{equation}\tag{19}
+W\in\WW(\text{hosts of $\rho$ in $G$}),\ Z\in\WW(D)\ \Rightarrow\ WZ\in\WW(H_1).
+\end{equation}
+\emph{Part 2.} Let $S=S_1\cup S_2$ with $S_1$ in $G_1$ and $S_2$ in $G_2$ without $\rho$. If $S_2=\varnothing$ the cost is $\Phi_{S_1}(P_1;W)$. If $S_2\ne\varnothing$ and $\rho\in S_1$, sum over the labels of $S_2$ first. The cost is $\Phi_{S_1}(P_1;W')$ with $W'_\rho(a)=W_\rho(a)K(a,a)$, and by R1 and (19) these are weights for $G_1$. If $S_2\ne\varnothing$ and $\rho\notin S_1\ne\varnothing$, apply R3 to $p(a)=P_1(X_{S_1}=z,X_\rho=a)$ for every $z$. Here $t$ and $V$ do not depend on $z$. The cost is at most $t\,\Phi_{S_1\cup\{\rho\}}(P_1;W,V)+(1-t)\,\Phi_{S_1}(P_1;W)$. If $S_1=\varnothing$ use R2, as $\rho$ is uniform under $P_1$ too.
+
+\emph{Part 3, $\rho_1\ne\rho$.} R2 is part 2. Let $N,N_1$ be the forms for $P,P_1$ and the root $\rho_1$. In the first three cases the same computation with $\sum_ap(a)P_1(\,\cdot\mid X_{\rho_1}=a)$ in place of $P_1$ bounds $N(p)$ by a convex combination of values $N_1(p)$ for other sets and weights. If $S_1=\varnothing$ let $q$ be the image of $p$ on $\rho$. By R3 for $P_2$, $N(p)\le2t\sum V(b)q(b)^2+(1-t)(\sum q)^2$, which is $t\,N_1(p)$ for the set $\{\rho\}$ and the weight $V$, plus $(1-t)(\sum p)^2$. The labels of $\rho_1$ have the same conflicts in $G$ as in $G_1$. R1 (take unit vectors $p$) and R3 are preserved by such convex combinations, because $\WW(D)$ is convex and contains~$1$.
+
+\emph{Part 3, $\rho_1=\rho$.} Let $D_1,D_2$ be the sets of labels of $\rho$ with two conflicts in $G_1$ and $G_2$. They are disjoint, and their union is contained in the set $D$ for $G$. If $S_1$ or $S_2$ is empty nothing changes. Otherwise $K=K_1K_2$ entry by entry, so R1 follows from (18). By R3 for $P_2$, applied to $p(a)P_1(z\mid a)$ for every word $z$ on $S_1$, $N(p)\le2t_2\sum V_2(a)K_1(a,a)p(a)^2+(1-t_2)N_1(p)$. By (18) $V_2K_1(a,a)$ is in $\WW(D)$. This and R3 for $P_1$ give R3. For $p=\frac14$ the right side is at most $\frac{t_2}2+\frac{1-t_2}2$, which is R2.\pmark
+
+Let $\RR$ be the class of all systems that have, for each of their rows $\rho$, a law rooted at~$\rho$. A single row is in $\RR$. \emph{A system is in $\RR$ if all blocks of its row graph are.} For a connected system with a cut vertex $r$ write $G=G_1\cup G_2$ with only $r$ in common and both parts smaller. For a root $\rho\ne r$ in $G_1$ use laws rooted at $\rho$ and at $r$, for $\rho=r$ use two laws rooted at $r$, and apply Lemma~6.2. For several components take products. If $S$ also meets other components than that of $\rho$, then $K$ gets a constant factor at most $\frac12$, or it is such a constant.
+
+\subsection*{Two reductions}
+\lem{6.3 (CONTRACTION)}{Cactus.RC.contract, RC.contract_root}
+Let the labels $A$ of the row $r$ and $B$ of the row $s$, two each, form a $K_{2,2}$. Let $A',B'$ be the other labels of the two rows. Replace $r$ and $s$ by one row with the labels $A'\cup B'$, which keep their conflicts with other rows, and drop conflicts between $A'$ and $B'$. If the new system has a strong law, so has the given one.\upr
+
+\pf The labels in $A$ and $B$ have no other conflicts. If the new row shows a label of $A'$, give it to $r$ and choose the label of $s$ evenly in $B$. If it shows a label of $B'$, give it to $s$ and choose the label of $r$ evenly in $A$. The result is legal. Hosts of $r$ and $s$ are hosts of the new row~$q$. Let $\bar\alpha$ be the mean of $W_r$ on $A$ and $\bar\beta$ that of $W_s$ on $B$. For the weights $1$ and $W_C$ they are $1$ or $\frac23$, as $C\subset A'$ or $C\subset B'$.
+
+If $r,s\in S$, the cost is that of the new law with $q$ in place of $r,s$ and the weight $\bar\beta W_r$ on $A'$, $\bar\alpha W_s$ on $B'$. If $W_r=W_C$ and $W_s=W_{C'}$, this is $\frac89$ on $C\cup C'$ and $\frac49$ elsewhere. If $W_r=1$ and $W_s=W_{C'}$, it is $W_{C'}$. If both are $1$, it is~$1$. If $r\in S$, $s\notin S$, then by $(y+y')^2\le2(y^2+y'^2)$ for the two labels of $B'$ the cost is at most that with $q$ in place of $r$ and the weight $W_r$ on $A'$, $\bar\alpha$ on $B'$. This is $1$ or $W_C$. The case $s\in S$, $r\notin S$ is the same, and for $r,s\notin S$ nothing changes.\pmark
+
+The new row graph arises by contracting an edge and perhaps deleting others. So a cactus remains a cactus.
+
+\lead{Windows.} Let $r_1,\dots,r_k$ be rows of $G$ such that $r_i$ has conflicts only with $r_{i-1}$ and $r_{i+1}$, where $r_0=u$ and $r_{k+1}=v$ are two \emph{different} rows. Let $M$ be a set of pairs in $u\times v$ in which every label occurs at most as often as it has conflicts with $r_1$ or $r_k$. The rows are \emph{removable with $M$} if for every bijection $\sigma:u\to v$ that avoids $M$ there are laws $Q_a$, $a\in u$, on legal words of $r_1,\dots,r_k$ without conflict with $a$ and $\sigma(a)$, such that for all nonempty sets $T$ of these rows and all weights $W$
+\begin{equation}\tag{20}
+2^{|T|}\sum_zQ_a(X_T=z)^2\prod_{r\in T}W_r(z_r)\le1\ (a\in u),\quad
+2^{|T|}\sum_z\Bigl(\frac14\sum_aQ_a(X_T=z)\Bigr)^2\prod_{r\in T}W_r(z_r)\le\frac12 .
+\end{equation}
+
+\lem{6.4 (WINDOWS)}{Cactus.RC.window}
+Let $r_1,\dots,r_k$ be removable with $M$. Let $G'$ be $G$ without these rows and with the conflicts $M$ added. It has at most two conflicts at each label. If $G'$ has a strong law, so has $G$. If $G'$ has a law rooted at $\rho$, so has $G$.\upr
+
+\pf Let $P'$ be the law for $G'$. The matrix $4P'(X_u=a,X_v=c)$ is doubly stochastic and vanishes on $M$. By Birkhoff's theorem it is $\sum w_\sigma\sigma$ with bijections that avoid $M$. Given the word on $G'$ with labels $a,c$ in $u$ and $v$, choose $\sigma$ with probability proportional to $w_\sigma$ among those with $\sigma(a)=c$, and then the labels of $r_1,\dots,r_k$ from $Q_a$ for this $\sigma$. The result $P$ is legal. A host of $G$ in a row of $G'$ is a host of $G'$, and a label of $\rho$ with two conflicts in $G'$ has two in $G$. So weights for $G$ are weights for $G'$, and $\WW(D)$ for $G'$ is contained in that for $G$.
+
+Let $S=S'\cup T$, where $T\ne\varnothing$ consists of rows $r_i$. Let $P_p$ stand for $P$, or for $\sum p(a)P(\,\cdot\mid X_\rho=a)$ in the rooted case, and similarly $P'_p$. For fixed $z'$ the function $z\mapsto P_p(X_{S'}=z',X_T=z)$ is a nonnegative combination of functions $Q_a(X_T=z)$ with total weight $P'_p(X_{S'}=z')$. The weighted square norm is convex. So by the first part of (20) the part of the cost with this $z'$ is at most the corresponding part for $P'_p$ and $S'$. If $S'\ne\varnothing$, all bounds for $P'$ and $S'$ carry over to $P$ and $S$. If $S'=\varnothing$, then $N(p)\le(\sum p)^2$, which gives R1 and R3. Under $P$ itself the law of $X_T$ is $\sum_\sigma w_\sigma\frac14\sum_aQ_a$, so $\Phi_T(P;W)\le\frac12$ by the second part of (20) and convexity.\pmark
+
+\subsection*{The finite statement}
+A \emph{run} with $n$ rows consists of rows $r_0,\dots,r_{n+1}$ and nonempty links without $K_{2,2}$ between successive ones such that every label, also in $r_0$ and $r_{n+1}$, has at most two conflicts. It is \emph{saturated} if for $1\le i<n$ no conflict can be added between a label of $r_i$ and a label of $r_{i+1}$ that have exactly one conflict each, unless this creates a $K_{2,2}$. Runs are considered up to names of the labels in each row and up to reversal. A \emph{window} of a run is a sequence of successive rows among $r_1,\dots,r_n$ with their links.
+
+For the check we need to decide membership in $\WW(H)$ and to reduce all weights to finitely many.
+
+\wlem{6.5} Let $W\ge0$ on a row and let $s$ be the least of $1$ and the numbers $3(1-W(x))$, $x\notin H$. Then $W\in\WW(H)$ if and only if $s\ge0$, $3(W(a)-1)\le s$ for all $a\in H$, and $\sum_{a\in H}\max\bigl(0,\frac12(3(W(a)-1)+s)\bigr)\le2s$. For R1 to R3 and (20) it is enough to test $W_r=1$ and $W_r=W_A$ with $|A|=\min(2,|H_r|)$.\upr
+
+\pf For $H=\varnothing$ both sides say $W\le1$. Otherwise let $\sigma$ be the total weight of all $W_A$ in a convex combination and $\beta(a)$ that of the $W_A$ with $a\in A$. Its value is $1-\frac\sigma3$ outside $H$ and $1-\frac\sigma3+\frac23\beta(a)$ at $a\in H$. Up to smaller functions $\beta$ can be any function with $0\le\beta\le\sigma$ and $\sum\beta\le2\sigma$, since the polytope $0\le\beta\le1$, $\sum\beta\le2$ has only indicators of sets with at most two elements as vertices. So $W\in\WW(H)$ if and only if the three conditions hold for some $\sigma\in[0,1]$ in place of $s$, where the first one is $\sigma\le3(1-W(x))$ for $x\notin H$. As $|H|\le4$, the other two become weaker when $\sigma$ grows. So the largest possible $\sigma$ decides.
+
+If $W_r\le\sum_j\lambda_jE_j$ with extreme weights $E_j$, then $K_W\le\sum_j\lambda_jK_{E_j}$ entry by entry, because laws are nonnegative. R1 to R3 are inherited by convex combinations (for R3 take $t=\sum\lambda_jt_j$ and $V=\sum\lambda_jt_jV_j/t$) and by smaller nonnegative matrices. Do this for one row after the other. The same holds for (20).\pmark
+
+\pprop{6.6 (finite)}{exact computation; Lean \lean{Cactus.WT_ok, links, run7, finBig}}
+\entry{1.}{There is a list of $1080$ windows with one to five rows, each removable with a set $M$ that contains no $K_{2,2}$.}
+\entry{2.}{Every link between two rows, also the empty one and links with $K_{2,2}$, has a law rooted at the first row. There are $42$ types.}
+\entry{3.}{Every saturated run with seven rows contains a listed window.}
+\entry{4.}{Let a cycle of rows $\rho,r_1,\dots,r_n$ with $2\le n\le6$ have no link with $K_{2,2}$. Suppose that the run $r_1,\dots,r_n$ is saturated and contains no listed window with fewer than $n$ rows, and that no host of $\rho$ can be joined to a label with exactly one conflict in a neighbouring row. Then the cycle has a law rooted at~$\rho$.}\upr
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Number $n$ of rows&1&2&3&4&5&6&7\\\midrule
+listed windows with $n$ rows&177&238&443&209&13&--&--\\
+saturated runs without a listed window with fewer rows&271&563&638&262&16&1&0\\
+those that are not listed themselves&94&325&196&53&6&1&0\\
+cycles for part 4&--&412&480&177&6&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+
+The certificate \lean{cactus.json.gz} has the set $M$ and laws $Q_a$ for $3826$ pairs of a window and a class of bijections, and laws for the $42$ links and $1082$ cycles, all with rational probabilities. The program \lean{verify.py} uses integers and fractions only. For windows it checks that every one of the $24$ bijections that avoid $M$ is covered, legality, and (20). For links and cycles it checks legality, uniform rows, R2, R1 with Lemma~6.5, and R3 as follows. If some $K(a,a)$ exceeds $1$, then for one of $t=\frac15,\frac14,1$ the function $V(a)=\sum_{a'}\max(0,K(a,a')-(1-t))/(2t)$ lies in $\WW(D)$. This gives R3 because $2p(a)p(a')\le p(a)^2+p(a')^2$. Then the program lists all runs itself, starting with one row and adding a row at either end in all possible ways, and all ways to close them up. The run takes about ten seconds. The Lean proof has its own form of this statement and its own enumeration, which is checked by the kernel.
+
+\subsection*{Proof of Theorem 6.1}
+\emph{Every cycle of rows without $K_{2,2}$ links is in $\RR$.} Suppose not. Among all such cycles with a root $\rho$ and no law rooted at $\rho$ take one with the fewest rows and then with the most conflicts. Let $\rho,r_1,\dots,r_n$ be its rows in order, $n\ge2$. Adding a conflict between labels of $r_i$ and $r_{i+1}$, $1\le i<n$, that have exactly one conflict each does not change the hosts, nor the labels of $\rho$ with two conflicts. The same is true for a conflict between a host of $\rho$ and a label with exactly one conflict in $r_1$ or $r_n$. A rooted law for the larger system would be one for the given cycle. So by the choice of the cycle no such conflict can be added without creating a $K_{2,2}$, and in the second case it never creates one.
+
+There is no listed window with fewer than $n$ rows. The two rows next to such a window are different, and by Lemma~6.4 a law for $G'$ rooted at $\rho$ would be enough. If $M=\varnothing$, the row graph of $G'$ is a path, and its links are in $\RR$ by Proposition~6.6.2. If $M\ne\varnothing$ and $G'$ has only two rows, it is a link. Otherwise $G'$ is a cycle with fewer rows and without $K_{2,2}$ link, because the link $M$ replaces the window. In each case it has a law rooted at~$\rho$.
+
+If $n\ge7$, seven successive rows contain a listed window by Proposition~6.6.3. It has at most five rows, which is excluded. So $n\le6$, and Proposition~6.6.4 gives the law.
+
+\emph{Part 1.} By Lemma~6.3 we may contract links with a $K_{2,2}$ until there is none left. The row graph remains a cactus. Now all blocks are single rows, links or cycles without $K_{2,2}$ link. So the system is in $\RR$, and Lemma~6.2.1 gives a strong law.
+
+\emph{Part 2.} Contract the $K_{2,2}$ links of the attached system. If such a link contains two labels of the common row, these are hosts of the first system, and the contraction replaces them by two other labels, which are hosts of it too. So the first system only changes names. When no $K_{2,2}$ is left the attached system is in $\RR$. Apply Lemma~6.2.2.
+
+\emph{Part 3.} Products of strong laws are strong, so the row graph is connected. Lemma~6.3 excludes $K_{2,2}$ links. If a block with at most one cut vertex were an edge or a cycle, $G$ would be a cactus or arise from a smaller system by attaching this block, against parts 1 and~2. Now let $r_1,\dots,r_7$ be successive rows with exactly two neighbours, and let $r_0$, $r_8$ be the outer neighbours of $r_1$ and $r_7$. If $r_8$ were one of $r_1,\dots,r_7$, it would be $r_1$, because $r_2,\dots,r_5$ already have two neighbours, and $G$ would be a cycle of seven rows, hence a cactus. So $r_0$ and $r_8$ are different from $r_1,\dots,r_7$. Adding a conflict between labels of $r_i$ and $r_{i+1}$ with one conflict each does not change the hosts. So the run is saturated by the choice of $G$, and it contains a listed window. This has at most five rows, so one of its two neighbours is among $r_1,\dots,r_7$, and its neighbours are different. Lemma~6.4 gives a strong law for $G$, because $G'$ has fewer rows.
+
+\emph{Part 4.} Take a smallest system without a strong law among those with at most $\mu$ independent cycles. None of the operations in part~3 increases the number $e-v+c$ of independent cycles of a row graph with $v$ rows, $e$ edges and $c$ components: splitting off a component or a block, contracting an edge, adding conflicts to an existing link, and replacing a window by~$M$. So part~3 holds for this system. Its row graph is connected with all degrees at least two and has $\mu'$ independent cycles, $2\le\mu'\le\mu$. At most $2(\mu'-1)$ rows have more than two neighbours, and they are joined by at most $3(\mu'-1)$ paths with at most six inner rows each. This makes at most $20(\mu'-1)$ rows.\pmark
+
+\lead{The number of independent transversals} is at least $2^{n+1}$ here by \cite{SP}. Theorem~6.1 says more: one law treats all projections at once.
+
+\parttitle{7}{Large degree: blocks with thin links between them}
+Now every row has $2d$ equally likely labels, and the rows are divided into blocks. For a label $a$ let $\theta(a)$ be the number of its conflicts with labels outside its block, divided by~$d$. For $0\le\theta\le1$ put
+\begin{equation}\tag{21}
+\Lambda(\theta)=\int_0^1\Bigl(1-\frac t2\Bigr)^{-\theta}dt=\frac{2-2^\theta}{1-\theta},\qquad\Lambda(0)=1,\quad\Lambda(1)=2\ln2\approx1.386 .
+\end{equation}
+
+\thmbox{THEOREM 7.1}{For all $k$, $M$ and $\varrho<2^{-1/2}$ there is $\delta>0$ such that the following holds for every $d$. Let the blocks have at most $k$ rows, and let every label have at most $d$ conflicts outside its block and at most $\delta d$ with any one row outside its block. For each block $B$ let $\nu_B$ be a law on the legal words of $B$ with uniform rows such that
+\entry{a}{$\nu_B(w)\le M(2d)^{-|B|}$ for all words $w$ on $B$,}
+\entry{b}{$\Phi_T(\nu_B)\le\frac12$ and $\Phi_T(\nu_B;\Lambda)\le\varrho$ for all nonempty $T\subset B$, where $\Lambda$ stands for the weights $\Lambda(\theta(a))$.}\smallskip
+Then the system has a good law with the marginals $\nu_B$ on the blocks.
+\leanend{Thick.processLaw_marginals, see below; Thick.thickForestLaw}}
+
+The loads inside the blocks need no bound here. The theorem is proved below in this generality. The Lean theorem has the larger weights $G(\theta(a))$ of the next theorem in place of $\Lambda(\theta(a))$ and $\varrho=0.6935$. This is all that is needed for forests.
+
+\thmbox{THEOREM 7.2}{Let $G(t)=1+0.323\,t+0.064\,t^2$. In a system whose row graph is a forest let $P$ be the tree law (11) and $l$ the free loads. Then $\Phi_S(P;w)\le\frac12G(1)=0.6935$ for all nonempty $S$ and all weights with $0\le w_i\le G(2l)$. Here there is no condition on the means of the weights, and the probabilities $\alpha_i$ are arbitrary.
+\leanend{Thick.forest_law_mass}}
+
+\lead{Theorem 1.1.D} follows. Let $\nu_B$ be the tree law of the block $B$. It has uniform rows, its density is at most $4^{k-1}$, and it is good by Theorem~3.1. A label with $j$ conflicts inside $B$ has $\theta(a)\le1-\frac jd=2l(a)$, where $l$ is its free load in $B$. By Lemma~7.3 $\Lambda\le G$, and $G$ increases. So Theorem~7.2 gives (b) with $\varrho=0.6935<0.7071<2^{-1/2}$.
+
+Condition (b) holds for other blocks too. As $\Lambda\le2\ln2$, it holds with $\varrho=\ln2$ if $\nu_B$ is good and all conflicts of $B$ with other blocks are at one row. So bounded systems with a good law may hang at the rows of a system with thin links.
+
+\subsection*{A second class of weights}
+Put $g_1=0.323$, $g_2=0.064$ and $g=g_1+g_2=0.387$, so $G(t)=1+g_1t+g_2t^2$.
+
+\lem{7.3}{Thick.Wt_mul}
+$G(s)G(t)\le G(s+t)$ for $s,t\ge0$ with $s+t\le1$, and $\Lambda\le G$ on $[0,1]$.\upr
+
+\pf $G(s+t)-G(s)G(t)=st(2g_2-g_1^2-g_1g_2(s+t)-g_2^2st)\ge st(2g_2-g_1^2-g_1g_2-\frac14g_2^2)\ge0$. The power series of $\Lambda$ has the coefficients $\lambda_j=2-\sum_{i\le j}(\ln2)^i/i!>0$. Here $\lambda_0=1$ and $\lambda_2=1-\ln2-\frac12(\ln2)^2>g_2$. So $(G-\Lambda)/\theta=(g_1-\lambda_1)+(g_2-\lambda_2)\theta-\lambda_3\theta^2-\dots$ is smallest at $\theta=1$, where it is $g-(2\ln2-1)>0$.\pmark
+
+\lem{7.4}{Thick.Link.Pot.visible_B, hidden_B}
+Take a link with its additive coupling as in Section~2 and a function $0\le Z\le G(1-2v)$ on $Y$.
+\entry{1.}{$\frac12\int f(x,y)^2Z(y)\,d\beta(y)\le G(2u(x))$.}
+\entry{2.}{There are $t,t'\ge0$ with $t+t'\le1$ and a function $0\le W\le G(2u)$ with $\frac12\int Z(F^*r)^2\,d\beta\le\frac t2\int Wr^2\,d\alpha+t'(\int r\,d\alpha)^2$ for all $r\ge0$, where $F^*r(y)=\int f(x,y)r(x)\,d\alpha(x)$.}\upr
+
+\pf \emph{Part 1.} Let $s=1-u$. As $4v\ge z$, $f^2Z\le(a+z)^2G(1-\frac z2)$ on $C(x)$, and
+\begin{equation}\tag{22}
+(a+z)^2G(1-\tfrac z2)\le G(1)a^2+z\bigl(2a+2-\tfrac g2a^2\bigr)\qquad(0\le a,z\le2),
+\end{equation}
+because the difference of the two sides is $\frac z2(1-\frac z2)$ times
+\[
+4-4g(a+\tfrac z2)+g_2(a+z)^2=0.38+1.036\,(2-a)+0.524\,(1-\tfrac z2)+g_2(4-a-z)^2>0 .
+\]
+Integrate (22) over $C(x)$ with $\int_{C(x)}z=1-p$, $p=as\in[0,1]$. Twice the claimed left side is at most $J=G(1)a^2s+(2a+2-\frac g2a^2)(1-p)$. If $u\le\frac9{20}$, drop the term with $g$. Then $J\le2+2ua-(1-g)sa^2\le2+\frac{u^2}{(1-g)s}\le2+4g_1u+8g_2u^2=2G(2u)$. If $u\ge\frac9{20}$, then
+\[
+s^2J=G(1)s-(1-p)\bigl(s(2u-1+g)-(1-g)sp+\tfrac g2p^2\bigr)\le G(1)s,
+\]
+because the quadratic polynomial in $p$ has a negative discriminant. With $w=1-2u$ we have $2sG(2u)-G(1)=w\bigl(1-g_1w-g_2(1+w-w^2)\bigr)\ge0$. So $J\le G(1)/s\le2G(2u)$.
+
+\emph{Part 2.} We may assume $Z=G(1-2v)$. Let $c_0=2g/G(1)\approx0.558$. If $c\ge c_0$, use $Z\le G(1)$ and $\int(F^*r)^2\le c(\int r)^2+(1-c)\int r^2$ as in Lemma~2.4. This gives $W=1$, $t=G(1)(1-c)$, $t'=\frac12G(1)c$ with $t+t'=G(1)(1-\frac c2)\le1$.
+
+Let $c\le c_0$. With $K$ and $D(x)=\int(K(x,x')-c)_+\,d\alpha(x')$ as in Lemma~2.4 we get $t'=\frac c2$, $t=1-\frac c2$ and $W=D/t$. So we need $D\le(1-\frac c2)G(2u)$. Let $K_0$ be the kernel with $1$ in place of $Z$. Then $K\ge K_0$, $\int K_0(x,x')\,d\alpha(x')=1$ and $Z-1\le g(1-2v)$. So
+\begin{equation}\tag{23}
+D\le\int(K-K_0)+\int(K_0-c)_+\le gE+1-c+R,\qquad R(x)=\int(c-K_0(x,x'))_+\,d\alpha(x').
+\end{equation}
+\emph{First bound for $R$.} With $\lambda=\frac{(1-2u)^2}{4(1-u)}$ we have $R\le(uc-\lambda h)_+$. This is clear for $u=0$. Let $u>0$ and $\pi(x')=\int_{B(x)}f(x',y)\,d\beta(y)$, a function with mean~$u$. As $f(x,\cdot)\ge a$ on $C(x)$, $K_0(x,x')\ge a(1-\pi(x'))$. Let $m=\beta(C(x'))\ge\frac12$ and $b=\beta(B(x)\cap C(x'))\le u$. Then $1-\pi(x')$ is at least $a(x')(m-b)$, and at least $1-b(a(x')+2)$. Take the first bound with weight $\frac bm$ and the second with weight $1-\frac bm$. This gives $1-\pi\ge(1-\frac bm)(1-2b)\ge\tau:=(1-2u)^2$. The function $(c-a(1-\pi))_+$ of $\pi$ is convex and vanishes at $\pi=0$, so it is at most $\pi(c-a\tau)_+/(1-\tau)$. Take the mean, and use $1-\tau=4u(1-u)$ and $a=h+c$.
+
+\emph{Second bound for $R$.} $R\le\frac c2(1-E)$. Indeed $f(x',\cdot)\ge c$ on $C(x')$ gives $K_0(x,x')\ge c-c\int_{B(x')}f(x,y)\,d\beta(y)$, and the mean of the last integral over $x'$ is $\int f(x,y)v(y)\,d\beta(y)=\frac12(1-E)$.
+
+\emph{Conclusion.} Let $\bar g=G(2u)-1$ and $k=\frac u{1-u}$. By (6) $E\le\min(1,c+\frac h2)$, where $h\le2k$. First let $u\le0.215$, or $u\le\frac14$ and $c\le0.46$. By (23) and the first bound it is enough that
+\[
+\frac c2+\Bigl(1-\frac c2\Bigr)\bar g-g(c+k)\ge0,\qquad \bar g+c\Bigl(\frac12-g-u-\frac{\bar g}2\Bigr)-h\Bigl(\frac g2-\lambda\Bigr)\ge0\quad(0\le h\le2k).
+\]
+Both expressions are affine in $c$ and in $h$, so only the ends have to be checked. In the other cases use the second bound. We need $(1-\frac c2)\bar g-(g-\frac c2)E\ge0$, where $g>\frac{c_0}2$. With $E\le c+k$ the left side is at least $q(c)=\bar g-gk-c(\frac{\bar g}2+g-\frac k2)+\frac{c^2}2$, and with $E\le1$ at least $\bar g-g+\frac c2(1-\bar g)$. For $0.215\le u\le\frac14$ the vertex of $q$ is below $0.46$ and $q(0.46)\ge0$. For $\frac14\le u\le0.47$ the value at the vertex is $\ge0$. For $u\ge0.47$ the vertex is above $1-k$, so $q(c)\ge q(1-k)$ for $c\le1-k$. For $c\ge1-k$ take the other expression, which increases with~$c$. Both agree at $c=1-k$ and are $\ge0$ there. All these are polynomial inequalities in the one variable $u$. The program \lean{scalar.py} checks them exactly, and Lean has them too.\pmark
+
+\lead{Proof of Theorem 7.2.} We repeat the proof of Theorem~3.1. The cost is a product over components, and $\frac12G(1)<1$, so one component is enough. If $|S|=1$ the cost is half the mean of $w$. A leaf $Y\notin S$ can be left out, as $G$ increases. Let $Y\in S$ be a leaf with neighbour $X$. If $X\in S$, then $w_X$ is multiplied by a function that is at most $G(2u)$, and $G(2l)G(2u)\le G(2l+2u)$ by Lemma~7.3. If $X\notin S$, Lemma~7.4.2 gives (13) with $t'$ in place of $1-t$, and $t+t'\le1$.\pmark
+
+\subsection*{Reduction to a construction}
+For a measure $\mu$ on the words of a block $B$ and a partial word $w_A$, $A\subset B$, let $\mu(w_A)$ be the mass of all words that extend $w_A$, and $\hat\mu(w_A)=(2d)^{|A|}\mu(w_A)$ its density. If $\hat\mu\le M$ for whole words, the same holds for partial words. $N(a)$ is the set of labels in other blocks that are in conflict with~$a$.
+
+\wlem{7.5} For all $k$, $M\ge1$ and $\tau>0$ there is $\zeta'>0$, and for every $\omega>0$ there are $\chi,\delta>0$, such that the following holds for every $d$. Let the blocks have at most $k$ rows, and let every label have at most $d$ conflicts outside its block and at most $\delta d$ with any one row outside its block. For each block $B$ let $\nu_B$ be a law on the legal words of $B$ with $\hat\nu_B(w)\le M$ for all words and $\hat\nu_B(a)\le1+\zeta'$ for all labels. Then there is a law $P$ on the legal words such that for all blocks $B$ and words $w$ on $B$
+\entry{P1}{$P(X_B=w)\ge(1-\omega)\nu_B(w)$, and $P(X_B=w)=0$ if $\nu_B(w)=0$,}
+\entry{P2}{$P(X_B=w)\le(1+\omega)\nu_B(w)$ if no two labels of $w$ have more than $\chi d$ common neighbours in other blocks,}
+\entry{P3}{$\Phi_S(P)\le\prod_j(\Phi_{S_j}(\nu_{B_j};\Lambda)+\tau)$ if $S$ meets exactly the blocks $B_1,\dots,B_m$, in the sets $S_1,\dots,S_m$.}\upr
+
+\lead{Lemma 7.5 implies Theorem 7.1.} We may assume $M\ge1$. Choose $\tau>0$ and $0<\sigma_0\le\frac18$ with $(1+4\sigma_0)^2\varrho+\tau\le2^{-1/2}$. Take $\zeta'$ for $(k,2M,\tau)$, make $\sigma_0$ smaller so that $4\sigma_0\le\zeta'$, and let $\omega=\frac{\sigma_0}4$. Let $\chi,\delta$ be the constants for this $\omega$, with $\delta$ so small that $k^2M\delta\le\sigma_0\chi$. Let $\mathcal P$ be the set of all laws $P$ on the legal words with $\Phi_S(P)\le\frac12$ for all $S$ that meet at least two blocks. It is convex and compact, and so is the set of the families $(P_B)_B$ of marginals, $P\in\mathcal P$. Suppose that $(\nu_B)_B$ is not in this set. Then there are functions $g_B$ on the words of $B$ with $\sum_B\sum_wg_B(w)P_B(w)<\sum_B\sum_wg_B(w)\nu_B(w)$ for all $P\in\mathcal P$. Subtract constants such that $\sum_wg_B(w)\nu_B(w)=0$ for all~$B$.
+
+Fix $B$, let $\varsigma(w)$ be the sign of $g_B(w)$, and let $\mathcal X$ be the set of the words $w$ with $\varsigma(w)=-1$ that contain two labels with more than $\chi d$ common neighbours in other blocks. For a label $a$ and another row $r'$ of $B$ we have $\sum_{a'\in r'}|N(a)\cap N(a')|=\sum_{y\in N(a)}|N(y)\cap r'|\le d\cdot\delta d$. So at most $\delta d/\chi$ labels $a'\in r'$ have more than $\chi d$ common neighbours with $a$, and $\nu_B(\mathcal X)\le k^2\cdot2d\cdot(\delta d/\chi)\cdot M(2d)^{-2}\le\sigma_0$. Put $\nu'_B(w)=\nu_B(w)(1+\sigma_0\varsigma(w))/\Sigma$ for $w\notin\mathcal X$ and $\nu'_B(w)=0$ for $w\in\mathcal X$, where $\Sigma$ makes this a law. Then $1-2\sigma_0\le\Sigma\le1+\sigma_0$, so $\nu'_B\le(1+4\sigma_0)\nu_B$, and
+\[
+\sum_wg_B\nu'_B=\frac1\Sigma\Bigl(\sum_{w\in\mathcal X}|g_B|\nu_B+\sigma_0\sum_{w\notin\mathcal X}|g_B|\nu_B\Bigr)\ge\frac{\sigma_0}\Sigma\sum_w|g_B|\nu_B .
+\]
+Let $P$ be the law of Lemma~7.5 for the $\nu'_B$. As $\Phi_T(\nu'_B;\Lambda)\le(1+4\sigma_0)^2\varrho$, all factors in P3 are at most $2^{-1/2}$, so $P\in\mathcal P$. Where $g_B>0$ use P1. Where $g_B<0$ and $\nu'_B>0$ the word is not in $\mathcal X$, use P2. For every $B$
+\[
+\sum_wg_BP_B\ge\sum_wg_B\nu'_B-\omega\sum_w|g_B|\nu'_B\ge\Bigl(\frac{\sigma_0}\Sigma-\omega(1+4\sigma_0)\Bigr)\sum_w|g_B|\nu_B\ge0 .
+\]
+This contradicts the choice of the $g_B$. So some $P\in\mathcal P$ has the marginals $\nu_B$, and $\Phi_S(P)=\Phi_S(\nu_B)\le\frac12$ for $S\subset B$.
+
+It remains to prove Lemma~7.5. The law is built in rounds, by the local lemma. For $d<1/\delta$ there are no conflicts between blocks and $P=\bigotimes\nu_B$ will do.
+
+\subsection*{Preparations}
+\lead{Parameters.} Choose one after the other, each small (or large) enough in terms of $k,M,\tau,\omega$ and those before it:
+\[
+\zeta\le\tfrac1{10},\quad\eta,\quad\lambda,\quad\lambda_1,\quad\tfrac1\varepsilon=\ell\in\mathbb N,\quad\chi,\quad D_0,\qquad\delta=\frac1{2D_0}.
+\]
+$\zeta$ and $\eta$ depend only on $k,M,\tau$, and $\zeta'=\zeta/20$. The number $\omega$ is used from $\lambda$ on. $C$ denotes constants that depend on $k,M,\eta$, not always the same.
+
+\lead{Rare words.} Write $\nu=\nu_B$. Start with $(1-\eta)\nu$. As long as there is a partial word $w_A$ whose density with respect to the current measure lies strictly between $0$ and $\eta$, delete all words that extend it. Every $w_A$ is used at most once, so for each $A$ the deleted mass is at most $(2d)^{|A|}\cdot\eta(2d)^{-|A|}=\eta$. Let $\nu^1$ be the rest, $\nu^2=\nu-\nu^1$, and $p_m$ the total mass of $\nu^m$. Then
+\begin{equation}\tag{24}
+\nu=\nu^1+\nu^2,\qquad\eta\le p_2\le2^{k+1}\eta,\qquad\hat\nu^1(w_A)\ge\eta\text{ or }\hat\nu^1(w_A)=0\text{ for every partial word }w_A.
+\end{equation}
+Let $\hat\nu^m(y\mid w_A)=\hat\nu^m(w_Ay)/\hat\nu^m(w_A)$. For $m=1$ this is at most $\bar K=M/\eta$. For $m=2$ it will be used only for $A=\varnothing$, where it is at most $\bar K$ as well.
+
+\lead{Test sums.} Let $\xi\le1$ be a small number, fixed in (31). For nonempty $T\subset B$ and a word $z$ on $T$ put
+\begin{equation}\tag{25}
+h_T(z)=2^{-|T|}\Bigl(2^{k\zeta}(\hat\nu^1(z)+\xi)\prod_{r\in T}\Lambda(\theta(z_r))+3^k(\hat\nu^2(z)+\xi)\Bigr).
+\end{equation}
+Then $h_T\le H=2\cdot3^k(M+1)$. Let $\mathcal M_B$ consist of the uniform law on all words on $B$, of $\nu^1,\nu^2$ and of all measures $\nu^m(w)h_T(w_T)$. Their densities are at most $MH$.
+
+At any time some rows are \emph{filled} with one label. Every other row $r$ has a list $L_r$ of \emph{alive} labels, and every alive label $z$ has a number $s(z)\in(0,1]$. Call a partial word \emph{usable} if its labels are alive or filled in. The condition is
+\begin{equation}\tag{26}
+\Bigl|\sum_{z\in L_r}\frac{\hat\mu(w_Az)}{2d\,s(z)}-\hat\mu(w_A)\Bigr|\le\lambda'
+\end{equation}
+for all blocks $B$, rows $r\in B$ without label, $A\subset B\setminus\{r\}$, usable $w_A$ and $\mu\in\mathcal M_B$.
+
+\wlem{7.6} Let (26) hold with $\lambda'\le\frac1{4k}$. Let $I\subset B\setminus A$ be a set of rows without label and $w_A$ usable. Then the sum of $\hat\mu(w_Ay)\prod_{r\in I}(2d\,s(y_r))^{-1}$ over all $y\in\prod_{r\in I}L_r$ differs from $\hat\mu(w_A)$ by at most $2k\lambda'$.\upr
+
+\pf Sum over one row after the other. By (26) each step replaces $\hat\mu$ by its value on a shorter word up to $\lambda'$. By (26) for the uniform law the remaining sums have total weight at most $(1+\lambda')^k\le2$.\pmark
+
+We shall have $\lambda'\le2\lambda_1$. Put $\bar\lambda=4k\lambda_1/\eta$, where $\lambda_1$ is so small that $\bar\lambda\le\lambda/(32k\bar K)$. If $\hat\nu^m(w_A)\ge\eta$, then Lemma~7.6 for $\nu^m$, divided by $\hat\nu^m(w_A)$, has the error $\bar\lambda$.
+
+\wlem{7.7 (LOCAL LEMMA)} Let $X_v$ be independent random variables with finitely many values, and let $\mathcal B$ be a finite set of events, each determined by the variables in a set $\mathrm{vbl}(\mathcal E)$. Let $0\le x_{\mathcal E}\le\frac12$, let $q_v$ be the product of $(1-x_{\mathcal E})^{-1}$ over all $\mathcal E$ with $v\in\mathrm{vbl}(\mathcal E)$, and $q_S=\prod_{v\in S}q_v$. Suppose $\PP(\mathcal E)\,q_{\mathrm{vbl}(\mathcal E)}\le x_{\mathcal E}$ for all $\mathcal E\in\mathcal B$. Then with positive probability no event of $\mathcal B$ occurs. Let $\PP',\EE'$ be conditional on this.
+\entry{1.}{If $f\ge0$ depends only on the variables in $S$, then $\EE'f\le q_S\,\EE f$.}
+\entry{2.}{If $\mathcal F$ is the event that the variables in $S$ have given values and $\PP(\mathcal F)>0$, then $\PP'(\mathcal F)\ge\PP(\mathcal F)\bigl(1-\sum\PP(\mathcal E\mid\mathcal F)\,q_{\mathrm{vbl}(\mathcal E)}\bigr)$ with the sum over all $\mathcal E$ with $\mathrm{vbl}(\mathcal E)\cap S\ne\varnothing$.}\upr
+
+\pf For $\mathcal A\subset\mathcal B$ let $\mathcal A^\circ$ be the event that nothing in $\mathcal A$ occurs. We show $\PP(\mathcal A^\circ)>0$ and $\EE[f\mid\mathcal A^\circ]\le q_S\,\EE f$ by induction on $|\mathcal A|$. If this holds for smaller sets, then $\PP(\mathcal E\mid\mathcal C^\circ)\le x_{\mathcal E}$ for $\mathcal E\notin\mathcal C$, $|\mathcal C|<|\mathcal A|$. Hence $\PP(\mathcal A^\circ)>0$. Let $\mathcal A_1$ be the set of the events in $\mathcal A$ that involve $S$ and $\mathcal A_2$ the rest. Then $f$ is independent of $\mathcal A_2^\circ$, and $\EE[f\mid\mathcal A^\circ]\le\EE f/\PP(\mathcal A_1^\circ\mid\mathcal A_2^\circ)\le\EE f\prod_{\mathcal A_1}(1-x_{\mathcal E})^{-1}\le q_S\,\EE f$. For part 2 define $\mathcal B_1,\mathcal B_2$ in the same way. Then $\PP'(\mathcal F)\ge\PP(\mathcal F\cap\mathcal B^\circ)/\PP(\mathcal B_2^\circ)=\PP(\mathcal F)\,\PP(\mathcal B_1^\circ\mid\mathcal F\cap\mathcal B_2^\circ)$. Given $\mathcal F$, an event of $\mathcal B_1$ depends only on variables outside $S$, and part~1 for $\mathcal B_2$ applies.\pmark
+
+Let $N$ be a large degree bound. Call events \emph{rare} if all of them, also conditional on the values of up to $k$ variables, have probability at most $\exp(-2N^{1/10})$, each involves at most $N^{C}$ variables and each variable is involved in at most $N^{C}$ events. With $x_{\mathcal E}=\exp(-N^{1/10})$ we get $q_S\le1+N^{-2}$ for $|S|\le N^{4C}$. Apply part~1 to an event $\mathcal F$ that depends on at most $N^{4C}$ variables and to its complement. This gives
+\begin{equation}\tag{27}
+\PP'(\mathcal F)\le(1+N^{-2})\PP(\mathcal F),\qquad|\PP'(\mathcal F)-\PP(\mathcal F)|\le N^{-2},
+\end{equation}
+and $\PP'(\mathcal F)\ge(1-N^{-2})\PP(\mathcal F)$ if $\mathcal F$ fixes at most $k$ variables.
+
+\wlem{7.8 (CONCENTRATION)} Let $X_v$, $v\in V$, be independent and let each value of $X_v$ \emph{hit} a set $A_v$ of labels. Let $g\ge0$ be a function on the labels with $\sum_{z\in A_v}g(z)\le s$ for all $v$ and all values of $X_v$. Let $p_v(z)=\PP(z\in A_v)$, $\sigma^2=s\sum_v\sum_zg(z)p_v(z)$, and let $Y$ be the sum of $g(z)$ over all labels that are not hit. Then $\EE e^{t(Y-\EE Y)}\le e^{t^2\sigma^2/2}$ for $t\ge0$ and $\EE e^{-t(Y-\EE Y)}\le e^{t^2\sigma^2}$ for $0\le t\le\frac1s$.\upr
+
+\pf Induct on $|V|$. Take $v\in V$ and let $q(z)$ be the probability that $z$ is not hit by $V\setminus\{v\}$. Given $X_v$, the induction hypothesis applies to $V\setminus\{v\}$ and the function $g\cdot\ind[z\notin A_v]$. Its $Y$ has the mean $\sum gq-w$ with $w=\sum_{z\in A_v}g(z)q(z)\in[0,s]$, and $\sum gq-\EE w=\EE Y$. So it remains to show $\EE e^{-tw}\le\exp(-t\,\EE w+\frac{t^2}2s\sum gp_v)$ and $\EE e^{tw}\le\exp(t\,\EE w+t^2s\sum gp_v)$. This follows from $e^{-y}\le1-y+\frac{y^2}2$ for $y\ge0$, $e^y\le1+y+y^2$ for $y\le1$, and $\EE w^2\le s\,\EE w\le s\sum gp_v$.\pmark
+
+Lemma~7.8 and Hoeffding's inequality hold for every product law, so also after up to $k$ variables are fixed. We use this whenever we call events rare. Below, a fixed variable moves the sum in question by much less than the deviation that is excluded.
+
+\subsection*{Halving}
+\wlem{7.9} If $D_0$ is large enough then for every $d\ge2D_0$ there are $D\in[D_0,2D_0)$ of the form $d/2^J$ and random lists $L_r$ such that always, with $s(z)=D/d$ for all alive labels,
+\entry{1.}{(26) holds with $\lambda'=\lambda_1$,}
+\entry{2.}{an alive label $a$ has at most $(\theta(a)+\lambda)D$ alive neighbours in other blocks and at most $2\sqrt{2D}$ in any one row of another block,}
+\entry{3.}{two alive labels of one block have at most $2\chi D$ alive common neighbours in other blocks, if they have at most $\chi d$ common neighbours,}
+\entry{4.}{$\PP(\text{all labels of $F$ are alive})\le((1+\lambda)D/d)^{|F|}$ for every set $F$ of labels, and $\PP(\text{all labels of $w$ are alive})\ge(1-\lambda)(D/d)^{|B|}$ for every word $w$ on a block $B$.}\upr
+
+\pf Let $\Delta_j=d/2^j$. In step $j=0,\dots,J-1$ every alive label stays alive with probability $\frac12$, independently. Before step $j$ let $s=2^{-j}$. If (26) holds, the uniform law gives $|L_r|\le3\Delta_j$. Exclude the following events, for all labels, rows and usable $w_A$ before the step.
+\entry{--}{The left side of (26) changes by more than $\Delta_j^{-1/3}$. It changes by a sum of at most $3\Delta_j$ independent terms of mean $0$ and size at most $MH/(2\Delta_j)$.}
+\entry{--}{The number $n$ of alive outside neighbours of a label, or of alive common outside neighbours of two labels of a block, goes from $n$ to more than $\frac n2+\Delta_j^{2/3}$. Here $n\le2\Delta_j$.}
+\entry{--}{The number $l\ge1$ of alive neighbours of a label in one row goes to more than $\frac l2+2l^{1/2}\Delta_j^{1/20}$.}
+By Hoeffding's inequality these events are rare with $N=\Delta_j$. For the third one the exponent is $8\Delta_j^{1/10}$, and fixing $k$ coins costs at most $4k\Delta_j^{1/20}$. For usable words there are at most $C(3\Delta_j)^{k-1}$ events per row. So (27) holds. The errors add up to at most $C\sum\Delta_j^{-1/3}\le CD^{-1/3}$ in (26) and to $CD^{2/3}$ in the numbers $n$. For the numbers $l$ let $m_j=\max(\Delta_j/(2D_0),\sqrt{\Delta_j})$. Initially $l\le\delta d\le m_0$. If $l\le ym_j$ with $1\le y\le2$, then after the step $l\le\frac12ym_j(1+4\Delta_j^{-1/5})\le ym_{j+1}(1+4\Delta_j^{-1/5})$. The product of these factors is at most $2$ for large $D_0$. So $l\le2m_J\le2\sqrt{2D}$ at the end. The bounds for the probabilities follow from (27), with the factor $\prod(1\pm\Delta_j^{-2})$.\pmark
+
+From now on $N=D$ in (27), and $D$ is large in terms of all other parameters.
+
+\subsection*{Rounds}
+\lead{Types.} Each block gets, independently, a mode $m=1$ or $2$ with probabilities $p_1,p_2$, and each row $r$ of it a round $i_r\in\{1,\dots,\ell\}$. In mode $1$ the rounds of its rows are independent and uniform. In mode $2$ one uniform round is taken for all rows of the block. For an alive label $a$ and rounds $i\ne j$ let $n_i(a)$ be the number of the alive labels $y\in N(a)$ whose row has the round $i$, and $n_{i,j}(a)$ the number of those among them whose block has another row with round~$j$. Exclude the events
+\[
+\sum_y\frac{\hat\nu^m(y)}{p_m}>(\theta(a)+\zeta'+3\lambda)\varepsilon D,\qquad n_i(a)>2\varepsilon D,\qquad n_{i,j}(a)>2k\varepsilon^2D,
+\]
+where the sum is over the $y$ counted by $n_i(a)$. The means are at most $\varepsilon(1+\zeta')(\theta(a)+\lambda)D$, $\varepsilon(1+\lambda)D$ and $k\varepsilon^2(1+\lambda)D$, because $\sum_mp_m\cdot\hat\nu^m(y)/p_m=\hat\nu(y)$. One block contributes at most $C\sqrt D$ to each sum. By Hoeffding's inequality the events are rare.
+
+\lead{The numbers $s_i$.} Let $\Sigma_i=1-(i-1)\frac\varepsilon2$ for $1\le i\le\ell+1$, $x_i=\varepsilon/(2\Sigma_i)\le\varepsilon$, and
+\[
+s_i(a)=\frac Dd\,\Sigma_i^{\theta(a)+\zeta},\qquad\gamma_i(a)=1-\frac{s_{i+1}(a)}{s_i(a)}=1-(1-x_i)^{\theta(a)+\zeta}.
+\]
+Then $(1-\varepsilon)(\theta(a)+\zeta)x_i\le\gamma_i(a)\le1.1\varepsilon$ and $2d\,s_i(a)\ge2D\,\Sigma_i\,2^{-\zeta}\ge0.9D$.
+
+\lead{The state before round $i$.} A block $B$ has a set $A$ of filled rows with a partial word $w_A$, $\nu^m(w_A)>0$. Its other rows are \emph{left over} if their round is before $i$, and \emph{future} rows otherwise. For an alive label $a$ and $j\ge i$ let $Q_j(a)$ be the sum of $\hat\nu^m(y\mid w_A)$ over all alive $y\in N(a)$ in future rows with round $j$, where $m$ and $w_A$ belong to the block of~$y$. Let $n^O(a)$ be the number of alive $y\in N(a)$ in left over rows. We keep the following conditions.
+\entry{J1}{(26) holds with $s=s_i$ and $\lambda'=\lambda_1+(i-1)\varepsilon\lambda_1$.}
+\entry{J2}{$Q_j(a)\le(\theta(a)+\zeta'+3\lambda+(i-1)\varepsilon\lambda)\varepsilon D$ for all alive $a$ and $j\ge i$.}
+\entry{J3}{$n^O(a)\le(i-1)\,C_1\varepsilon^2D$, with a constant $C_1$ depending on $k$ and $\bar K$.}
+\entry{J4}{No alive label has a filled neighbour in another block, and filled labels of different blocks are not in conflict.}
+
+\lead{Round $i$.} For a block $B$ let $I$ be the set of its rows with round $i$. If $I\ne\varnothing$, choose $X_B=y\in\prod_{r\in I}L_r$ with probability
+\begin{equation}\tag{28}
+\pi_B(y)=\frac{\hat\nu^m(y\mid w_A)}{N_B}\prod_{r\in I}\frac1{2d\,s_i(y_r)} .
+\end{equation}
+By Lemma~7.6 $1-\bar\lambda\le N_B\le1+\bar\lambda$, and in the same way for a label $y$ in a row of $I$
+\begin{equation}\tag{29}
+\PP(y\in X_B)\le(1+2\bar\lambda)\,\frac{\hat\nu^m(y\mid w_A)+\bar\lambda}{2d\,s_i(y)}\le\frac{2\bar K}D .
+\end{equation}
+Every alive label $a$ in a row without label also has a coin. Call $a$ \emph{hit} if some $X_{B'}$ contains a neighbour of $a$ in another block $B'$, or the coin shows~$1$. All $X_B$ and coins are independent, and the coin is such that $a$ is hit with probability exactly $\gamma_i(a)$. This is possible, because by (29), J2 and $n_i(a)\le2\varepsilon D$
+\[
+\sum_{B'}\PP(X_{B'}\cap N(a)\ne\varnothing)\le\frac{(1+2\bar\lambda)2^\zeta}{2D\Sigma_i}(Q_i(a)+2\bar\lambda\varepsilon D)\le(1+2\bar\lambda)2^\zeta x_i(\theta(a)+\zeta'+4\lambda+2\bar\lambda)\le\gamma_i(a).
+\]
+The last step uses $2^\zeta\le1+0.72\zeta$ and that $\lambda,\bar\lambda,\varepsilon$ are small in terms of $\zeta$, with $\zeta'=\zeta/20$.
+
+Fix an order of all blocks. $X_B$ is \emph{rejected} if one of its labels is a neighbour of a label of $X_{B''}$ for an earlier block $B''$. If $X_B$ is not rejected, the rows of $I$ are filled with $X_B$. If it is rejected, they are left over. Then all hit labels are removed from the lists. This keeps J4: if $X_B$ and $X_{B''}$ contain labels in conflict, one of them is rejected, and a neighbour of a filled label is hit.
+
+\wlem{7.10} If certain rare events are excluded, the conditions J1 to J3 hold before round $i+1$. For every block with $I\ne\varnothing$ the conditional probability $\varpi_B$ that $X_B$ is rejected, given all $X_{B''}$ of earlier blocks, is at most $C_2\varepsilon$, where $C_2=3k\bar K$.\upr
+
+\pf \emph{J1.} Let $r$ be a row without label, $w_A$ usable, $\mu\in\mathcal M_B$, and $g(z)=\hat\mu(w_Az)/(2d\,s_{i+1}(z))\le2MH/D$ for $z\in L_r$. The new sum in (26) is $Y$, the sum of $g(z)$ over all $z\in L_r$ that are not hit. As $1-\gamma_i=s_{i+1}/s_i$, its mean is exactly the old sum. Each $X_{B'}$ hits at most $2k\sqrt{2D}$ labels of the row $r$ and each coin at most one. So Lemma~7.8 applies with $s=C/\sqrt D$. The sum of $p_v(z)$ over all causes $v$ is at most $-\ln(1-\gamma_i(z))\le C\varepsilon$, hence $\sigma^2\le C\varepsilon/\sqrt D$. With a small multiple of $\sqrt D$ as $t$, the events $|Y-\EE Y|>\lambda_1\varepsilon$ have probability at most $\exp(-c\sqrt D)$ with $c>0$ depending on the parameters. If up to $k$ of the choices are fixed, $\EE Y$ moves by at most $ks=O(D^{-1/2})$ and $\sigma^2$ by $ks^2$. So these events are rare. Let $Z$ be the sum of $g(z)$ over the hit labels $z\in L_r$, so $Z-\EE Z=\EE Y-Y$.
+
+\emph{$\varpi_B$.} Let $r\in I$. By J1 and the bound for $\gamma_i$ we have $\EE Z\le1.2\varepsilon(M+2\lambda_1)$ for $\mu=\nu^m$, and $\EE Z\le1.3\varepsilon$ for the uniform law. If the events above do not occur, $Z\le\EE Z+\lambda_1\varepsilon$. By the first inequality in (29) the probability that $X_B$ contains a label of $r$ that is hit by earlier blocks is at most $2.5\bar K\varepsilon$. Sum over~$r$.
+
+\emph{J3.} The number $n^O(a)$ grows at most by the number of $y\in N(a)$ with round $i$ whose $X_{B'}$ is rejected. As $\varpi\le C_2\varepsilon$, this is $\sum_{B'}n_{B'}\ind[X_{B'}\text{ rejected and }\varpi_{B'}\le C_2\varepsilon]$, where $n_{B'}\le2k\sqrt{2D}$ is the number of these $y$ in $B'$ and $\sum n_{B'}\le2\varepsilon D$. Reveal the $X_{B'}$ in the order of the blocks. With $t=1/(2k\sqrt{2D})$ the mean of $\exp(t\cdot\text{sum})$ is at most $\prod(1+C_2\varepsilon(e^{tn_{B'}}-1))\le\exp(2C_2\varepsilon t\cdot2\varepsilon D)$. A block whose choice is fixed contributes at most the factor $e$, and $\varpi$ is still the conditional probability for all others. So the event that the sum exceeds $C_1\varepsilon^2D$ with $C_1=5C_2$ has probability at most $\exp(k-C_2t\varepsilon^2D)=\exp(k-c\sqrt D)$.
+
+\emph{J2.} Let $j>i$. Only blocks $B'$ that have a row with round $i$ and another row with round $j$ and a neighbour of $a$ in it can make $Q_j(a)$ larger. Such a block has mode~$1$. Let $Q^0$ be its share of $Q_j(a)$. If $X_{B'}=y$ is not rejected, its share becomes at most $\mathcal G(y)$, the sum of $\hat\nu^1(y'\mid w_Ay)$ over the same labels~$y'$. By (28) and Lemma~7.6
+\[
+\EE\,\mathcal G(X_{B'})=N_{B'}^{-1}\sum_{y'}\sum_y\hat\nu^1(yy'\mid w_A)\prod_{r\in I}(2d\,s_i(y_r))^{-1}\le Q^0+4\bar K\bar\lambda\,n_{B'},
+\]
+where $n_{B'}$ is the number of these $y'$. So the new $Q_j(a)$ is at most the old one plus
+\[
+\sum\bigl(\mathcal G(X_{B'})-\EE\,\mathcal G(X_{B'})\bigr)+4\bar K\bar\lambda\sum n_{B'}+\bar K\sum n_{B'}\ind[X_{B'}\text{ rejected and }\varpi_{B'}\le C_2\varepsilon].
+\]
+Here $\sum n_{B'}\le n_{j,i}(a)\le2k\varepsilon^2D$ and $n_{B'}\le2k\sqrt{2D}$. The second term is at most $\frac14\lambda\varepsilon^2D$ as $\bar\lambda\le\lambda/(32k\bar K)$. The first sum exceeds $\frac14\lambda\varepsilon^2D$ with probability at most $\exp(-c\sqrt D)$ by Hoeffding's inequality, also if $k$ choices are fixed, which moves it by $O(\bar K\sqrt D)$. The third one has a mean of order $\varepsilon^3D$ and is treated as in the proof of J3, if $\varepsilon$ is small in terms of $\lambda$. So $Q_j(a)$ grows by at most $\lambda\varepsilon^2D$ except on rare events. All events depend on polynomially many variables in $D$, and each variable is involved in polynomially many events.\pmark
+
+After $\ell$ rounds every row is filled or left over, and $n^O(a)\le C_1\varepsilon D$.
+
+\lead{The last step.} For each block with left over rows $O\ne\varnothing$ choose $X_B=y\in\prod_{r\in O}L_r$ with the probability (28), where $I=O$ and $s_i=s_{\ell+1}$. Let $p(a)=\PP(a\in X_B)\le2\bar K/D$. Exclude the events $\mathcal E_{ab}$ that $a\in X_B$ and $b\in X_{B'}$ for all conflicts $ab$ between different blocks, with $x_{ab}=2p(a)p(b)$. As $\sum_{b\in N(a)}p(b)\le(2\bar K/D)\,C_1\varepsilon D$, the numbers $x_{ab}$ of the events that involve $X_B$ add up to at most $4k\bar KC_1\varepsilon$. So $q_B\le q:=1+C_3\varepsilon$ with $C_3$ depending on $k,\bar K$, and $q^2\le2$. Lemma~7.7 gives a law under which the choices are compatible. Together with J4 we get a legal word, and
+\begin{equation}\tag{30}
+\PP'(X_{B_j}=y_j\text{ for }j\le m)\le q^m\prod_j\pi_{B_j}(y_j).
+\end{equation}
+Let $P$ be the law of the result. On every block $B$ it is concentrated on words with $\nu_B(w)>0$.
+
+\subsection*{Proof of P1 to P3}
+\lead{The number $\xi$.} Let $\xi_0=H(4\bar\lambda+3^{k+1}(C_2+C_3)\varepsilon)$, $\xi_n=(5\bar K)^n\xi_0$ and
+\begin{equation}\tag{31}
+\xi=\xi_k .
+\end{equation}
+This is small if $\lambda_1$ and $\varepsilon$ are small. For later use, with $\bar K,H\ge1$ and $n\ge1$,
+\begin{equation}\tag{32}
+\xi_n\ge2(\bar K+1)\xi_{n-1}+2\bar\lambda(\bar K+1)+3^k(\bar K+1)C_2\varepsilon,\qquad\xi_n\ge\xi_{n-1}+4H\bar\lambda+2HC_2\varepsilon .
+\end{equation}
+
+\lead{Pointwise bound.} Let $S$ meet the blocks $B_j$ in the sets $T_j$, $1\le j\le m$, and let $z$ be a word on~$S$. Consider a state before round $i\le\ell+1$. For the block $B=B_j$ with $n$ rows without label put
+\[
+U_B=(\hat\nu^m(z_{T_j\setminus A}\mid w_A)+\xi_n)\prod_{r\in T_j\setminus A}(2d\,s_*(z_r))^{-1}
+\]
+if $w_A$ agrees with $z$ and all $z_r$, $r\in T_j\setminus A$, are alive, and $U_B=0$ otherwise. Here $s_*=s_{i_r}$ for future rows and $s_*=s_{\ell+1}$ for left over rows. \emph{Claim:} the conditional probability of $X_S=z$ is at most $(1+2D^{-2})^{(\ell+2)m}q^m\prod_jU_{B_j}$.
+
+For the last step use (30) and Lemma~7.6. For a round use (27) and multiply the bounds for the blocks $B_j$ in the reversed order: the factor of a block depends only on $X_B$ and on the $X$ of earlier blocks. So it is enough to show that for each block with $I\ne\varnothing$ the new $U_B$ has mean at most $U_B$, where we may add the condition $\varpi_B\le C_2\varepsilon$. Write $T$ for $T_j$ here and $\Pi$ for the product in $U_B$. If $X_B$ is not rejected, it has to agree with $z$ on $I\cap T$. Sum (28) over the labels $y$ of the rows in $I\setminus T$. By Lemma~7.6 we get at most
+\[
+\begin{aligned}
+&(1+2\bar\lambda)\Pi\sum_y\bigl(\hat\nu^m(z_{T\setminus A}y\mid w_A)+\xi_{n-|I|}\hat\nu^m(z_{I\cap T}y\mid w_A)\bigr)\prod_{r\in I\setminus T}(2d\,s_i(y_r))^{-1}\\
+&\qquad\le(1+2\bar\lambda)\Pi\bigl(\hat\nu^m(z_{T\setminus A}\mid w_A)+\bar\lambda+\xi_{n-1}(\bar K+\bar\lambda)\bigr).
+\end{aligned}
+\]
+If $X_B$ is rejected, $U_B$ grows at most by the factor $3^k$, since $s_{\ell+1}\ge\frac13s_i$. This contributes at most $C_2\varepsilon\,3^k\Pi(\bar K+\xi_n)$. By (32) the sum is at most $U_B$.
+
+At the beginning $U_B=(\hat\nu^m(z_T)/p_m+\xi_k)\prod_{r\in T}(2D\,\Sigma_{i_r}^{\theta(z_r)+\zeta})^{-1}$. Take the mean over the types. In mode $1$ the rounds are independent, and $\varepsilon\sum_i\Sigma_i^{-\theta-\zeta}\le\int_0^1(1-\frac t2)^{-\theta-\zeta}dt\le2^\zeta\Lambda(\theta)$, since the sum is a lower Riemann sum. In mode $2$ the product is at most $3^k(2D)^{-|T|}$. With the factor $((1+\lambda)D/d)^{|T|}$ for the halving we obtain, by (25),
+\begin{equation}\tag{33}
+d^{|S|}P(X_S=z)\le(1+\tau')^m\prod_jh_{T_j}(z_{T_j}),
+\end{equation}
+where $\tau'\to0$ if $\lambda,\lambda_1,\varepsilon\to0$ and $D\to\infty$.
+
+\lead{Means.} Let $h=h_T$ for a nonempty $T\subset B$, and let $\bar h(w_A)$ be the density of $\nu^mh$ at $w_A$ divided by $\hat\nu^m(w_A)$, the conditional mean of $h$ given $w_A$. For a state put $V_B=\bar h(w_A)+\xi_n$. \emph{Claim:} for different blocks $B_j$ and $T_j\subset B_j$ the conditional mean of $\prod_jh_{T_j}(X_{T_j})$ is at most $(1+2D^{-2})^{(\ell+2)m}q^m\prod_jV_{B_j}$. The proof is the same. By Lemma~7.6 for $\nu^mh\in\mathcal M_B$, the mean of $\bar h(w_AX_B)$ is at most $(1+2\bar\lambda)(\bar h(w_A)+\bar\lambda)$. With the rejected case, which has probability at most $C_2\varepsilon$, the new $V_B$ has mean at most $\bar h(w_A)+2\bar\lambda H+2\bar\lambda+\xi_{n-1}+C_2\varepsilon(H+\xi_n)\le V_B$. Taking the mean over the types gives
+\begin{equation}\tag{34}
+\EE_P\prod_jh_{T_j}(X_{T_j})\le(1+\tau')^m\prod_j(\EE_{\nu_{B_j}}h_{T_j}+\xi).
+\end{equation}
+
+\lead{Proof of P3.} By (33) and (34)
+\[
+\Phi_S(P)=\EE_{z\sim P}\bigl[d^{|S|}P(X_S=z)\bigr]\le(1+\tau')^{2m}\prod_j(\EE_{\nu_{B_j}}h_{S_j}+\xi).
+\]
+This is the main point: the square is one probability averaged over the other. The factors $1/s$ enter the first probability in full, but in the mean over $z$ they are compensated by the labels that have been removed. Now $2^{-|T|}\hat\nu^1(z)\le d^{|T|}\nu(z)$ and $\EE_\nu\hat\nu^2(X_T)=\sum_z\hat\nu(z)\nu^2(z)\le Mp_2$. So
+\[
+\EE_\nu h_T\le2^{k\zeta}(\Phi_T(\nu;\Lambda)+\xi)+3^k(2^{k+1}M\eta+\xi).
+\]
+As $\Phi_T(\nu;\Lambda)\le M$, this is at most $\Phi_T(\nu;\Lambda)+\frac\tau2$ if $\zeta,\eta$ are small in terms of $k,M,\tau$, and then $\xi$ is small. The other errors are smaller.
+
+\lead{Proof of P1.} Let $\nu^m(w)>0$ and consider only the case that no $X_B$ of the block $B$ is rejected. For a state in which $w_A$ agrees with $w$ and all labels $w_r$, $r\notin A$, are alive put $L=\hat\nu^m(w_{B\setminus A}\mid w_A)\prod_{r\in B\setminus A}(2d\,s_i(w_r))^{-1}$. If the block has no row with round $i$, $L$ changes by the factor $1/\prod(1-\gamma_i(w_r))$ if none of these labels is hit, and becomes $0$ otherwise. Let $P_r(B')$ be the probability that $X_{B'}$ contains a neighbour of $w_r$. The probability that $X_{B'}$ contains no neighbour of any $w_r$ is at least $1-\sum_rP_r(B')\ge\prod_r(1-P_r(B'))-\sum_{r<r'}P_r(B')P_{r'}(B')$. As $P_r(B')\le C/\sqrt D$ and $\sum_{B'}P_r(B')\le1.1\varepsilon$, the mean of the new $L$ is at least $(1-C\varepsilon/\sqrt D)L$ before conditioning, and by (27) at least $(1-2C\varepsilon/\sqrt D)L$. There are at most $k$ rounds with $I\ne\varnothing$. In such a round $X_B=w_I$ has probability at least $(1-D^{-2})(1-\bar\lambda)\hat\nu^m(w_I\mid w_A)\prod_{r\in I}(2d\,s_i(w_r))^{-1}$. Given this, the probability that $X_B$ is rejected or one of the other labels of $w$ is hit is at most $C\varepsilon$, since the union of these events is contained in the hits of at most $k$ labels. So $P(X_B=w\mid\text{state})\ge(1-C(\bar\lambda+\varepsilon+\ell D^{-1/2}))L$ before the first round. Take the mean over the types, and use the lower bound of Lemma~7.9. The sum over the modes gives $\sum_m\nu^m(w)=\nu(w)$.
+
+\lead{Proof of P2.} Now $L$ is defined also if some rows are left over, for these with $s_i$ as well. In a round with $I=\varnothing$ the mean of the new $L$ is at most $L\,\PP(\text{none hit})/\prod(1-\gamma_i(w_r))$. The probability that $X_{B'}$ contains no neighbour of any $w_r$ is at most $1-\sum_rP_r(B')+\sum_{r<r'}P_{r,r'}(B')$, where $P_{r,r'}(B')$ is the probability that $X_{B'}$ contains neighbours of $w_r$ and of $w_{r'}$. These are one common neighbour, or two labels in different rows of $B'$. By (29) the sum over $B'$ and over all rounds is at most $(2\bar K/D)\,2\chi D+C/\sqrt D$ for each pair. So all these rounds together give a factor at most $\exp(4k^2\bar K\chi+C/\sqrt D)$. In a round with $I\ne\varnothing$ the mean of the new $L$ is at most $(1+2\bar\lambda)(1+C\varepsilon)L$ from the case that $X_B=w_I$ is not rejected, and $C_2\varepsilon(1+C\varepsilon)L$ from the other case. The last step gives the factor $q(1+2\bar\lambda)$ by (30). Altogether $P(X_B=w)\le(1+\omega)\nu(w)$, if first $\lambda,\varepsilon$ and then $\chi$ are small in terms of $\omega$, and $D$ is large. This proves Lemma~7.5 and Theorem~7.1.\pmark
+
+\lead{Limits of the method.} A block may not contain thin links that close a cycle in its row graph. For such a block a law as in (b) is needed first, and this is the original question for $k$ rows. For systems whose thick links have components of unbounded size nothing is proved here, since $\delta_k$ depends on $k$. The constants leave little room: $\Lambda\le G$ forces $\frac12G(1)\ge\ln2>0.6931$, and Theorem~7.1 needs $\frac12G(1)<2^{-1/2}<0.7072$.
+
+\parttitle{8}{Limits and open questions}
+\pprop{8.1}{written proof} For each $p>2$ there is a simple system with two rows such that no law $P$ on the legal words satisfies $\int(P_S/\alpha_S)^p\,d\alpha_S\le2^{(p-1)(|S|-1)}$ for all nonempty $S$.\upr
+
+\pf Take the six-cycle from \cite[Section~7]{EN}. Both rows have labels $1,2,3,*$ of probability $\frac14$ each. Unequal numbers in different rows are in conflict. For one row the density has mean one, and by strict convexity the bound forces uniform marginals. If $a=P(*,*)$, then $0\le a\le\frac14$. The three legal numbered pairs together have probability $\frac12+a$, and each of the two strips $(j,*)$ and $(*,j)$ has probability $\frac14-a$.
+
+\fig{2}{\begin{tikzpicture}[x=8mm,y=-8mm]
+\foreach \i/\lab in {1/1,2/2,3/3,4/*}{
+ \node at (\i,0.2) {$\lab$}; \node at (0.2,\i) {$\lab$};
+ \foreach \j in {1,2,3,4}{
+  \pgfmathtruncatemacro{\v}{(\i==4 || \j==4) ? (\i==\j ? 0 : 1) : (\i==\j ? 2 : -1)}
+  \ifnum\v=-1 \node[text=clay] at (\i,\j) {$\times$};\else
+    \ifnum\v=2 \fill[jade] (\i-.48,\j-.48) rectangle (\i+.48,\j+.48);
+      \node[text=white] at (\i,\j) {$\frac16$};\else
+      \ifnum\v=1 \fill[sea] (\i-.48,\j-.48) rectangle (\i+.48,\j+.48);
+         \node at (\i,\j) {$\frac1{12}$};\else \node at (\i,\j) {$0$};\fi
+    \fi
+  \fi}}
+\end{tikzpicture}}{The only good law of the six-cycle. The entries are probabilities, crosses are conflicts.}
+
+Apply Jensen's inequality to the diagonal, the two strips and the last cell. Their base probabilities are $\frac3{16},\frac3{16},\frac3{16},\frac1{16}$. So $\int(P/\alpha_S)^p\,d\alpha_S$ is at least
+\[
+F(a)=\frac3{16}\Bigl(\frac{16}3\Bigl(\frac12+a\Bigr)\Bigr)^p+\frac38\Bigl(\frac{16}3\Bigl(\frac14-a\Bigr)\Bigr)^p+\frac1{16}(16a)^p .
+\]
+This is convex with right derivative $p\bigl[(\frac83)^{p-1}-2(\frac43)^{p-1}\bigr]>0$ at $0$. So its minimum is $F(0)=\frac12\bigl[(\frac83)^{p-1}+(\frac43)^{p-1}\bigr]>2^{p-1}$ by strict convexity of $y\mapsto y^{p-1}$.\pmark
+
+For $p=2$ the same computation gives $\sum P^2\ge\frac18+2a^2$, so $\Phi_S(P)=4\sum P^2\ge\frac12$ with equality only for the law in Figure~2. This system has only one good law.
+
+\lead{A pointwise bound} $P_S\le2^{|S|-1}\alpha_S$ would imply that $P$ is good. The six-cycle has no such law, since the three numbered pairs would have probability at most $\frac38$ together. By Theorem~4.1 there is one for simple systems without mutual majorities.
+
+\lead{Open questions.}
+\entry{1.}{Does every system have a good law? This would prove the conjecture $2d^n$.}
+\entry{2.}{Theorem~1.1 does not cover a cycle of rows with arbitrary links and $d\ge3$. Theorem~3.1 needs a tree, because its induction removes leaves.}
+\entry{3.}{For $d=2$ and two independent cycles Theorem~6.1.4 reduces the question to systems with at most $20$ rows. By part~3 a smallest exception would consist of two rows joined by three paths of rows, which contain no listed window. We did not do this check.}
+\entry{4.}{Can the bound $k$ for the size of the blocks in case~D be removed? This is possible if every \emph{word} of a block has at most $d$ conflicts with other blocks, all of them thin \cite[Theorem~2.2]{PB}.}
+
+\parttitle{9}{Verification and sources}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.40\linewidth}p{.56\linewidth}@{}}\toprule
+{\sffamily\bfseries Statement}&{\sffamily\bfseries Verification}\\\midrule
+Theorem 1.1 A, C, D&Lean: \lean{Audit.forest_theorem}, \lean{Audit.stitch_theorem}, \lean{Cactus.cactus_good}, \lean{Thick.thickForestLaw}\\
+Lemmas 2.1 to 2.4, Theorem 3.1, words that extend&Lean, folder \lean{forest}. For Lemma~2.3 only the bound $2$\\
+Theorem 1.1 B, Theorem 4.1, Lemma 4.2&Written proof\\
+Lemma 4.3&Lean, folder \lean{ProjectionSplit}\\
+Lemma 5.1, Corollary 5.2&Written proof\\
+Theorem 6.1, Lemmas 6.2 to 6.4, the finite statement&Lean, folder \lean{cactus}. The certificate is also checked by \lean{verify.py}\\
+Lemma 6.5&Written proof. Lean has its first part\\
+Theorem 7.1&Lean for the weights $G(\theta)$ and $\varrho=0.6935$, folder \lean{blocks}. Written proof for $\Lambda$ and all $\varrho<2^{-1/2}$\\
+Theorem 7.2, Lemmas 7.3, 7.4&Lean, folder \lean{forest}, except $\Lambda\le G$. The inequalities in $u$ are also checked by \lean{scalar.py}\\
+Lemmas 7.5 to 7.10&Written proofs. The Lean proof of Theorem~7.1 follows a shorter route with other intermediate statements\\
+Proposition 8.1, the appendix, (2) and the bound for $1\le p\le2$&Written proofs\\\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean files use Lean~4.37.1 and Mathlib revision \lean{58f6e1abecd1}. The theorems named here depend only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no \lean{native_decide}. The finite part of Theorem~6.1 is evaluated by the kernel. The folder \lean{forest} is published as \href{https://github.com/Sinity/independent-transversals/tree/master/lean-forest-law}{\lean{lean-forest-law}}, and there a second kernel, NanoDa, accepted it too. In Lean rows of $2d$ equal labels are \lean{Fin (2 * d)} and a conflict is an edge of a \lean{SimpleGraph}. For Theorem~3.1 the main Lean statements say that a law with these properties exists. For the tree law (11) itself, built leaf by leaf, this is \lean{Thick.Rule.bound}, on which they rest. \lean{Thick.mass_law} and \lean{Audit.stitch_theorem} have arbitrary probabilities, and in the second one every row has its own set of labels. A cactus is a graph in which two cycles with a common edge have the same edges. The Lean statements were compared with this text by AI systems only.
+
+\lead{How the two older papers entered.} Section~3 is \cite{FL}, with a new proof of its transfer estimate that needs no computer. Section~4, Corollary~5.2, the example, Proposition~8.1 and the appendix are \cite{PL}. Sections 6 and~7 are new.
+
+\parttitle{A}{A second proof for case B: varying the probabilities}
+We prove again that a simple system has a good law. The proof reduces every system to blocks with a matching between them, in spite of the arbitrary probabilities. It does not say which rows satisfy (14).
+
+\lead{Move one row at a time.} Call a label \emph{tight} if its load is $\frac12$. In a row $X$ form a matrix with columns indexed by its labels. Take the all-ones row and, for every tight label outside $X$, the indicator of its neighbours in $X$. If the columns are dependent, vary the probabilities of the labels in $X$ along a nonzero null vector as far as possible in both directions, subject to nonnegativity and all bounds for the loads. Small steps work in either direction, since the present equalities are preserved. The fixed total makes both ends finite. At each end either a label gets probability zero, and we delete it, or a new label becomes tight. The pair (number of labels, number of labels that are not tight) decreases lexicographically, so the procedure ends.
+
+The given probabilities are a convex combination of the two ends. For every $S$ the product $\alpha_S$ is the same combination of the products at the ends, because only one row varies. Extend laws by zero at deleted labels and mix them with the same weights. The result is legal, and atom by atom
+\[
+\frac{(\sum_jw_jp_j)^2}{\sum_jw_jm_j}\le\sum_jw_j\frac{p_j^2}{m_j}
+\]
+by the Cauchy--Schwarz inequality, with zero terms where $m_j=p_j=0$. So the bounds for all $S$ are preserved at once. It is enough to treat systems with full column rank in every row.
+
+\lead{The remaining shapes.} Group the labels of a row by the row they point to, with one more group for the labels without conflicts. Without the all-ones row every nonzero constraint is supported in one group. So the column nullities of the groups add up to at most one. A group of probability below $\frac12$ has no nonzero constraint, since a label outside that defines one would have all its conflicts in this group and be tight. So there is at most one such group, and it has one label. A group of probability exactly $\frac12$ has only constant constraints, so it has only one label. Labels without conflicts give zero columns.
+
+It follows that a row is a single label of probability $1$, or two labels of probability $\frac12$, or a group of probability more than $\frac12$ that points to one row and at most one more label. In the last case the group that points back also has probability more than $\frac12$. Otherwise its only label would have the whole first group in conflict. Take these two rows as a block. All other rows are blocks. The conflicts between blocks form a matching, since each joins single labels of groups of probability at most $\frac12$ on both sides.
+
+In a block of two rows $X,Y$ write $H,J$ for the large groups, and $p,q$ for the probabilities of the two other labels, zero if absent. If both are positive, these labels use up the possible nullities. So the tight labels of $J$ give rank $|H|$ on $H$ and the tight labels of $H$ give rank $|J|$ on $J$. Both sizes agree and all these labels are tight. Counting the conflicts from either side gives $\alpha(H)=\beta(J)=:r>\frac12$ and $p=q=1-r$.
+
+\lead{Two slots.} Give every block two laws, one for each slot. Each label with conflicts outside the block may occur in one slot only. For a block $b$ let $f$ be the density of the mean of the two laws. The marginals of $f$ must be one, and we watch the \emph{score} of a slot, the mean of $f_J(X_J)/2^{|J|-1}$ under its law, for the recorded rows $J\subset b$. For a single row take the two labels of probability $\frac12$ in the two slots, or the single label in both. All scores are one. In a block of two rows call the slots $X$ and $Y$, and put the outside label of $X$ in slot $X$, that of $Y$ in slot~$Y$. If one row is recorded the score is one.
+
+\emph{Both outside labels present.} In slot $X$ take with probability $2p$ the outside label of $X$ and draw the label of $Y$ from $\beta$ conditional on $J$. Otherwise draw from $\alpha\otimes\beta$ conditional on the legal pairs in $H\times J$. In slot $Y$ reverse the roles. As all labels are tight, the legal pairs in $H\times J$ have probability $r(r-\frac12)$. So $f=\frac2r$ on legal pairs in $H\times J$ and $\frac1r$ on both mixed strips. Its marginals are $\frac{2r-1+1-r}r=1$ on the large groups and $1$ at the outside labels. The mean of $f$ in either slot is $2p\cdot\frac1r+(1-2p)\frac2r=2$, so both scores are one.
+
+\emph{At most one outside label.} Let $X=H$ and let $y_0$ be the outside label of $Y$ with probability $q<\frac12$, if there is one. Take the additive coupling $f$ of Lemma~2.1. As $y_0$ has no conflicts in this link, $z(y_0)=0$ and $f(x,y_0)=a(x)$. Slot $X$ gets the law $f\,d\alpha\,d\beta$ conditional on $y\ne y_0$. Slot $Y$ gets the same law with probability $1-2q$, and with probability $2q$ the pair $(x,y_0)$ with $x$ from $a\,d\alpha$. The mean of the two laws is $f\,d\alpha\,d\beta$. Let $\omega$ be the mean of $f$ in slot $X$. In slot $Y$ it is $(1-2q)\omega+2q\int a^2$ with $\int a^2\le2$. The sum of the two scores is $\iint f^2\le2$. If $\omega\le2$ both scores are at most one. Otherwise only the score of slot $X$ is larger than one, and this slot has no conflicts outside the block. Without $y_0$ both scores are equal and at most one.
+
+\lead{A fair colour for each component.} Join the two slots of each block, and join slots whose labels are in conflict. These two matchings make paths and even cycles. Each path starts and ends with the edge of a block, so its two end slots have different colours in a proper colouring with two colours. For each component choose one colour by a fair coin, independently, and draw independent words from the chosen slots. The result is legal.
+
+Fix a component and let $J_b\ne\varnothing$ be the recorded rows in its blocks $b$. Let $k_{b,0},k_{b,1}$ be the densities of the two slots on $J_b$, in the order of colours, $G_b(i,j)=2^{-|J_b|}\int k_{b,i}k_{b,j}\,d\alpha_{J_b}$ and $R_b(i)=\sum_jG_b(i,j)$. This is the score of the slot. The cost of the recorded rows of this component is
+\[
+\frac14\sum_{i,j=0}^1\prod_bG_b(i,j)\ \le\ \frac14\sum_{i=0}^1\prod_bR_b(i).
+\]
+Only the slots at the ends of a path can have scores above one. With at most one such block the right side is at most $\frac14\cdot2$, as its two scores add up to at most~$2$. With two such blocks the large scores have different colours, so their scores $(R,R')$ and $(R_1,R_1')$ satisfy $(R-R')(R_1-R_1')\le0$, hence $RR_1+R'R_1'\le\frac12(R+R')(R_1+R_1')\le2$. All other factors are at most one. So every component has cost at most $\frac12$, and the costs multiply.\pmark
+
+\references
+\bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \emph{Independent systems of representatives in weighted graphs}, Combinatorica \textbf{27} (2007), 253--267, \href{https://doi.org/10.1007/s00493-007-2086-y}{doi:10.1007/s00493-007-2086-y}.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, note 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026. See also the attribution in \cite[Section~1]{CR}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CK}{B.~Cuckler and J.~Kahn, \href{https://sites.math.rutgers.edu/~jkahn/Dirac.pdf}{\emph{Hamiltonian cycles in Dirac graphs}}, Combinatorica \textbf{29} (2009), 299--326.}
+\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://sinity.github.io/math/papers/clear-rows.pdf}{paper}.}
+\bibentry{EN}{Sinity, \emph{Minimizing agreements between independent transversals}, 2026, \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{paper}.}
+\bibentry{FL}{Sinity, \emph{Projection laws on weighted row forests}, 28~December 2026, \href{https://sinity.github.io/math/papers/forest-laws.pdf}{paper} and \href{https://github.com/Sinity/independent-transversals/tree/master/computations/forest-laws}{programs}. Replaced by this text, except for the programs.}
+\bibentry{GHH}{A.~Graf, D.~G.~Harris and P.~Haxell, \emph{Algorithms for weighted independent transversals and strong colouring}, \href{https://arxiv.org/abs/1907.00033}{arXiv:1907.00033v8}, Section~6, Theorem~27.}
+\bibentry{IT}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://sinity.github.io/math/papers/independent-transversals.pdf}{paper}.}
+\bibentry{LTS}{\href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve discussion}, notes 3237901 (JasonZhu314, 27~December 2026) and 3270732 (Valdemar1703, 28~December 2026).}
+\bibentry{PB}{Sinity, \emph{Pointwise bounds for random independent transversals}, 29~December 2026, \href{https://sinity.github.io/math/papers/pointwise.pdf}{paper}.}
+\bibentry{PL}{Sinity, \emph{One law for every projection of an independent transversal}, 28~December 2026, \href{https://sinity.github.io/math/papers/projection-laws.pdf}{first version}. Replaced by this text.}
+\bibentry{SF}{Sinity, \emph{All projection bounds for a star of rows}, \emph{Projection bounds on forests, including maximum degree two} and \emph{Agreement energies at small and large parameters}, 2026, \href{https://github.com/Sinity/independent-transversals/tree/a56c65468d916a8bc092efad6e597bb3b3f42e8b/lean-energy}{supplements to} \cite{EN}.}
+\bibentry{SP}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{pull request \#275} (merged; \lean{all-cactus}), 2026.}
+\bibentry{TI}{Sinity, \emph{Two inequalities for counting independent transversals}, 2026, \href{https://sinity.github.io/math/papers/two-inequalities.pdf}{paper and Lean proofs}.}
+\provenance{Sinity directed the work. AI systems found the proofs, wrote the programs, the Lean code and the text, and checked the proofs a second time. There has been no independent human review. We make no claim of priority. A limited literature search on 28~December 2026 covered counts of independent transversals, fractional strong colouring, couplings and projection bounds. Text CC~BY~4.0, code Apache~2.0.}
+\end{document}

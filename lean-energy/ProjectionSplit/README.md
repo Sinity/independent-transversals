@@ -1,6 +1,6 @@
 # A coupling in two halves
 
-This is Lemma 3 of [*One law for every projection of an independent transversal*](../../paper/projection-laws.pdf). The formal result is [`ProjectionSplit.split_pair`](Split.lean). It uses the existing finite Markov chain theorem [`DenseLinks.exists_stationary`](../../DenseLinks/Stationary.lean).
+This is Lemma 4.3 of [*One law for every projection of an independent transversal*](../../paper/one-law.pdf), and Lemma 3 of the [earlier paper](../../paper/projection-laws.pdf) with this title. The formal result is [`ProjectionSplit.split_pair`](Split.lean). It uses the existing finite Markov chain theorem [`DenseLinks.exists_stationary`](../../DenseLinks/Stationary.lean).
 
 Take two finite nonempty sets with strictly positive probabilities. Each label is compatible with at least half the probability in the opposite row. Each side designates a set of probability at most one half, free of conflicts across this link. The theorem supplies two nonnegative measures of mass one half on compatible pairs. Their sum has the prescribed marginals. On each designated strip only its own measure can contribute, and there it factors as the given marginal restricted to the strip times a single probability on the other side. The integral of the density of the sum against either measure is at most one.
 

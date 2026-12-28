@@ -1,0 +1,682 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Pointwise bounds for random independent transversals},pdfsubject={Laws on independent transversals in which every pattern on s rows has probability at most 1/(2 d to the s)},pdfkeywords={independent transversals, spread distributions, local lemma, sequential sampling, fractional packing, exact computation, Lean}}
+\shorttitle{Pointwise bounds for random independent transversals}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{29 December 2026}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Thin links}\slashsep\hyperref[sec:3]{Row by row}\slashsep\hyperref[sec:4]{Coins}\slashsep\hyperref[sec:5]{Failures}\slashsep\hyperref[sec:6]{Packing}}
+\setlength{\bibwidth}{3.4em}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\ind}{\mathbf 1}
+\makeatletter
+\newcommand{\wlem}[1]{\stmt{LEMMA #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof}}}
+\newcommand{\wprop}[1]{\stmt{PROPOSITION #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof}}}
+\newcommand{\wcor}[1]{\stmt{COROLLARY #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof}}}
+\newcommand{\pthm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily #2}}}
+\makeatother
+\begin{document}
+\papertitle[26]{Pointwise bounds for random\\independent transversals}{Research directed by Sinity. AI systems developed the proofs, programs, Lean code and text.}
+{\small\lead{Abstract.} A graph has $n$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours, all in other rows. We ask for a random independent transversal in which every pattern on $s$ rows has probability at most $1/(2d^s)$, for all patterns and all $s\ge1$. This is stronger than the conjectured count $2d^n$, and it fails already for two rows. We show that it holds with much room if no vertex has more than $\delta d$ neighbours in any one row, for an absolute $\delta>0$. For $d=2$ we find when a random transversal can be drawn row by row in a given order with conditional probabilities at most $\frac12$: if no legal choice on the earlier rows excludes more than two vertices of the next row, then five conflicts per triple of vertices suffice, and six do not, and minimal failures exist for every number of rows from four on. A rule with fair coins can need $2^k$ different orders of $4k$ rows. For $d=2$ and at most four rows we determine the best constant in the bound for all systems. The worst case loses the factor $\frac43$. The dual covering problem has integral solutions except for two systems. This text replaces three earlier papers. The theorem on thin links is new.\par}
+
+\parttitle{1}{The bound}
+A \emph{system} consists of $n\ge1$ \emph{rows} of $2d$ \emph{labels}, $d\ge1$ an integer, and of \emph{conflicts}. These are unordered pairs of labels of different rows. Every label has at most $d$ conflicts. A \emph{legal word}, or independent transversal, takes one label from each row and contains no conflict. The \emph{row graph} joins two rows if there is a conflict between them. The \emph{local degree} of a label at another row is the number of its conflicts with labels of this row.
+
+For a law $P$ on the legal words and a nonempty set $S$ of rows let $P_S$ be the marginal on~$S$. Call $P$ \emph{capped} if
+\begin{equation}\tag{1}
+P_S(z)\le\frac1{2d^{|S|}}\qquad\text{for all nonempty $S$ and all words $z$ on $S$.}
+\end{equation}
+For one row this forces the uniform law. For all rows it gives at least $2d^n$ legal words, the number conjectured by Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO}, in this form \cite[Conjecture~4]{CHKW}. It is known for $d=2$ \cite{D2}. Summing (1) gives
+\begin{equation}\tag{2}
+\Phi_S(P):=d^{|S|}\sum_zP_S(z)^2\le\tfrac12\qquad(S\ne\varnothing).
+\end{equation}
+So two independent draws agree on $S$ with probability at most $1/(2d^{|S|})$. Laws with (2) are called \emph{good} in \cite{OL}. It is open whether every system has a good law. For capped laws the answer is no.
+
+\lead{The six-cycle.} Take $d=2$ and two rows $1,2,3,*$, where two labels are in conflict if they are unequal numbers in different rows. In a capped law both rows are uniform, so with probability at least $\frac12$ both labels are numbers. They are equal then. But three pairs have probability at most $\frac38$ under (1). This example is from \cite[Section~7]{EN}. It has exactly one good law.
+
+When is there a capped law, how can it be drawn, and how much do we lose otherwise?
+
+\Needspace{12\baselineskip}
+\thmbox{THEOREM 1.1}{\entry{A}{There is an absolute constant $\delta>0$ such that for every $d$ every system with all local degrees at most $\delta d$ has a capped law. It has one with
+\begin{equation}\tag{3}
+P_S(z)\le2^{(|S|-1)/2}(2d)^{-|S|}\qquad\text{for all $S\ne\varnothing$ and $z$.}
+\end{equation}}
+\entry{B}{Let $d=2$ and let the rows have an order. Suppose that every legal word on the rows before any row $Y$ forbids at most two labels of $Y$, and that every three labels of $Y$ have together at most five conflicts with earlier rows. Then a capped law can be drawn row by row, with all conditional probabilities at most $\frac12$. Five is best possible.}
+\entry{C}{Let $d=2$ and let every component of the row graph have at most four rows. Then there is a law on the legal words with $P_S(z)\le\frac43\cdot2^{-|S|-1}$. The factor $\frac43$ is best possible.}}
+
+Case A is Theorem~2.1, B is Theorem~3.1 and C is Corollary~6.3. The factor $2^{(|S|-1)/2}$ in (3) replaces $2^{|S|-1}$ in (1). Theorem~5.1 shows that no finite list of forbidden subsystems describes the orders that work in case~B. Theorem~4.2 is about a rule with coins, which gives capped laws and is also our main tool for case~C.
+
+\lead{Which bound is easier?} A capped law is good, so the results of \cite{OL} on forests and cacti say more about more systems, but with the weaker bound~(2). Case A has the advantage of a pointwise bound: it can be used for rows whose labels are themselves words of larger systems. This gives Theorem~2.2 on blocks, and good laws that \cite{OL} does not give.
+
+\lead{Earlier work.} Counting under the assumption of case~A is in \cite[Section~7]{IT}, by a process in rounds. New here are one law for all sets $S$, exactly uniform rows, and the pointwise bound. The bound (2) for all $S$, its behaviour under balanced splits and the six-cycle are from \cite[Section~7]{EN}. Uniform rows alone are always possible, by the fractional strong colouring of Aharoni, Berger and Ziv \cite{ABZ,GHH}. We claim no priority after a limited search of the literature.
+
+\parttitle{2}{Thin links}
+Call a law \emph{flat} if it has the bound (3). Its rows are uniform.
+
+\thmbox{THEOREM 2.1}{There is an absolute constant $\delta>0$ such that for every $d$ every system with at most $d$ conflicts at each label and all local degrees at most $\delta d$ has a flat law.\hfill{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof}]}}
+
+\pthm{2.2 (BLOCKS)}{written proof} Divide the rows of a system into blocks. Here a label may have any number of conflicts inside its block. For each block $B$ let $\nu_B$ be a law with uniform rows on the words of $B$ without conflicts inside~$B$. Suppose that every word $w$ with $\nu_B(w)>0$ is in conflict with at most $d$ labels outside $B$, and with at most $\delta d$ labels of any single other block. Then the system has a law $P$ with marginals $\nu_B$ on the blocks such that, if $S$ meets exactly the blocks $B_1,\dots,B_m$, in the sets $S_1,\dots,S_m$, then
+\begin{equation}\tag{4}
+P_S(z)\le2^{(m-1)/2}\prod_j(\nu_{B_j})_{S_j}(z_{S_j}),\qquad\Phi_S(P)\le2^{m-1}\prod_j\Phi_{S_j}(\nu_{B_j}).
+\end{equation}
+In particular $P$ is good if all $\nu_B$ are good.\upr
+
+\pf The laws with uniform rows on the support of $\nu_B$ form a polytope with rational vertices, so rational laws are dense in it. The assumptions depend only on the support. By compactness we may assume that all $\nu_B$ are rational. Choose an even $N$ such that all $N\nu_B(w)$ are integers. Let $\widehat G$ have one row for each block~$B$, with $N$ labels, among them $N\nu_B(w)$ copies of each word $w$. Copies of $w$ and $w'$ in different rows are in conflict if a label of $w$ is in conflict with a label of $w'$. A label outside $B$ lies in $N/(2d)$ of the labels of its row in $\widehat G$, because rows are uniform. So every label of $\widehat G$ has at most $d\cdot\frac N{2d}=\frac N2$ conflicts and local degrees at most $\delta\frac N2$. Theorem~2.1 with $\frac N2$ in place of $d$ gives a flat law for $\widehat G$, and so a law $P$. Add up the copies: words $w_j$ on $m$ whole blocks have probability at most $2^{(m-1)/2}\prod_j\nu_{B_j}(w_j)$, with equality for $m=1$. Add up the words that extend $z$ to get the first bound, and square it to get the second one. If all $\nu_B$ are good, $\Phi_S(P)\le2^{m-1}2^{-m}$.\pmark
+
+There is no bound for the number of rows in a block. In contrast, \cite[Theorem~7.1]{OL} has blocks of bounded size, but there every single label may have $d$ conflicts with other blocks. The same proof gives $\Phi_S(P;w)\le2^{m-1}\prod_j\Phi_{S_j}(\nu_{B_j};w)$ for weighted costs as in \cite[Section~3]{OL}.
+
+\wcor{2.3} Let $\delta$ be the constant of Theorem~2.1.
+\entry{1.}{\emph{(Hanging systems.)} Let $H$ be a system with local degrees at most $\delta d$. Let $G_1,G_2,\dots$ be systems with good laws. Let $G_j$ have exactly the row $\varrho_j$ in common with $H$, let these rows be different, and let there be no other conflicts between the $G_j$. Then the union has a good law.}
+\entry{2.}{\emph{(Blocks of $k$ rows.)} Let the rows of a system be divided into blocks of at most $k$ rows that have good laws. Suppose that each label has at most $d/k$ conflicts outside its block and at most $\delta d/k$ with any single other block. Then the system has a good law.}\upr
+
+\pf In the first case the blocks are the $G_j$ and the other rows of $H$. A word of a block has conflicts with other blocks only at its label in $H$. In the second case add up the conflicts of the at most $k$ labels of a word.\pmark
+
+\lead{Limits.} The assumption is empty for $d<1/\delta$, and $\delta$ is very small. We did not compute it. It cannot be $\frac18$ or more. Take $2d$ classes with one label in each of $d+1$ rows, and let any two labels of a class be in conflict. All degrees are $d$ and all local degrees one. A legal word takes different classes in all rows, so some word on $m$ rows has probability at least $1/(2d(2d-1)\cdots(2d-m+1))$. For each $d\le8$ this exceeds (3) for some $m\le d+1$ (\lean{limits.py}). The uniform law on the legal words is still good there. A pair of rows with more than $(1-2^{-1/2})4d^2$ conflicts has no flat law either, since each of the fewer than $2^{-1/2}\cdot4d^2$ legal pairs has probability at most $\sqrt2/(4d^2)$.
+
+It remains to prove Theorem~2.1. We fill the rows in rounds with the local lemma.
+
+\subsection*{A local lemma for functions}
+Let $X_v$, $v\in V$, be independent random variables with finitely many values and $\mathcal B$ a finite set of events. Each $\mathcal E\in\mathcal B$ is determined by the variables in a set $\mathrm{vbl}(\mathcal E)$. Let $0\le x_{\mathcal E}\le\frac12$, let $q_v$ be the product of $(1-x_{\mathcal E})^{-1}$ over all $\mathcal E$ with $v\in\mathrm{vbl}(\mathcal E)$, and $q_S=\prod_{v\in S}q_v$.
+
+\wlem{2.4} Suppose that for each $\mathcal E\in\mathcal B$ there are finitely many functions $f_j\ge0$, where $f_j$ depends only on the variables in a set $S_j\subset\mathrm{vbl}(\mathcal E)$, with
+\begin{equation}\tag{5}
+\ind_{\mathcal E}\le\sum_jf_j\qquad\text{and}\qquad\sum_jq_{S_j}\EE f_j\le x_{\mathcal E}.
+\end{equation}
+Then with positive probability no event of $\mathcal B$ occurs. Let $\PP',\EE'$ be conditional on this.
+\entry{1.}{If $f\ge0$ depends only on the variables in $S$, then $\EE'f\le q_S\,\EE f$.}
+\entry{2.}{Let $\mathcal F$ be the event that the variables in $S$ have given values, $\PP(\mathcal F)>0$. Then $\PP'(\mathcal F)\ge\PP(\mathcal F)(1-\sum\beta_{\mathcal E})$ with the sum over all $\mathcal E$ with $\mathrm{vbl}(\mathcal E)\cap S\ne\varnothing$, where $\beta_{\mathcal E}=\sum_jq_{S_j\setminus S}\,\EE[f_j\mid\mathcal F]$.}\upr
+
+\pf For $\mathcal A\subset\mathcal B$ let $\mathcal A^\circ$ be the event that nothing in $\mathcal A$ occurs. We show $\PP(\mathcal A^\circ)>0$ and $\EE[f\mid\mathcal A^\circ]\le q_S\,\EE f$ by induction on $|\mathcal A|$. If this holds for all smaller sets, then $\PP(\mathcal E\mid\mathcal C^\circ)\le x_{\mathcal E}$ for $\mathcal E\notin\mathcal C$, $|\mathcal C|<|\mathcal A|$, by (5). Hence $\PP(\mathcal A^\circ)\ge\prod(1-x_{\mathcal E})>0$. Let $\mathcal A_1$ be the set of the events in $\mathcal A$ that involve $S$ and $\mathcal A_2$ the rest. Then $f$ is independent of $\mathcal A_2^\circ$, and
+\[
+\EE[f\mid\mathcal A^\circ]\le\frac{\EE[f\mid\mathcal A_2^\circ]}{\PP(\mathcal A_1^\circ\mid\mathcal A_2^\circ)}\le\frac{\EE f}{\prod_{\mathcal A_1}(1-x_{\mathcal E})}\le q_S\,\EE f,
+\]
+because the events of $\mathcal A_1$ can be excluded one after the other. For part~2 define $\mathcal B_1,\mathcal B_2$ in the same way. Then $\PP'(\mathcal F)\ge\PP(\mathcal F\cap\mathcal B^\circ)/\PP(\mathcal B_2^\circ)=\PP(\mathcal F)\,\PP(\mathcal B_1^\circ\mid\mathcal F\cap\mathcal B_2^\circ)$. Given $\mathcal F$, the function $f_j$ depends only on the variables in $S_j\setminus S$, and part~1 for $\mathcal B_2$ applies.\pmark
+
+The usual form has $f=\ind_{\mathcal E}$. An event may depend on very many variables, each with a factor $q_v$ that is not close enough to~$1$. Then (5) helps.
+
+\wlem{2.5} Let $Z=\sum Z_v$, where $0\le Z_v\le s$ depends only on $X_v$, and $\EE Z\le\mu$. Let $q_v\le q$ for all $v$, $0<\tau\le1$ and $q(1+\tau)\le1+\vartheta$. Then the event $\{Z\ge\mu+\lambda\}$ satisfies (5) with $x=\exp(-\frac\tau s(\lambda-\vartheta\mu))$, if this is at most~$\frac12$. If $k$ variables are given, its $\beta$ is at most $e^{k\tau}x$.\upr
+
+\pf Let $t=\tau/s$. The indicator is at most $e^{-t(\mu+\lambda)}\prod(1+(e^{tZ_v}-1))$. Multiply out. The sum in (5) is $e^{-t(\mu+\lambda)}\prod(1+q_v\EE(e^{tZ_v}-1))$. As $e^y-1\le(1+\tau)y$ for $0\le y\le\tau$, it is at most $\exp(-t(\mu+\lambda)+q(1+\tau)t\mu)$. A given variable has the factor $e^{tZ_v}\le e^\tau$ instead.\pmark
+
+\subsection*{One round}
+Fix a small $\varepsilon>0$ and a number $D$ that is large in terms of $\varepsilon$. Now the rows have \emph{lists} of labels, and all local degrees are at most $2\sqrt D$. A system has the parameters $(L,D')$ if each list has exactly $L$ labels and each label has at most $D'$ conflicts with labels in the lists of other rows. Let
+\[
+L''=\lceil L-\varepsilon D'-32\varepsilon^2D\rceil,\quad D''=(1-\varepsilon)D'+32\varepsilon^2D,\quad x=\varepsilon D'/L,\quad q=e^{5\varepsilon^2}.
+\]
+
+\wlem{2.6} Let a system have the parameters $(L,D')$ with $L\le2D$, $D'\le L$ and $L''\ge\frac D2$. There is a random choice that gives labels to some of the rows and a new list $\Lambda'_r\subset\Lambda_r$ to every other row $r$, such that the chosen labels are not in conflict with each other or with labels in the new lists, and the rows without label have the parameters $(L'',D'')$. Write $X_r$ for the label of $r$, or $X_r=*$ if it has none. Then
+\entry{a}{$\PP'(X_r=z_r\text{ for }r\in S_1,\ X_r=*\text{ for }r\in S_2)\le q^{|S_1|+|S_2|}(\varepsilon/L)^{|S_1|}(1-\varepsilon)^{|S_2|}$ for disjoint $S_1,S_2$,}
+\entry{b}{$|\PP'(X_r=a)-\varepsilon/L|\le2\varepsilon^2/L$ for $a\in\Lambda_r$,}
+\entry{c}{$\PP'(X_r=*\text{ and }z_r\in\Lambda'_r\text{ for all }r\in S)\le1-m\varepsilon-x+9m^2\varepsilon^2$ for $|S|=m\ge1$, $z_r\in\Lambda_r$,}
+\entry{d}{$\PP'(X_r=*\text{ and }a\in\Lambda'_r)\ge1-\varepsilon-x-80\varepsilon^2$ for $a\in\Lambda_r$.}\upr
+
+\pf Take independent variables: for each row $X_r$, equal to each label of $\Lambda_r$ with probability $\varepsilon/L$ and to $*$ with probability $1-\varepsilon$, and for each label $a$ a coin $Y_a$ with $\PP(Y_a=1)=\theta_a=(D'-\deg a)\varepsilon/L$. A label is \emph{killed} if one of its neighbours is chosen or its coin shows~$1$. The expected number of these causes is $x$ for every label. The new list consists of the first $L''$ labels of $\Lambda_r$ that are not killed, in a random order of $\Lambda_r$ that is independent of everything else. Exclude the following events.
+\entry{--}{$C_{ab}$ for each conflict $ab$: both labels are chosen. Its $x$ is $2(\varepsilon/L)^2$.}
+\entry{--}{$I_r$: the number of causes for all labels of $\Lambda_r$ together is at least $\varepsilon D'+32\varepsilon^2D$. Its $x$ is $D^{-10}$.}
+\entry{--}{$J_a$: at least $D''$ neighbours of $a$ lie in rows with $X=*$. Its $x$ is $D^{-10}$.}
+If none of them occurs, the chosen labels are compatible, at least $L''$ labels remain in $\Lambda_r$, and the new degrees are at most $D''$.
+
+\emph{Condition (5).} A row takes part in at most $LD'$ conflicts, whose $x$ add up to at most $2\varepsilon^2D'/L\le2\varepsilon^2$, and in at most $2LD'\le8D^2$ events $I$ and~$J$. So $q_v\le\exp(4\varepsilon^2+16D^{-8})\le q$ for the variables $X_r$, and also for the coins. For $C_{ab}$ take $f=\ind$, as $q^2(\varepsilon/L)^2\le2(\varepsilon/L)^2$. For $I_r$ and $J_a$ use Lemma~2.5 with $s=2\sqrt D$, $\tau=\varepsilon^2$ and $\vartheta=8\varepsilon^2$. The means are at most $\varepsilon D'$ and $(1-\varepsilon)D'$, so at most $2D$. In both cases $\lambda=32\varepsilon^2D$ and $\lambda-\vartheta\mu\ge16\varepsilon^2D$. The bound is $\exp(-8\varepsilon^4\sqrt D)\le D^{-10}$ for large~$D$.
+
+\emph{(a)} is Lemma~2.4.1. \emph{(b)} The upper bound is (a). Given $X_r=a$, only conflicts at $a$ matter. Their $\beta$ add up to at most $D'q\varepsilon/L=qx\le1.1\varepsilon$, and those of $I$ and $J$ to at most $8D^2\cdot3D^{-10}$. So $\PP'(X_r=a)\ge(1-2\varepsilon)\varepsilon/L$. In the same way $\PP'(Y_a=1)\ge(1-2\varepsilon)\theta_a$.
+
+A label is killed with probability at most $qx$ by Lemma~2.4.1, and at least $(1-2\varepsilon)x-\frac12(qx)^2\ge x-3\varepsilon^2$ by the Bonferroni inequality.
+
+\emph{(c)} Let $A_r=\{X_r\ne*\}$ for $r\in S$, and let $A_0$ be the event that one fixed $z_{r_0}$ is killed. Then $\PP'(A_r)\ge\varepsilon-2\varepsilon^2$, $\PP'(A_0)\ge x-3\varepsilon^2$ and $\PP'(A_r\cap A_{r'})\le q^2\varepsilon^2$. In $A_r\cap A_0$ either there are two causes in different variables, with probability at most $q^2\varepsilon x$, or $X_r$ is a neighbour of $z_{r_0}$. There are at most $2\sqrt D$ such labels in the row $r$, so this has probability at most $2\sqrt D\,q\varepsilon/L\le\varepsilon^2$. So the union has probability at least $m\varepsilon+x-(2m+3+m^2+3m)\varepsilon^2\ge m\varepsilon+x-9m^2\varepsilon^2$.
+
+\emph{(d)} The probability is at least $1-q\varepsilon-qx$ minus the probability that $a$ survives and is cut off. If $M$ labels of $\Lambda_r$ survive, a surviving label is cut off with probability $1-L''/M\le(M-L'')/L''$. By the lower bound for killing $\EE'M\le L(1-x+3\varepsilon^2)$, and $L''\ge L(1-x)-32\varepsilon^2D$. So the expectation is at most $(3\varepsilon^2\cdot2D+32\varepsilon^2D)/(D/2)=76\varepsilon^2$.\pmark
+
+The coins matter. Without them a label whose neighbours have all been killed is safe, and labels with the same neighbours survive together too often.
+
+\subsection*{All rounds}
+Let $0\le\kappa\le\frac1{10}$ and let a system have the parameters $(L,D)$ with $(2-\kappa)D\le L\le2D$. Put $T=\lceil\varepsilon^{-1}\ln(1/\varepsilon)\rceil$ and $u_i=(1-\varepsilon)^i$. Let $(L_0,D_0)=(L,D)$, and let $(L_{i+1},D_{i+1})$ arise from $(L_i,D_i)$ as $(L'',D'')$ from $(L,D')$. Apply Lemma~2.6 for $i=0,\dots,T-1$. In the last step choose for each remaining row a label uniformly from its list, conditional on no conflicts. Let $x_i=\varepsilon D_i/L_i$ and $\omega_0=\kappa+\varepsilon\ln(1/\varepsilon)$. $C$ denotes absolute constants and $C_m$ constants that depend on $m$, not always the same.
+
+\emph{The parameters.} We have $u_iD\le D_i\le(u_i+32\varepsilon)D$ and $\sum_{j<i}\varepsilon D_j=D-D_i+32\varepsilon^2iD$. Hence
+\begin{equation}\tag{6}
+L_i\ge L-(1-u_i)D-64\varepsilon^2TD\ge(1+u_i-\kappa')D\qquad\text{with }\kappa'=\kappa+64\varepsilon^2T\le C\omega_0 .
+\end{equation}
+So the conditions of Lemma~2.6 hold in each round for small $\varepsilon$. As $u_T\le\varepsilon$, the ratio $\eta=D_T/L_T$ is at most $66\varepsilon$.
+
+\emph{The last step.} Use Lemma~2.4 with $x=2/L_T^2$ for each conflict. A row takes part in at most $L_TD_T$ conflicts, so $q_v\le e^{4\eta}$, and (5) holds because $e^{8\eta}\le2$. Given labels $z_r$, $r\in S$, are chosen with probability at most $(e^{4\eta}/L_T)^{|S|}$, and a single label with probability at least $(1-2\eta)/L_T$.
+
+\wprop{2.7} For small $\varepsilon$ and $D\ge D(\varepsilon)$ the law $P$ obtained in this way satisfies, with $\omega=C\omega_0$,
+\entry{1.}{$|L\,P(X_r=a)-1|\le C\varepsilon\ln(1/\varepsilon)$ for each row $r$ and each $a$ in its list,}
+\entry{2.}{$P_S(z)\le2^{m-1}(\mu_m+\omega)L^{-m}$ for $|S|=m$, $2\le m\le20$, where $\mu_m=m\int_0^1\ln^{m-1}\bigl(\frac2{1+v}\bigr)dv$,}
+\entry{3.}{$P_S(z)\le((2\ln2+\omega)/L)^{|S|}$ for all $S$.}\upr
+
+\pf A state $\sigma$ before round $i$ consists of the rows without label and their lists. All bounds below are for the conditional law given any state $\sigma$ before round $i$, for rows without label and labels in their lists.
+
+\emph{Part 1.} Let $e_i$ be the largest value of $|L_iP(X_r=a\mid\sigma)-1|$. Then $e_T\le5\eta$. In round $i$
+\[
+P(X_r=a\mid\sigma)=\PP'(X_r=a)+\EE'\bigl[\ind[X_r=*,\,a\in\Lambda'_r]\,P(X_r=a\mid\sigma')\bigr].
+\]
+By Lemma~2.6 the first term is $(\varepsilon\pm2\varepsilon^2)/L_i$, and the event in the second has probability $1-\varepsilon-x_i$ up to $80\varepsilon^2$. As $L_{i+1}/L_i$ is $1-x_i$ up to $65\varepsilon^2$, the second term is $(1-\varepsilon\pm C\varepsilon^2)(1\pm e_{i+1})/L_i$. So $e_i\le e_{i+1}+C\varepsilon^2$, and $e_0\le5\eta+C\varepsilon^2T$.
+
+\emph{Part 3.} Let $k_T=e^{4\eta}/L_T$ and $k_i=q(\varepsilon/L_i+(1-\varepsilon)k_{i+1})$. By (a), summed over the set $S_1$ of rows that receive their label in round $i$, $P_S(z\mid\sigma)\le k_i^{|S|}$. In $k_0$ the factors $q$ amount to at most $\exp(5\varepsilon^2(T+1))$. By (6) and $\varepsilon u_i=u_i-u_{i+1}$
+\[
+\sum_{i<T}\frac{\varepsilon u_i}{L_i}\le\frac1D\int_0^1\frac{dv}{1+v-\kappa'}\le\frac{\ln2+2\kappa'}D,\qquad u_Tk_T\le\frac{C\varepsilon}D .
+\]
+So $k_0\le(\ln2+C\omega_0)/D$, and $D\ge\frac L2$. In the same way all $k_i$ are at most $4/D$.
+
+\emph{Part 2.} Define $\mu_1(u)=1$ and $\mu_m(u)=u^{-m}\int_0^umv^{m-1}h_m(v)\,dv$ with $h_m(v)=\mu_{m-1}(v)/(1+v)$. Substituting $v=uy$ shows by induction that $\mu_m$ is decreasing and Lipschitz on $[0,1]$ with $\mu_m(0)=1$. Let $K_i$ be the largest value of $P_S(z\mid\sigma)$ for $|S|=m$, or $0$ if no state has $m$ rows left, let $M_i=L_iD^{m-1}K_i$, and let $K_i^*,M_i^*$ be the same for $m-1$. We show
+\begin{equation}\tag{7}
+M_i\le\mu_m(u_i)+C_m\omega_0\qquad(0\le i\le T).
+\end{equation}
+For $m=1$ this is part~1. Let $m\ge2$. Use (c) if no row of $S$ receives its label in round $i$ and (a) otherwise. Terms with two or more such rows add up to at most $C_m\varepsilon^2D^{-m}$, because the largest probabilities for $j$ rows are at most $(4/D)^j$. So
+\[
+K_i\le(1-m\varepsilon-x_i+9m^2\varepsilon^2)K_{i+1}+mq^m\frac\varepsilon{L_i}K^*_{i+1}+C_m\varepsilon^2D^{-m}.
+\]
+Since $L_i(1-x_i)\le L_{i+1}+32\varepsilon^2D$ this gives, with $h=h_m$, (6) and (7) for $m-1$,
+\[
+M_i\le(1-m\varepsilon)M_{i+1}+m\varepsilon\frac D{L_{i+1}}M^*_{i+1}+C_m\varepsilon^2\le(1-m\varepsilon)M_{i+1}+m\varepsilon\bigl(h(u_{i+1})+C_m\omega_0\bigr)+C_m\varepsilon^2 .
+\]
+On the other hand $h$ is decreasing and Lipschitz, so
+\[
+\mu_m(u_i)\ge(1-\varepsilon)^m\mu_m(u_{i+1})+(1-(1-\varepsilon)^m)h(u_i)\ge(1-m\varepsilon)\mu_m(u_{i+1})+m\varepsilon h(u_{i+1})-C_m\varepsilon^2 .
+\]
+Therefore $E_i=M_i-\mu_m(u_i)$ satisfies $E_i\le(1-m\varepsilon)E_{i+1}+m\varepsilon C_m\omega_0+C_m\varepsilon^2$, and $E_i\le\max(E_T,C_m\omega_0)$. Finally $M_T\le e^{4\eta m}(D/L_T)^{m-1}\le1+C_m\omega_0$ and $\mu_m(u_T)\ge1-C_m\varepsilon$. This proves (7). For $i=0$ we have $u_0=1$ and $D\ge\frac L2$, hence $K_0\le2^{m-1}(\mu_m(1)+C_m\omega_0)L^{-m}$. By induction $u^m\mu_m(u)=m\int_0^u\ln^{m-1}\bigl(\frac{1+u}{1+w}\bigr)dw$, since both sides vanish at $0$ and have the same derivative. So $\mu_m(1)=\mu_m$. As $m\le20$ one constant $C$ is enough.\pmark
+
+\subsection*{Halving}
+\wprop{2.8} Let $0<\gamma<\frac1{100}$ and $\omega'>0$. If $D^*$ is large enough, the following holds for all $d\ge D^*$. Let a system have local degrees at most $d/D^*$. Let $h$ be a function on the labels with $|h|\le2$ and with sum $0$ on every row. Then there are numbers $D\in[\frac12D^*,D^*]$ and $L\in[(2-5\gamma)D,2D]$ and random lists $\Lambda_r$ of exactly $L$ labels of each row, such that within the lists the degrees are at most $D$ and the local degrees at most $2\sqrt D$, and
+\entry{1.}{$\PP(z_r\in\Lambda_r\text{ for }r\in S)\le\prod_{r\in S}(1+\omega')(1+\gamma h(z_r))\frac L{2d}$,}
+\entry{2.}{$\PP(a\in\Lambda_r)\ge(1-\omega')(1+\gamma h(a))\frac L{2d}$.}\upr
+
+\pf Let $D_0=d$, $L_0=2d$, $s_0=d/D^*$. In step $j$ keep every label $a$ independently with probability $p_a$, where $p_a=\frac12(1+\gamma h(a))$ for $j=0$ and $p_a=\frac12$ for $j\ge1$. Let $p=\frac12(1+2\gamma)$ for $j=0$ and $p=\frac12$ for $j\ge1$, and
+\[
+L_{j+1}=\lceil\tfrac12L_j-D_j^{2/3}\rceil,\quad D_{j+1}=pD_j+D_j^{2/3},\quad s_{j+1}=ps_j+s_j^{1/2}D_j^{1/20}.
+\]
+Exclude the events that a row keeps fewer than $\frac12L_j-D_j^{2/3}$ labels, and that a label has more than $D_{j+1}$ kept neighbours or more than $s_{j+1}$ kept neighbours in one row. The means are $\frac12L_j$, at most $pD_j$ and at most $ps_j$. Since $L_j\le2D_j$, Hoeffding's inequality bounds the probabilities by $\exp(-D_j^{1/3})$, $\exp(-2D_j^{1/3})$ and $\exp(-2D_j^{1/10})$. For large $D_j$ these are at most $x^2$ with $x=\exp(-D_j^{1/10})$. An event depends on at most $2D_j$ labels, and a label influences at most $1+2D_j$ events. So Lemma~2.4 applies with $f=\ind_{\mathcal E}$ and this $x$, with $q_v\le1+1/D_j$. Then cut every list to exactly $L_{j+1}$ labels in a random order. Stop after the first step for which $D_{j+1}\le D^*$.
+
+By Lemma~2.4.1 all $z_r$ are kept with probability at most $\prod(1+1/D_j)p_{z_r}$, and $a$ is kept with probability at least $1-(1+1/D_j)(1-p_a)\ge p_a-1/D_j$. If a row keeps $M$ labels, a kept label is cut off with probability at most $(M-L_{j+1})/L_{j+1}$, and the mean of this is at most $4D_j^{-1/3}$ because $\EE'M\le\frac12L_j+1$. So every step gives the wanted bounds with $L_{j+1}/L_j$ in place of $\frac12$, up to factors $1+O(D_j^{-1/3})$. As $D_{j+1}\le0.6D_j$, the sum of all $D_j^{-1/3}$ is $O((D^*)^{-1/3})$. This gives both bounds for large $D^*$. In the same way $L_1/D_1$ is $2/(1+2\gamma)$ up to such a factor, and later steps change the quotient only by such factors. Also $L_j\le2D_j$ throughout. Since $D_{j+1}\ge\frac12D_j$, the last $D_j$ is at least $\frac12D^*$.
+
+\emph{Local degrees.} Let $M_j=\max(D_j/D^*,D_j^{1/2})$. Then $M_{j+1}\ge pM_j$ and $s_0\le M_0$. If $s_j\le\sigma M_j$ with $\sigma\ge1$, then $s_{j+1}\le p\sigma M_j+(\sigma M_j)^{1/2}D_j^{1/20}\le\sigma M_{j+1}(1+2D_j^{-1/5})$. So at the end $s\le2M$, and $M=\sqrt D$ because $D\le D^*$.\pmark
+
+\subsection*{Proof of Theorem 2.1}
+Let $C$ be the constant of Proposition~2.7. Choose first $\gamma\le10^{-5}/(C+1)$, then $\varepsilon$ so small that $C\varepsilon\ln(1/\varepsilon)\le\frac\gamma{16}$, and $\omega'=\frac\gamma{16}$. With $\kappa=5\gamma$ we have $\omega\le10^{-4}$. Choose $D^*$ so large that Proposition~2.8 holds and Proposition~2.7 holds for all $D\ge\frac12D^*$. Let $\delta=1/D^*$.
+
+If $d<D^*$ there are no conflicts, and the uniform law is flat. Let $d\ge D^*$. Let $\mathcal P$ be the set of all laws on the legal words that satisfy (3) for $|S|\ge2$. It is convex and compact, and so is the set of the vectors $(P(X_r=a))_{r,a}$, $P\in\mathcal P$. Suppose that this set does not contain the vector with all entries $\frac1{2d}$. Then there are numbers $w_r(a)$ with $\sum w_r(a)P(X_r=a)<\sum w_r(a)\frac1{2d}$ for all $P\in\mathcal P$. Subtracting from $w_r$ its average changes both sides equally. So let $\sum_aw_r(a)=0$ for all~$r$. Then the right side is~$0$.
+
+Let $g(a)\in\{-1,0,1\}$ be the sign of $w_r(a)$, and $h(a)$ the difference of $g(a)$ and the average of $g$ on the row. Take the random lists of Proposition~2.8 for this $h$ and then the law of Proposition~2.7 in the lists. Let $P$ be the resulting law.
+
+\emph{$P$ lies in $\mathcal P$.} As $(1+\omega')(1+2\gamma)\le1.0003$, it is enough that
+\begin{equation}\tag{8}
+\begin{aligned}
+1.0003^m(\mu_m+10^{-4})&\le2^{-(m-1)/2}&&(2\le m\le20),\\
+\bigl(1.0003\,(2\ln2+10^{-4})\bigr)^m&\le2^{(m-1)/2}&&(m\ge21).
+\end{aligned}
+\end{equation}
+With $y=\ln\frac2{1+v}$ we get $\mu_m=2m\int_0^{\ln2}y^{m-1}e^{-y}\,dy$. Let $a_m=\mu_m/m$. Then $a_{m+1}\le a_m\ln2$, and integration by parts gives $\mu_m=(\ln2)^m+a_{m+1}$. Hence $\mu_2=2(1-\ln2)$ and $\mu_{m+1}=(\ln2)^{m+1}+a_{m+2}\le\mu_m\ln2$. So $\mu_m\le2(1-\ln2)(\ln2)^{m-2}$. As $2(1-\ln2)\approx0.614$ and $\ln2\approx0.693$ are smaller than $2^{-1/2}\approx0.707$, both inequalities hold without the error terms. The program \lean{limits.py} checks them with the error terms, exactly. In the second one the base is less than $1.39$.
+
+\emph{Contradiction.} By Propositions 2.7.1 and~2.8 we have $P(X_r=a)=(1+\gamma h(a))(1+e(a))\frac1{2d}$ with $|e(a)|\le\frac\gamma4$. As $\sum_aw_r(a)=0$, the sum $\sum_aw_r(a)h(a)$ equals $\sum_a|w_r(a)|$. So for each row
+\[
+2d\sum_aw_r(a)P(X_r=a)\ge\Bigl(\gamma-(1+2\gamma)\frac\gamma4\Bigr)\sum_a|w_r(a)|\ge0 .
+\]
+This contradicts the choice of $w$. So $\mathcal P$ contains a law with uniform rows, and this law is flat.\pmark
+
+\parttitle{3}{Row by row}
+Now the rows have an order $1,\dots,n$. A \emph{history} at row $i$ is a word on the rows before $i$. An \emph{ordered law} is a law $P$ on the legal words with uniform rows such that for every row $i$ and every history $h$ of positive probability
+\[
+P(X_i=x\mid h)\le\frac1d\qquad\text{for each label $x$ of row $i$.}
+\]
+An ordered law is capped: averaging over the rows between, the first label of a pattern on $S$ has probability $\frac1{2d}$ and each further one at most $\frac1d$ given the ones before. The restriction to the first $i$ rows, or to any other set of rows, is again an ordered law. A conflict at a row is \emph{backward} if its other label is in an earlier row. A history \emph{forbids} a label if it contains a neighbour of it.
+
+\thmbox{THEOREM 3.1}{Let $d=2$. At each row let every legal history forbid at most two labels, and let every three labels have together at most five backward conflicts. Then an ordered law exists. In fact every ordered law on the first $i$ rows extends to all rows. Five is best possible.\hfill{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof}, the last statement also in Lean]}}
+
+\subsection*{A cut}
+Fix a law $P$ for the histories and a new row $Y$. For $T\subset Y$ let $k_T(h)$ be the number of labels in $T$ that $h$ forbids. An extension to $Y$ with uniform row and conditional probabilities at most $\frac1d$ exists if and only if
+\begin{equation}\tag{9}
+\EE_P\min\Bigl\{1,\frac{|T|-k_T}d\Bigr\}\ge\frac{|T|}{2d}\qquad(T\subset Y).
+\end{equation}
+Indeed, send mass $P(h)$ to each history $h$, then at most $P(h)/d$ from $h$ to each label it does not forbid, then at most $\frac1{2d}$ from each label to the sink. Let $T$ be the set of labels on the side of the sink. The other labels contribute $1-\frac{|T|}{2d}$ to the cut, and each history on its cheaper side $P(h)\min\{1,\frac{|T|-k_T}d\}$. So by the max-flow min-cut theorem there is a flow of mass one if and only if (9) holds. It uses all capacities to the sink.
+
+\wprop{3.2} For every $d$ an ordered law exists if every legal history forbids at most $d$ labels of the next row, and at every row deleting a label with the fewest backward conflicts leaves at most $d^2$ backward conflicts.\upr
+
+\pf Every proper subset of a row then has at most $d^2$ backward conflicts. Let $s=|T|$. For $s\le d$, (9) needs $\EE k_T\le\frac s2$, which holds since the rows are uniform and degrees are at most $d$. For $s=2d$ use the condition on histories. For $d<s<2d$, (9) says $\EE(k_T-s+d)_+\le\frac{2d-s}2$. By convexity on $[0,d]$ the positive part is at most $k_T\frac{2d-s}d$, and $\EE k_T\le d^2\cdot\frac1{2d}=\frac d2$. Apply (9) to one row after the other.\pmark
+
+\subsection*{The pentagon}
+\lead{Proof of Theorem 3.1.} By the last proof only $|T|=3$ remains. Since $k_T\le2$, (9) says $P(k_T=2)\le\frac12$. The hypothesis is on \emph{all} legal histories, also those of probability zero. It can be used as follows. \emph{At most three pairwise compatible labels in different old rows, each with a neighbour in $Y$, are part of a legal history.} Each has at most one neighbour in the old rows. A random word avoids the at most three old neighbours with probability at least $1-\frac34>0$, because rows are uniform. Replace its labels in the given rows.
+
+Give price $1$ to each old label with two neighbours in $T$, and set these labels aside. Make a graph on the other old labels with a neighbour in $T$. Join two if they are compatible, in different rows and have different neighbours in $T$. A triangle would be part of a legal history that forbids $T$. So there is no triangle. The event $k_T=2$ requires a label set aside or an edge of this graph.
+
+If two labels are set aside, at most one conflict remains. If one is set aside, at most three vertices remain, and if there are edges one vertex covers them all. Otherwise there are at most five vertices. If the graph is bipartite, take the smaller side. In each case labels of total price at most two contain or cover everything, so the expected price of the chosen labels is at most $\frac24$. The only remaining graph is a pentagon without chords, by considering a shortest odd cycle.
+
+\emph{The last row of the pentagon.} The vertices of the pentagon in the last of their rows form an independent set of one or two vertices. In the first case give the four other vertices the price $\frac12$. In the second case give the common neighbour of the two the price $1$ and the other two the price $\frac12$. The last row costs nothing.
+
+\fig{1}{\begin{tikzpicture}[scale=.84]
+\foreach \x/\last/\full in {0/0/9,6/2/1}{
+\begin{scope}[xshift=\x cm]
+\foreach \i in {0,...,4}{\coordinate (p\i) at (90-72*\i:1.28);}
+\draw[thick,muted] (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+\foreach \i in {0,...,4}{
+\ifnum\i=0 \node[circle,fill=jade,text=white,minimum size=7mm] at (p\i) {$0$};
+\else\ifnum\i=\last \node[circle,fill=jade,text=white,minimum size=7mm] at (p\i) {$0$};
+\else\ifnum\i=\full \node[circle,fill=warm,draw=clay,minimum size=7mm] at (p\i) {$1$};
+\else \node[circle,fill=sea,draw=jade,minimum size=7mm] at (p\i) {$\frac12$};
+\fi\fi\fi}
+\end{scope}}
+\end{tikzpicture}}{Prices on the five old labels. Dark vertices belong to the last of their rows.}
+
+Condition on the history just before the last row. If it has no vertex of the pentagon, no edge can appear. If it has two of them, or one of price $1$, the price is at least $1$. If it has one vertex of price $\frac12$, this has at most one neighbour in the last row, which is drawn with conditional probability at most $\frac12$. So the conditional probability of an edge is at most the price. Its expectation is $\frac12$. The prices depend on $T$, but the law of the histories does not. So (9) holds for all $T$.
+
+\emph{Five is best possible.} Take the six-cycle of Section~1. After a number only the same number and the star are left. The conditional probabilities are at most $\frac12$, so both are $\frac12$, and the star has probability at least $\frac38>\frac14$. The triple of numbers has six backward conflicts. If we delete the conflict between $1$ and $2$, choose fairly from the pairs $\{1,2\},\{2,*\},\{3,*\},\{1,3\}$ after $1,2,3,*$. Each label occurs twice.\pmark
+
+\lead{The history must have an ordered law.} In three old rows take labels $y,v$ in the first, $u,x$ in the second and $w$ in the third. The only old conflict is $yw$. Let the first new label be in conflict with $v,u$, the second with $w,x$ and the third with~$y$. This gives the pentagon $y,u,w,v,x$. There is no triangle, and no legal history forbids three labels. So all assumptions of Theorem~3.1 hold. But let the old rows have another law: choose each edge of the pentagon with probability $\frac18$ and none of the five labels with probability $\frac38$, and in the remaining rows independent uniform labels among the others. This law is legal with uniform rows and is good. The costs $\Phi_S$ of the three pairs of rows in lexicographic order and of all three rows are $\frac{25}{64},\frac7{24},\frac7{24},\frac{11}{32}$. But two labels are forbidden with probability $\frac58$, against (9). So a good law need not extend.
+
+\parttitle{4}{Keeping one of two pairs}
+For $d=2$ here is another way to draw a legal word.
+\entry{1.}{Pick a row that was not visited, divide its labels into two pairs, and keep one pair by a fair coin. Repeat until every row has been visited. The row and the pairs may depend on all earlier outcomes. The coins are independent.}
+\entry{2.}{Keep the conflicts between the labels that are left and join the two labels of each pair that was kept. This graph must be bipartite for \emph{every} outcome of the coins. Colour it with two colours and take one colour class by another fair coin.}\smallskip
+Call a decision tree for step 1 \emph{successful} if it meets the requirement in step 2. A colour class contains one label of each row and no conflict. The \emph{order} is the order in which the rows are visited.
+
+\wlem{4.1} A successful tree gives a set of $2^{n+1}$ legal words such that every pattern on $s\ge1$ rows occurs in at most $2^{n-s}$ of them. The rule draws a uniform element of this set. In particular its law is capped.\upr
+
+\pf Take the two colour classes at each of the $2^n$ leaves. Different leaves give disjoint sets of words, because they differ at the row where their paths part. Given a pattern on a set $S$ of $s$ rows, the outcome of the coin at each row of $S$ is forced. The outcomes at the other $n-s$ visits determine at most one leaf where the pattern survives. There at most one colour class contains it. Each word has probability $2^{-n-1}$.\pmark
+
+How many orders does a successful tree need?
+
+\pthm{4.2}{written proof and exact computation} For every $k\ge1$ there is a system on $4k$ rows whose conflicts form a single path through all $16k$ labels, such that every successful tree uses at least $2^k$ different orders. The order has entropy at least $k$ bits. One tree attains both bounds.\upr
+
+\pf \emph{Four rows.} Take the path in Figure~2. Name the four labels of each row $0,1,2,3$ from left to right.
+
+\fig{2}{\begin{tikzpicture}[x=8.5mm,y=1mm]
+\draw[muted,thick] (0,0)--(15,0);
+\foreach \r [count=\i from 0] in {0,1,0,1,2,3,2,0,1,2,3,2,3,1,3,0}{
+   \ifnum\r=2\def\fillcol{jade}\def\textcol{white}\else\def\fillcol{paper}\def\textcol{ink}\fi
+   \node[draw=jade,fill=\fillcol,circle,minimum size=5.8mm,inner sep=0pt,text=\textcol,font=\sffamily\bfseries] at (\i,0) {\r};}
+\end{tikzpicture}}{Sixteen labels in four rows. The numbers are the rows. Neighbours on the path are in conflict.}
+
+Write $A=01/23$, $B=02/13$, $C=03/12$ for the three ways to divide a row. The two pairs belong to the outcomes $0$ and $1$ of the coin, in this order. The table shows for each first move and outcome all possible second rows that still allow success. For instance, $03$ means row $0$ or row~$3$.
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}c@{\qquad}cc@{\qquad}cc@{\qquad}cc@{}}
+\toprule
+First row & $A0$ & $A1$ & $B0$ & $B1$ & $C0$ & $C1$\\\midrule
+0 & -- & 123 & 23 & -- & 2 & --\\
+1 & -- & -- & 023 & -- & -- & 023\\
+2 & -- & -- & -- & 13 & \textcolor{jade}{\bfseries 03} & \textcolor{jade}{\bfseries 1}\\
+3 & 012 & -- & 02 & -- & -- & --\\\bottomrule
+\end{tabular}
+\end{center}
+This is an exact calculation. A state has one entry per row, blank or one of six pairs. Fill a table of all $7^4=2401$ states in the order of the number of blanks. If no entry is blank, try the $2^4$ colourings of the pairs. A state with blanks is successful if at some blank row some division gives two successful states. By induction on the number of blanks this is equivalent to the existence of a successful continuation (\lean{order.py}).
+
+Only row~$2$ with $C$ allows both outcomes. So this is the first move of every successful tree. Then the second row is $0$ or $3$ for the outcome $0$, and $1$ for the outcome~$1$. It reveals the first coin. One successful tree visits the rows in the order $2,0,1,3$ after the outcome $0$ and $2,1,0,3$ after~$1$, with the divisions
+\[
+C\qquad CB\qquad ACBA\qquad ABBAAABB .
+\]
+At depth $j$ read the previous $j$ outcomes as a binary number, the first outcome as the leading digit, and use it as an index into the string of length $2^j$, from zero on. For example, after $0,1,0$ we have kept $03$ in row~$2$, $12$ in row~$0$ and $03$ in row~$1$. The next division is the third letter of the last string, $B$, in row~$3$. The program checks all $16$ outcomes, eight for each order.
+
+\emph{$4k$ rows.} Join $k$ copies of the path end to end by $k-1$ conflicts, with new rows in each copy. In a successful tree fix the outcomes of all coins outside one copy. What remains is a tree for this copy, also if moves in different copies alternate, and it is successful since a subgraph of a bipartite graph is bipartite. So the first move in each copy is forced, and the second row visited in copy $j$ determines the first coin $B_j$ of this copy. The order $O$ determines all $B_j$. They are independent, so $H(O)\ge k$, and at least $2^k$ orders occur. Conversely use the tree above on one copy after the other. Every conflict between two copies that survives is a bridge, so the colourings of the copies can be exchanged one after the other to agree with these conflicts. This tree has exactly $2^k$ equally likely orders.\pmark
+
+The lower bound is about this rule only. The number of legal words of the system is at least $2^{n+1}$ in any case \cite{D2}, and the repeated tree has a short description.
+
+\parttitle{5}{Orders that fail}
+Let $d=2$. An \emph{obstruction} is a system with an order of its rows that has no ordered law. It is \emph{minimal} if deleting any row leaves a system with an ordered law. We also consider the \emph{square rule}, which replaces the condition $P(X_i=x\mid h)\le\frac12$ by $\sum_xP(X_i=x\mid h)^2\le\frac12$ and keeps the uniform rows. By convexity it also passes to subsets of rows.
+
+\pthm{5.1}{written proof, finite certificates} For each $n\ge4$ there is a minimal obstruction on $n$ rows in which every legal history forbids at most two labels and no two rows contain the six-cycle of Section~1. For the square rule there are minimal obstructions on $n$ rows for every $n\ge3$, where histories may forbid three labels.\upr
+
+So no finite list of forbidden subsystems characterizes the orders with an ordered law, not even among systems with these two properties. Other orders of the same rows may work. Deleting conflicts can only help.
+
+\pf \emph{Inserting rows.} Let two labels $A$ of one row have the same single neighbour $y$ in a later row, and no other neighbours. Replace these two conflicts as follows. Insert a row $Z=Z'\cup Z''$ of two pairs immediately after the row of $A$. Put all four conflicts between $A$ and $Z'$ and both between $Z''$ and $y$. This can be repeated with $Z''$ in the place of $A$. All degrees stay at most two.
+
+In a legal law with uniform rows a label of $A$ is chosen if and only if one of $Z''$ is chosen, almost surely. Indeed the events for $A$ and $Z'$ exclude each other and have probability $\frac12$ each. So if we forget the inserted row, the word is legal in the old system, and either rule is preserved. Conversely choose fairly in the half of $Z$ that is determined, with a new coin. The later conditional laws given the old history do not change. So insertion preserves the existence of a law in both directions.
+
+For minimality we need laws for the base system without each of its rows, and for one more system $F$: insert one row but omit the conflicts between $A$ and $Z'$. Deleting an unrelated old row leaves insertions into the base system without this row. Deleting the row of $y$ leaves a chain that hangs at $A$ and needs only new fair coins. Deleting the row of $A$ gives insertions into $F$ without this row. Deleting an inserted row leaves a hanging chain and, if there is a next inserted row, that row starts the free chain of $F$ with further insertions. If there is none, take $F$ on the old rows. This covers any number of insertions.
+
+\emph{The base for the first statement.} Number the labels of four rows by $0$--$3$, $4$--$7$, $8$--$11$, $12$--$15$. The conflicts are
+\[
+\begin{gathered}
+ (1,11),(1,13),(2,7),(2,12),(3,7),(3,12),\\
+ (4,8),(6,8),(9,15),(10,15),(11,13).
+\end{gathered}
+\]
+Take $A=\{4,6\}$ and $y=8$. In an ordered law the labels $12,13,15$ are forbidden by choices in $\{2,3\}$, $\{1,11\}$, $\{9,10\}$ respectively. Each of these events has probability $\frac12$, since $1$ and $11$ are in conflict. They cannot all happen. If none happens, the word shows $0$ and~$8$. So two of them happen with probability $\frac12+P(0,8)$, and by (9) $P(0,8)=0$. But $7$ can occur only after $0$ or $1$, which have together the probability $\frac12$, so by uniformity $7$ has the conditional probability $\frac12$ after each of them. In the same way $8$ can occur only after $5$ or $7$ and has the conditional probability $\frac12$ after every history of positive probability that ends in $5$ or~$7$. So $P(0,8)\ge P(0,7,8)=\frac1{16}$, a contradiction.
+
+The list shows that no two rows contain a six-cycle and that at most two labels are forbidden at any step. An inserted row brings no six-cycle and has zero or two forbidden labels. In the row $8$--$11$ still only $8$ and $11$ can be forbidden, and in the last row the three events still exclude each other. All this holds for legal histories of probability zero too.
+
+\emph{The base for the square rule} has three rows and the conflicts
+\[
+ (0,4),(0,8),(1,4),(1,8),(3,7),(3,10),(5,9),(6,9),(7,10).
+\]
+Here $A=\{5,6\}$ and $y=9$. The labels $8,9,10$ are forbidden by choices in $\{0,1\}$, $\{5,6\}$, $\{3,7\}$. Again each event has probability $\frac12$, since $3$ and $7$ are in conflict, and they cannot all happen. If none happens, the word shows $2,4$. After a history with two of them the two labels that are left have the conditional probability $\frac12$ each, and one of them is $11$. So $\frac14=P(11)\ge\frac12\bigl(\frac12+P(2,4)\bigr)$ and $P(2,4)=0$. Then $4$ occurs only after $3$, with probability $\frac14$. So it is certain after $3$, against the square rule.
+
+\emph{Positive certificates.} For the first base \lean{family.json} has rational laws for the four systems without a row and for $F$. The program checks the support, the total mass, the rows and $2P(hx)\le P(h)$ at every history. For the second base each system without a row has a law that assigns a compatible pair to each label of the first row, such that each label of the second row appears twice. The program finds such an assignment among the $6^4$ possible ones. For $F$ use the pairs $\{5,7\},\{6,7\},\{4,6\},\{4,5\}$ of the second row after $0,1,2,3$. Choose in $Z''$ after $2$ and $3$, and in $Z'$ otherwise. In the last row take the two smallest labels that are left. Choose fairly in each pair. The program checks the $32$ words.\pmark
+
+\subsection*{Blocks of rows cannot replace single rows}
+One may weaken the conditions on histories: divide the ordered rows into successive blocks and ask for $\Phi_T(P)\le\frac12$ for each nonempty subset $T$ of a single block, and in addition
+\begin{equation}\tag{10}
+\Phi_T(P(\cdot\mid h))\le1
+\end{equation}
+for every history $h$ of positive probability on the earlier blocks. For $d=2$ and blocks of one row this is the square rule. For one block it says that $P$ is good.
+
+\wlem{5.2} These conditions imply that $P$ is good. Two neighbouring blocks may be merged.\upr
+
+\pf Let $T$ be the part of a set of rows in its last block and $S\ne\varnothing$ the rest. By convexity (10) also holds given only $X_S=z$. So $\Phi_{S\cup T}(P)=d^{|S|}\sum_zP_S(z)^2\,\Phi_T(P(\cdot\mid X_S=z))\le\Phi_S(P)$. Use this until only one block is left. To merge two blocks use the same argument inside them, unconditionally and given a history.\pmark
+
+\pthm{5.3}{written proof} For every $n\ge2$ there is a system with $d=2$ on $n$ rows that has exactly one good law, and this law does not satisfy (10) for any division of the rows, in any order, into two or more blocks.\upr
+
+\pf \emph{A tight law.} Take the six-cycle, now on $a_1,a_2,a_3,o$ and $b_1,b_2,b_3,q$. Give probability $\frac16$ to each $(a_i,b_i)$ and $\frac1{12}$ to each $(a_i,q)$ and $(o,b_i)$. The rows are uniform and $\Phi=\frac12$ for both rows. The density $f$ with respect to the uniform law on pairs is $\frac43$ times the number of numbered labels on legal pairs. If $g$ is the density of another legal law with uniform rows, then $\int gf=\frac43\cdot\frac32=2=\int f^2$, so $\int g^2=2+\int(g-f)^2$. So this is the only good law.
+
+\emph{Splitting a row.} Divide a row into pairs $U,W$ and replace it by two rows $U\cup L$ and $W\cup R$ with new pairs $L,R$ and all four conflicts between $L$ and $R$. In a good law the new rows are uniform, so exactly one new label is chosen, almost surely. If we forget it, we get a legal word of the old system. For a set of rows that contains the split row, taking both new rows instead changes the sum of the squares by at least the factor $\frac12$, by the Cauchy--Schwarz inequality for the two new labels, and $d^{|S|}$ by the factor~$2$. So the old law is good. If its cost for all rows is $\frac12$, equality holds, and the new label is a fair choice given the old word. Conversely, this fair choice gives a good law from a good law \cite[Theorem~3]{EN}: with both new rows the cost stays the same, and with only one of them two probabilities of the old projection are both replaced by their mean. So the split system also has exactly one good law, with cost $\frac12$ for all rows.
+
+\emph{The chain.} Keep the row $Y=\{b_1,b_2,b_3,q\}$. Split the other row, and then always the last new row, $n-2$ times in all. In step $j$ the row $R_j=U_j\cup\{l_j,l_j'\}$ stays, and the new last row gets the other two labels and $\{r_j,r_j'\}$. Use
+\[
+ U_1=\{a_1,a_2\},\qquad U_2=\{a_3,r_1\},\qquad U_j=\{r'_{j-2},r_{j-1}\}\quad(j\ge3).
+\]
+Call the last row $R_{n-1}$. It contains $o$. A word with positive probability shows the choice $x$ in the old row of $a_1,a_2,a_3,o$, the choice in $Y$, and one label for each of the $n-2$ links between new pairs. Given $x$, independent fair bits determine these labels. Whether a link shows $l$ or $r$ depends only on $x$ and earlier bits. If a label $r_j$ or $r_j'$ is shown then $x\ne o$, because the label that was split off is in~$U_j$.
+
+\emph{No two blocks.} By Lemma~5.2 it is enough to exclude two blocks $A$, $B$, where $A$ comes first. Let $m=|B|$ and $D=2^m$. As the cost of all rows is $\frac12$, equality holds in (10) for $T=B$ and every history on~$A$. If the possible completions have weights $w$ in any common unit, this says
+\begin{equation}\tag{11}
+\Bigl(\sum w\Bigr)^2=D\sum w^2 .
+\end{equation}
+Fix a possible word on the rows $R_j$ in $A$, the \emph{view}. Let $N_i$ and $N_o$ be the numbers of its completions on the other rows $R_j$ with $x=a_i$ and $x=o$, and $N=\sum_iN_i$. Each of them can be combined with each choice in $Y$ that is possible for $x$.
+
+\emph{Case $Y\in A$.} Given $b_i$ the weights are $2$ for $a_i$ and $1$ for $o$. Given $q$ they are equal and $x\ne o$. So
+\[
+(2N_i+N_o)^2=D(4N_i+N_o),\qquad N=D\ \text{ if }N>0 .
+\]
+The first equation also holds if $b_i$ is impossible, with zero on both sides. If $N_o=0$, then each $N_i$ is $0$ or $D$, so exactly one is $D$. For $N_o>D$ the equation has no root $N_i\ge0$, and for $N_o=D$ only $N_i=0$. For $0<N_o<D$ it has one positive and one negative root, so all three $N_i$ are equal and $3N_i=D$, which is impossible. So every view determines $x$ and has $D=2^m$ completions.
+
+No row in $B$ contains one of $a_1,a_2,a_3,o$. Otherwise take a word that shows this label. Its view determines $x$, and the other $m-1$ rows of $B$ show labels of links, so there are at most $2^{m-1}$ completions. So the rows of $B$ show labels of $m$ links, and all $2^m$ choices of their bits must occur with the given view. Let $R_j$ be in $B$. Then $3\le j\le n-2$. Take a word that shows $r_{j-1}$ there and change just the bit of this link. Now $r'_{j-1}$ is shown, in $R_{j+1}$. As the view is the same, $R_{j+1}$ is in $B$ too. Repeat this until the last row, which contains $o$. This is a contradiction.
+
+\emph{Case $Y\in B$.} Each completion with $x=a_i$ has the weights $2$ and $1$, and each one with $x=o$ three weights $1$. So (11) says $9(N+N_o)^2=D(5N+3N_o)$. If $N_o=0$ then $9N=5D$, and if $N=0$ then $3N_o=D$. Both are impossible. But a row $R_j$ in $A$ contains one of $a_1,a_2,a_3,o$ or a label $r$ or $r'$. A view that shows it decides whether $x=o$, so one of $N,N_o$ is zero.\pmark
+
+So conditions on blocks cannot always replace the search for a law on all rows at once. The systems in Theorem~5.3 have a good law with a simple proof, by undoing the splits.
+
+\parttitle{6}{Packing and covering in small systems}
+How much do we lose if there is no capped law? A \emph{cylinder} is the set of all words with a given pattern on a nonempty set $S$ of rows. Give it the capacity $d^{n-|S|}$. A \emph{fractional packing} gives nonnegative masses to the legal words such that no cylinder has more mass than its capacity. A \emph{fractional cover} gives nonnegative weights to cylinders such that the weights of the cylinders around each legal word add up to at least one. Its cost is the sum of the weights times the capacities. Let $M$ be the largest mass of a fractional packing, $I$ the largest size of a packing by a set of words, and $C$ the least cost of a cover by a set of cylinders. By linear programming duality $M$ is also the least cost of a fractional cover, so
+\[
+I\le M\le C\le2d^n .
+\]
+The last cover consists of all labels of one row. After scaling, a capped law exists if and only if $M=2d^n$, and $2d^n/M$ is the least factor that has to be allowed on the right side of (1). With this factor the rows need not be uniform. By Theorem~2.1 $M=2d^n$ for thin links, and by Lemma~4.1 $I=M=C=2^{n+1}$ if there is a successful tree.
+
+\subsection*{All systems with $d=2$ and at most four rows}
+Two systems have the same type if one arises from the other by permuting the rows and the labels within rows. A system is \emph{maximal} if no conflict can be added.
+
+\thmbox{THEOREM 6.1 (COMPUTER-ASSISTED)}{Let $d=2$ and $1\le n\le4$. Then $I=M$. Also $M=C$, except for exactly two types. Both are not maximal, have four rows, $I=M=31$ and $C=32$, and covers of cost $31$ with weights in $\{0,\frac12\}$. The smallest $M$ on four rows is $24$. Exactly one maximal type has it. So the largest factor $2^{n+1}/M$ for at most four rows is $\frac43$.\hfill{\footnotesize\color{muted}[\textcolor{clay}{\sffamily exact computation}]}}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Rows & Maximal types & with a capped law & All types without & of these minimal\\\midrule
+1 & 1 & 1 & 0 & 0\\
+2 & 3 & 2 & 2 & 1\\
+3 & 196 & 181 & 48 & 5\\
+4 & 47\,338 & 46\,731 & 5\,216 & 92\\\bottomrule
+\end{tabular}
+\end{center}
+Minimal means here that deleting any conflict gives a system with a capped law, for the same rows. Leaving out types with a row without conflicts, there are $1+4+87=92$ minimal ones. They remain obstructions inside larger systems, since a capped law can be restricted.
+
+\lead{Three examples.} Every component of the conflict graph is a path \word{P} or a cycle \word{C}. We write the rows of its labels in their order. Different digits are different labels. A single digit after \word{P} is a label without conflicts. To number the labels take the next unused one from zero on in each row, from left to right. The two exceptions and the unique worst type are
+\[
+\begin{array}{cl}
+ E_1 & \word{C010102 P121303232 P3}\\
+ E_2 & \word{C010102 P2323031213}\\
+ H   & \word{C010101 C232323 C0213}.
+\end{array}
+\]
+In $H$ the rows $0,1$ and the rows $2,3$ contain a six-cycle, and each row has one more label. The four-cycle joins both of these in $0,1$ to both in $2,3$. So on at least one of the two sides a legal word has two labels of the six-cycle. Only three pairs of them are compatible on each side. These six cylinders have the total capacity $6\cdot4=24$.
+
+\lead{The two exceptions.} For each of them we give a packing by $31$ words and a double cover of cost $62$, so $I=M=31$. A cover by a set of cylinders of total cost $31$ could use only cylinders that contain exactly as many of the $31$ words as their capacity, and no two of them could share a packed word. For an exact search take a legal word that is not yet covered and has the fewest possible cylinders around it. Try each of them, remove its words and all cylinders that share a packed word with it. A word with no possible cylinder ends a branch. With the order in \lean{gap.py} the two searches on $69$ and $59$ legal words have only $7$ and $8$ nodes. Neither finds a cover. One row costs $32$. The program \lean{verify.py} checks the two examples and $H$ on their own.
+
+\subsection*{Why the finite proof covers every system}
+\lead{Maximal systems.} In a maximal system all degrees are two, or the labels with a smaller degree lie in one row, or they are two labels joined by a conflict that is a component. Indeed two such labels in different rows must already be in conflict. This gives a count of labelled systems that does not use the list of types. For given degrees keep the numbers of labels in each row that need one or two more conflicts. Remove a label with a positive demand and choose its neighbours in the other rows, with binomial coefficients for each row and demand. Sum over the three cases. For one to four rows the numbers are
+\[
+1,\quad186,\quad6\,916\,662,\quad294\,180\,218\,172 .
+\]
+For each type in the list check the row sizes, the degrees, the rows of neighbours and maximality. For each permutation of the row names write each path in its smaller direction and each cycle in its smallest rotation and direction, and sort the components. The smallest result identifies the type. Reject repeated types. If $r$ different results appear for the permutations, the type contains
+\[
+r\,(4!)^n\Bigm/\Bigl(\prod_Ka_K\prod_tm_t!\Bigr)
+\]
+labelled systems. Here $a_K$ is the number of symmetries of the component $K$ that keep the rows, one for a label without conflicts, and $m_t$ is the number of components of the same kind $t$ for fixed row names. The sums agree with the numbers above. So the list is complete.
+
+\lead{Trees.} For most systems a successful tree is used, see Lemma~4.1. The program stores one bit for each state, that is, for each choice of a pair or a blank in each row. For a state without blanks it tries the $2^{n-1}$ colourings up to exchange of the two colours. For a state with blanks it takes the disjunction over the blank rows and the three divisions of the conjunction of the two next bits. By induction on the number of blanks this is exact.
+
+\lead{Certificates.} For the other maximal types the sets of words are given. The program lists the legal words, counts each packed word in all $2^n-1$ cylinders around it and compares with the capacities. For a type with $M<2^{n+1}$ it also checks a fractional cover of the same value, with integers after multiplying by the denominator. So the optimizer that found the certificates is not part of the proof. From each type without a capped law delete each conflict in turn, and check the same certificates for every new type. The program verifies that the second list is exactly the set of the $25\,756$ types that are reached in this way. If a system has $I=2^{n+1}$ and one deletes conflicts, the packing remains, and $C=2^{n+1}$ too. Every system arises from a maximal one by deleting conflicts, so all types are covered. The numbers of maximal types without a capped law are
+\[
+\begin{array}{c|rrrrrrr}
+ n=4,\ M&24&26&27&28&29&30&31\\\hline
+ \text{types}&1&2&1&105&22&274&202 .
+\end{array}
+\]
+For two rows there is one with $M=7$. For three rows there are seven with $M=14$ and eight with $M=15$. With the two searches this proves Theorem~6.1.\pmark
+
+\subsection*{Systems next to each other}
+\pthm{6.2}{written proof} Let two systems on $g,h\ge1$ rows with the same $d$ have no conflicts with each other, and let $I=M$ in both. Let $a$ and $b$ be their values of $M$. Then for the union
+\[
+I=M=\min\{ab,\ d^ha,\ d^gb\}.
+\]
+If also $C=M$ in both, then $C=M$ in the union.\upr
+
+\pf Take products of cylinders of two covers, or a cover of one side only. This gives the three upper bounds, with sets of cylinders if they are given. If the minimum $l$ is zero we are done. Otherwise make a bipartite graph with $l$ edges between two optimal packings. Give the $a$ words on the left degrees as equal as possible and consecutive neighbours, going around the $b$ words on the right without starting again. The degrees on the left are at most $\min(b,d^h)$ and those on the right at most $d^g$. So no pair is repeated. Take the two words at the ends of each edge together. A cylinder with a pattern on both sides contains at most the product of the two numbers for the parts. A cylinder with a pattern on one side has at most its capacity because of the degrees.\pmark
+
+\wcor{6.3} Let $d=2$ and let every component of the row graph have at most four rows. Then $I=M$, and the least factor for the union is the largest of the factors for the components, at most~$\frac43$.\upr
+
+\pf For each component $M/2^{g}\ge\frac32$ by Theorem~6.1. For two systems with $M/2^g=a'$ and $M/2^h=b'$ Theorem~6.2 gives $\min(a'b',a',b')=\min(a',b')$. The system $H$, also with any number of further rows without conflicts, has the factor~$\frac43$.\pmark
+
+\subsection*{Adding a row}
+\thmbox{THEOREM 6.4}{Add a row with at least $d$ labels without conflicts with the old rows, where each other label has at most $d$ such conflicts. Write $M',C',I'$ for the new system. Then
+\[
+M'=dM,\qquad C'=dC,\qquad I'\ge dI .
+\]
+If $I=M$ then $I'=dI$.\hfill{\footnotesize\color{muted}[\textcolor{clay}{\sffamily written proof}]}}
+
+\pf Let $B=d^n$. Match $d$ of the labels without conflicts with the $d$ other ones. For each of the $d$ pairs take a copy of an old packing of mass $m\le2B$. Words that are in conflict with the second label must get the first one. Their mass $f$ is at most $d\cdot\frac Bd=B$, by the capacities of the neighbours. Give the first label words of total mass $\max(f,m-B)$, and the rest to the second one. Each label gets at most $B$. For a packing by a set of words the division can be made in words. Cylinders on the old rows have $d$ times their old mass and capacity. A cylinder that fixes the new label has at most the mass and the capacity of the old cylinder without it. This gives $M'\ge dM$ and $I'\ge dI$. Conversely, forgetting the new row and dividing by $d$ makes an old fractional packing from a new one.
+
+An old cover is a cover of the new system, with $d$ times the cost. For the reverse inequality charge to each pair of labels one copy of every cylinder without the new row, at its old cost, and the actual cost of all cylinders that fix one of the two labels. The charges add up to the new cost. Each pair pays at least~$C$:
+\entry{--}{If the cylinder that fixes just the first label is not in the cover, the cylinders that contain words with this label give an old cover of at most the cost of the charge.}
+\entry{--}{If it is in the cover and the same cylinder for the second label is not, the words with the second label give a cover of all old words that are compatible with it. The cost $B$ of the first cylinder pays for the cylinders of its at most $d$ old neighbours, which cover the rest.}
+\entry{--}{If both are in the cover, they cost $2B\ge C$.}
+So $C'\ge dC$. If $I=M$ then $I'\le M'=dM=dI$.\pmark
+
+The $d$ labels without conflicts are needed. In the six-cycle, let also the two stars be in conflict. This is one old row with a new row. The two cylinders of the stars and the three pairs of equal numbers cover all legal words at cost $2\cdot2+3=7<8$.
+
+\wcor{6.5} For every $h\ge0$ there is a system with $d=2$ and a connected row graph on $4+h$ rows with
+\[
+I=M=31\cdot2^h,\qquad C=32\cdot2^h .
+\]
+The treewidth of these row graphs is not bounded.\upr
+
+\pf Start with $E_1$ or $E_2$. The path in it meets all rows and has an end with one conflict. From there add a path of $h$ rows with one conflict per link. Or join the corner of a square grid of rows by one conflict and add the rows of the grid line by line, with one conflict per edge. Use different labels for the conflicts at each new row. Each new row has at most two conflicts with earlier rows, so at least two labels without. Apply Theorem~6.4 again and again. An $r\times r$ grid has treewidth at least $r-1$: the crosses made of one line and one column are connected and meet each other, so in every tree decomposition some bag meets all of them. It has at least $r$ elements, since fewer miss a line and a column.\pmark
+
+So $C-M$ is not bounded, but the ratio stays $\frac{32}{31}$.
+
+\parttitle{7}{Open questions}
+\entry{1.}{Is there an absolute constant $c$ such that every system has a law with $P_S(z)\le c\cdot\frac1{2d^{|S|}}$? For $d=2$ and row components of at most four rows $c=\frac43$ is enough.}
+\entry{2.}{Is $I=M$ for every system? By Theorem~6.1 and Theorem~6.2 this holds for $d=2$ and row components of at most four rows.}
+\entry{3.}{How large is the best $\delta$ in Theorem~2.1? It is below~$\frac18$.}
+\entry{4.}{Does every system have a good law, that is, one with (2)? See \cite{OL}. The failures in Section~5 are about rules, not about this question.}
+
+\parttitle{8}{Verification and sources}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.36\linewidth}p{.60\linewidth}@{}}\toprule
+{\sffamily\bfseries Statement}&{\sffamily\bfseries Verification}\\\midrule
+Theorem 2.1, Theorem 2.2, Corollary 2.3, Lemmas 2.4 to 2.6, Propositions 2.7, 2.8&Written proofs. \lean{limits.py} checks (8) exactly and $d\le8$ in the remark on limits. \lean{lemma.py} tests Lemma~2.4 and the reduction in Theorem~2.2 on random small examples\\
+Theorem 3.1, Proposition 3.2&Written proofs. Six conflicts are too many and one deletion helps: Lean, \lean{SharpSix.shapes}, \lean{SharpSix.obstruction}, \lean{SharpSix.feasible}. \lean{check.py} tests the prices of the pentagon and the example after the proof\\
+Lemma 4.1, Theorem 4.2&Written proofs. The table and the tree for four rows are computed by \lean{order.py}. A second calculation by two-colouring gave the same table\\
+Theorem 5.1&Written proof. The positive certificates are checked exactly\\
+Lemma 5.2, Theorem 5.3&Written proofs. The program \lean{chain.py} tests the chain for $2\le n\le7$\\
+Theorem 6.1&Written reduction and exact check of certificates, no Lean\\
+Theorem 6.2, Corollary 6.3&Written proofs, the corollary with Theorem~6.1\\
+Theorem 6.4, Corollary 6.5&Written proofs. Lean has the sum of the charges and its iteration, given the inequalities for the pairs: \lean{Peel.lower}, \lean{Peel.amplify}\\\bottomrule
+\end{tabular}
+\end{center}
+The programs need only Python~3.10. They are in the folders \href{https://github.com/Sinity/independent-transversals/tree/master/computations/ordered-laws}{ordered-laws}, \href{https://github.com/Sinity/independent-transversals/tree/master/computations/row-orders}{row-orders} and \href{https://github.com/Sinity/independent-transversals/tree/master/computations/cylinder-packing}{cylinder-packing}, and \lean{limits.py}, \lean{lemma.py} are published with this text. The Lean files are in \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/OrderedLaws}{OrderedLaws} and \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/CylinderPacking}{CylinderPacking} and use Lean~4.37.1. In Lean a law on two rows is a matrix of conditional probabilities with row and column sums one, and the obstruction even allows one of the two rules, the cap or the square rule, to be chosen for each history.
+
+\lead{How the three older papers entered.} Sections~3 and~5 are \cite{SO}, Section~4 is \cite{CO} and Section~6 is \cite{CY}. Lemma~4.1 gives one proof for a bound in \cite{CO} and a packing in \cite{CY}. Section~2 is new.
+
+\references
+\bibentry{ABZ}{R.~Aharoni, E.~Berger and R.~Ziv, \emph{Independent systems of representatives in weighted graphs}, Combinatorica \textbf{27} (2007), 253--267, \href{https://doi.org/10.1007/s00493-007-2086-y}{doi:10.1007/s00493-007-2086-y}.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CO}{Sinity, \emph{When the next row depends on a coin}, 28~December 2026, \href{https://sinity.github.io/math/papers/row-orders.pdf}{paper}. Replaced by this text.}
+\bibentry{CY}{Sinity, \emph{Packing and covering independent transversals by cylinders}, 28~December 2026, \href{https://sinity.github.io/math/papers/cylinder-packing.pdf}{paper}. Replaced by this text.}
+\bibentry{D2}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://sinity.github.io/math/papers/degree-two-or-seven-rows.pdf}{paper}, Theorem~1.1.}
+\bibentry{EN}{Sinity, \emph{Minimizing agreements between independent transversals}, 2026, \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{paper}.}
+\bibentry{GHH}{A.~Graf, D.~G.~Harris and P.~Haxell, \emph{Algorithms for weighted independent transversals and strong colouring}, \href{https://arxiv.org/abs/1907.00033}{arXiv:1907.00033v8}, Section~6.}
+\bibentry{IT}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://sinity.github.io/math/papers/independent-transversals.pdf}{paper}.}
+\bibentry{OL}{Sinity, \emph{One law for every projection of an independent transversal}, 29~December 2026, \href{https://sinity.github.io/math/papers/one-law.pdf}{paper}.}
+\bibentry{SO}{Sinity, \emph{Sampling independent transversals in a prescribed order}, 28~December 2026, \href{https://sinity.github.io/math/papers/ordered-laws.pdf}{paper}. Replaced by this text.}
+\provenance{Sinity directed the work. AI systems found the proofs, wrote the programs, the Lean code and the text, and checked the proofs a second time. There has been no independent human review. We make no claim of priority. A limited literature search on 28~December 2026 covered counts, spread distributions, packings, uniform marginals, adaptive pairings and row orders of independent transversals. Text CC~BY~4.0, code Apache~2.0.}
+\end{document}

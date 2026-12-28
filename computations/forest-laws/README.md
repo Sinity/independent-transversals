@@ -1,5 +1,7 @@
 # Expanding a graph exactly at a shared row
 
+These programs belong to [*Projection laws on weighted row forests*](../../paper/forest-laws.pdf). That paper is now part of [*One law for every projection of an independent transversal*](../../paper/one-law.pdf), which has a new proof that needs no computer. The numbers below are those of the earlier paper.
+
 Use a finite positive probability measure on each row. A label's total forbidden probability is at most 1/2. All costs use the paper's mass-two normalization, so the empty cost is one and each nonempty target is 1/2.
 
 ## A forest as one operation
