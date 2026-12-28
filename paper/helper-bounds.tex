@@ -419,9 +419,14 @@ This proves Theorem 1.\pmark
 Statement & Verification\\\midrule
 Sections 2--5 & Written proof only\\
 Theorem 1 & Written proof with scalar certificate\\
+Tail correction test & \lean{Balance.correction}\\
+Count given start and profile & \lean{Balance.count_from_tail}\\
+Strict uniform rounding & \lean{Balance.strict_count}\\
 Numerical enclosure in Section 6 & Exact Python rational arithmetic\\
 \bottomrule
 \end{tabular}
+
+The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/Bounds}{Lean supplement} takes the palette bound and the omitted-row estimate as hypotheses, along with a continuous tail integral tending to zero with right derivative $-g(t)/t$. Take the right-hand value of the profile at switches. The numerical count is outside Lean.
 
 Run \lean{python3 -IB envelope.py} in the linked directory. The computation checks only scalar inequalities and integration. A limited literature search on 28 December 2026 covered counting and reconfiguration of independent transversals. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
 \references

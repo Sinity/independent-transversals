@@ -352,10 +352,14 @@ Thus (8) holds. This completes (5) and proves (4) in either direction.\pmark
 \begin{tabular}{@{}ll}
 \toprule
 Statement & Verification\\\midrule
-Edge estimates and projection argument & Written proof\\
+Edge estimates and graph construction & Written proof\\
+Kernel recursion given (2)--(4) & \lean{Weighted.Node.attach}, \lean{Node.finish}\\
+Branch diagonal & \lean{Weighted.Node.diagonal}\\
 Transfer and Theorem 1 & Written proof with exact check of (8)\\
 \bottomrule
 \end{tabular}
+
+The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/Bounds}{Lean supplement} verifies the conditional recursion of Section 3 in the namespace \lean{Weighted}. The identification of the kernels with the forest law and the local estimates are written arguments.
 
 Run \lean{bash replay.sh} in the \href{https://github.com/Sinity/independent-transversals/tree/master/computations/forest-laws}{computation directory}. It also checks (8) by a second polynomial expansion and exercises the rational construction on examples. A limited search on 28 December 2026 covered counting independent transversals, fractional strong colouring and projection laws. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
 
