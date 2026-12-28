@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Deleting a row of a cactus}}
+\shorttitle{Deleting a row of a cactus}\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{3.3em}
+\begin{document}
+\papertitle[27]{Deleting a row of a cactus\\or of a long subdivision}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} Rows of labels have mass $2$, and every label is in conflict with labels of total mass at most $1$ in other rows. Let $Z_r$ be the total weight of the conflict-free choices of one label from every row except~$r$. It is conjectured that $\sum_r1/Z_r\le1$. We prove this when the graph of rows is a cactus with one cycle and at least $25$ vertices off the cycle, or at least $8$ leaves, with no condition on the length of the cycle. For cacti with any fixed number of cycles the sum tends to $0$ as the number of vertices off the cycles grows. We also prove it for all proper subdivisions of multigraphs of minimum degree at least $3$ whose number of edges exceeds the number of vertices by at least~$6$. These classes contain graphs of arbitrarily large treewidth. The general inequality remains open.\par}
+
+\parttitle{1}{Results}
+A \emph{system} has finitely many rows. Each row has finitely many labels with nonnegative masses of sum~$2$. Conflicts join labels of different rows. The \emph{load} of a label into a set of rows is the mass of the labels of these rows in conflict with it, and its load into all rows is at most~$1$. A choice takes one label from each row. Let $Z$ be the total weight of the choices without conflict, where the weight is the product of the masses. Let $Z_r$ be the same number after row $r$ is deleted, and
+\[
+h=\sum_r\frac1{Z_r}.
+\]
+The conjecture of Buys, Kang and Ozeki \cite{BKO,CHKW} is $Z\ge2$. The inequality $h\le1$ is the second of two inequalities in \cite{TI} that together imply it. It is known for all systems with at most six rows, for graphs of rows without cycles \cite{F}, and if every row is joined to at most two others.
+
+The \emph{graph of rows} joins two rows if there is a conflict between them. We say that a system is \emph{on} a graph $\Gamma$ if its graph of rows is a spanning subgraph of~$\Gamma$. A \emph{cactus} is a connected graph in which every edge is in at most one cycle. A \emph{leaf} is a vertex of degree one. Logarithms are natural. For cacti, $Z\ge2$ is a theorem of science-prince \cite{SPa}. We give another proof in Section~2.
+
+\cathm{1.1} Let $\Gamma$ be a connected graph with exactly one cycle, $b$ vertices off the cycle and $L$ leaves. If $b\ge25$, or $L\ge8$, or the cycle is a triangle and $b\ge18$, then $h\le1$ for all systems on~$\Gamma$.\upr
+
+\stmt{THEOREM 1.2} Let $\Gamma$ be a cactus with $k\ge1$ cycles and $L$ leaves. If $\Gamma$ contains a path with $B\ge3$ vertices all of whose edges are bridges, then with $U=1+\log B$
+\begin{equation}\tag{1.1}
+h\ \le\ \frac{(240k+192)U+144U^2}B .
+\end{equation}
+With $Y=\max(1,2^{(L-1)/2-k})$ we have
+\begin{equation}\tag{1.2}
+h\ \le\ \tfrac32k(L+k)2^{2k-L}+48(L+k)\frac{1+\log Y}Y .
+\end{equation}\upr
+
+\stmt{COROLLARY 1.3} For fixed $k$, the maximum of $h$ over all systems on cacti with $k$ cycles and at least $b$ vertices on no cycle tends to $0$ as $b\to\infty$.\upr
+
+\stmt{THEOREM 1.4} Take a multigraph without loops, with $k$ vertices and $m$ edges, and replace each edge by a path of length at least two. For all systems on the resulting graph
+\begin{equation}\tag{1.3}
+2^{m-k}\,h\ \le\ \frac{k+5m}2 .
+\end{equation}
+So $h\le1$ if $k+5m\le2^{m-k+1}$. This holds if all degrees in the multigraph are at least $3$ and $m-k\ge6$.\upr
+
+For the last claim put $q=m-k$. Then $2m\ge3k$ gives $k\le2q$ and $m\le3q$, and $17q/2\le2^q$ for $q\ge6$. For example, all graphs that arise from the complete graph $K_t$, $t\ge5$, by replacing every edge by a path of length at least two qualify. For $t=5$ use $55\le64$. These graphs have $K_t$ as a minor.
+
+\lead{Tools.} We use four facts. For a system on a path or another forest with $n$ rows and total conflict mass $E$ we have
+\begin{equation}\tag{1.4}
+Z\ge2n-E\ge n .
+\end{equation}
+This is the main step in \cite{F}. In a tree, a fixed label has extensions of mass at least one: go outwards, and each new row has mass at least $2-1$ left. For the same reason, adding a row that is joined to only one row multiplies the count by a number between $1$ and~$2$. Finally,
+\begin{equation}\tag{1.5}
+\prod_{i=1}^j(2-t_i)\ge2^{j-1}\Bigl(2-\sum t_i\Bigr)\qquad\bigl(t_i\ge0,\ \sum t_i\le1\bigr).
+\end{equation}
+When a label is fixed, or \emph{pinned}, we count its extensions without its own mass.
+
+\parttitle{2}{Branches}
+Let the graph of rows be a cactus, rooted at a vertex. Its blocks are edges and cycles. A \emph{branch} at a vertex $v$ is a block at $v$ on the side away from the root, together with everything below it.
+
+\stmt{LEMMA 2.1} Fix a label of a row $v$, and let $t$ be its load into a nonempty union of branches at $v$. The extensions of the label into these branches have mass at least $\frac34(2-t)$.\upr
+
+\pf By (1.5) it is enough to prove this for one branch, since $(\frac34)^j2^{j-1}\ge\frac34$. We use induction from the leaves. Let $w$ be the mass of the extensions of a label below its block, with $w=1$ if there is nothing below. If there is something below, and the label has loads $r,s$ into the two neighbours in its block, then its load downwards is at most $1-r-s$. So
+\begin{equation}\tag{2.1}
+w\ge\tfrac34(1+r+s).
+\end{equation}
+
+\emph{An edge.} The child row has mass $2-t$ left, and $w\ge\frac34$.
+
+\emph{A cycle.} Let $m\ge2$ be the number of its other rows. After the label is fixed, they form a path, and the masses of the two end rows are $a=2-x$ and $b=2-y$ with $x+y=t$. Let $x\le y$, so that $x\le\frac12$ and $1\le b\le a\le2$.
+
+Let $m=2$, and let $M$ be the mass of conflicts between the remaining labels of the two rows. Then $M\le b$. If there is nothing below, the count is at least $ab-b=(2-t+x)(1-x)$. This decreases in $x$, and $x\le t/2$. So it is at least $(2-\frac t2)(1-\frac t2)\ge\frac34(2-t)$. If there is something below the first row only, (2.1) gives the bound
+\[
+\tfrac34\sum(1+r)(b-r)\ge\tfrac34\bigl[ab-M+(b-1)M\bigr]\ge\tfrac34b(a+b-2)\ge\tfrac34(2-t),
+\]
+where the sum is over the labels of the first row with their masses, and $r\le1$ is the load into the second row. If there is something below the second row only, exchange $a$ and $b$ and use $M\le a$. If there is something below both rows, the count is at least
+\[
+\tfrac9{16}\bigl[ab-M+(b-1)M+(a-1)M\bigr]\ge\tfrac9{16}ab\ge\tfrac98(2-t),
+\]
+since $a+b\ge3$ and $ab\ge4-2t$.
+
+Let $m\ge3$. For a label of the $i$th row of the path let $f_i$ be the mass of the choices in the rows before it, with everything below them. Let $r,s$ be its loads into the previous and the next row. With $C=\frac34(1-x)$ we claim
+\begin{equation}\tag{2.2}
+f_i\ge C(2-r)\qquad(2\le i\le m).
+\end{equation}
+For $i=2$ this follows from $f_2\ge\frac34(2-x-r)$. In a row between the ends
+\begin{equation}\tag{2.3}
+(2-r)w\ge1+s .
+\end{equation}
+If $w=1$, this is $r+s\le1$. Otherwise use (2.1) and $(2-r)(1+r+s)=2+2s+r(1-r-s)$. So $f_iw\ge C$, and summation over the labels of row $i$ not in conflict with a label of row $i+1$ gives (2.2) for $i+1$.
+
+If there is something below the last row, then $(2-r)w\ge\frac34(2-r)(1+r)\ge\frac32$ there. The count is at least $\frac32bC\ge\frac34(b-x)$. The last step is linear in $b$, and at $b=1$ and $b=2$ it says $1-x\ge0$ and $1-2x\ge0$. If there is nothing below the last row, we sum over the row before it, where $f\,w\ge C(1+s)$. The sum of $s$ is at most $b$, so the count is at least
+\[
+C\sum(1+s)(b-s)\ge C\bigl[2b+(b-2)b\bigr]=Cb^2\ge\tfrac34(b-x),
+\]
+since $(1-x)b^2-(b-x)=(b-1)(b-x(b+1))\ge0$. Finally $b-x=2-t$.\pmark
+
+If all blocks below are edges, the same proof holds with $1$ in place of $\frac34$ in (2.1). For a cycle with $m\ge3$ and only trees below, it gives $2-t$ in place of $\frac34(2-t)$. Hence:
+
+\stmt{COROLLARY 2.2} In a system on a connected graph with one cycle, every label has extensions of mass at least $\lambda$, with $\lambda=\frac34$ if the cycle is a triangle, and $\lambda=1$ otherwise.\upr
+
+Indeed, go from the label to the cycle, then around the cycle and into the remaining trees. If a cactus has a vertex in two blocks, take it as the root. By Lemma~2.1 for each branch and (1.5), its labels have extensions of mass at least $\frac98(2-t)\ge\frac98$, so $Z>2$. If there is only one block, $Z\ge2$ is clear for an edge, and for a cycle see the proof of Lemma~4.1.
+
+The value $\frac34$ is needed for triangles. Let each row have four labels of mass~$\frac12$. In the first row two labels are in conflict with the first label of each of the other rows. The other three labels of the second row and of the third row are in conflict except along a perfect matching. Then each of the two labels has extensions of mass only $\frac34$, and $Z=\frac{13}4$.
+
+\lead{Leaves.} Next we count the leaves. For branches at $v$ let $\ell$ be the number of leaves of $\Gamma$ in them, and $j$ the number of their cycles.
+
+\stmt{LEMMA 2.3} In Lemma 2.1 the mass is also at least $(2-t)\,2^{\ell-1-2j}$.\upr
+
+\pf By (1.5) one branch is enough. For an edge to a leaf the mass is $2-t$. For another edge, sum over the remaining mass $2-t$ of the child row, and use the claim below it, where $2-t'\ge1$. The number of leaves is the same.
+
+For a cycle we use the notation above. Let $d_i=2^{\ell_i-2j_i}$, where $\ell_i$ and $j_i$ count the leaves and cycles below row~$i$. By induction $w_i\ge\frac12d_i(1+r+s)$, also if nothing is below. As $r+s\le1$, this gives
+\[
+(2-r)w_i\ge d_i(1+s).
+\]
+For $m=2$ the mass of pairs without conflict is at least $\frac34(2-t)$ by the first case above, and $w_i\ge\frac12d_i$. So the count is at least $\frac3{16}(2-t)d_1d_2\ge\frac18(2-t)d_1d_2$. For $m\ge3$ we have $f_2\ge\frac12d_1(1-x)(2-r)$. As before, each row between the ends multiplies the coefficient of $2-r$ by at least~$d_i$. At the last row the count is at least $\frac12(1-x)b\prod d_i\ge\frac14(2-t)\prod d_i$, since $2(1-x)b\ge b-x$. In both cases we have at least $(2-t)2^{\sum\ell_i-1-2\sum j_i-2}$.\pmark
+
+\stmt{COROLLARY 2.4} In a system on a cactus with at least three rows, $k$ cycles and $L$ leaves, $Z_r\ge2^{L-1-2k}$ for every row $r$.\upr
+
+\pf Delete $r$. In each component with more than one vertex choose a root that is not a leaf of~$\Gamma$. It exists, since two leaves are not adjacent. Sum the bound of Lemma~2.3 over the labels of the root. This gives a factor $2^{\ell-2j}$, as $\sum(2-t)\mu\ge2$. A component with one vertex has mass $2$. At most one leaf was deleted.\pmark
+
+\parttitle{3}{Two bounds for paths}
+\stmt{LEMMA 3.1} Take a path of $N\ge1$ rows. Fix a label outside it that is in conflict with labels of the first row only, of mass $s$. Its extensions have mass at least $2-s$ and at least $1+(N-1)(1-s)$.\upr
+
+\pf The first bound follows by going outwards. Let $N\ge2$, and let $e_i$ be the conflict mass between the rows $i$ and $i+1$. The first two rows have at least $\max(2-s,\,4-2s-e_1)\ge2-s+(1-s)(1-e_1)_+$ choices. Now add the row $i+1$, for $2\le i<N$. A label $y$ of row $i$ has extensions to the rows before it of mass at least $1-s$: go back towards the first row, which comes last. If $y$ has load $\varrho$ into the new row, each of these choices is continued by labels of mass $2-\varrho$. So the count increases by at least the sum of $(1-s)(1-\varrho)$ over the labels $y$ with their masses, which is $(1-s)(2-e_i)$. We group the masses $e_2,\dots,e_{N-1}$ in consecutive pairs from the far end. A pair has sum at most~$2$, since both belong to one row, and if $e_2$ is left over, then $e_2\le2-e_1$. So $\sum_{i\ge2}e_i\le N-2+(1-e_1)_+$, and the total is at least $2-s+(N-2)(1-s)$.\pmark
+
+\stmt{LEMMA 3.2} Let a component of the graph of rows of a system on a cactus contain a path of $N\ge2$ vertices whose edges are bridges. If mass $s$ is removed from its first row, the count of the component is at least $\frac{27}{64}(1-s)N$. For $N=1$ this also holds.\upr
+
+\pf For $N=1$ use Lemma~2.1. Let $N\ge2$. Everything else is attached to the path at single vertices. Call a vertex of the path decorated if something is attached to it, and let $w$ be the mass of the extensions there. With loads $r$ backwards and $t$ forwards on the path, a decorated vertex has $w\ge\frac34(1+r+t)$ and $(2-r)w\ge\frac32(1+t)$. Other vertices have $(2-r)w\ge1+t$.
+
+Let $d$ be the number of decorated vertices between the ends. Divide the path at them and at its ends. One of the intervals between consecutive division points has at least $N/(d+1)$ vertices, with its two boundary vertices. Sum over the rows outside this interval, from both ends towards it. From the first end the first step gives a coefficient $\frac34(1-s)(2-r)$, by $2-s-r\ge(1-s)(2-r)$. Each step multiplies it by at least $1$, and by $\frac32$ at decorated vertices, including the boundary of the interval. The same holds from the other end without~$s$. If the interval starts at the first vertex, keep only $w\ge\frac34$ there and the restriction. By Lemma~3.1 and (1.4) the interval has at least $(1-s)$ times its number of vertices as count. Altogether we have at least
+\[
+\tfrac9{16}(1-s)(\tfrac32)^d\frac N{d+1}\ge\tfrac9{16}\cdot\tfrac34(1-s)N,
+\]
+since $(\frac32)^d/(d+1)$ is smallest at $d=1$ and $d=2$, with value~$\frac34$.\pmark
+
+\parttitle{4}{One cycle}
+Let $\Gamma$ have the cycle $C$ with $c$ vertices.
+
+\stmt{LEMMA 4.1} If $a$ rows are off the cycle, $Z\ge2+\lambda a$, with $\lambda$ from Corollary~2.2.\upr
+
+\pf First take the cycle alone. Let $e_i$ be its conflict masses and $\delta=c-\sum e_i\ge0$. By Lemmas 3.3, 3.4 and 6.8 and formula (4.3) of \cite{TI} we can write $e_i=(1+t_i)(1-t_{i+1})$ with $0\le t_i\le1$, and the count is at least $\prod(1+t_i)+\prod(1-t_i)$. The products $t_it_{i+1}$ alone give at least $2+2\sum t_it_{i+1}=2+2\delta$. The conflict mass $e$ between the cycle and other rows is at most $2\delta$. Now add the other rows outwards. A new row with conflict mass $e'$ to its parent increases the count by at least $\lambda(2-e')$, by Corollary~2.2 at the parent. The rows off the cycle have conflicts among themselves of mass at most~$a$. So $Z\ge2+e+\lambda(2a-e-a)\ge2+\lambda a$.\pmark
+
+\lead{Rows off the cycle.} Let $r$ be off the cycle, and let $s$ be the number of vertices in the part of $\Gamma$ that $r$ separates from $C$, with $r$ included. Then
+\begin{equation}\tag{4.1}
+Z_r\ge M_s=\max\{2^{L-3},\ (2+\lambda(b-s))T_s\},\qquad T_1=1,\quad T_s=\max(2,s-1)\ \ (s\ge2),
+\end{equation}
+by Corollary~2.4, Lemma~4.1 and (1.4). At most $\min(L,\lfloor b/s\rfloor)$ rows have the same~$s$, since their parts are disjoint and each contains a leaf.
+
+\lead{Rows on the cycle.} Let $h_C=\sum_{r\in C}1/Z_r$. We have $h_C\le1$ by the theorem for a single cycle in \cite{TI}, as trees multiply each $Z_r$ by at least one. For a triangle $Z_r\ge b+2$, so $h_C\le3/(b+2)$. Next,
+\begin{equation}\tag{4.2}
+h_C\le6(L+1)2^{-L}.
+\end{equation}
+Indeed, deletion of $r$ leaves a path of $c-1$ rows. Its ends and the at most $L$ vertices with trees divide it into intervals, and one has at least $(c-1)/(L+1)$ vertices. We use (1.4) on it. By Lemma~2.3 the rest at each of its two ends contributes at least $2^{\ell-1}$, where $\ell$ counts the leaves there. Trees at $r$ give $2^\ell$. So $Z_r\ge2^{L-2}(c-1)/(L+1)$, and $c/(c-1)\le\frac32$.
+
+For the third bound let $A=b-L>0$. For $p\in C$ let $T_p$ be the tree of $p$ and everything attached to it outside~$C$, and let $u_p=Z(T_p)-2\ge0$. By (1.4) $\sum u_p\ge b-L$, since at most $L$ of these trees have more than one vertex. With $g(d)=\max(1,d-1)$ and the distance $d(p,r)$ on the cycle,
+\begin{equation}\tag{4.3}
+Z_r\ge c-1+\sum_{p\in C}u_p\,g(d(p,r)).
+\end{equation}
+For the proof let $p\ne r$, and fix a label of~$p$. The two arms of the opened cycle at $p$ have at least $d(p,r)-1$ vertices each, and the loads into them have sum at most~$1$. By Lemma~3.1 the label has extensions of mass at least $g(d(p,r))$ on the path. The attached tree contributes a factor $1+v$ with $v\ge0$, and the sum of $v$ over the labels of $p$ is~$u_p$. Expand the product over all $p\ne r$ and keep the constant term and the terms with one~$v$. The first one is at least $c-1$ by (1.4). The rest at $r$ is a factor of at least $1+\frac12u_r$, as adding $r$ at most doubles the count, and $c-1\ge2$.
+
+Decrease the $u_p$ until their sum is~$A$. The right side of (4.3) is linear in them, and $1/x$ is convex. So the bound for $h_C$ is largest if one $u_p$ is $A$, and these cases are equal by rotation. The distances $0,1$ give at most $3/(2+A)$. For the others compare the sum with an integral:
+\begin{equation}\tag{4.4}
+h_C\le\frac3{2+A}+\frac2A\log\Bigl(1+\frac A2\Bigr).
+\end{equation}
+
+\lead{Proof of Theorem 1.1.} For $b<128$ the program \word{bounds.py} takes, for all $b$ and $L$, the $b$ largest values $1/M_s$ allowed by the multiplicities, and adds the smaller one of (4.2) and the bound $3/(b+2)$ or (4.4). For the logarithm it uses the trapezoidal rule for $\int_2^{2+A}dt/t$, which gives an upper bound. In rational arithmetic the sum is less than $1$ in all cases of the theorem.
+
+Let $b\ge128$. If $L\ge\log_2b+4$, Corollary~2.4 gives at most $\frac12$ for the rows off the cycle, and (4.2) gives less than $\frac12$ for the others. Let $L<\log_2b+4$. Then $A\ge117$, and (4.4) gives $h_C<0.1$. As $\lambda\ge\frac34$, the rows with $s=1$ cost at most $\frac{4L}{3b}$. For $s=i+1\ge2$
+\[
+\frac1{M_s}\le\frac4{3b}\Bigl(\frac1i+\frac1{b-i}\Bigr).
+\]
+The first fractions have sum at most $LH_b$, with the harmonic number $H_b\le1+\log b$. The second ones have sum at most $2$ for $i\le b/2$. For $i>b/2$ each $s$ occurs at most once, and they have sum at most $H_b$. In total the rows off the cycle cost at most
+\[
+\frac4{3b}\bigl[(\log_2b+4)(2+\log b)+3+\log b\bigr]<0.87 .
+\]
+This decreases for $b\ge128$, and the program checks the value at $128$.\pmark
+
+\parttitle{5}{Several cycles}
+\lead{Proof of (1.1).} Let $\beta=\frac{27}{64}$, and let $\Pi$ be the given path with $B$ vertices.
+
+\emph{Rows on cycles.} Let $C$ be a cycle with $c$ vertices. Exactly one vertex $p$ of $C$ is joined to $\Pi$, or belongs to it, when the edges of $C$ are removed. Let $r\in C$ and $d=d(p,r)$. When $r$ is deleted, the rest of $C$ is a path of $c-1$ bridges. So $Z_r\ge\beta(c-1)$ by Lemma~3.2. If $r\ne p$, first count everything on the side of $p$ away from~$C$, with $p$. This is at least $\beta B$. For each label of $p$ the two arms on $C$, with everything attached, remain. The label has load at most $\frac12$ into one of them. This arm contributes at least $\frac12\beta(d-1)$, and each arm at least~$\frac34$. If $r=p$, at least $(B-1)/2\ge B/3$ consecutive vertices of $\Pi$ remain. Together
+\[
+Z_r\ge\tfrac1{32}\max\{c,\ B\max(1,d)\}.
+\]
+Compare the sum over $d$ with the integral of $1/\max(c,Bx)$ over $[0,c]$. The rows on one cycle cost at most $32(3+2\log B)/B$, and all cycles at most $96kU/B$.
+
+\emph{Other rows.} Contract the edges of all cycles, and then the path~$\Pi$. This gives a tree. Its root is the vertex from $\Pi$, and at most $k$ other vertices come from cycles. Divide the remaining vertices into directed paths: from each vertex continue to one child of the same kind, if there is one. Each of these paths ends at a leaf of $\Gamma$ or just before a vertex that comes from cycles. So there are at most $L+k$ of them. We add $\Pi$ as one more path.
+
+Consider the $i$th vertex $r$ of such a path with $M$ vertices. Deletion of $r$ separates the $M-i$ vertices after it from a part that contains $i-1$ vertices of the path and all of~$\Pi$. By Lemma~3.2, with $1$ for an empty part,
+\[
+Z_r\ge\tfrac14\beta^2\max(B,i)(M+1-i)\ge\tfrac1{24}\max(B,i)(M+1-i).
+\]
+For $\Pi$ itself we have $\frac1{24}i(B+1-i)$. The sum of $\frac{24}{i(M+1-i)}$ over $i$ is $\frac{48H_M}{M+1}$. So each path costs at most $48U/B$.
+
+Let $W=\max(B,\lfloor2^{(L-1)/2-k}\rfloor)$. Each path also costs at most $48(1+\log W)/W$. If $W>B$ and $M<W$, this follows from $Z_r\ge W^2$ in Corollary~2.4. If $M\ge W$, it follows from the harmonic sum as before. The number of paths is at most $1+L+k\le4+3k+3\log W$, since $L\le1+2k+2\log_2(2W)$. The functions $(1+\log W)/W$ and $(1+\log W)^2/W$ decrease for $W\ge3$. So all paths cost at most $[48(4+3k)U+144U^2]/B$. The sum of both parts is at most the right side of~(1.1).\pmark
+
+\lead{Proof of (1.2).} For $r$ on a cycle with $c$ vertices repeat the proof of (4.2). The opened cycle is divided at the vertices with attachments. Each attachment contains a leaf of $\Gamma$ or another cycle, so there are at most $L+k$ intervals. By Lemma~2.3 we get $Z_r\ge2^{L-2-2(k-1)}(c-1)/(L+k)$. The sum over $r$ is at most $\frac32(L+k)2^{2k-L}$ for each cycle. For the other rows root the tree of contracted cycles at one of the vertices that come from cycles, and take at most $L+k$ paths as before, now with $Z_r\ge\frac1{24}i(M+1-i)$. If $M<Y$, use $Z_r\ge Y^2$ from Corollary~2.4. If $M\ge Y$, use the harmonic sum.\pmark
+
+\lead{Proof of Corollary 1.3.} The right side of (1.2) tends to $0$ as $L\to\infty$. If $L$ is bounded, one of the at most $L+k$ paths in the last proof has at least $b/(L+k)$ vertices, and its edges are bridges. So (1.1) applies.\pmark
+
+\parttitle{6}{Long subdivisions}
+Let $D=2^{m-k}$. We call the $k$ vertices of the multigraph \emph{outer} rows and the new vertices \emph{inner} rows. We use the proof in Section~6 of \cite{SC}, which gives $Z\ge2D$ for these graphs, and keep two terms that are not needed there. Write $\mathbb E$ for the mean over the labels $x$ of a row, with the probabilities mass$/2$.
+
+\stmt{LEMMA 6.1} Let $g_i>0$ be a function on the labels of the outer row~$i$. Let $\alpha_{ie}$ be the mean load of row $i$ into the inner row of the edge $e$ next to it, and $\delta_i=1-\sum_e\alpha_{ie}\ge0$. Give every choice the additional factor $\prod_ig_i(x_i)$, where $x_i$ is the label in row~$i$. Then the total weight of the conflict-free choices is at least
+\begin{equation}\tag{6.1}
+2^{m-k}\prod_i4^{\delta_i}\exp(\mathbb E\log g_i).
+\end{equation}\upr
+
+\pf Both sides are multiplied by $c$ if one $g_i$ is replaced by $cg_i$. So let $g_i\le1$. We follow the four steps in \cite[Section~6]{SC}, where formula numbers with a star are from there.
+
+In Step~1 every path is divided into segments of length two and three. Each new outer row gets the factor~$1$. This does not change $m-k$ or the old numbers $\alpha_{ie}$. In Step~2 the inequality (6.2)* is proved for fixed labels $x_i$ first. So it stays true with the factor $\prod g_i(x_i)$ on both sides. In Step~3 the numbers $\kappa_{ie}$ and $\kappa_i$ become the conditional means of the old products times $g_i(x_i)$. They are still in $(0,1]$, which is all that Lemma~6.4* needs. In Step~4 Jensen's inequality gives for each row the old bound plus $\mathbb E\log g_i$. The rest of the step gives at least $(1-2A_e)\log2$ for each segment $e$, and $\sum_eA_e=\sum_i(1-\delta_i)$. With $k'$ outer rows and $m'$ segments, the logarithm of the sum is at least
+\[
+\sum_i\mathbb E\log g_i+\Bigl(m'-2k'+2\sum_i\delta_i\Bigr)\log2 .
+\]
+The factor $2^{k'}$ in (6.1)* and $m'-k'=m-k$ give the claim, since $\delta_i\ge0$ for the new outer rows. No step uses that the multigraph is connected or that $m>k$.\pmark
+
+\stmt{LEMMA 6.2} Attach a path of $j\ge1$ rows, a \emph{tail}, to a row, with conflicts only between this row and the first row of the path. Let $g(x)$ be the mass of the extensions of the label $x$ into the tail, and let $\alpha$ be the mean load into it. Then
+\[
+4^\alpha\exp(\mathbb E\log g)\ge f(j),\qquad f(1)=2,\quad f(j)=2\sqrt{j-1}\quad(j\ge2).
+\]\upr
+
+\pf Let $s=s(x)$ be the load of $x$, so $\alpha=\mathbb Es$. For $j=1$ we have $g=2-s$, and $\log(2-s)\ge(1-s)\log2$. This gives $4^\alpha2^{1-\alpha}\ge2$.
+
+Let $j\ge2$. By Lemma~3.1 $g\ge1+(j-1)(1-s)$, and concavity gives $\log g\ge(1-s)\log j$. If $\alpha\le\frac12$, the left side is at least $4^\alpha j^{1-\alpha}\ge\min(j,2\sqrt j)\ge2\sqrt{j-1}$.
+
+Let $\alpha>\frac12$. For a label $v$ of the first row let $r(v)$ be its load into the second row. The conflict mass between the first row and the row of $x$ is $2\alpha$, so the sum of $r(v)$, with masses, is at most $2-2\alpha$. We use Lemma~3.1 for the other $j-1$ rows and sum over the labels $v$ not in conflict with~$x$:
+\[
+g(x)\ge\sum_v\bigl[1+(j-2)(1-r(v))\bigr]\ge2-s+(j-2)(2\alpha-s)\ge1+(j-2)z,\qquad z=\min(1,2\alpha-s).
+\]
+Here $0\le z\le1$, and $z$ is a concave function of $s$ with the values $1$ and $2\alpha-1$ at $s=0$ and $s=1$. So $\mathbb Ez\ge1-2\alpha+2\alpha^2\ge\frac12$. Now $\log(1+(j-2)z)\ge z\log(j-1)$ gives $\mathbb E\log g\ge\frac12\log(j-1)$, and $4^\alpha\ge2$.\pmark
+
+\lead{Proof of Theorem 1.4.} Put $f(0)=1$. Delete an outer row of degree $d$. The rest is a graph of the same kind with $k-1$ outer rows and $m-d$ edges, with $d$ tails attached. Let $g_i$ be the product of the extension masses into the tails at row~$i$. The number $\delta_i$ of the rest is at least the sum of the mean loads into these tails. So (6.1) and Lemma~6.2, with $f\ge2$, give $Z_r\ge2^{m-d-k+1}\,2^d=2D$.
+
+Delete an inner row on an edge with $n+1$ inner rows. This removes the edge and leaves tails with $i$ and $j$ rows, where $i+j=n$. In the same way
+\[
+Z_r\ge\tfrac12D\,f(i)f(j),
+\]
+and each pair $(i,j)$ with $i+j=n$ occurs once. We show
+\begin{equation}\tag{6.2}
+\sum_{i+j=n}\frac1{f(i)f(j)}\le\frac54 .
+\end{equation}
+Then each edge costs at most $\frac5{2D}$ and each outer row at most $\frac1{2D}$, which is (1.3).
+
+Let $a_t=4^{-t}\binom{2t}t$. Then $a_t\ge\frac1{2\sqrt t}$ for $t\ge1$, and $\sum_{p+q=n}a_pa_q=1$, since $\sum a_tx^t=(1-x)^{-1/2}$. So $1/f(j)\le w_j$ with $w_0=1$, $w_1=\frac12$ and $w_{t+1}=a_t$ for $t\ge1$. The sums $\sum_{i+j=n}w_iw_j$ for $n=0,1,2$ are $1,1,\frac54$. For $n\ge3$ the sum is
+\[
+2a_{n-1}+a_{n-2}+(1-2a_{n-2})=1+2a_{n-1}-a_{n-2}=1+\frac{t\,a_t}{t+1}\qquad(t=n-2).
+\]
+The last fraction is $\frac14$ for $t=1$ and does not increase with~$t$.\pmark
+
+\parttitle{7}{Verification and scope}
+\begin{leantable}
+\lean{convolution}, \lean{tail}&(6.2)\\
+\lean{of_chain_bounds}&(1.3)\\
+\lean{restricted_path}&Lemma 3.1\\
+\end{leantable}
+
+Theorems 1.1, 1.2 and 1.4 are written proofs. Only the final summation in the proof of Theorem~1.4 is formalized, in \href{https://github.com/Sinity/independent-transversals/blob/master/lean-two-inequalities/Chains.lean}{\word{Chains.lean}}, in the namespace \word{BranchDeletion}. There the bounds $Z_r\ge2D$ and $Z_r\ge\frac12D/(w_iw_j)$ are hypotheses. For Lemma~3.1 it has the arithmetic, with the two-row estimate and the increments as hypotheses. The program for $b<128$ is in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/cacti}{\word{computations/cacti}}, together with exact checks of Lemmas 2.1, 2.3, 3.1, 4.1 and 6.2 and of (4.3) on random systems.
+
+\lead{What remains open.} For cacti in general the second inequality is open. The conditions $b\ge25$ and $b\ge18$ in Theorem~1.1 come from our estimates, and the constants in Theorem~1.2 are far from optimal. We know no counterexample.
+
+We searched for related results on the day of this version. The search was not exhaustive. We make no claim of priority.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{F}{Sinity, \emph{The second deletion inequality on forests}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/lean-two-inequalities/Forests.md}{note and Lean proof}.}
+\bibentry{SC}{Sinity, \emph{When are there at least $2d^n$ independent transversals?}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/special-classes.pdf}{paper and code}.}
+\bibentry{SPa}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{pull request \#275} (merged; \lean{all-cactus}), 2026.}
+\bibentry{TI}{Sinity, \emph{Two inequalities for counting independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/two-inequalities.pdf}{paper and Lean proofs}; \href{https://hexagonmath.org/2612.07419}{Hexagon 2612.07419}.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}

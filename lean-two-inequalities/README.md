@@ -17,6 +17,8 @@ Here *Z* and *Z<sub>r</sub>* are counts with weights: every row has labels of to
 
 **Supplement · 27 December 2026.** [The second deletion inequality on forests](Forests.md) holds for any number of rows and arbitrary link masses under the paper’s hypotheses. The note includes a Lean proof.
 
+**Supplement · 28 December 2026.** [`Chains.lean`](Chains.lean) has the final summation in the proof of Theorem 1.4 of [*Deleting a row of a cactus or of a long subdivision*](../paper/cacti-and-subdivisions.pdf). The bounds on the single counts are hypotheses there; they have a written proof. Check it with `lake build Definitions` and `lake env lean Chains.lean`.
+
 **This does not prove the conjecture.** Both inequalities are open in general. The second one alone, for all systems, would give more than *d*<sup>*n*</sup>. The paper proves each of them for several classes.
 
 | In the paper | Lean name | Statement |
