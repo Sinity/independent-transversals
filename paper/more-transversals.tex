@@ -163,21 +163,21 @@
 \end{tikzpicture}}
 \makeatother
 \hypersetup{pdftitle={More independent transversals},pdfsubject={Better general lower bounds for the number of independent transversals},pdfkeywords={independent transversals, counting, reconfiguration, local lemma, list colouring}}
-\field{COMBINATORICS}\version{Version 1}\paperdate{27 December 2026}
+\field{COMBINATORICS}\version{Version 2}\paperdate{28 December 2026}
 \shorttitle{More independent transversals}
-\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Local steps}\slashsep\hyperref[sec:5]{Random marks}\slashsep\hyperref[sec:7]{Checks}}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Local steps}\slashsep\hyperref[sec:5]{Random marks}\slashsep\hyperref[sec:7]{A limit}\slashsep\hyperref[sec:8]{Checks}}
 \setlength{\bibwidth}{1.7em}
-\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\FF}{\mathcal F}
+\newcommand{\eps}{\varepsilon}\newcommand{\PP}{\mathbb P}\newcommand{\EE}{\mathbb E}\newcommand{\FF}{\mathcal F}
 \begin{document}
 \papertitle[29]{More independent transversals}{Research directed by Sinity. AI systems developed the proofs, code and exposition.}
-{\small\lead{Abstract.} Let a graph have $n$ disjoint rows of $2d$ vertices, and let every vertex have at most $d$ neighbours in the other rows. We prove that the graph has at least $(d/7.629)^n$ independent transversals; the constant was~$9$. For every $d$ we also give an explicit bound $F(d)^n$, which is larger than the earlier general bounds known to us for $3\le d\le5708$; for example $F(10)>5.01$ and $F(1000)>185.7$. Both bounds hold in every component of the reconfiguration graph. As a consequence, independent random variables whose values all have load at most $\frac12$ avoid all conflicts with probability at least $15.258^{-n}$. The conjectured number $2d^n$ remains open. The proofs are written proofs with exact computations. They are not formalized.\par}
+{\small\lead{Abstract.} Let a graph have $n$ disjoint rows of $2d$ vertices, and let every vertex have at most $d$ neighbours in the other rows. We prove that the graph has at least $(d/7.629)^n$ independent transversals; the constant was~$9$. For every $d$ we also give an explicit bound $F(d)^n$, which is larger than the earlier general bounds known to us for $3\le d\le5708$; for example $F(10)>5.01$ and $F(1000)>185.7$. Both bounds hold in every component of the reconfiguration graph. As a consequence, independent random variables whose values all have load at most $\frac12$ avoid all conflicts with probability at least $15.258^{-n}$. The conjectured number $2d^n$ remains open. We also show a limit of the method: if an inequality of this kind is to work from a share $1/a$ of the rows on, its constant must grow almost exponentially with~$a$. The proofs are written proofs with exact computations. The main inequality and the slightly better constant $6.5$ of a later proof are verified in Lean.\par}
 
 \parttitle{1}{Results}
 A graph is given with $n\ge1$ disjoint \emph{rows} of $2d$ vertices, $d\ge1$. We call the vertices \emph{labels}. Every label has at most $d$ neighbours in the other rows. Edges inside a row play no role, and we discard them. An \emph{independent transversal} has one label in every row and no edge. By Haxell's theorem~\cite{3} there is one. Buys, Kang and Ozeki conjectured that there are at least $2d^n$, the number for a ring of rows; see \cite[Conjecture~4]{2}.
 
 A nonempty family $\FF$ of independent transversals is \emph{closed} if it contains every independent transversal that differs in one row from a member of~$\FF$. The family of all independent transversals is closed, and so is every component of the reconfiguration graph, in which two of them are joined if they differ in one row.
 
-\thmbox{THEOREM 1}{Every closed family has at least $(d/7.629)^n$ members.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+\thmbox{THEOREM 1}{Every closed family has at least $(d/7.629)^n$ members.\flushend{\footnotesize\color{clay}\sffamily written proof; in Lean with $6.5$ and another proof}}
 
 \thmbox{THEOREM 2}{Let $d\ge2$, $(c_0,c_1,c_2,c_3)=(1,3,6,\frac{37}3)$ and $K_k=(k+2)d-(k+1)$. Every closed family has at least $F(d)^n$ members, where
 \[
@@ -454,14 +454,40 @@ where $o(n)$ does not depend on $d$ or~$\FF$. The integral is elementary; $h$ ch
 
 For arbitrary $n$ take $10000s$ disjoint copies of the graph, and the family of all choices of one member of $\FF$ in every copy. This family is closed. It has $10000sn$ rows and $|\FF|^{10000s}$ members. Take the root of order $10000s$ and let $s\to\infty$.\pmark
 
-\parttitle{7}{Checks, limits and sources}
-\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/more-transversals}{\lean{computations/more-transversals}} of the repository has two programs without dependencies. \lean{constants.py} proves all numerical claims of Sections~1, 5 and~6 with rational numbers and rational bounds for logarithms on both sides, without floating point. \lean{small_cases.py} proves the two identities at the end of Case~C by exact evaluation at more points than their degrees allow. It also tests the inequality of Section~6 on random graphs with $n\le6$ and Lemma~5 on random systems, with exact fractions. These tests are evidence only.
+\parttitle{7}{A limit of such rules}
+For a transversal $X$ and a set $I$ of rows let $N_I(X)$ be the number of independent transversals that agree with $X$ on~$I$. The inequality of Section~6 for the full family is a rule of the form
+\[
+(a|I|-n)\,d\,N_I(X)\ \le\ c\sum_{i\in I}N_{I\setminus i}(X)\qquad\text{for all graphs, all $X$ and all $I$,} \tag{$*$}
+\]
+with $a=k+2$ and $c=1,3,6,\frac{37}3$ for $k=0,1,2,3$. Here $c$ may depend on $a$, but not on $n$ or~$d$. The bound for the count depends on how fast $c$ grows with~$a$.
 
-\lead{Lean.} Nothing in this paper is formalized. The weaker bound $(d/9)^n$ for all closed families is verified in Lean in the same repository.
+\thmbox{THEOREM 4}{For $a\ge2$ let $c(a)$ be the least $c$, possibly infinite, for which $(*)$ holds. For every $\gamma<1$ there is $\eps>0$ with $c(a)\ge\exp(\eps a^\gamma)$ for all large~$a$.\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}}
+\pf Let $q\ge2$ divide~$d$. We build a tree of rows. Every row except the top one consists of a part $A$ and $2q-1$ \emph{pieces}, each with $d/q$ labels. If it is not at the lowest level it has $2q-1$ children, numbered modulo $2q-1$ like its pieces, and part $A$ of child $j$ is completely joined to the pieces $j,j+1,\dots,j+q-1$. Then every piece is joined to part $A$ of exactly $q$ children. The top row has one label $u$ without neighbours and $2q$ pieces, one of them one label short. It has $2q$ children, joined by the same rule modulo~$2q$. All degrees are at most~$d$. With $l+1$ levels below the top row the number of rows is
+\[
+n_l=1+2q\,\frac{(2q-1)^{l+1}-1}{2q-2}.
+\]
+Consider a child of the top row and the rows below it. Among the independent transversals of these rows let $r_l$ be the number of those with the child's label outside $A$, divided by the number of those with this label in~$A$. A label in $A$ has no neighbours further down, and a label in a piece needs $q$ children with labels outside~$A$. The rows below different children are not joined. So with $\rho_l=r_l/(1+r_l)$
+\[
+r_0=2q-1,\qquad r_{l+1}=(2q-1)\rho_l^{\,q},\qquad \frac{N_\varnothing}{N_{\{\mathrm{top}\}}(X)}=1+(2d-1)\rho_l^{\,q}\quad\text{if $X$ has the label $u$.}
+\]
+The quotient $r_{l+1}/r_l=(2q-1)r_l^{q-1}/(1+r_l)^q$ is largest for $r_l=q-1$. There it is $\bigl(2-\frac1q\bigr)\bigl(1-\frac1q\bigr)^{q-1}$. This is $\frac34$ for $q=2$ and less than $2\cdot\frac49=\frac89$ for $q\ge3$. So $r_l\to0$. Then $r_{l+1}\le(2q-1)r_l^{\,q}$ shows that $\log(1/r_l)$ is at least a positive constant times $q^l$ for large~$l$. As $n_l$ is at most a constant times $(2q-1)^l$, there is $\eps_q>0$ with
+\[
+\rho_l^{\,q}\le\exp\bigl(-\eps_q\,n_l^{\,\gamma_q}\bigr)\ \text{ for all large $l$},\qquad\gamma_q=\frac{\log q}{\log(2q-1)} .
+\]
+Now let $a$ be large and let $l$ be the largest number with $2n_l\le a$. Use $(*)$ with this tree, a transversal $X$ with the label $u$, and $I=\{\mathrm{top}\}$. It gives $c\ge(a-n_l)d/(1+(2d-1)\rho_l^{\,q})$ for every multiple $d$ of~$q$. For $d\to\infty$ we get $c\ge n_l/(2\rho_l^{\,q})$. Since $n_{l+1}\le(2q+1)n_l$, the number $n_l$ is at least $a/(4q+2)$. So $c(a)\ge\exp(\eps a^{\gamma_q})$ for some $\eps>0$ and all large~$a$. Finally $\gamma_q\to1$ for $q\to\infty$.\pmark
 
-\lead{What is open.} The conjecture asks for the base~$d$. The number $F(d)$ only has the order $d^{4/5}$, because in the integral the term with $k=3$ is close to $\frac45$ for $\theta$ small against~$d$. So Theorem~2 does not replace Theorem~1 for large~$d$. The parameters of Sections~5 and~6 come from a numerical search, and we do not claim that they are optimal. We do not know a rule of this kind that would lead to the base~$d$.
+This concerns every proof of a rule $(*)$, not only the one in Section~2. It does not exclude better constants from more helpers, and it does not exclude the base~$d$ for other methods.
 
-\lead{Sources.} The bound for $k=0$ is that of~\cite{2}. The rules with one and two helpers are from \cite[Appendix~G]{5}, the second with a larger constant. The search, the comparison process and the idea of scores are from \cite{1,5}. New here are the constants $6$ and $\frac{37}3$, Lemma~5, the use of one arrival time for all stages, and Theorem~2. We searched for a better general bound on 27~December 2026 and found none; the search was not exhaustive.
+\lead{The ring is not extremal for agreement.} For $\theta\ge1$ give an independent transversal $Y$ the weight $\theta^{A(Y)}$, where $A(Y)$ is the number of rows in which it agrees with~$X$, and let $\EE_\theta A$ be the weighted mean of~$A$. For the ring $\EE_\theta A\le n\theta/(\theta+d-1)$. If this were true for all graphs, one would get at least $d^n$ independent transversals, by integrating $\EE_\theta A$ over $\log\theta$ as in Section~4. It is false. There is a graph with $325$ rows and $d=10^6$ in which $\EE_\theta A$ is more than $1.01$ times as large for $\theta=d/2^{16}$, and with $645$ rows the factor is more than~$1.28$. The top row has again one label $u$ without neighbours. The rows below it make $u$ popular, and $X$ contains~$u$. The program \lean{limits.py} describes both graphs and computes the means exactly.
+
+\parttitle{8}{Checks, limits and sources}
+\lead{Computations.} The folder \href{https://github.com/Sinity/independent-transversals/tree/master/computations/more-transversals}{\lean{computations/more-transversals}} of the repository has three programs without dependencies. \lean{constants.py} proves all numerical claims of Sections~1, 5 and~6 with rational numbers and rational bounds for logarithms on both sides, without floating point. \lean{small_cases.py} proves the two identities at the end of Case~C by exact evaluation at more points than their degrees allow. It also tests the inequality of Section~6 on random graphs with $n\le6$ and Lemma~5 on random systems, with exact fractions. These tests are evidence only. \lean{limits.py} checks the examples of Section~7 with exact fractions, and compares the recursion and the formula there with lists of all transversals or with the graph itself in small cases.
+
+\lead{Lean.} The rule with three helpers (Lemma~4 for $k=3$, in the form used in Section~6) and Lemma~5 are verified in Lean in the same repository, as \lean{MoreTransversals.three_rule} and \lean{MoreTransversals.Three.le_mass}. Together with a later inequality for minimizers and random palettes they give the bound $(d/6.5)^n$ for all closed families there, \lean{CheckMore.closed_count}. Theorem~2 and the constant $7.629$ have written proofs only, but for the uniform bound $6.5$ is better.
+
+\lead{What is open.} The conjecture asks for the base~$d$. The number $F(d)$ only has the order $d^{4/5}$, because in the integral the term with $k=3$ is close to $\frac45$ for $\theta$ small against~$d$. So Theorem~2 does not replace Theorem~1 for large~$d$. The parameters of Sections~5 and~6 come from a numerical search, and we do not claim that they are optimal. We do not know a rule of this kind that would lead to the base~$d$, and Theorem~4 shows that the constants of such rules grow quickly.
+
+\lead{Sources.} The bound for $k=0$ is that of~\cite{2}. The rules with one and two helpers are from \cite[Appendix~G]{5}, the second with a larger constant. The search, the comparison process and the idea of scores are from \cite{1,5}. New here are the constants $6$ and $\frac{37}3$, Lemma~5, the use of one arrival time for all stages, and Theorems~2 and~4. We searched for a better general bound on 27~December 2026 and found none; the search was not exhaustive.
 
 \references
 \bibentry{1}{Sinity. \href{https://hexagonmath.org/2612.06371}{\emph{Avoiding conflicts up to load one half}}. Hexagon 2612.06371, version~7 (2026).}
