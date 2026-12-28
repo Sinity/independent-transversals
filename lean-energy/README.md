@@ -35,6 +35,8 @@ $$
 
 For necessity, set all parameters outside $S$ to zero and those in $S$ to a common large value. A violation on $S$ forces the leading term alone to exceed the proposed bound. The Lean proof gives an explicit finite value. The distinction between a fixed law and the parameter-dependent law in `count_of_envelope` is essential to this test.
 
+[*One law for every projection of an independent transversal*](../paper/projection-laws.pdf) proves existence when each label has neighbours in at most one other row. [ProjectionSplit](ProjectionSplit/) checks just the two-row lemma in that construction. [*When the next row depends on a coin*](../paper/row-orders.pdf) treats a separate sampling rule for rows of four labels.
+
 The general existence of such laws and the conjectural count remain open. The graph constructions in Theorem 3 and the switching and integration arguments for the bound $(d/6.455)^n$ are outside this supplement. See the [exact computations](../computations/energy-transversals/) for the numerical checks in the paper.
 
 ## Can a single law pass the test?

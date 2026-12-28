@@ -1,0 +1,410 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={One law for every projection of an independent transversal}}
+\shorttitle{One law for every projection}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{2.25em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\papertitle[26]{One law for every projection\\of an independent transversal}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} Choose one label from each row, avoiding conflicting pairs. Suppose each label has conflicts in at most one other row, of total probability at most one half there. We construct a single law with the prescribed marginals under which every nonempty projection onto $s$ rows has mean squared density at most $2^{s-1}$ relative to the product probabilities. Two independent draws therefore agree on any $s$ specified rows with probability at most $1/(2d^s)$ for rows of $2d$ equal labels. We give a conditional bound for attaching systems, a second proof by varying the masses, and a two-row example showing the sharp exponent. Lean verifies the two-row splitting lemma.\par}
+
+\parttitle{1}{The same samples for all row sets}
+Each of $n\ge1$ nonempty finite rows carries a strictly positive probability law $\alpha_i$. Conflicts are symmetric and run between distinct rows. Each label forbids labels of total probability at most $1/2$, summed over the other rows. A \emph{legal word}, or \emph{independent transversal}, chooses one label in each row and contains no conflict. Call the system \emph{simple} if the neighbours of each label lie in at most one other row. This row can depend on the label, and the graph joining rows with conflicts may have cycles.
+
+Write $\alpha_S=\bigotimes_{i\in S}\alpha_i$ and $D_S(Q)=\sum_z Q(z)^2/\alpha_S(z)$ for a law on the rows in $S$. This is the mean square of the density under $\alpha_S$. Write $P_S$ for a marginal. A label with neighbours \emph{points} to their row. A row has a \emph{majority} if labels of total probability strictly greater than $1/2$ point to the same row. Two rows pointing this way to one another form a \emph{mutual majority}.
+
+\thmbox{THEOREM 1}{Every simple system admits one law $P$ on legal words satisfying
+\[
+             D_S(P_S)\le 2^{|S|-1}\qquad(\varnothing\ne S\subseteq[n]). \tag{1}
+\]
+The same $P$ satisfies, for every row $i$ outside the mutual majorities, every label $x$ there and every nonempty $S$ avoiding $i$,
+\[
+                 D_S\big(P_S(\,\cdot\mid X_i=x)\big)\le 2^{|S|}. \tag{2}
+\]
+Here $X$ has law $P$. If there are no mutual majorities then $P_S(z)\le 2^{|S|-1}\alpha_S(z)$ for all nonempty $S$ and every $z$.}
+
+For one row the mean density is one. Equality in the mean-square inequality forces $P_i=\alpha_i$, so every conditioning event in (2) has positive probability. If each row consists of $2d$ equal labels, then $D_S(P_S)=(2d)^{|S|}\PP(X_S=X'_S)$ for independent samples $X,X'$. For $S=[n]$, Cauchy--Schwarz gives at least $2d^n$ legal words.
+
+\parttitle{2}{What has to be controlled}
+With $\mu_i=2\alpha_i$ and $\mu_S$ the product, (1) is equivalent to
+\[
+ C_S(P)=\sum_z P_S(z)^2/\mu_S(z)\le 1/2 \qquad(S\ne\varnothing). \tag{3}
+\]
+Thus for arbitrary $t_i\ge0$, expanding the product gives
+\[
+ \E\prod_i\left(1+\frac{t_i}{\mu_i(X_i)}\ind_{\{X_i=X'_i\}}\right)
+     \le \frac{1+\prod_i(1+t_i)}2 .
+\]
+The coefficient of $\prod_{i\in S}t_i$ on the left is $C_S(P)$. Conversely, for a fixed law take $t_i=t$ on $S$ and zero elsewhere, divide by $t^{|S|}$ and let $t$ tend to infinity. Choosing a different law for each test would lose this implication.
+
+\lead{Earlier work.} Buys, Kang and Ozeki \cite[Conjecture 3.1]{1} proposed the counting conjecture, stated as $2d^n$ in \cite[Conjecture 4]{2}. The graph count for simple systems is due to BeiningWu \cite{3}, whose argument already uses heavy pairs and a reduction to paths and cycles. See also \cite[Theorem 8.5]{4} and the weighted counts in \cite[Theorem 3.1]{5} and \cite[Theorem 4.1]{6}. For equal labels the singleton marginals alone are available even without simplicity, by fractional strong colouring due to Aharoni, Berger and Ziv \cite{7,8}.
+
+Recent notes on the same problem use a matching polynomial for counts with an exceptional row and for a marked switching inequality \cite{12}. We use neither estimate. Our rank reduction varies the individual label masses while preserving projection bounds by convexity.
+
+Condition (3) is the simultaneous test in \cite[Section 7, (14)]{9}. Earlier cases include two rows and balanced splits there, and stars and certain forests in \cite{10}. The forest argument already uses convexity to attach a piece through a row. The parameter estimates in \cite{10} for general merge trees treat separate ranges. Theorem~1 supplies one law for all projections on simple systems, including cyclic ones, and identifies sites for attachment. The unrestricted counting conjecture is outside the result.
+
+\lead{The proof idea.} Give a block of one or two rows two ways to fill it. A fair sign chooses the way. We can correlate signs to avoid conflicts while keeping enough randomness for the bound. The delicate point is that a sign may depend on the labels proposed elsewhere. We ask for cancellation in the average of the two ways, and test each way against the final local density.
+
+\stmt{LEMMA 2 (FAIR SIGNS)} Partition the rows into blocks $b$ and draw independent finite inputs $I_b$. Given all inputs $I$, draw one sign per block, each conditionally fair. Given $I$ and the signs, draw the block words independently from probability kernels $K_b^+$ or $K_b^-$ using the selected sign. Both kernels may depend on all of $I$. Suppose
+\[
+ M_b=(K_b^++K_b^-)/2\ \text{depends only on }I_b,
+ \qquad Q_b=\E M_b .
+\]
+For each $\varnothing\ne J\subseteq b$ put $f_{b,J}=(Q_b)_J/\alpha_J$. Suppose for each input of positive probability and each sign $s$,
+\[
+                     \E_{K_b^s} f_{b,J}(X_J)\le 2^{|J|-1}. \tag{4}
+\]
+Then the resulting law satisfies (1), and (2) at each singleton block. If every block is a singleton, the pointwise bound of Theorem~1 holds.\upr
+
+\pf Take a nonempty projection $S$ meeting $k$ blocks in nonempty sets $J_b$. Given the inputs, a particular pattern of the $k$ signs has probability at most $1/2$, by fairness of just one of them. Sum the product kernels over all patterns with this upper bound. The sum factors, giving $2^{k-1}\bigotimes_b(M_b)_{J_b}$. Now average using independence of the inputs to get the pointwise inequality
+\[
+                     P_S\le 2^{k-1}\bigotimes_b(Q_b)_{J_b}. \tag{5}
+\]
+Divide by $\alpha_S$ and take expectation under $P_S$. Given the inputs and signs the expectation of the product of the $f_{b,J_b}$ factors, so (4) bounds it by $2^{|S|-k}$. This proves (1).
+
+At a singleton block $i$, (1) forces $Q_i=P_i=\alpha_i$. Apply (5) with $i$ also recorded, then divide by $\alpha_i(x)$. The factor for the other blocks is now $2^k$. Once the inputs and signs are fixed, further conditioning on $X_i=x$ leaves the kernels on the other blocks unchanged whenever the event is possible. Thus the same product estimate gives (2). The pointwise assertion follows from (5).\pmark
+
+\parttitle{3}{Two halves of a coupling}
+Let $X,Y$ be two rows with probabilities $\alpha,\beta$. Every label is compatible with probability at least $1/2$ across the link. Let $U\subseteq X$ and $V\subseteq Y$ be sets of probabilities $p,q\le 1/2$ with no conflicts across this link. They may have conflicts elsewhere. All integrals in this section use $\alpha,\beta$ or their product.
+
+For an ordinary coupling with mean squared density at most two, see Cuckler and Kahn \cite[proof of Theorem 3.1, (31)]{11} for equal sizes and uniform measures, and \cite[Theorem 5.3]{4} for positive weights. We need the two halves separately and must specify how they use $U,V$.
+
+\lem{3}{ProjectionSplit.split_pair}
+There are nonnegative densities $g,h$ of mass $1/2$ each, zero on conflicts, such that $f=g+h$ has the prescribed marginals and
+\[
+                         \int gf\le1,\qquad \int hf\le1. \tag{6}
+\]
+For some probability densities $a$ on $X$ and $b$ on $Y$, we have $g(x,y)=b(y),\ h(x,y)=0$ on $U\times Y$ and $h(x,y)=a(x),\ g(x,y)=0$ on $X\times V$.\upr
+
+\pf For every $y$, choose $0\le R(x,y)\le1$ supported on compatible $x$, equal to one on $U$, and of integral $1/2$ against $\alpha$. Fill the mass $1/2-p$ with a constant fraction of the remaining compatible mass, taking zero if $p=1/2$. Choose $S(x,y)$ in the reverse direction, one on $V$ and of integral $1/2$ against $\beta$ for each $x$.
+
+Move from $y$ to $x$ with density $2(1-R(x,y))$, then from $x$ to $y$ with density $2(1-S(x,y))$. Take a stationary law $b\,d\beta$ for this finite two-step chain, and let $a\,d\alpha$ be its intermediate law. Existence follows, for instance, by taking a subsequential limit of Ces\`aro averages. We have
+\[
+ a(x)=2\int b(y)(1-R(x,y))\,d\beta(y),\qquad
+ b(y)=2\int a(x)(1-S(x,y))\,d\alpha(x).
+\]
+Thus $a$ vanishes on $U$ and $b$ on $V$. Put $g(x,y)=b(y)R(x,y)$ and $h(x,y)=a(x)S(x,y)$. Each has mass $1/2$. Their $X$-marginal densities are $1-a/2$ and $a/2$, and their $Y$-marginal densities are $b/2$ and $1-b/2$. The strip identities follow from the choices of $R,S$. Finally $g\le b$, so $\int gf\le\int b(y)f(x,y)=1$ by the $Y$-marginal. Likewise $\int hf\le1$.\pmark
+
+\lead{Naming a label before the sign.} Write $A=X\setminus U$, $B=Y\setminus V$. Draw $u$ from $\alpha$ conditioned on $U$ and $v$ from $\beta$ conditioned on $V$, independently, omitting empty sets. These candidates are the block input. Use the following options, skipping branches of probability zero.
+\entry{$+$}{With probability $2p$ output $(u,y)$ with $y$ drawn from $b\,d\beta$. Otherwise sample from the law of density $2g$ conditioned on $A\times B$.}
+\entry{$-$}{With probability $2q$ output $(x,v)$ with $x$ drawn from $a\,d\alpha$. Otherwise sample from the law of density $2h$ conditioned on $A\times B$.}
+
+Averaging over the candidates recovers $2g,2h$, so $f$ is the unconditional local density. Crucially, $f(u,y)=b(y)$ is independent of the particular $u$. Thus the expected $f$ in the first option equals $2\int gf$ even for fixed candidates. The second gives $2\int hf$ by the same reasoning. These are at most two, and each one-row density is one. This proves (4) for all three projections.
+
+\parttitle{4}{Assembling the blocks}
+Pair each mutual majority and leave the other rows as singleton blocks. The pairs are disjoint since no row has two strict majorities. Draw the following inputs independently across blocks. Each option has at most one candidate label that can create a conflict outside its block.
+
+\lead{Paired rows.} Use Section~3 with $A,B$ the labels pointing to the opposite row in the pair. Then $U,V$ have probabilities below $1/2$ and no conflicts within the pair. The two options bear $u$ and $v$, respectively, when present. No other label they output can conflict outside the block.
+
+\lead{A singleton without a majority.} Arrange the labels around a circle of circumference one in intervals of lengths given by their probabilities, grouping labels with the same destination consecutively. Place the isolated labels together. Draw a uniform point and its antipode. The two indicated labels are the two candidates and the deterministic outputs of the two options. The finite distribution on candidate pairs is given by interval intersections. Each candidate has the correct marginal. No destination is represented twice, up to null events, since its interval has length at most $1/2$. Repeated isolated labels are harmless.
+
+\lead{A singleton $X$ with majority $Y$.} Write $A$ for the labels pointing to $Y$ and $U$ for the rest, of probability $p<1/2$ under the row law $\alpha$. If $p>0$, draw $u$ from $\alpha$ conditioned on $U$ as the candidate of the plus option. Leave the minus option as a placeholder for $Y$. Neither option proposes a candidate pointing to $Y$. The actual output laws will depend on the input at $Y$.
+
+\lead{Choosing signs.} For each ordered pair of distinct rows $X,Y$, at most one option at $X$ bears a candidate pointing to $Y$ or a placeholder for $Y$. Whenever both directions are represented, join the two options. Two placeholders cannot face one another, since mutual majorities were paired. The joining edges form a matching between blocks, even when some candidates would be compatible. Indeed each option faces at most one row, and there is at most one option facing back.
+
+Join also the two options in each block. This graph is the union of two matchings. All cycles are even because the edges alternate. Properly two-colour each component and choose one of its colours by a fair coin. This selects exactly one option per block and gives fair signs conditional on all inputs.
+
+\lead{Filling the singleton with majority $Y$.} Let $y$ be the candidate from $Y$ pointing back to $X$, if present. Choose $0\le R_y\le1$ of integral $1/2$ under $\alpha$, equal to one on $U$ and supported on labels compatible with $y$. This is possible as in Lemma~3, since $U$ has no conflicts with $Y$. If $y$ is absent impose no compatibility restriction. With $\alpha|_A$ denoting unnormalized restriction, set
+\[
+ K_X^+=2p\,\delta_u+2R_y\,\alpha|_A,\qquad
+ K_X^-=2(1-R_y)\,\alpha|_A ,
+\]
+omitting the atom if $p=0$. Each has mass one. Their mean $p\,\delta_u+\alpha|_A$ has lost all dependence on $y$. It depends only on the local candidate and averages to $\alpha$. Thus (4) holds, as it does for a singleton without a majority.
+
+\lead{Legality.} Two conflicting candidates cannot both be selected. A noncandidate output of a paired block has no external conflict. At a singleton with majority $Y$, a noncandidate label in $A$ can conflict only with a label of $Y$ pointing to $X$. Such a label can occur only as a candidate, since $Y$ cannot have majority $X$. Selecting that candidate rules out the placeholder, leaving the plus option, which avoids the candidate. This covers every conflict, including on directed cycles of majority choices. With independent draws after the signs are fixed, Lemma~2 now proves Theorem~1.\pmark
+
+\parttitle{5}{Attaching a piece at one row}
+\stmt{COROLLARY 4}
+Suppose an old system has a law satisfying (1). Attach a simple system at one common row $i$ with the same label probabilities. Keep just the conflicts of the two pieces. If $i$ is outside the mutual majorities in the attached piece, there is a law satisfying (1) on the union that preserves the entire old law.\upr
+
+\pf Draw the old word. Conditional on its label at $i$, sample the fresh rows from the conditional law in Theorem~1. Each piece has its required law since the old marginal at $i$ is $\alpha_i$. The result is legal. Consider a projection recording a nonempty set $B$ of old rows, possibly including $i$, and a nonempty set $J$ of fresh rows. Given a recorded old word $z$ of positive probability, the conditional law $Q_z$ on $J$ is a mixture over the possible labels at $i$. By convexity and (2), $D_J(Q_z)\le2^{|J|}$. Hence
+\[
+ D_{B\cup J}(P_{B\cup J})
+ =\sum_{z:P_B(z)>0}\frac{P_B(z)^2}{\alpha_B(z)}D_J(Q_z)
+ \le 2^{|B|-1}2^{|J|}.
+\]
+A projection entirely within one piece already satisfies (1).\pmark
+
+This operation can be iterated. The condition on the shared row is tested inside the piece being attached. A label there may acquire neighbours in several rows across pieces. To stay within the original load hypothesis one must also check the summed load after attachment. The proof of the corollary itself only needs the stated laws on the pieces.
+
+\lead{Example.} Take two triangles of rows with one row in common. Give every row three labels of probabilities $1/4,1/4,1/2$. In each triangle put one conflict along each edge, using the two small labels of a row on its two incident edges, one apiece. At the common row use both small labels again in the other triangle. Each now has two different partner rows and forbids probability $1/2$ in total. Neither triangle has a majority. The corollary gives one law for all 31 nonempty projections of the union.
+
+\parttitle{6}{A second proof by varying the masses}
+We give a separate proof of (1). It explains why one can work with an external matching in spite of unequal masses. It need not preserve which rows are outside mutual majorities, so we use Section~4 for (2). In this section use the mass-two convention of (3) throughout, including in all integrals. Each label forbids mass at most one.
+
+\lead{Move one row at a time.} Call a label tight if its forbidden mass is one. In a row $X$ form a matrix with columns indexed by its labels. Take the all-ones row and, for every tight label outside $X$, the indicator of its neighbours in $X$. If the columns are dependent, vary the masses along a nonzero null vector as far as possible in both directions, subject to nonnegativity and all load bounds. Small steps work in either direction, since the current equalities are preserved. The fixed total makes both endpoints finite. At each endpoint either delete a zero-mass label or gain at least one tight label. The pair (number of labels, number of slack labels) decreases lexicographically. Thus every branch terminates.
+
+The initial masses are a convex combination of the two endpoints. For every $S$ the product measure is the same combination of the endpoint product measures, because only one row varies. Extend laws by zero at deleted labels and mix with the same weights. Legality is preserved and, atom by atom,
+\[
+ \frac{(\sum_j w_j p_j)^2}{\sum_j w_j m_j}
+ \le \sum_j w_j\,\frac{p_j^2}{m_j}
+\]
+by Cauchy--Schwarz, with zero terms when $m_j=p_j=0$. This preserves (3) simultaneously. It suffices to treat the case of full column rank in every row.
+
+\lead{The remaining shapes.} Group labels by destination, with a separate group for isolated labels. Before adding the all-ones row each nonzero constraint is supported within one group. Thus the sum of column nullities of the groups is at most one. A group of mass below one has no nonzero constraint, since the external label defining it has neighbours only in $X$. So there is at most one such nonempty group and it has one label. A group of mass exactly one has only constant constraints on it, hence has only one label even after adding the all-ones row. Isolated labels contribute zero columns before that addition.
+
+It follows that a row is a single isolated label of mass two, two labels of mass one, or a group of mass greater than one pointing to one row, with at most one outside label. In the last case the facing group must also have mass greater than one. Otherwise its only label would forbid the entire first group. Pair these two rows. All remaining conflicts between blocks form a matching, since each joins single labels of groups of mass at most one on both sides.
+
+In a paired block write $H,J$ for the heavy groups of rows $X,Y$ and $\ell,m$ for the two outside masses, zero if absent. If both are positive, the outside columns use up the possible nullities. Thus tight labels of $J$ give rank $|H|$ and tight labels of $H$ give rank $|J|$. Both sizes agree and all these labels are tight. Summing the product mass of conflicts from either side gives
+\[
+           \mu_X(H)=\mu_Y(J)=r>1,\qquad \ell=m=2-r.
+\]
+
+\lead{Two slots.} Give every block two probability laws, one per slot. Each externally conflicting label can occur only in its designated slot. In a singleton block use the two deterministic choices, repeating an isolated mass-two label. In either case the two densities sum to one. In a pair denote the slot densities by $K_X,K_Y$, with $X$'s outside label assigned to slot $X$ and likewise for $Y$. Put $f=K_X+K_Y$. Its marginal densities must be one, and we track the scores $R_s=\int K_s f$.
+
+\lead{Both outside labels present.} In slot $X$, with probability $\ell$ take its outside label and draw from the normalized restriction to $J$. Otherwise draw from product mass conditioned on compatible pairs in $H\times J$. Reverse the roles in slot $Y$. The compatible heavy rectangle has mass $r(r-1)$ by tightness. Hence $f=2/r$ on legal heavy pairs and $1/r$ on each mixed strip, zero elsewhere. The marginals on the heavy groups have density $[2(r-1)+\ell]/r=1$, and the outside marginals also have density one. Both scores equal $[\ell+2(r-1)]/r=1$.
+
+\lead{At least one pure end.} Suppose $X=H$. We use the potentials from \cite[Theorem 5.3]{4}, with their normalization spelled out. Write $N$ for forbidden neighbours on this link, $s(x)=2-\mu_Y(N(x))$, $t(y)=2-\mu_X(N(y))$. The operator
+\[
+ L(A,B)=\left(\frac{\int_{N(x)} B\,d\mu_Y}{s(x)},
+              \frac{\int_{N(y)} A\,d\mu_X}{t(y)}\right)
+\]
+has nonnegative entries and row sums at most one. For $0<z<1$, scale $\sum_{j\ge0}z^jL^j\mathbf1$ by $c_z$ to make the two integrals sum to two. The series converges by the row-sum bound. The scaled vectors are bounded by positivity of all masses, and $0<c_z\le1/2$ by the constant term. Along a subsequence as $z\uparrow1$ take limits to obtain $(A,B)=c\mathbf1+L(A,B)$ with $c\ge0$.
+
+On compatible pairs put $f=A+B-c$, elsewhere zero. Its $X$-marginal density is the constant $\int B$, since $s(x)(A(x)-c)=\int_{N(x)}B$. Similarly the other constant is $\int A$. Equal total mass on both sides forces both constants to be one. On compatible pairs $f\ge\max(A,B)$, and each compatible section has mass at least one, so $0\le A,B\le1$. Consequently
+\[
+                  \int f^2=\int f(A+B-c)=2-2c .
+\]
+An outside label $y_0$ of $Y$ has $B(y_0)=c$. Its column is $A$, with $U=\int A^2\le1$. Put $U=0$ if $m=0$. Restrict $f$ to heavy pairs to get $D$ of mass $t_0=2-m$. Set
+\[
+ K_X=D/t_0,\qquad K_Y=(1-m)D/t_0+(f-D).
+\]
+These have mass one apiece and put the outside label only in slot $Y$. With $W=\int D^2/t_0$ the two scores are $W$ and $(1-m)W+mU$. Their sum is at most two. If $W\le1$, both are at most one. Otherwise the only excess is in a slot with no external edge. When both ends are pure, the two scores coincide and neither exceeds one.
+
+\lead{A fair colour on each component.} Join the two slots in each block and also the slots of conflicting external labels. These two matchings make paths and even cycles. Each path starts and ends with an internal edge, so its endpoints have opposite colours. Independently for each component take a fair colour class, then draw independently in its selected slots. This gives a legal word.
+
+Fix a component met by a projection. For each block $b$ met there, project its two slot densities onto the recorded labels, calling them $k_{b,0},k_{b,1}$ in colour order. Let $G_b(i,j)=\int k_{b,i}k_{b,j}$ and $R_b(i)=\sum_jG_b(i,j)$. On a singleton block or a pair with just one row recorded, the two densities sum to one, so $R_b(i)=1$. On a fully recorded pair these are the two scores above. The contribution to (3) from this component is
+\[
+ \frac14\sum_{i,j=0}^1\prod_b G_b(i,j)
+ \ \le\ \frac14\sum_{i=0}^1\prod_b R_b(i),
+\]
+by expanding the row sums into nonnegative terms. Only path endpoints can have excess. With at most one exceptional block the last expression is at most $1/2$ by the sum of its scores. With two exceptional blocks the excesses are on opposite colours. Their vectors $(a,b),(c,d)$ satisfy $(a-b)(c-d)\le0$, hence $ac+bd\le(a+b)(c+d)/2\le2$. All other factors are at most one. The contributions multiply over components met, so every nonempty projection satisfies (3). The reduction now gives (1).\pmark
+
+\newpage
+\parttitle{7}{Why the square is sharp}
+Write $\rho=P_S/\mu_S$. Under (3), H\"older interpolation between $\int\rho=1$ and $\int\rho^2\le1/2$ gives $\int\rho^p\le 2^{1-p}$ for every $1\le p\le2$. The same law works throughout.
+
+\stmt{PROPOSITION 5} For each $p>2$ there is a simple two-row system for which no law on legal words satisfies $\int(P_S/\mu_S)^p\,d\mu_S\le 2^{1-p}$ on all nonempty projections.\upr
+
+\pf Use the six-cycle from \cite[Section 7]{9}, where it rules out a pointwise bound. Both rows have labels $1,2,3,*$ of mass $1/2$ each. Forbid unequal numbered labels across the rows. The singleton inequalities force uniform marginals by strict convexity, since the base measure of a row has mass two. The three legal numbered pairs must carry at least $1/2$ in total, so a pointwise cap of $1/8$ per pair is already impossible. If $a=P(*,*)$, then $0\le a\le1/4$. The three numbered diagonal cells together have probability $1/2+a$, and each of the two mixed strips has probability $1/4-a$.
+
+\fig{1}{\begin{tikzpicture}[x=8mm,y=-8mm]
+\foreach \i/\lab in {1/1,2/2,3/3,4/*}{
+ \node at (\i,0.2) {$\lab$}; \node at (0.2,\i) {$\lab$};
+ \foreach \j in {1,2,3,4}{
+  \pgfmathtruncatemacro{\v}{(\i==4 || \j==4) ? (\i==\j ? 0 : 1) : (\i==\j ? 2 : -1)}
+  \ifnum\v=-1 \node[text=clay] at (\i,\j) {$\times$};\else
+    \ifnum\v=2 \fill[jade] (\i-.48,\j-.48) rectangle (\i+.48,\j+.48);
+      \node[text=white] at (\i,\j) {$\frac16$};\else
+      \ifnum\v=1 \fill[sea] (\i-.48,\j-.48) rectangle (\i+.48,\j+.48);
+         \node at (\i,\j) {$\frac1{12}$};\else \node at (\i,\j) {$0$};\fi
+    \fi
+  \fi}}
+\end{tikzpicture}}{A law attaining the square bound. The entries are probabilities. Crosses are conflicts. Each marginal is uniform, and the density against product mass is four times the entry.}
+
+For the full projection apply Jensen's inequality separately on the diagonal, the two strips and the last cell. Their base masses are $3/4,3/4,3/4,1/4$. Hence $\int\rho^p$ is at least
+\[
+ F(a)=\frac34\left(\frac{1/2+a}{3/4}\right)^p
+       +\frac32\left(\frac{1/4-a}{3/4}\right)^p+\frac14(4a)^p .
+\]
+This function is convex. Its right derivative at zero is $p[(2/3)^{p-1}-2(1/3)^{p-1}]>0$. Thus the minimum is
+\[
+      F(0)=\tfrac12\big[(2/3)^{p-1}+(1/3)^{p-1}\big]>2^{1-p},
+\]
+by strict convexity of $u^{p-1}$. At $p=2$ the law in Figure~1 gives equality.\pmark
+
+\newpage
+\parttitle{8}{Verification and sources}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.46\linewidth}p{.48\linewidth}@{}}\toprule
+\bd{Statement} & \bd{Verification}\\\midrule
+Theorem 1 and Lemma 2 & Written proofs only\\
+Lemma 3, including both strip identities and both bounds in (6) & Lean, \lean{ProjectionSplit.split_pair}\\
+Candidate sampling after Lemma 3, Corollary 4 and Section 6 & Written proofs only\\
+Proposition 5 and interpolation & Written proofs only\\\bottomrule
+\end{tabular}
+\end{center}
+The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/ProjectionSplit}{formal proof and check script} use Lean 4.37.1 and Mathlib revision \lean{58f6e1abecd1}. Lean stores the two row probabilities and the four densities $g,h,a,b$ as masses, multiplying each density by its reference measure. The proof uses \lean{DenseLinks.exists_stationary} from \cite{4}. The kernel check and axiom reports used only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. No independent kernel check is claimed.
+
+\references
+\bibentry{1}{P. Buys, R. J. Kang and K. Ozeki. \href{https://arxiv.org/abs/2407.04367}{\emph{Reconfiguration of independent transversals}}. Random Structures \& Algorithms \textbf{67} (2025), e70025.}
+\bibentry{2}{W. Cames van Batenburg, P. Haxell, R. J. Kang and R. Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}} (2026), Conjecture~4.}
+\bibentry{3}{BeiningWu. Note 2903175, 19 December 2026, on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}. For the count and the reduction see also the attribution in \cite[Section 1]{5}.}
+\bibentry{4}{Sinity. \href{https://sinity.github.io/math/papers/independent-transversals.pdf}{\emph{Counting independent transversals at twice the maximum degree}} (2026), Theorems 5.3 and 8.5.}
+\bibentry{5}{Sinity. \href{https://sinity.github.io/math/papers/clear-rows.pdf}{\emph{Clear rows: a counting conjecture for independent transversals}} (2026), Sections 1 and 3.}
+\bibentry{6}{Sinity. \href{https://sinity.github.io/math/papers/two-inequalities.pdf}{\emph{Two inequalities for counting independent transversals}} (2026), Section~4.}
+\bibentry{7}{R. Aharoni, E. Berger and R. Ziv. \href{https://portal.mardi4nfdi.de/wiki/Publication:2460628}{\emph{Independent systems of representatives in weighted graphs}}. Combinatorica \textbf{27} (2007), 253--267. DOI 10.1007/s00493-007-2086-y.}
+\bibentry{8}{A. Graf, D. G. Harris and P. Haxell. \href{https://arxiv.org/abs/1907.00033}{\emph{Algorithms for weighted independent transversals and strong colouring}}, arXiv:1907.00033v8, Section~6, Theorem~27 and the dual definition.}
+\bibentry{9}{Sinity. \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026), Section~7.}
+\bibentry{10}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/a56c65468d916a8bc092efad6e597bb3b3f42e8b/lean-energy/Stars.md}{\emph{All projection bounds for a star of rows}}, \href{https://github.com/Sinity/independent-transversals/blob/a56c65468d916a8bc092efad6e597bb3b3f42e8b/lean-energy/Forests.md}{\emph{Projection bounds on forests, including maximum degree two}} and \href{https://github.com/Sinity/independent-transversals/blob/a56c65468d916a8bc092efad6e597bb3b3f42e8b/lean-energy/Endpoints.md}{\emph{Agreement energies at small and large parameters}} (2026), supplements to \cite{9}.}
+\bibentry{11}{B. Cuckler and J. Kahn. \href{https://sites.math.rutgers.edu/~jkahn/Dirac.pdf}{\emph{Hamiltonian cycles in Dirac graphs}}. Combinatorica \textbf{29} (2009), 299--326, proof of Theorem~3.1.}
+\bibentry{12}{\href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve discussion}, notes 3237901 (JasonZhu314, 27 December 2026) and 3270732 (\mbox{Valdemar1703}, 28 December 2026).}
+\provenance{AI systems developed and checked the arguments, formal proof and text under Sinity's direction. There has been no independent human review. A literature search on 28 December 2026 covered counts, fractional strong colouring, couplings and projection bounds. It was limited and we make no priority claim. Text CC BY 4.0, code Apache 2.0.}
+\end{document}

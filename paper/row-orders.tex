@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={When the next row depends on a coin}}
+\shorttitle{When the next row depends on a coin}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{2em}
+\begin{document}
+\papertitle[26]{When the next row depends on a coin}{A computational note by Sinity. AI systems developed the argument, program and text under Sinity's direction.}
+{\small\lead{Abstract.} A way to sample an independent transversal is to keep one of two pairs in each row of four labels and then two-colour the survivors. We ask how many different orders of the rows a successful strategy needs. For a single path on $16k$ vertices in $4k$ rows we prove an exact minimum of $2^k$ orders, even when every partition into pairs may depend on the earlier choices. The minimum entropy of the order is $k$ bits. The proof uses an exhaustive calculation on four rows and a restriction argument.\par}
+
+\parttitle{1}{A sampling rule}
+A word picks one vertex, called a label, in each of $n\ge1$ rows of four. Edges between rows are conflicts. A word with no conflict is an \emph{independent transversal}. Consider this rule for constructing a random one.
+
+\entry{1.}{Pick any unvisited row and partition its labels into two pairs. Toss a fair coin to keep one pair and discard the other. Repeat until every row has been visited. The row and partition may both depend on all earlier outcomes. The coins are independent.}
+\entry{2.}{Keep the edges between remaining labels and add an edge within each surviving pair. Require this graph to be bipartite for \emph{every} sequence of coin tosses. Pick any proper two-colouring and take one colour class by a fresh fair coin.}
+
+Call a decision tree meeting the requirement \emph{successful}. Its final colour class picks exactly one label per row and avoids conflicts. The \emph{order} is the permutation of the rows visited in step 1. We count orders, allowing any number of different partitions along a given order.
+
+\thmbox{THEOREM}{For every integer $k\ge1$ there is a path on $16k$ vertices partitioned into $4k$ rows of four for which any successful tree uses at least $2^k$ distinct orders. Its random order has Shannon entropy at least $k$ bits. One tree attains both bounds.}
+
+\lead{Why use this rule?} A successful tree gives the following pointwise bound on its law $P$. For every nonempty set $S$ of rows and every prescribed pattern $x$ on those rows,
+\[
+                     P_S(x)\le 2^{-|S|-1}. \tag{1}
+\]
+Indeed, start a counter at one. On visiting a row of $S$, double the counter if the prescribed label survives and set it to zero otherwise. On other rows do nothing. Given the past, the expected value of the counter is unchanged at each step. It ends at $2^{|S|}$ if the pattern survived, and zero otherwise. Thus the survival probability is $2^{-|S|}$. Even then, any one prescribed label must receive the chosen colour, with probability $1/2$. This proves (1).
+
+Consequently two independent samples agree on $S$ with probability $\sum_x P_S(x)^2\le 2^{-|S|-1}$. This is the projection bound of \cite[Section 7]{1} for rows of four equal labels. The full word bound gives at least $2^{n+1}$ words. That count is already known for all conflict graphs of maximum degree two \cite[Theorem 1.1]{2}. The theorem here concerns only the sampling rule above.
+
+\newpage
+\parttitle{2}{Four rows on a path}
+The numbers inside the vertices give their rows. Label the four occurrences of each number $0,1,2,3$ from left to right. Thus the two endpoints belong to row~0.
+
+\begin{center}
+\begin{tikzpicture}[x=8.5mm,y=1mm]
+\draw[muted,thick] (0,0)--(15,0);
+\foreach \r [count=\i from 0] in {0,1,0,1,2,3,2,0,1,2,3,2,3,1,3,0}{
+   \ifnum\r=2\def\fillcol{jade}\def\textcol{white}\else\def\fillcol{paper}\def\textcol{ink}\fi
+   \node[draw=jade,fill=\fillcol,circle,minimum size=5.8mm,inner sep=0pt,text=\textcol,font=\sffamily\bfseries] at (\i,0) {\r};}
+\end{tikzpicture}
+\end{center}
+Write $A=01/23$, $B=02/13$, $C=03/12$. The two pairs in a partition correspond to outcomes $0$ and $1$, in that order. The table gives all possible second rows allowing success after each first move and outcome. For instance, $03$ allows either row~0 or row~3. A dash means failure.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}c@{\qquad}cc@{\qquad}cc@{\qquad}cc@{}}
+\toprule
+First row & $A0$ & $A1$ & $B0$ & $B1$ & $C0$ & $C1$\\\midrule
+0 & -- & 123 & 23 & -- & 2 & --\\
+1 & -- & -- & 023 & -- & -- & 023\\
+2 & -- & -- & -- & 13 & \textcolor{jade}{\bfseries 03} & \textcolor{jade}{\bfseries 1}\\
+3 & 012 & -- & 02 & -- & -- & --\\\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Exact calculation.} A state has one entry per row, blank or one of six retained pairs. Fill the $7^4=2401$ entries of a truth table in order of increasing number of blanks. With none blank, try the $2^4$ orientations of the retained pairs, one label of each colour per pair. Accept if at least one orientation gives opposite colours across every surviving path edge. At a blank row, a partition works if both states obtained by filling that blank with one of its pairs are accepted. Accept an incomplete state if some row has a working partition. This is equivalent to existence of a successful continuation by induction on the number of blanks. Listing the working rows one step after the start gives the displayed table.
+
+Only row~2 with $C$ allows both outcomes. The next row reveals the first bit, since $\{0,3\}$ and $\{1\}$ are disjoint. A winning rule uses order $2013$ after bit $0$ and $2103$ after bit $1$. At successive depths read the partition from
+\[
+           C\qquad CB\qquad ACBA\qquad ABBAAABB.
+\]
+At depth $j$ use the previous $j$ bits as a binary integer, most significant bit first, indexing from zero into the string of length $2^j$. For example, after bits $0,1,0$ we have kept $03$ in row~2, $12$ in row~0 and $03$ in row~1. The next partition is the third letter of the last string, $B$, in row~3. The program checks all 16 outcomes, eight per order.
+
+\newpage
+\parttitle{3}{Joining copies}
+Join $k$ copies end to end by single edges, using new row names in each copy. In a successful tree, fix the future coin outcomes outside one copy and simulate those moves. Restrict every resulting leaf to the copy. A bipartite graph remains bipartite under restriction, so the local decisions must admit a successful continuation. This argument works at every history, even if moves in different copies are interleaved.
+
+Preassign independent fair bits to the visits within each copy. Let $O$ be the global order and $B_j$ the first bit in copy $j$. Within $O$ keep just the rows from copy $j$. The second surviving row determines $B_j$ by the table, since the first local move is forced. Thus
+\[
+           H(O)\ \ge\ H(B_1,\ldots,B_k)=k .
+\] Every bit vector occurs, so at least $2^k$ orders occur. Conversely, use the displayed rule on the copies in succession. Every surviving joining edge is a bridge, so the colourings can be flipped successively to satisfy all such edges. This gives exactly $2^k$ equally likely orders.\pmark
+
+\parttitle{4}{Checking the proof}
+\begin{center}\small
+\begin{tabular}{@{}p{.44\linewidth}p{.51\linewidth}@{}}\toprule
+\bd{Statement} & \bd{Verification}\\\midrule
+Sampling bound (1) and passage to $k$ copies & Written proofs only\\
+Four-row table and winning rule & Exact computation in \href{https://github.com/Sinity/independent-transversals/blob/master/computations/row-orders/order.py}{\lean{order.py}}\\\bottomrule
+\end{tabular}
+\end{center}
+Run \lean{python3 -I order.py} with Python 3.10 or later. A separate recursive calculation using graph two-colouring gave the same table. No part of this note has been formalized in Lean. The lower bound on orders is specific to this rule. The repeated rule itself has a short description.
+
+\references
+\bibentry{1}{Sinity. \href{https://sinity.github.io/math/papers/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026), Section~7.}
+\bibentry{2}{Sinity. \href{https://sinity.github.io/math/papers/degree-two-or-seven-rows.pdf}{\emph{Counting independent transversals: maximum degree two, or at most seven rows}} (2026), Theorem~1.1.}
+\provenance{AI systems developed and checked the argument, program and text under Sinity's direction. There has been no independent human review. A search on 28 December 2026 for related results on independent transversals, adaptive pairings and row orders was limited. We make no priority claim. Text CC BY 4.0, code Apache 2.0.}
+\end{document}
