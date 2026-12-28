@@ -40,4 +40,9 @@ The number n denotes the total number of rows. These additional statements use t
 * For k = 3 and n ≥ 3, [T_three and excess](Ring/Three.lean) give the exact count and the difference from the ring in terms of directed conflict, wedge and triangle sums. [three_eq_iff](Ring/Three.lean) characterizes equality by requiring every positive label to have unit load and all its positive neighbours to lie in one row. Equivalently, every row belongs to a saturated pair or has complete conflict blocks of mass one with two distinct rows.
 * For k = 4 and n ≥ 5, [four_gain](Ring/FourRows.lean) bounds the difference from the ring. [four_eq_iff_split](Ring/FourEquality.lean) requires the second alternative at every row. The theorem does not assert this for n = 4.
 * [Graph](Ring/Graph.lean) gives the bounds and equality tests on simple graphs with 2d vertices per row and at most d neighbours in other rows, for positive d. Edges inside a row are immaterial.
-* The step from these local criteria to a decomposition into connected components is a written argument. The full range of the paper, its general stability estimates and the unit-load comparison for k ≥ 5 remain outside this supplement.
+* [Parts](Ring/Parts.lean) converts the local equality criteria into a partition of the rows. For k = 3 and n ≥ 3 the parts are saturated pairs or split rings of at least three rows. For k = 4 and n ≥ 5 every part is a split ring of at least three rows. Positive labels in distinct parts have no conflicts across parts. The file is checked by `total.sh` below. Run `python3 -IB tests/parts_direct.py` for direct counts on small systems.
+* The full range of the paper, its general stability estimates and the unit-load comparison for k ≥ 5 remain outside this supplement.
+
+## Total weight
+
+For at least three rows and positive activity up to the single-row threshold, [Total](Total.md) proves that the ring is the only minimizer after ignoring labels of zero mass and relabelling. The proof includes the graph case at activity two.
