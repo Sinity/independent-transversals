@@ -1,0 +1,24 @@
+# Fixed-size partial transversals
+
+[How many choices fill exactly k rows?](https://sinity.github.io/math/papers/partial-counts.pdf), Section 1, Theorem 1 (inequality only, in the cases below).
+
+In `ExactRows.System`, labels form any finite type with decidable equality. A row map has codomain `Fin n`. The mass of each row is two. Zero weights are allowed. Conflicts are symmetric and cross rows. A legal set has distinct rows and no conflict. `T k` sums products over legal sets of cardinality k. For equal weights 1/d this is the usual count divided by d^k. The comparison `ringValue n k` is the paper's explicit 2n binom(2n−k,k)/(2n−k).
+
+* `three` gives the bound at k = 3 for all n ≥ 3 and load at most one. `three_average` needs only directed conflict mass E ≤ 2n. Even without that assumption, `three_deficit` gives a correction (2n−4)(n−E/2) to the ring value. For n = 3 this means T₃ ≥ 8−E. Empty conflicts give equality at 8.
+* `sparse` gives the bound at every 0 ≤ k ≤ n with n positive if the maximum load is bounded by d ≤ 1 and (2n−k)d ≤ 2(n−k+1). Here d denotes a mass bound. For k = n this requires d ≤ 2/n. The paper's full unit-load range for k ≥ 4, equality classification and stability theorem are outside this check.
+
+Marking one element (`mark`) counts each legal (j+1)-set j+1 times. A legal j-set leaves mass at least 2(n−j)−jd available. The cap in `sparse` makes this at least (j+1)R(n,j+1)/R(n,j) for every j < k. At j = 2 a sharper sum is possible. Count blocked extensions by their directed conflict and the remaining chosen label. The latter must avoid both endpoint rows, so it has mass at most 2n−4. This yields 3T₃ ≥ (2n−4)(T₂−E). Combining with 2T₂ ≥ 2n(2n−2)−E gives the deficit formula.
+
+Run `lake env bash /absolute/path/to/check.sh` from a prepared Lean 4.37.1 project with Mathlib at 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf. The script compiles a clean copy, imports the result and checks the named axiom dependencies.
+
+## Reproduce the check
+
+Run these commands here with Elan and Git installed.
+
+```sh
+lake update
+lake exe cache get
+lake env bash check.sh
+```
+
+AI agents developed and checked this supplement under Sinity’s direction. No independent human review is claimed.
