@@ -1,0 +1,162 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,newpxtext,newpxmath,microtype,booktabs,fancyhdr,xcolor}
+\definecolor{sea}{HTML}{006660}
+\usepackage[hypertexnames=false,colorlinks,urlcolor=sea,linkcolor=sea,pdfauthor={Sinity},pdftitle={A product bound for conflicts on a cycle}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\scshape Sinity}\fancyhead[R]{\small A product bound for conflicts on a cycle}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\newcommand{\head}[1]{\par\medskip{\color{sea}\large\bfseries #1}\par}
+\newcommand{\repo}{https://github.com/Sinity/independent-transversals}
+\begin{document}
+\thispagestyle{plain}
+{\color{sea}\sffamily\small RESEARCH PREPRINT\hfill 28 DECEMBER 2026}\par\bigskip
+{\huge\bfseries A product bound for conflicts on a cycle}\par
+{\large Sinity}\par\medskip
+\textbf{Abstract.} Draw one label independently from each row of a cycle.
+Conflicts are forbidden pairs on consecutive rows. Suppose each label sees total forbidden probability at most one half. We show that the probability of avoiding every conflict is at least the product of the probabilities that each row individually avoids conflict, provided each link has conflict probability at most $12/49$. The links may differ. We also prove the same bound without a link cap if no two adjacent rows contain labels of positive probability that can conflict on both sides.
+
+\head{1. Two sufficient conditions}
+Number the rows $0,\ldots,k$ cyclically, with $n=k+1\ge3$. Row $i$ has a finite probability distribution $\pi_i$. Write $E_i$ for the event that the chosen pair in rows $i,i+1$ is forbidden. Put
+\[
+ h_i=\Pr(E_i),\qquad \beta_i=\Pr(E_{i-1}\cup E_i),\qquad
+ P=\Pr\Big(\bigcap_i E_i^c\Big).
+\]
+For a label $v$ let its left and right loads be the probabilities of drawing a forbidden partner in the respective neighbouring rows. Throughout, their sum is at most $1/2$ at every label. Call a row \emph{exceptional} if some label of positive probability has both loads positive.
+
+\textbf{Theorem.} Each of the following hypotheses suffices for
+\begin{equation}
+ P\ \ge\ \prod_i(1-\beta_i).
+\end{equation}
+\textbf{A.} Every $h_i\le12/49$.\qquad
+\textbf{B.} No two exceptional rows are adjacent.
+
+The distinction matters even with four rows. With five uniform labels per row and equality forbidden along every link, all rows are exceptional and $h_i=1/5$. Conversely, give each row labels of probabilities $.45,.45,.05,.05$. Between rows 0 and 1 forbid matching labels of the first two kinds. Use the last two labels for the left and right directions respectively, forbidding only the facing pair on each remaining link. Now $h_0=.405$, each other link has probability $.0025$ and no row is exceptional.
+
+The question comes from \href{\repo/blob/79928f84e3368bfa0f0cfa4269962a79724dc9a4/paper/special-classes.pdf}{Sinity, \emph{When are there at least $2d^n$ independent transversals?}}, Question~9. There Theorem~B.1 proves (1) on forests with an extra factor $1+\beta_r$ for any row $r$. We address a single cycle and claim only (1). The factors here are actual row probabilities, so a link conflict affects two factors.
+
+\newpage
+\head{2. A product to compare with both sides}
+Double the measure on each row, writing $m(v)=2\pi_i(v)$ there. Denote doubled left and right loads by $r(v),s(v)$. Set
+\[
+ e_i=4h_i,\qquad w_i=\sum_{v\text{ in row }i} m(v)r(v)s(v).
+\]
+Counting forbidden pairs gives $L=\sum mr=e_{i-1}$ and $R=\sum ms=e_i$ in row $i$. In particular $L+R\le2$ since $r+s\le1$. The two neighbours are distinct even on a triangle. Summing over the centre label and the two independent neighbouring draws gives
+\begin{equation}
+ 2(1-\beta_i)=\sum m(1-r/2)(1-s/2)
+ =2-(L+R)/2+w_i/4.
+\end{equation}
+In particular $w_i=8\Pr(E_{i-1}\cap E_i)$, and $w_i>0$ characterizes exceptional rows.
+
+\textbf{Periodic factors.} We can choose $1\le a_i\le2$ with
+\[
+ b_i=2-a_i,\qquad e_i=a_i b_{i+1}.
+\]
+Indeed $y\mapsto2-e_i/y$ sends $[\max(1,e_i),2]$ into $[\max(1,e_{i+1}),2]$ since its value is at least both $1$ and $2-e_i$. A full turn has a fixed point by continuity. In A all maps also preserve $[8/7,2]$, since $2-(48/49)/(8/7)=8/7$. Choose the fixed point there in A.
+
+Write $t_i=a_i-1$ and put $(p,x,q)=(t_{i-1},t_i,t_{i+1})$. Substituting $L=(1+p)(1-x)$ and $R=(1+x)(1-q)$ into (2) gives
+\begin{equation}
+ 2(1-\beta_i)=a_{i+1}-\tfrac12(1-x)(p+q)+w_i/4.
+\end{equation}
+Thus A will follow if we can show $2^n P\ge\prod a_i$ and pay for $w_i/4$ out of the middle term. In B we keep the positive correction $w_i/4$ and recover it from simultaneous link conflicts.
+
+\head{3. Closing the path from both ends}
+Write $Z(i,j)$ for the mass in doubled measures of compatible choices on $j$ consecutive rows starting at $i$, using just the internal path edges. Thus $Z(i,0)=1$ and $Z(i,1)=2$. Set $F_j=Z(0,j)$. Extending on the right gives
+\[
+ F_{j+2}\ge2F_{j+1}-e_j F_j\qquad(0\le j<k).
+\]
+Indeed a new violation uses the final pair, and discarding the restriction between this pair and the preceding path bounds the loss by $e_j F_j$. Starting with $F_1\ge a_0 F_0$, induction gives $F_{j+1}\ge a_j F_j$, since $2-e_j/a_j=a_{j+1}$.
+
+\newpage
+Now let $S_i=Z(i,k-i)$ for $0\le i\le k$. Extending on the left gives $S_i\ge2S_{i+1}-e_i S_{i+2}$ for $i\le k-2$. Therefore
+\[
+ D_i=S_i-b_i S_{i+1}\ \ge\ a_i D_{i+1},\qquad D_{k-1}=a_{k-1},
+\]
+where the inequality runs through $i=k-2$. For the closing conflict drop both constraints joining its endpoints to the interior. This costs at most $e_k S_1$, even when the interior consists of one row. Since $F_k=S_0$,
+\begin{equation}
+ 2^nP\ge F_{k+1}-e_k S_1
+ \ge a_k(S_0-b_0 S_1)=a_k D_0\ge\prod_i a_i.
+\end{equation}
+The two directions matter. We used the right extension once at the last step and the left extensions to keep the subtracted term inside each difference.
+
+\head{4. Unequal links}
+For any real $u$, the difference $u^2r+(1-u)^2s-rs$ equals
+\[
+ (ur-(1-u)s)^2+(1-r-s)\big(u^2r+(1-u)^2s\big)\ge0.
+\]
+Consequently $w_i\le u^2L+(1-u)^2R$. Minimizing gives $w_i(L+R)\le LR$. For A it is useful to choose the minimizer at the reference values $L_*=\frac87(1-x)$ and $R_*=48/49$ instead. It is
+\[
+ u=\frac{R_*}{L_*+R_*}=\frac6{13-7x}\in[0,1].
+\]
+As $R\le R_*$ and $p\ge1/7$, we obtain
+\[
+ w_i\le uL_*+u^2(p-1/7)(1-x)
+ \le (1-x)\big(8u/7+2(p-1/7)\big).
+\]
+The cap on $R$ gives $q\ge(x+1/49)/(1+x)$. To see why $8u/7\le2(1/7+q)$, compute
+\[
+ 2\left(\frac17+\frac{x+1/49}{1+x}\right)-\frac87u
+ =\frac{16(x-1/7)(8-7x)}{7(1+x)(13-7x)}\ge0.
+\]
+Hence $w_i\le2(1-x)(p+q)$, including at $x=1$. Equation (3) gives $2(1-\beta_i)\le a_{i+1}$. Multiply around the cycle and apply (4) to prove A.
+
+\textbf{A limit of this comparison.} On a square alternate uniform four-label rows with rows having four probabilities $(1-z)/4$ and a blank of mass $z$, where $0\le z\le1/49$. Forbid equal nonblank pairs. Each load sum is at most $1/2$. All $e_i=1-z$, so $t_i=\sqrt z$ (a monotone map has no nonconstant periodic orbit). At a row with a blank, $w_i=(1-z)/2$. The required inequality $(1-z)/2\le4\sqrt z(1-\sqrt z)$ holds only at $z=1/49$ in this interval. Thus the local comparison fails arbitrarily close above the cap. This does not show that (1) fails.
+
+\newpage
+\head{5. Separated exceptional rows}
+Assume B. Use the periodic factors in $[1,2]$ from Section~2. For a subgraph $H$ of the cycle define
+\[
+ \mu(H)=\sum_{J\text{ matching in }H}2^{|V(H)|-2|J|}\prod_{j\in J}(-e_j),
+\]
+indexing edges by their starting rows. On a path in cyclic order this sum is at least the product of the $a_i$ on its vertices. Indeed, separating matchings according to the final edge gives the prefix recurrence of Section~3 with equality, starting at $1,2$. The same induction works from any starting vertex. This includes the empty path with value one.
+
+For the whole cycle expand each uncovered factor $2=a_i+b_i$. In a word choosing $a$ or $b$ at every vertex, an edge may be marked if its pattern is $a,b$ in cyclic order. Such occurrences are disjoint, and marking contributes a minus sign since $e_i=a_i b_{i+1}$. Summing over marks cancels every word containing this pattern. The two constant words remain, giving $\mu(C_n)=\prod a_i+\prod b_i$.
+
+\textbf{The exact correction.} Write $T_i=\{i-1,i,i+1\}$ and let $I$ be the exceptional rows. Then
+\begin{equation}
+ 2^nP=\sum_{\substack{S\subseteq I\\T_i\ (i\in S)\text{ disjoint}}}
+ \Big(\prod_{i\in S}w_i\Big)\,
+ \mu\Big(C_n-\bigcup_{i\in S}T_i\Big).
+\end{equation}
+Expand the avoidance indicators by inclusion-exclusion. Three consecutive selected links force two adjacent exceptional rows for a nonzero contribution. This also excludes the full cycle, including on a triangle. Every remaining run is a single edge of weight $-e_j$ or two edges with centre $i$ and weight $+w_i$. Distinct runs use disjoint vertices and their integrals multiply. After fixing the two-edge runs the singles form an arbitrary matching off their triples. Each unused vertex contributes two. This proves (5), even when a pair of edges uses all three vertices.
+
+Put $c_i=w_i/(4a_{i+1})$ and $d_i=w_i/(a_{i-1}a_i a_{i+1})$. All $c_i\in[0,1]$ since $w_i\le e_i\le2$. Draw an arrow $i-2\to i$ whenever both indices are in $I$. By B two distinct triples intersect exactly when their centres are joined by an arrow. The components are directed paths or cycles, allowing isolated vertices and the two-cycle on opposite rows of a square. The residual graphs in (5) for $S\ne\varnothing$ are unions of paths. Hence
+\[
+ \frac{2^nP}{\prod_j a_j}\ge\sum_{S\text{ independent in the arrow graph}}\prod_{i\in S}d_i.
+\]
+Here independence ignores arrow direction. We next recover the products lost when two triples intersect.
+
+\newpage
+\head{6. Paying for overlapping triples}
+The predecessor of $i$ in the arrow graph has weight $c_{i-2}$, interpreted as zero if absent. We have
+\[
+ 2c_{i-2}\le\frac{e_{i-2}}{2a_{i-1}}\le\frac{2-a_{i-1}}{a_{i-1}},
+ \qquad d_i=\frac{4c_i}{a_{i-1}a_i}\ge c_i(1+2c_{i-2}).
+\]
+We claim the independent-set sum with these smaller weights dominates $\prod_{i\in I}(1+c_i)$. Work on one component at a time.
+
+For a subset of a path or a proper subset of a cycle, split each selected run into consecutive pairs from its terminal end, leaving a singleton at the beginning if needed. Retain the last vertex of each pair and each singleton. These vertices are independent, including across gaps. In the expansion at a retained vertex take $2c_{i-2}c_i$ for a pair and $c_i$ for a singleton. This pays for the subset's monomial. The retained set and the choices of terms reconstruct the subset, so no term is spent twice.
+
+For a fully selected even cycle fix one pairing around it, also valid on a two-cycle. On an odd cycle of length at least three, take the term already used for a subset consisting of just two consecutive vertices. Its coefficient is two. The spare copy pays for the full cycle because all remaining $c_i\le1$. This proves the claim. Multiplication over components and (3) now give
+\[
+ 2^n P\ge\prod_i a_i\prod_i(1+c_i)
+ =\prod_i(a_{i+1}+w_i/4)\ge\prod_i 2(1-\beta_i),
+\]
+proving B. With adjacent exceptional rows a negative three-edge term can enter (5). The unrestricted cycle question remains open here.
+
+\head{Scope and sources}
+{\small
+\footnotesize\begin{tabular}{@{}ll@{}}\toprule
+Statement & Lean name in \texttt{Cycle} or written scope\\\midrule
+Sampling identities and path losses & Written proof, inputs \texttt{Row} and \texttt{Paths}\\
+Periodic choice in A and (4) & \texttt{periodic}, \texttt{telescope}\\
+Section 4 and conclusion A & \texttt{load}, \texttt{harmonic}, \texttt{scalar}, \texttt{local\_bound}, \texttt{product\_bound}\\
+Cap arithmetic and empty triangle & \texttt{boundary}, \texttt{free\_triangle}\\
+General periodic choice, examples, B & Written proof only\\\bottomrule
+\end{tabular}\small
+
+For A the formal theorem derives (1) from exactly the stated moment and path data, with $e$ extended by zero beyond $k$. See \texttt{lean-unequal-cycle-links} for the interface. The matching sum is the signed independence polynomial of the link dependency graph after normalization, as in Shearer's bound, discussed by \href{https://arxiv.org/abs/cond-mat/0309352}{Scott and Sokal}. Here we compare with row marginals and in B retain two-link intersections. \href{https://arxiv.org/abs/2504.03950}{Tang and Zhao} study counts under degree constraints. A nonexhaustive search on 28 December 2026 found no equivalent result. We claim no priority.
+
+AI systems developed the arguments, formal proofs and text under Sinity's direction. No independent human review. Text CC BY 4.0, code Apache 2.0.}
+\end{document}
