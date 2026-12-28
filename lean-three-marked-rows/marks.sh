@@ -7,9 +7,9 @@ src="$(cd "$(dirname "$0")" && pwd)"
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 cd "$src"
-sha256sum Marks/*.lean Marks.lean CheckMarks.lean
+sha256sum Marks/*.lean Marks/Identity/*.lean Marks.lean CheckMarks.lean
 export LEAN_PATH="$out:$LEAN_PATH"
-mkdir -p "$out/Marks"
+mkdir -p "$out/Marks/Identity"
 mkdir -p "$out/Ring"
 ( cd ../lean-partial-counts
   for mod in ExactRows Ring/Cycle Ring/Fibre Ring/Main Ring/Sharp; do
@@ -17,7 +17,8 @@ mkdir -p "$out/Ring"
     lean -j1 -o "$out/$mod.olean" "$mod.lean"
   done
 )
-for mod in Marks/Defs Marks/Move Marks/Collapse Marks/RingSum Marks/Formula Marks/General Marks/Main Marks; do
+for mod in Marks/Defs Marks/Move Marks/Collapse Marks/RingSum Marks/Formula Marks/General Marks/Main \
+  Marks/Identity/{Search,Data,Check,Classify,Sound,Value,Hosts0,Hosts1,Hosts2,Hosts3,Hosts4,Theorem} Marks; do
   lean -j1 -o "$out/$mod.olean" "$mod.lean"
 done
 lean -j1 CheckMarks.lean | tee "$out/reports"

@@ -40,3 +40,13 @@ open Marks
 #print axioms Marks.ring_sum
 #check @N_move
 #print axioms Marks.N_move
+#print Certificate
+#print Sys.HalfMatching
+#check @Identity.nineteen_terms
+#print axioms Marks.Identity.nineteen_terms
+#check @Identity.identity
+#print axioms Marks.Identity.identity
+#check @Identity.terms_nodup
+#print axioms Marks.Identity.terms_nodup
+#check @Identity.classify
+#print axioms Marks.Identity.classify
