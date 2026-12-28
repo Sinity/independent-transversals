@@ -1,0 +1,331 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Deleting one of seven rows}}
+\shorttitle{Deleting one of seven rows}\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\setlength{\bibwidth}{3.3em}
+\begin{document}
+\papertitle[27]{Deleting one of seven rows}{Research preprint by Sinity. AI systems developed the proofs, code and text under Sinity's direction.}
+{\small\lead{Abstract.} Rows of labels carry nonnegative masses of total $2$, and every label is in conflict with labels of total mass at most $1$ in the other rows. Let $Z_r$ be the total weight of the conflict-free choices of one label from every row except~$r$. We prove $\sum_r1/Z_r\le1$ for every system of seven rows. This was known for at most six rows and for several classes. Equality forces the seven numbers to be $7^7$, or $6^3,8^4$, or $4^2,10^5$, or $2,12^6$, and all four occur. For six rows we determine all linear lower bounds for the six numbers, and for eight rows we prove the sharp bound $\sum_rZ_r\ge64$. The proofs use exact certificates for a few linear inequalities, such as $4Z_1+Z_2\ge20$, found by linear programming. The inequality for seven rows is verified in Lean from the original definitions. The conjecture $Z\ge2$ of Buys, Kang and Ozeki for all numbers of rows remains open.\par}
+
+\parttitle{1}{Results}
+A \emph{system} has finitely many rows. Each row has finitely many labels with nonnegative masses of sum~$2$. Conflicts are symmetric and join labels of different rows. For each label the masses of the labels in conflict with it have sum at most~$1$. For a set of rows, a \emph{choice} takes one label from each of them. Its weight is the product of the masses if there is no conflict in it, and $0$ otherwise. Let $Z$ be the total weight of the choices on all rows, and $Z_r$ the total weight of the choices on all rows except~$r$. For a graph with parts of $2d$ vertices and at most $d$ neighbours outside the part for each vertex, mass $1/d$ per vertex gives $d^nZ$ independent transversals of $n$ parts, and $d^{n-1}Z_r$ if the part $r$ is omitted.
+
+Buys, Kang and Ozeki \cite{BKO} asked for the smallest number of independent transversals. In the form of \cite{CHKW} the conjecture is $Z\ge2$. In \cite{TI} we proposed two inequalities for the deletion of a row,
+\begin{equation}\tag{1.1}
+\sum_r\frac Z{Z_r}\ge2,\qquad\qquad \sum_r\frac1{Z_r}\le1 ,
+\end{equation}
+which together give $Z\ge2$. Meng \cite[Corollary~2]{M} proved the first one for at most six rows. This note concerns the second one, which was known for at most six rows \cite{FS}.
+
+\thmbox{THEOREM 1.1}{For every system with seven rows, $Z_r>0$ for all $r$ and $\displaystyle\sum_r\frac1{Z_r}\le1$.\leanend{seven_rows_reciprocal}}
+
+\cathm{1.2} For seven rows, $\sum_r1/Z_r=1$ holds only if the numbers $Z_r$ are, in some order,
+\[
+(7,7,7,7,7,7,7),\quad(6,6,6,8,8,8,8),\quad(4,4,10,10,10,10,10),\quad(2,12,12,12,12,12,12).
+\]
+All four occur.\upr
+
+They occur for unions of rings. The ring with $k\ge2$ rows has two halves $A_i,B_i$ of mass one in each row, and all of $A_i$ is in conflict with all of $B_{i+1}$, cyclically. It has $Z=2$ and all $Z_r=k$. A single free row has $Z=2$ and $Z_r=1$. In a disjoint union the numbers multiply. The four cases are the ring of seven rows, the rings of three and four rows, of two and five rows, and of one and six rows. More generally the ring sizes $k,n-k$ give $k\cdot\frac1{2k}+(n-k)\cdot\frac1{2(n-k)}=1$.
+
+\cathm{1.3} Let $c_1,\dots,c_6\ge0$. For every system with six rows
+\[
+\sum_rc_rZ_r\ \ge\ \min_{u}\ \sum_rc_ru_r ,
+\]
+where $u$ runs over all orders of $(6,6,6,6,6,6)$, $(4,4,8,8,8,8)$ and $(2,10,10,10,10,10)$. This is sharp for all~$c$.\upr
+
+\parttitle{2}{Linear inequalities}
+We number the rows so that $z_1\le z_2\le\dots$ are the numbers $Z_r$ in increasing order.
+
+\cathm{2.1} For seven rows
+\begin{gather*}
+z_1\ge2,\qquad 4z_1+z_2\ge20,\qquad z_1+z_2+z_3\ge18,\\
+z_1+\dots+z_6\ge42,\qquad 4z_1+z_2+\dots+z_6\ge60,\\
+5z_1+z_2+\dots+z_7\ge74,\qquad z_1+z_2+z_3+z_4\ge26 .
+\end{gather*}
+The bounds in the first two lines are verified in Lean.\upr
+
+All seven are sharp, by the examples in Section~1. The first one is the known bound $Z\ge2$ for six rows \cite{SR}. Each of them follows from a \emph{certificate}. We describe it for the second one, as a statement about any two distinct rows $1,2$:
+\begin{equation}\tag{2.1}
+4Z_1+Z_2\ge20 .
+\end{equation}
+
+\lead{Patterns.} Let $\Gamma$ be the group of the permutations of the rows that keep the weights in the inequality. For (2.1) these are the permutations with $1\mapsto1$ and $2\mapsto2$. Take $\pi\in\Gamma$ at random. A \emph{pattern} $H$ on $k$ positions consists of a row $r_i$ for each position and a set of pairs of positions with $r_i\ne r_j$. Draw independent labels $x_i$ from the rows $\pi(r_i)$ with probabilities mass$/2$. Let $P(H)$ be the probability that the pairs in conflict among $x_1,\dots,x_k$ are exactly the pairs of $H$. Positions with the same row are independent draws from this row. The numbers $P(H)$ satisfy the following relations.
+
+(i) $P(H)\ge0$, and $P(H)$ does not change if we renumber the positions or apply an element of $\Gamma$ to the rows.
+
+(ii) For each row $j$ let $H\,|\,j$ run over the patterns that extend $H$ by one position in row $j$. Then $\sum P(H\,|\,j)=P(H)$. So this sum is the same for all $j$.
+
+(iii) For a label $x$ let $s(x)=1-2\sum_j\Pr(x\text{ is in conflict with a draw from row }j)$. The sum is half of the mass in conflict with $x$, so $s(x)\ge0$. Hence the mean of $1_H\,s(x_i)$ and of $1_H\,s(x_i)s(x_j)$ is nonnegative. Each factor $s$ is a combination of patterns with one more position, where the constant $1$ is written as a sum over one more draw from a fixed row. The choice of this row changes the coefficients. We take row~$1$ if $\Gamma$ fixes it, and otherwise the row of the first position.
+
+If $H$ has six positions in the rows other than~$r$ and no conflicts, then $2^6P(H)$ is the mean of $Z_{\pi(r)}$. If all positions are in one row, $P(H)=1$ for the pattern without conflicts.
+
+\lead{Certificates.} So $4Z_1+Z_2-20$ is a combination of numbers $P(H)$ for patterns on six positions. The certificate has rational multipliers of any sign for equations (ii), with $H$ on five positions, and nonnegative multipliers for the products (iii), with $H$ on five or four positions. After subtracting all of these, every pattern on six positions has a nonnegative coefficient. By (i) this proves (2.1).
+
+We found the multipliers by linear programming, with an interior point method in floating-point arithmetic. We rounded them to multiples of a power of~$2$ and solved the equations for the coefficients that are zero in exact arithmetic. The search is not part of the proof. A program in integer arithmetic, which shares no code with the search, expands each certificate and tests all signs. The Lean project does this expansion again in the kernel, and derives the inequalities from the definitions in Section~1.
+
+\cathm{2.2} For seven rows also the following sharp inequalities hold, by certificates of this form.
+\begin{gather*}
+z_1+\dots+z_5\ge34,\qquad 2z_1+z_2+\dots+z_7\ge56,\\
+8z_1+z_2+\dots+z_6\ge76,\qquad 9z_1+z_2+\dots+z_7\ge90 .
+\end{gather*}\upr
+
+\cathm{2.3} For eight rows $Z_1+\dots+Z_8\ge64$, with equality for the ring of eight rows. Here $\Gamma$ has all permutations, and the patterns have seven positions.\upr
+
+\parttitle{3}{From the inequalities to the reciprocals}
+We prove Theorem 1.1 from the first five inequalities of Theorem~2.1. Write $a,b,c$ for $z_1,z_2,z_3$ and $h=\sum_i1/z_i$. If $a\ge7$, then $h\le1$. Let $a\le7$ and
+\[
+S=\begin{cases}60-4a-b&(a\le6),\\42-a-b&(a\ge6).\end{cases}
+\]
+Then $z_3+z_4+z_5+z_6\ge S$, $b\ge\max(a,20-4a)$ and $a+b+c\ge18$. We use several times that a convex function on a polytope is largest at a vertex. The function $1/\ell$ is convex where the affine function $\ell$ is positive.
+
+\lead{Case 1: $4c\ge S$ and $4b\ge S$.} All of $z_2,\dots,z_7$ are at least $b$, so $h\le\frac1a+\frac6b$. Here $4b\ge S$ means $b\ge\frac{60-4a}5$ or $b\ge\frac{42-a}5$, for $a\le6$ and $a\ge6$. We also have $b\ge20-4a$. Hence $h\le\frac1a+\frac6{\ell(a)}$ with
+\[
+\ell(a)=20-4a\ \ (2\le a\le\tfrac52),\qquad \tfrac{60-4a}5\ \ (\tfrac52\le a\le6),\qquad\tfrac{42-a}5\ \ (6\le a\le7).
+\]
+On each interval this bound is convex, and it equals $1$ at $a=2,\frac52,6,7$.
+
+\lead{Case 2: $4c\ge S\ge4b$.} All of $z_3,\dots,z_7$ are at least $S/4$, so $h\le\frac1a+\frac1b+\frac{20}S$. The point $(a,b)$ lies in the polygon with vertices $(\frac52,10)$, $(4,4)$, $(6,6)$, $(6,\frac{36}5)$ if $a\le6$, and in the triangle $(6,6)$, $(6,\frac{36}5)$, $(7,7)$ if $a\ge6$. The bound is convex on both, and it equals $1$ at all these vertices.
+
+\lead{Case 3: $4c<S$.} We use $\frac1{z_7}\le\frac1{z_6}$ and put $x=z_4$, $y=z_5$, $w=z_6$. Decreasing $x-c,\,y-c,\,w-c$ by a common factor, we can assume $c+x+y+w=S$. For fixed $a,b,c$ the triples $c\le x\le y\le w$ with this sum form a triangle with vertices
+\[
+(c,c,S-3c),\qquad(c,\tfrac{S-2c}2,\tfrac{S-2c}2),\qquad(\tfrac{S-c}3,\tfrac{S-c}3,\tfrac{S-c}3).
+\]
+So $h$ is at most the largest of
+\begin{equation}\tag{3.1}
+\frac1a+\frac1b+\frac3c+\frac2{S-3c},\qquad
+\frac1a+\frac1b+\frac2c+\frac6{S-2c},\qquad
+\frac1a+\frac1b+\frac1c+\frac{12}{S-c}.
+\end{equation}
+These functions of $(a,b,c)$ are convex. The conditions $a\le b\le c\le S/4$, $b\ge20-4a$, $a+b+c\ge18$ and $a\le6$, or $6\le a\le7$, define two polytopes. Table~1 has their vertices. All values are at most~$1$.\pmark
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}\toprule
+\bd{Polytope}&\bd{Vertex $(a,b,c)$}&\bd{Values (3.1)}\\\midrule
+$a\le6$&$(\frac52,10,10)$, $(4,4,10)$, $(6,6,6)$, $(6,6,\frac{15}2)$, $(6,\frac{36}5,\frac{36}5)$&$1,\ 1,\ 1$\\
+&$(\frac{22}7,\frac{52}7,\frac{52}7)$&$\frac{4298}{4433},\ \frac{1099}{1144},\ \frac{2597}{2717}$\\
+$6\le a\le7$&$(6,6,6)$, $(6,6,\frac{15}2)$, $(6,\frac{36}5,\frac{36}5)$, $(7,7,7)$&$1,\ 1,\ 1$\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{The vertices of the two polytopes in Case 3.}
+
+\lead{Equality.} The five inequalities alone also allow points like $(\frac52,10^6)$ with $h=1$. For Theorem~1.2 we use all seven. They define, with $z_1\le\dots\le z_7$, a polyhedron whose unbounded directions have nonnegative coordinates. So each of its points is at least, in every coordinate, some point of the convex hull of its vertices. The function $h$ is strictly convex and decreases in each variable. Hence $h\le1$, with equality only at vertices with $h=1$. An exact enumeration gives $29$ vertices, and $h=1$ holds at the four vectors of Theorem~1.2 only.\pmark
+
+\parttitle{4}{All linear inequalities for six rows}
+For six rows write $z_1\le\dots\le z_6$ and $S_k=z_1+\dots+z_k$.
+
+\cathm{4.1} For six rows
+\begin{gather*}
+z_1\ge2,\qquad S_3\ge16,\qquad S_4\ge24,\qquad S_5+z_1\ge36,\qquad S_6+2z_1\ge48,\\
+S_k+kz_1\ge12k-8\qquad(2\le k\le6).
+\end{gather*}\upr
+
+These ten inequalities have certificates as in Section~2. The first is $Z\ge2$ for five rows.
+
+\lead{Proof of Theorem 1.3.} We show that there is a vector $u$ on one of the two segments from $(6,6,6,6,6,6)$ to $(4,4,8,8,8,8)$ and from there to $(2,10,10,10,10,10)$ with
+\begin{equation}\tag{4.1}
+S_k\ge u_1+\dots+u_k\qquad(1\le k\le6).
+\end{equation}
+
+Let $z_1\le4$. Put $t=6-z_1$ and $u=(6-t,\,3t-2,\,6+t,\,6+t,\,6+t,\,6+t)$, with $2\le t\le4$. Then $u_1=z_1$, and for $k\ge2$ the right side of (4.1) is $6k-8+kt=12k-8-kz_1$, as in the last line.
+
+Let $z_1\ge4$. Put $t=\max(0,\,6-z_1,\,18-S_3)$ and $u=(6-t,\,6-t,\,6+t,\,6+t,\,6+t,\,6+t)$, with $0\le t\le2$. The right sides of (4.1) are $6-t$, $12-2t$, $18-t$, $24$, $30+t$, $36+2t$. The first four bounds are clear. If $t=0$, then $z_4\ge S_4/4\ge6$, so $S_5\ge30$ and $S_6\ge36$. If $t=6-z_1$, use $S_5\ge36-z_1$ and $S_6\ge48-2z_1$. If $t=18-S_3$, then $S_5-S_4\ge S_4-S_3$ gives $S_5\ge48-S_3=30+t$, and in the same way $S_6\ge S_4+2(S_4-S_3)\ge72-2S_3=36+2t$.
+
+Now let $c$ be given. The sum $\sum c_rZ_r$ is smallest if the largest coefficient belongs to the smallest number, so let $c_1\ge\dots\ge c_6\ge0$ and consider $\sum c_kz_k$. By summation by parts it is a combination of the $S_k$ with coefficients $c_k-c_{k+1}\ge0$, where $c_7=0$. So (4.1) gives $\sum c_kz_k\ge\sum c_ku_k$, and the right side is linear on the segments. It is at least its value at one of the three ends. The three vectors occur for the ring of six rows, for the rings of two and four rows, and for the rings of one and five rows.\pmark
+
+Theorem~1.3 implies $\sum_r1/Z_r\le1$ for six rows, with equality only for the three vectors: use the tangent inequality $\frac1{u_k}\ge\frac1{z_k}-\frac{u_k-z_k}{z_k^2}$, summation by parts with the coefficients $1/z_k^2$, and the strict convexity of $\sum1/u_k$ on the segments. A Lean proof of this, by a different method, is in \href{https://github.com/Sinity/independent-transversals/blob/master/lean-two-inequalities/SixRows/Six.md}{\word{SixRows}}.
+
+\parttitle{5}{Verification and scope}
+The Lean project is in \href{https://github.com/Sinity/independent-transversals/tree/master/lean-two-inequalities/SevenRows}{\word{lean-two-inequalities/SevenRows}}. It uses the definitions of a system and of the numbers $Z_r$ in \lean{Definitions.lean}, and the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The certificates are checked by the kernel, without \lean{native_decide}. Theorems 1.2, 1.3, 2.2, 2.3 and 4.1 and the last two inequalities of Theorem~2.1 are not in Lean. They use the exact programs in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/deletions}{\word{computations/deletions}}: a checker for the certificates in integer arithmetic, and the enumerations of vertices in rational arithmetic.
+
+\begin{leantable}
+\lean{seven_rows_reciprocal}&Theorem 1.1\\
+\lean{SevenRows.w4100000_le} and the four similar statements&2.1, lines 1, 2\\
+\lean{SevenRows.le_sum_count}&Section 2\\
+\lean{SevenRows.reciprocal_le}&Section 3\\
+\end{leantable}
+
+\lead{What remains open.} For seven rows we do not know the systems with equality, only the numbers $Z_r$, and we do not know all linear inequalities. Consider
+\begin{equation}\tag{5.1}
+\begin{gathered}
+5z_1+z_2+z_3\ge34,\qquad 2z_1+z_2+z_3+z_4\ge32,\qquad 6z_1+z_2+z_3+z_4\ge48,\\
+3z_1+z_2+\dots+z_5\ge46,\qquad 7z_1+z_2+\dots+z_5\ge62 .
+\end{gathered}
+\end{equation}
+If these five hold for every system with seven rows, then with Theorems 2.1 and~2.2 the analogue of Theorem~1.3 follows: for all $c_1,\dots,c_7\ge0$ the smallest value of $\sum c_rZ_r$ is attained at one of the four vectors of Theorem~1.2. This is an exact computation with the vertices of a polyhedron. Conversely the analogue would imply all five. They are open.
+
+The first inequality in (1.1) is open for seven rows. For eight rows we know only $Z_r\ge2$ \cite{SR} and Theorem~2.3. For the related bound $Z\ge2$ with eight rows, certificates of the form used here cannot exist unless some term has factors $s$ in three rows \cite{E}.
+
+We searched for related results on the day of this version, not exhaustively. We do not claim priority.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{E}{Sinity, \emph{Eight rows need three marked rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/three-marked-rows.pdf}{paper and code}.}
+\bibentry{FS}{Sinity, \emph{The deletion inequality on five and six rows}, addendum to \cite{TI}, 2026, \href{https://sinity.github.io/math/preprints/deletions/deletions.pdf}{written proof} and \href{https://github.com/Sinity/independent-transversals/blob/master/lean-two-inequalities/SixRows/Six.md}{Lean proof}.}
+\bibentry{M}{Zijun Meng, \href{https://hexagonmath.org/pdf/2612.08945v1}{Hexagon 2612.08945v1}, 2026.}
+\bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
+\bibentry{TI}{Sinity, \emph{Two inequalities for counting independent transversals}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/two-inequalities.pdf}{paper and Lean proofs}; \href{https://hexagonmath.org/2612.07419}{Hexagon 2612.07419}.}
+\provenance{Sinity directed the research. AI systems developed and reviewed the mathematical arguments, programs and exposition. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}

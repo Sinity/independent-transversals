@@ -51,3 +51,8 @@ globs = ["Activity.+"]
 
 [[lean_lib]]
 name = "CheckActivity"
+
+# The data of SevenRows are generated first, see SevenRows/Seven.md.
+[[lean_lib]]
+name = "SevenRows"
+globs = ["SevenRows.+"]
