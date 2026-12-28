@@ -1,6 +1,6 @@
 """Interval certificate for the ring bound at conflict strengths 0 < u <= 18/25.
-It proves the numerical statements of Section 7 of paper/soft-ring.pdf.
-The second part proves those of Section 10, for 18/25 <= u <= 1 and
+It proves the numerical statements of Theorem 1.1 in Section 7 of soft-ring.tex.
+The second part proves those of Theorem 1.5 in the same section, for 18/25 <= u <= 1 and
 z >= 9/10 (u - 18/25).
 
 u = v = 4 p^2/(1+p^2)^2, 0 < p <= PMAX, and r = p x, 0 < x <= 1.

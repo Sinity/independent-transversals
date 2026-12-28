@@ -2,7 +2,9 @@
 
 Lean 4 proofs for the paper *Independent transversals with soft conflicts: the ring bound for weak conflicts* ([PDF](../paper/soft-conflicts.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1 and nothing from the main project.
 
-It also has a theorem for every strength *u* ≤ 1 in which rows may stay empty, from Section 9 of *The ring bound for soft conflicts up to strength 18/25* ([PDF](../paper/soft-ring.pdf)). The main theorem of that paper, for *u* ≤ 18/25 without empty rows, has a written proof and is not in Lean.
+It also has a theorem for every strength *u* ≤ 1 in which rows may stay empty, from Section 9 of *The ring bound for soft conflicts up to strength 18/25* ([PDF](https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/soft-ring.pdf)). The main theorem of that paper, for *u* ≤ 18/25 without empty rows, has a written proof and is not in Lean.
+
+One paper now replaces both: [*The ring bound for soft conflicts*](../paper/soft-ring.pdf). There Theorem 1.1 below is Theorem 1.2, Theorem 1.2 is Theorem 1.3, and the theorem on empty rows is Theorem 1.4. Its Table 1 lists the Lean names. The numbers on this page are those of the earlier papers.
 
 **This does not prove the conjecture on the number of independent transversals.** That is the case *u* = 1 below. Without empty rows the theorem here holds for *u* ≤ 1/220.
 
@@ -16,7 +18,7 @@ There are *n* ≥ 3 rows of 2*d* labels, *d* ≥ 1, and one label is chosen from
 | Section 1 | `CheckRemarks.jensen`, `CheckRemarks.simple_bound` | The simple bound for comparison: the sum is at least (2*d*)<sup>*n*</sup>(1 − *u*)<sup>*μ*</sup> for *u* < 1, where *μ* is the mean number of conflicts, and at least (2*d*)<sup>*n*</sup>(1 − *u*)<sup>*n*/4</sup> for 0 ≤ *u* < 1. |
 | Section 7 | `CheckRemarks.two_rows` | For two rows with all loads 1/2 the mean is 1 − *u*/2, for all conflicts with these loads. |
 
-**With empty rows, for 0 ≤ *u* ≤ 1 and *n* ≥ 1.** Choose at most one label from every row. These are the statements of Theorem 4 in [`paper/soft-ring.pdf`](../paper/soft-ring.pdf), without the case of equality, which has a written proof there.
+**With empty rows, for 0 ≤ *u* ≤ 1 and *n* ≥ 1.** Choose at most one label from every row. These are the statements of Theorem 4 in [its first edition](https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/soft-ring.pdf), without the case of equality, which has a written proof there.
 
 | Lean name | Statement |
 |---|---|

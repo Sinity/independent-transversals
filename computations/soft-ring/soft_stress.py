@@ -1,11 +1,11 @@
-"""Enumeration tests of the analytic steps in paper/soft-ring.pdf (floats, evidence only).
+"""Enumeration tests of the analytic steps in soft-ring.tex (floats, evidence only).
 Usage: python3 soft_stress.py SEED COUNT. Prints the least slack found for each statement.
 Tests on explicit finite systems, with marks split off as separate labels:
- T1 (15)  A >= b + 2 d_2 (1-s) for arbitrary marks p and deficits
- T2 (11)  A* >= A_0 + e^{-bL}[(b-d2)(1-s) + K U2/c sum u_i u_j]   (freed marks, deficits, H)
- T3 (12)  A - A* >= gamma v chi/c^2 * sum over (marked x, other end w)
- T4 (13), (18)  G'(r) >= gain (early) or -(M/r) V S (late)
- T5 Theorem 1  log F/R_n >= .062 u D + .0003 u^2 S
+ T1 (21)  A >= b + 2 d_2 (1-s) for arbitrary marks p and deficits
+ T2 (17)  A* >= A_0 + e^{-bL}[(b-d2)(1-s) + K U2/c sum u_i u_j]   (freed marks, deficits, H)
+ T3 (18)  A - A* >= gamma v chi/c^2 * sum over (marked x, other end w)
+ T4 (19), (24)  G'(r) >= gain (early) or -(M/r) V S (late)
+ T5 Theorem 1.1  log F/R_n >= .062 u D + .0003 u^2 S
 """
 import random, itertools, sys
 from math import sqrt, exp, log

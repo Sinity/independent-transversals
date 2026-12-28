@@ -1,4 +1,4 @@
-"""The ratio to the ring can decrease near u = 1 (Theorem 3 of paper/soft-ring.pdf).
+"""The ratio to the ring can decrease near u = 1 (Theorem 9.1 of soft-ring.tex).
 
 Builds the graph with d = 4 and 456 rows, checks all degrees, and counts the choices
 with zero and with one conflict exactly (pairs are integer polynomials modulo z^2,

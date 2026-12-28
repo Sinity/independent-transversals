@@ -36,7 +36,7 @@ sources:
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/soft-ring.pdf"
+    id: "https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/soft-ring.pdf"
     note: "Only Theorem 4, in Section 9."
   - title: "Supersaturation and reconfiguration diameter of independent transversals"
     authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
