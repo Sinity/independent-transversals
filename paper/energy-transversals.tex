@@ -164,7 +164,7 @@
 \makeatother
 \renewcommand*{\ttdefault}{lmtt}
 \hypersetup{pdftitle={Minimizing agreements between independent transversals},pdfsubject={A count in every reconfiguration component and an energy comparison},pdfkeywords={independent transversals, counting, reconfiguration, collision probability}}
-\field{COMBINATORICS}\version{Research preprint}\paperdate{27 December 2026}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
 \shorttitle{Minimizing agreements between independent transversals}
 \footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:3]{Replacements}\slashsep\hyperref[sec:5]{Counting}\slashsep\hyperref[sec:6]{Energy}}
 \newcommand{\FF}{\mathcal F}
@@ -467,11 +467,11 @@ The local argument in Sections~2--4 uses only nonnegative weights on targets. Th
 \begin{tabular}{@{}p{.46\linewidth}p{.48\linewidth}@{}}\toprule
 Statement&Verification\\\midrule
 Theorem~1, corollary and finite degrees&Written proofs and rational bounds for the numbers\\
-Theorem~2 and unequal parameters&Written proofs\\
+Theorem~2 and unequal parameters&Written proofs; Theorem~2 also in Lean\\
 Energy identities and five-row example&Written proofs and exact rational example\\
 Theorem~3 and its consequence&Written proof using the earlier Lean theorem \lean{DenseLinks.two_rows}\\\bottomrule
 \end{tabular}\end{center}
-The \href{https://github.com/Sinity/independent-transversals/tree/master/computations/energy-transversals}{programs} use only the Python standard library. The numerical checks do not verify the general inequalities. We checked the recent literature on counting independent transversals and fractional strong colouring on 27 December 2026. The search was limited and we make no priority claim.
+In Lean, Theorem~2 is \lean{CheckTilt.tilt_low}, \lean{tilt_mid} and \lean{tilt_high}. With simpler palettes Lean also verifies $(d/6.5)^n$ for every closed family (\lean{CheckMore.closed_count}), but not the constant $6.455$. For (12), the optimality test and the count from~(13) see \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy}{\lean{lean-energy}}. The \href{https://github.com/Sinity/independent-transversals/tree/master/computations/energy-transversals}{programs} use only the Python standard library. The numerical checks do not verify the general inequalities. We checked the recent literature on counting independent transversals and fractional strong colouring on 27 December 2026. The search was limited and we make no priority claim.
 
 \references
 \bibentry{1}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
