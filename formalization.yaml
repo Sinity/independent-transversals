@@ -18,7 +18,7 @@ project:
     lists of at most two of its neighbours, then there are at least 2^(n+1)
     proper colourings from the lists, and more than that for n >= 3.
 
-    All graphs. For every d >= 1 and n >= 1 there are at least (d/10)^n, and
+    All graphs. For every d >= 1 and n >= 1 there are at least (d/6.5)^n, and
     as many in every component of the graph in which one step changes the
     vertex in a single part. Every vertex lies in at least (d/14000)^(n-1)
     independent transversals. There is also a bound for parts with fewer than
@@ -198,6 +198,14 @@ review:
 alignment:
   namespace: "Transversals"
   statements:
+    - source: "Minimizing agreements between independent transversals, Theorem 1, with 6.5 in place of 6.455, for all independent transversals"
+      lean: "CheckMore.uniform_count"
+      module: "CheckMore"
+      status: proved
+    - source: "Minimizing agreements between independent transversals, Theorem 1, with 6.5 in place of 6.455"
+      lean: "CheckMore.closed_count"
+      module: "CheckMore"
+      status: proved
     - source: "paper, Theorem 3.1"
       lean: "Transversals.uniform_count_ten"
       module: "ConstantTen.Main"

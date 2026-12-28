@@ -1,0 +1,15 @@
+{
+  "challenge_module": "MoreChallenge",
+  "solution_module": "CheckMore",
+  "theorem_names": [
+    "CheckMore.uniform_count",
+    "CheckMore.closed_count"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
