@@ -1,5 +1,7 @@
 # The ring bound for soft conflicts
 
+The paper with this title is now part of [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 Programs for [`paper/soft-ring.pdf`](../../paper/soft-ring.pdf). Python 3 only, no dependencies.
 
 | Program | Role | Time |

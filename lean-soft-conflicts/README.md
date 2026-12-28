@@ -4,7 +4,7 @@ Lean 4 proofs for the paper *Independent transversals with soft conflicts: the r
 
 It also has a theorem for every strength *u* ≤ 1 in which rows may stay empty, from Section 9 of *The ring bound for soft conflicts up to strength 18/25* ([PDF](https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/soft-ring.pdf)). The main theorem of that paper, for *u* ≤ 18/25 without empty rows, has a written proof and is not in Lean.
 
-One paper now replaces both: [*The ring bound for soft conflicts*](../paper/soft-ring.pdf). There Theorem 1.1 below is Theorem 1.2, Theorem 1.2 is Theorem 1.3, and the theorem on empty rows is Theorem 1.4. Its Table 1 lists the Lean names. The numbers on this page are those of the earlier papers.
+One paper now replaces both: [*The ring minimizes weighted sums*](../paper/ring-sums.pdf). There Theorem 1.1 below is Theorem 1.2 C, Theorem 1.2 is Theorem 1.4, and the theorem on empty rows is Theorem 1.2 A. Its Table 1 lists the Lean names. The numbers on this page are those of the earlier papers.
 
 **This does not prove the conjecture on the number of independent transversals.** That is the case *u* = 1 below. Without empty rows the theorem here holds for *u* ≤ 1/220.
 

@@ -1,5 +1,7 @@
 # Minimizing agreements between independent transversals
 
+The paper with this title is now part of [*Independent transversals with few agreements*](../../paper/few-agreements.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 From this directory run both files with Python 3 and assertions enabled.
 
 ~~~sh

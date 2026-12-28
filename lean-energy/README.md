@@ -1,5 +1,7 @@
 # Least agreement energy
 
+The paper that this supplement belongs to is now part of [*Independent transversals with few agreements*](../paper/few-agreements.pdf). The numbers below are those of the earlier paper.
+
 Sinity · 27 December 2026
 
 This supplement to [*Minimizing agreements between independent transversals*](../paper/energy-transversals.pdf) formalizes the optimization and projection arguments in Sections 6 and 7. It also proves a converse for a single distribution. All declarations are in the namespace `Agreement` in [Dual.lean](Dual.lean).

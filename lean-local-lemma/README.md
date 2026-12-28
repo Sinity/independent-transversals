@@ -1,5 +1,7 @@
 # Avoiding conflicts up to load one half
 
+The paper with this title is now part of [*Independent choices with load one half*](../paper/half-load.pdf). The new paper has the constant 9.42 in place of 18, proved in [`lean-half-load`](../lean-half-load/). It still uses this folder. The numbers below are those of the earlier paper.
+
 [Paper (PDF)](../paper/local-lemma.pdf) · [Statements](CheckEighteen.lean) · [Proof](LocalLemma/) · [Hexagon 2612.06371](https://hexagonmath.org/2612.06371) · [Diderot](https://projectdiderot.com/papers/a4c50544-976c-4ceb-b4eb-2057cb909561) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000039&version=1) (constants of version 4)
 
 Independent random variables X₁, …, Xₙ take values in any spaces, and some pairs of values of different variables are in conflict. Suppose that for almost every value of each variable the probabilities of a conflict with the other variables add up to at most 1/2. Then with probability at least 18⁻ⁿ there is no conflict at all, whatever the distributions are. This theorem and its consequences with 18⁻ⁿ, (*d*/9)ⁿ and (2(*D* − 1)/9)ⁿ are verified in Lean completely (`CheckEighteen.lean`, using `CheckNine.uniform_count` in the main project), and accepted by Comparator with Lean's kernel and NanoDa.

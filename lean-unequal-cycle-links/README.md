@@ -1,5 +1,7 @@
 # Unequal links on a cycle
 
+For Section 7 of [*Independent choices with load one half*](../paper/half-load.pdf), which replaces the [earlier paper](../paper/unequal-cycle-links.pdf) on this bound.
+
 For independent draws in finite rows forming a simple cycle of length at least three, let βᵢ be the probability that row i participates in at least one conflict. Assume every label sees total forbidden probability at most 1/2 and each link has conflict probability at most 12/49. Then the probability P of avoiding all conflicts satisfies
 
     P ≥ ∏ᵢ (1 − βᵢ).

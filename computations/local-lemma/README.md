@@ -1,5 +1,7 @@
 # Programs for "Avoiding conflicts up to load one half"
 
+The paper with this title is now part of [*Independent choices with load one half*](../../paper/half-load.pdf). The new paper has a better constant, 9.42 in place of 18, and does not need `constants.py`. The numbers of theorems and sections below are those of the earlier paper.
+
 None of these computations is in Lean. The constants 18, *d*/9 and 2(*D* − 1)/9 in Theorems 1, 4, 7 and 8 depend on `constants.py`. The same theorems with 20, *d*/10 and (*D* − 1)/5, and Theorems 5 and 9, do not depend on any of the programs.
 
 | Command | Part of the paper | Output | Time |

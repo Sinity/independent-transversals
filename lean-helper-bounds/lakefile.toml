@@ -1,6 +1,6 @@
 name = "HelperBounds"
 version = "0.1.0"
-defaultTargets = ["CheckHelperBounds", "HelperBoundsChallenge", "HelpersReport"]
+defaultTargets = ["CheckHelperBounds", "HelperBoundsChallenge", "HelpersReport", "Components"]
 allowNonModules = true
 
 [[require]]
@@ -23,6 +23,12 @@ leanOptions = { autoImplicit = false, linter.deprecated = false, linter.unusedSe
 name = "Integral"
 globs = ["Integral.+"]
 leanOptions = { autoImplicit = false }
+
+# Theorem 1 of paper/few-agreements.pdf: a law that agrees rarely with every word.
+[[lean_lib]]
+name = "Components"
+globs = ["Components.+"]
+leanOptions = { autoImplicit = false, linter.deprecated = false, linter.unusedSectionVars = false }
 
 # The two theorems of paper/helper-bounds.pdf.
 [[lean_lib]]

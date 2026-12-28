@@ -1,5 +1,7 @@
 # Fixed-size partial transversals
 
+These files belong to [*The ring minimizes weighted sums*](../paper/ring-sums.pdf): Theorem 1.7 for *k* = 3 and *k* = 4, and the case of equality in Theorem 1.2 B. The text below uses the numbers of the [earlier paper](../paper/partial-counts.pdf).
+
 [How many choices fill exactly k rows?](https://sinity.github.io/math/papers/partial-counts.pdf), Section 1, Theorem 1 (inequality only, in the cases below).
 
 In `ExactRows.System`, labels form any finite type with decidable equality. A row map has codomain `Fin n`. The mass of each row is two. Zero weights are allowed. Conflicts are symmetric and cross rows. A legal set has distinct rows and no conflict. `T k` sums products over legal sets of cardinality k. For equal weights 1/d this is the usual count divided by d^k. The comparison `ringValue n k` is the paper's explicit 2n binom(2n−k,k)/(2n−k).

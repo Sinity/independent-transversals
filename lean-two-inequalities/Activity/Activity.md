@@ -40,7 +40,7 @@ $$
 1-\frac1{\sqrt{1+4t}}\cdot\frac{\rho^{2n}-(\rho-1)^{2n}}{\rho^{2n}+(\rho-1)^{2n}} ,
 $$
 
-its value in the ring with *n* rows. A [paper](../../paper/partial-transversals.pdf) proves both, with the cases of equality, and the first one even for *t* ≤ 4.54. The Lean proof stops at τ and does not treat equality. By part 2 the second inequality fails for some system at every *t* > τ.
+its value in the ring with *n* rows. The paper [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf) proves both, with the cases of equality, and the first one even for *t* ≤ 4.54. The Lean proof stops at τ and does not treat equality. By part 2 the second inequality fails for some system at every *t* > τ.
 
 **Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is at least 4ⁿ + 1. For *t* = 2 we have ρ = 2, so this is the comparison with the ring, and the ring attains it.
 
@@ -58,7 +58,7 @@ These are choices on some of the rows, at a positive activity. The conjecture of
 
 ## Lean
 
-All bounds above are proved in Lean, with no additional hypotheses. That the two expressions for the ring of the same size are its values is a short computation in the [paper](../../paper/partial-transversals.pdf), Section 2, and not part of the Lean files. [`CheckActivity.lean`](../CheckActivity.lean) states them with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight` only.
+All bounds above are proved in Lean, with no additional hypotheses. That the two expressions for the ring of the same size are its values is a short computation in the [paper](../../paper/ring-sums.pdf), Section 2, and not part of the Lean files. [`CheckActivity.lean`](../CheckActivity.lean) states them with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight` only.
 
 | Statement | Lean name |
 |---|---|

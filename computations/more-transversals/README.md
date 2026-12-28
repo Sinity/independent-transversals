@@ -1,5 +1,7 @@
 # Checks for *More independent transversals*
 
+The paper with this title is now part of [*Independent transversals with few agreements*](../../paper/few-agreements.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 Python 3, standard library only. Paper: [`paper/more-transversals.pdf`](../../paper/more-transversals.pdf).
 
 - `constants.py` (about 20 seconds) proves every numerical claim of the paper with rational numbers: the table in Section 1 and the comparison for 3 ≤ *d* ≤ 5708, the 221 inequalities for the stages in Section 5, and log *C* < log 7.629 in Section 6. Logarithms are enclosed between rational numbers. Floating point is used only for printing.

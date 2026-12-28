@@ -1,5 +1,7 @@
 # Partial independent transversals of a fixed size
 
+The paper with this title is now part of [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 Programs for [`paper/partial-counts.pdf`](../../paper/partial-counts.pdf). Python 3 only, except for `six.py`, which needs SymPy.
 
 | Program | Role | Time |

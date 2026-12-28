@@ -1,5 +1,17 @@
 # Counting independent transversals with three helpers
 
+The paper with this title is now part of [*Independent transversals with few agreements*](../paper/few-agreements.pdf). There the two counts below are Corollary 2. They follow from a stronger statement, Theorem 1, which is also proved here:
+
+| Paper | Declaration | Statement |
+| --- | --- | --- |
+| Theorem 1(a) | `Components.target` | for every weight *Q* ≥ 0 on the words and every *t* ≥ 0, some member of a nonempty closed family has potential at most (4.71 (1 + *t*))<sup>*n*</sup> times the total weight |
+| Theorem 1(b) | `Components.law` | one probability law on the family that agrees rarely with every word, for a given *t* ≥ 0 |
+| (1) | `Components.energy` | two independent samples from this law agree rarely |
+
+The three files are `Law`, `Minimax` and `Energy` in [`Components`](Components/). They state everything in the terms of Mathlib. A separate AI session of the same model family built them together with this project, read the axiom reports and compared the statements with the paper. The checks by Comparator described below are older and concern the two counts only.
+
+The numbers of theorems and lemmas below are those of the [earlier paper](../paper/helper-bounds.pdf).
+
 A graph on *n* ≥ 1 rows of 2*d* labels, *d* ≥ 1, in which every label has at most *d* neighbours. This project proves both results of [the paper](../paper/helper-bounds.pdf) for the constant 4.71, from the graph to the count.
 
 - `HelperBounds.closed_count` (Theorem 1): a nonempty family of independent transversals that is closed under legal changes in one row has more than (*d*/4.71)<sup>*n*</sup> members. Every component under such changes is an example.

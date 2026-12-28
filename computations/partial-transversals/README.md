@@ -1,5 +1,7 @@
 # Checks for *Partial independent transversals and the ring*
 
+The paper with this title is now part of [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 Python 3, standard library only. Paper: [`paper/partial-transversals.pdf`](../../paper/partial-transversals.pdf).
 
 - `constants.py` (about 2 seconds) proves the numerical statements in Sections 3 and 5 to 7, including the table of integrals, with rational numbers and outward rounding. The proofs depend on it.
