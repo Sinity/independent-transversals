@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Five tests for counting independent choices in four rows}}
+\shorttitle{Five tests for four rows}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\begin{document}
+\papertitle[25]{Five tests for counting independent\\choices in four rows}{AI systems developed the argument, formal proof and text under Sinity's direction.}
+{\small\lead{Abstract.} In a graph with four rows of four vertices and maximum degree two, count choices of one vertex per row avoiding every edge. We determine exactly which linear corrections to a lower bound are valid. Five specified graphs suffice to test every choice of the five real coefficients. No smaller collection of graphs does so.\par}
+
+\parttitle{1}{The inequality}
+
+Work with a simple graph $G$ on four rows of four vertices each. All edges join different rows, and every vertex has degree at most two. Let $I$ count independent choices of one vertex per row. Write $s$ for the number of edges and $\ell=16-s$. The other statistics are
+\begin{center}
+\begin{tabular}{cl}
+$k$ & vertices with neighbours in two different rows,\\
+$t$ & triangles,\\
+$h$ & paths of three edges visiting all four rows,\\
+$z$ & cycles of four edges visiting all four rows.
+\end{tabular}
+\end{center}
+Count paths up to reversal and cycles up to starting point and direction. Extra edges are allowed. Set
+\[
+ P=I-160+8s-2(k-t).
+\]
+\lead{Theorem.} For real $a,b,c,d,e$, the inequality
+\[
+ 4P\ \ge\ ak+bt+ch+dz+e\ell \tag{1}
+\]
+holds on every such graph if and only if
+\[
+ a\le0,\qquad a+c\le0,\qquad 3a+b\le8,\qquad
+ 4a+4c+d\le4,\qquad e\le0. \tag{2}
+\]
+It suffices to check (1) on the five graphs in Section~3. Every collection that tests all these inequalities by evaluating them on its members has at least five graphs.
+
+\lead{The count.} Call the edges between two particular rows a link. Write $n_{ij}$ for its size, numbering the rows from zero. Set $m=n_{01}n_{23}+n_{02}n_{13}+n_{03}n_{12}$. Then
+\[
+ I=256-16s+4(k-t)+m-h+z. \tag{3}
+\]
+Indeed, in inclusion-exclusion a single edge fixes two choices. Two selected edges either meet at a vertex counted by $k$, leaving one free row, or use opposite links. Three form a triangle with one free row or a path through four rows. Four form a cycle.
+
+\newpage
+\parttitle{2}{Charging for triangles and cycles}
+
+We prove $P\ge 2t+z$. By (3) it is enough to show
+\[
+ 8s+4t+h\le96+m+2k. \tag{4}
+\]
+The middle edge of each counted path joins two vertices counted by $k$, and the extension from that edge is unique. All three edges of each triangle also join such vertices. Triangles are components, so these edges are distinct from the middle edges. Counting incidences gives $h+3t\le k$. Deleting one of the four edges of a counted cycle gives $4z\le h$.
+
+\lead{Links.} Mark each endpoint whose degree within its link is one. Put $f(1)=1$, $f(2)=f(3)=2$, and $f(u)=0$ otherwise. In a link of $u$ edges at least $f(u)$ edges bear a mark. Indeed an unmarked edge needs two other edges at its ends. With three edges, each shore has at most one vertex of degree two.
+
+Delete the triangle components. Each triangle removes one edge from each pair of opposite links. Let $F$ be the sum of $f$ of the six remaining link sizes. The remaining graph has $2(k-3t)$ marks from vertices counted by $k$, and at most $2\ell$ more marks from degree-one vertices, by the total degree deficit in the original graph. The $h$ middle edges are marked twice. Consequently
+\[
+ F+6t+h+2s\le2k+32. \tag{5}
+\]
+To finish (4) it suffices by (5) to have $m+F+2t\ge32-6\ell$.
+
+\lead{Opposite links.} For opposite original sizes $x,y$ we have $0\le x,y\le8$ and $|x-y|\le\ell$. Indeed each row has at most eight incidences. The difference between the sums on the two pairs of rows is $2(x-y)$, and the four deficits total $2\ell$.
+
+If $\ell\ge4$, (4) follows directly from $h+3t\le k$ and $s\le12$. If $\ell=3$, each opposite pair satisfies $2(x+y)\le xy+6$, by checking $0\le x,y\le8$, $|x-y|\le3$. Summing gives $m\ge8$, again sufficient by $h+3t\le k$.
+
+For $\ell\le2$ let $r,q$ be the numbers removed from the two links, so $r+q=t$, $0\le r\le x$, $0\le q\le y$. Use the following upper bounds $C_{\ell t}$ on
+\[
+ (6-\ell)(x+y)-2xy-2f(x-r)-2f(y-q).
+\]
+\begin{center}\small
+\begin{tabular}{c@{\qquad}rrrrrr}
+\toprule
+$\ell\backslash t$&0&1&2&3&4&5\\\midrule
+0&16&12&12&14&16&16\\
+1&8&7&9&11&12&13\\
+2&4&6&8&8&10&---\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each row of the table enumerate $x,y=0,\ldots,8$ with $|x-y|\le\ell$ and $r,q=0,\ldots,5$ subject to the stated constraints. Since $3t\le s$, the dash cannot occur.
+
+\newpage
+Summing the three bounds gives
+\[
+ (6-\ell)(16-\ell)\le 2m+2F+3C_{\ell t}.
+\]
+Substitution and integrality give $m+F+2t\ge32-6\ell$ except possibly when $\ell=t=0$. In that case the three opposite pairs are equal within each pair. Write their sizes as $u,v,w$, with $u+v+w=8$. Checking $0\le u\le8$, $0\le v\le8-u$, $w=8-u-v$ gives
+\[
+ u^2+v^2+w^2+2f(u)+2f(v)+2f(w)\ge32.
+\]
+This is $m+F\ge32$, completing (4).
+
+\parttitle{3}{Five graphs suffice and five are necessary}
+
+Write $R=P-2t-z$ and put
+\[
+ (X_0,X_1,X_2,X_3,X_4)=(k-3t-h,\ h-4z,\ t,\ z,\ \ell).
+\]
+These quantities and $R$ are nonnegative by Section~2. The difference between the left and right sides of (1) is
+\[
+ 4R-aX_0-(a+c)X_1+(8-3a-b)X_2+(4-4a-4c-d)X_3-eX_4.
+\]
+This proves sufficiency of (2).
+
+Each digit below denotes a new vertex of the indicated row, labelled in order of appearance within that row. Parentheses are cycles and single digits in brackets are isolated vertices. The last column gives the counts, which can be checked by (3) or by counting the choices directly.
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule
+& Components & $(4P,k,t,h,z,\ell)$\\\midrule
+0 & $(0101)(0212)(0313)(2323)$ & $(0,4,0,0,0,0)$\\
+1 & $(0303)(01320132)(1212)$ & $(0,8,0,8,0,0)$\\
+2 & $(012)(012)(0303)(123)(123)$ & $(32,12,4,0,0,0)$\\
+3 & $(0132)(0132)(0303)(1212)$ & $(8,8,0,8,2,0)$\\
+4 & $(0202)(0303)[1][1][1][1](2323)$ & $(0,0,0,0,0,4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In row $i$ we have $R=0$ and only $X_i$ is positive. Thus the five tests force precisely (2).
+
+\lead{Minimality.} To prescribe coefficients $s_0,\ldots,s_4$ of the five $X_i$ in the difference, use
+\[
+ (a,b,c,d,e)=(-s_0,\ 8+3s_0-s_2,\ s_0-s_1,\ 4+4s_1-s_3,\ -s_4).
+\]
+For each $i$ choose $s_i=-1$ and all other $s_j=1$. Test $i$ fails this inequality. Any graph failing it must have $X_i>X_j$ for every $j\ne i$, since $4R+\sum_j s_j X_j<0$. A graph therefore cannot fail two of these five inequalities. A deciding collection must catch each failure, requiring at least five members.
+
+\provenance{Sinity directed the work. AI systems developed and checked the argument, formal proof and text. No human peer review or priority claim.}
+\end{document}
