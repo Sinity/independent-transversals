@@ -4,7 +4,7 @@ Author: Sinity
 Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-four-rows/, lean-free-rows/, lean-layered-rows/, lean-local-lemma/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
-The papers (paper/helper-bounds.tex, paper/projection-laws.tex, paper/row-orders.tex,
+The papers (paper/forest-laws.tex, paper/helper-bounds.tex, paper/projection-laws.tex, paper/row-orders.tex,
 paper/energy-transversals.tex, paper/independent-transversals.tex, paper/degree-two-or-seven-rows.tex,
 paper/union-transversals.tex, paper/clear-rows.tex, paper/local-lemma.tex, paper/soft-conflicts.tex, paper/special-classes.tex, paper/two-inequalities.tex and their PDF files,
 paper/degree-two-transversals.pdf, paper/up-to-seven-rows.pdf,

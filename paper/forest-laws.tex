@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\renewcommand*{\ttdefault}{lmtt}
+\hypersetup{pdftitle={Projection laws on weighted row forests}}
+\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\shorttitle{Projection laws on weighted row forests}
+\footlinks{\hyperref[sec:1]{Theorem}\slashsep\hyperref[sec:3]{Hidden rows}\slashsep\hyperref[sec:4]{Transfer}}
+\begin{document}
+\papertitle[26]{Projection laws on weighted row forests}{Under Sinity's direction, AI systems developed the arguments, code, formal proofs and text. There has been no independent human review.}
+
+\lead{Abstract.} Choose one label per row, avoiding conflicting pairs. Each label forbids at most half a unit of probability across the other rows. If the graph linking rows with any conflict is a forest, we construct one distribution with the prescribed marginals whose density on every nonempty projection onto $k$ rows has mean square at most $2^{k-1}$. A two-sided estimate controls products at branching rows. A second inequality lets us integrate out arbitrary unobserved rows. Its proof includes a small exact polynomial certificate.
+
+\parttitle{1}{One law for all projections}
+Give each of $n\ge1$ finite rows a probability measure $\nu_i$ positive on every label. Conflicts are symmetric between rows. The load of a label is the sum over all other rows of the probabilities of the labels it forbids. A legal word chooses one label in every row without conflict. Join two rows if they have at least one conflict.
+
+\thmbox{THEOREM 1}{If all loads are at most $1/2$ and the graph on rows is a forest, there is a probability law $P$ on legal words with marginals $\nu_i$ such that for every nonempty set $S$ of rows, writing $\nu_S=\bigotimes_{i\in S}\nu_i$,
+\[
+ \sum_x P_S(x)^2/\nu_S(x)\le 2^{|S|-1}.
+\]}
+
+For $2d$ equiprobable labels per row and maximum conflict degree $d$, Cauchy--Schwarz on the full set gives at least $2d^n$ legal words. For arbitrary masses $\mu_i=2\nu_i$ and independent samples $\sigma,\tau$ from the same $P$, expansion gives for all $t_i\ge0$
+\[
+ {\mathbb E}\prod_i(1+t_i{\bf1}_{\sigma_i=\tau_i}/\mu_i(\tau_i))
+ \le \tfrac12(1+\prod_i(1+t_i)).
+\]
+The simultaneous projection test comes from~\cite{1}. Earlier work~\cite{2} handles stars and forests with at most one exceptional link per component, where an ordinary link has a density-two coupling or matching saturated subsets as specified there. We remove that restriction. The earlier theorem for simple systems~\cite{3} covers some cycles. General cyclic systems remain open.
+
+\parttitle{2}{Couplings and products}
+For an edge write $X,Y$ for the rows, $\alpha,\beta$ for their probabilities, $B$ for forbidden pairs and $C$ for compatible pairs. Write $u(x),v(y)$ for the forbidden probabilities on the other side, $s=1-u$, $t=1-v$, $U=\int u=\int v$. Section integrals use the opposite row probability. Use the additive coupling of~\cite{2} with $\int a=\int b=1$, $0\le c\le1$ and
+\[
+ h=a-c=\frac{\int_B b}s,\qquad z=b-c=\frac{\int_B a}t,\qquad
+ f={\bf1}_C(a+b-c).
+\]
+For existence take the substochastic linear map
+$(A,B')\mapsto(\int_B B'/s,\int_B A/t)$.
+If its spectral radius is below one, sum its iterates on the constant one, starting with the identity, and take initial constant $c=1$. Otherwise take a nonnegative nonzero eigenvector at one by Perron--Frobenius and $c=0$. The corresponding $f$ has row means $\int b$ and column means $\int a$, so these agree and are positive. Divide $a,b,c$ by this common value. This gives the stated normalization with $h,z\ge0$.
+
+Multiply the edge densities against product probability. Integrating out leaves proves normalization and preserves the marginals. Equivalently, start at any root and sample children independently given their parent according to these couplings. This law is legal and does not depend on root choice.
+
+On $C$, $f=a+z=h+b$, hence $a\le1/s$, $b\le1/t$. Integrating $f(a+b-c)$ gives $\int f^2=2-c$. Also $\int sh=\int vb$, so $\int ua+\int vb=1-c(1-U)$, whence
+\[
+ \int h(1-2u)+\int z(1-2v)=2cU. \tag{1}
+\]
+Call a function $W$ admissible for load $l$ if $\int W\le1$ and $0\le W\le\phi(l)=1/(1-l/2)$.
+
+\subsection*{A pointwise estimate}
+If $0\le Z\le\phi(1/2-v)=4/(3+2v)$ then
+\[
+ m(x)=\tfrac12\int f(x,y)^2 Z(y)\,d\beta(y)\le\phi(u(x)). \tag{2}
+\]
+Put $D=2-c$. We have $z\le2Dv$. Indeed $z\le2v/t$ suffices for $1/t\le D$. For $r=1/t\ge D$ use $z\le r-c$ and $(r-D)(r-2)\le0$. Thus $Z\le4D/(3D+z)$. The convex function $4D(a+z)^2/(3D+z)$ bounds $f^2Z$ on $C$. Its secant on $[0,D]$ has endpoint heights $4a^2/3,(a+D)^2$. Integrate using $\int_C z=1-sa$ to get
+\[
+ 2m\le 4sa^2/3+(1-sa)(2a+D-a^2/(3D))
+ =2+h-a[s(h+2)-1](1-a/(3D)).
+\]
+Holding $a,s$ fixed, its derivative in $h$ with $D=2-a+h$ is $(1-sa)(1+a^2/(3D^2))\ge0$. At $h=a$ the excess over two is
+$2ua-(5-4u)a^2/6+(1-u)a^3/6$.
+For $a\le1$ this is at most $2ua-(4-3u)a^2/6\le6u^2/(4-3u)\le2u/(2-u)$, since $3u(2-u)\le4-3u$. For $1\le a\le2$ put $w=1-2u$. The excess is
+\[
+ 2/3-(2-a)^3/12-w(a+a^2/3-a^3/12)
+ \le2/3-w\le2(1-w)/(3+w)=2u/(2-u).
+\]
+This proves (2).
+
+\subsection*{A mean estimate across the edge}
+For $W,Z$ admissible for $1/2-u,1/2-v$ respectively,
+\[
+ I=\int f^2 WZ\le2-c(1-2U)\le2. \tag{3}
+\]
+Raise both means to one by interpolation with their caps. Put $L=W-1$, $M=Z-1$, $e=1-2u$. Then $L_+\le e/(3+2u)\le1/3$ and $L_-\le1$, and similarly for $M$. Expand around $\int f^2=2-c$. The linear part at $X$ is $\int\delta L$ with
+$\delta=\int f^2\,d\beta-\int b^2\,d\beta=2h-sh^2-\int_B b^2$.
+The opposite side is symmetric.
+
+In the mixed term subtract $a^2+b^2-c^2$ from $f^2$ using the zero means. This leaves $2hz$ on $C$ and $-(a^2+b^2-c^2)$ on $B$. Use $2LM\le L_-+M_-+(L_++M_+)/3$ on $C$, and $-LM\le L_++M_+$ on $B$. Collecting $X$ terms gives coefficients bounded by
+\[
+ \begin{aligned}
+ L_-:\quad &-\delta+h\int_C z=\int_B b^2-h-csh\le eh,\\
+ L_+:\quad &\delta+\int_B(a^2+b^2-c^2)+h/3
+ =h(2-eh+2uc+1/3)\le h(3+2u).
+ \end{aligned}
+\]
+Here $b\le2$ and $\int_B b=sh$. Only one sign contributes per label, so the charge is at most $eh$. Add the symmetric charge and use (1) to obtain (3).\pmark
+
+\parttitle{3}{Hiding rows}
+Let $Fg(x)=\int f(x,y)g(y)\,d\beta(y)$ with adjoint $F^*$. We will prove in Section 4 that for each $Z$ admissible for $1/2-v$ there are $\theta\in[0,1]$ and $W$ admissible for $u$ such that simultaneously for all $r\ge0$,
+\[
+ \int Z(F^*r)^2\le\theta\int Wr^2+2(1-\theta)(\int r)^2. \tag{4}
+\]
+The term involving $\int r$ lets us discard a branch completely. We explain why it suffices to do this one branch at a time.
+
+Root the tree at a recorded row, meaning a member of $S$. At any subtree root $X$ take the kernel $K(x,x')$ given by the inner product of the densities of all recorded labels in that subtree conditional on $x,x'$, divided by $2^k$ for $k$ records. The reference measure is always the product of the corresponding row probabilities. With no records take $J=1$, the constant kernel. Write $D(W)(x,x')={\bf1}_{x=x'}W(x)/\alpha(x)$.
+
+Compare kernels by quadratic forms on nonnegative functions with measure $\alpha\otimes\alpha$. This order passes to diagonals by testing singletons, through positive integral maps by substitution, and through entrywise multiplication by a Gram kernel of nonnegative vectors. Indeed expand over its coordinates and multiply each test by the corresponding nonnegative coordinate function. All actual conditional kernels have such representations.
+
+A child kernel reaches its parent as $FKF^*$. At a hidden root multiply these branch kernels entrywise by conditional independence. At a recorded root multiply also by $D(1)/2$, since agreement forces the same root label. In particular $J$ passes through an edge unchanged, and the diagonal of $FD(Z)F^*/2$ is $m$ in (2).
+
+First, a product of such diagonal factors is admissible for the sum of their loads at the parent, when each child input is admissible for its remaining load. We may start with any admissible factor for an additional load as long as the total stays below or equal to $1/2$. Pointwise this follows from $\phi(p)\phi(q)\le\phi(p+q)$. For the mean at each multiplication use (3) with the preceding product as $W$, since its load is at most $1/2-u$. The constant one is a valid starting factor.
+
+We claim each subtree kernel is bounded by a finite convex mixture of $J$ and kernels $D(W)/2$ for admissible downstream weights $W$. At recorded roots we need no $J$ term. Induct from the leaves, expanding the child mixtures through the edges. Each resulting branch is $J$ or $FD(Z)F^*/2$. At recorded roots multiply the diagonals as just proved. At hidden roots with a nonconstant branch, apply (4) to that branch alone. Its diagonal alternative supplies the starting factor, and all other branches then contribute only their diagonals. Its constant alternative removes the branch, so repeat with fewer branches. If none remain the result is $J$. This proves the claim without requiring that taking a diagonal preserve the mean bound for arbitrary kernels.
+
+At the recorded root test on the constant one. The normalized squared norm is at most $\int W/2\le1/2$ after averaging the mixture. Components multiply independently, with at least one meeting the projection. This proves Theorem 1 subject to (4).
+
+\parttitle{4}{Transfer across a hidden edge}
+For $c\ge1/2$ the squared operator norm of $F^*$ on mean-zero inputs is at most $\int(f-1)^2=1-c$ by Cauchy--Schwarz. Thus
+\[
+ \int Z(F^*r)^2\le\tfrac43((1-c)\int r^2+c(\int r)^2).
+\]
+Use $\theta=4(1-c)/3$, $W=1$, since $4c/3\le2(1-\theta)$.
+
+Now $0\le c\le1/2$. Put $\theta=1-c/2$ and raise $Z$ to mean one by interpolation with its cap. With fresh notation set
+\[
+ m=FZ,\quad K(x,x')=\int f(x,y)Z(y)f(x',y)\,d\beta(y),\quad
+ d(x)=\int(K(x,x')-c)_+\,d\alpha(x').
+\]
+We have $\int m=1$ and $m\le4/3$. It suffices to show
+\[
+ \int d\le\theta,\qquad d\le\theta\phi(u). \tag{5}
+\]
+Indeed use $W=d/\theta$. In the quadratic form, the constant $c$ costs $c(\int r)^2$, and the positive remainder costs at most $\int dr^2$ by symmetry and $2rr'\le r^2+(r')^2$.
+
+\subsection*{Two upper bounds}
+Fix $x$. Since $f(x',y)\ge c$ on compatible pairs,
+$K(x,x')\ge c\int_{C(x')} f(x,y)Z(y)\,d\beta(y)$.
+The last integral is at most $m$. Truncate at $c$ and integrate in $x'$ to obtain
+\[
+ m-d=\int\min(K,c)\,d\alpha(x')\ge
+ \frac{c\int t(y)f(x,y)Z(y)\,d\beta(y)}{\max(1,m)} .
+\]
+For $m\le1$ use $t\ge1/2$ to get $d\le\theta m$. For $m\ge1$ use $tZ\ge5Z/2-2$ from the cap to get
+\[
+ d\le g(m)=m-5c/2+2c/m\le\theta m, \tag{6}
+\]
+where the second inequality uses $(m-1)(4-m)\ge0$. This gives the mean in (5), and the pointwise claim for $m\le1$. Assume $m\ge1$, where $g$ is increasing since $2c\le1$.
+
+Jensen's inequality for the positive part under density $f(x',y)$, then integration in $x'$, gives
+\[
+ d\le\int(f(x,y)Z(y)-c)_+\,d\beta(y)\le1-cs+J_x,\qquad
+ m\le1+J_x,\quad J_x=\int f(x,y)(Z(y)-1)_+\,d\beta(y). \tag{7}
+\]
+Here only compatible pairs contribute and $f\ge c$ there.
+
+\subsection*{Using the remaining load}
+Let $e=1-2v$, $R=\int e=1-2U$, $\Psi=\int ze$, $D=2-c$. Then $R\le1/D$ from $1-c=\int h\le2DU$ by the symmetric estimate of Section 2. Also $\Psi\le c(1-R)$ by (1).
+
+Put $A=\min(a,6/5)$. Since $z\le2v/(1-v)=2(1-e)/(1+e)$,
+\[
+ \frac{(a+z)(1-e)}{3(4-e)}\ge zA/9 .
+\]
+For $z>0$ divide by $z$ and bound below by $((1-e)+a(1+e)/2)/(3(4-e))$, a ratio of affine functions with endpoint values $(1+a/2)/12,a/9$, both at least $A/9$. For $z=0$ the claim is immediate.
+
+Use $(Z-1)_+\le e/(4-e)$ and $f\le a+z$. Subtracting the last estimate times $e$ from $(a+z)e/3$ and integrating gives
+\[
+ J_x\le aR/3+(1/3-A/9)\Psi
+ \le c/3+h/(3D)-Ac(1-c)/(9D).
+\]
+Substitute the bound on $\Psi$ first, leaving a nonnegative coefficient of $R$ since $a\ge c$. Put $H=2u/(1-u)$, so $h\le H$, $s=2/(H+2)$. The last bound increases with $h$ even accounting for $A$. Therefore
+\[
+ m\le M=1+c/3+H/(3D)-\min(H+c,6/5)c(1-c)/(9D).
+\]
+The target $\theta\phi(u)=D(2+H)/(4+H)$ increases with $H$. For $H\ge2-3c$ use $g(m)\le g(4/3)=4/3-c$, exactly the target at $2-3c$.
+
+\subsection*{Exact certificate}
+For $0\le H\le2-3c$ the remaining sufficient inequality by (6) and (7) is
+\[
+ \min\{M-2c/(H+2),\,M-5c/2+2c/M\}\le D(2+H)/(4+H). \tag{8}
+\]
+Put $c=p/2$, $H=(2-3c)t$ on the unit square in $(p,t)$. Check both choices $A=H+c$ and $A=6/5$ on the entire square separately. Set
+\[
+ \begin{aligned}
+ N&=45D,\quad B=45D+15cD+15H-5Ac(1-c),\quad M=B/N,\\
+ G&=D(2+H)N-(4+H)B,\\
+ P&=G(2+H)+2c(4+H)N,\\
+ Q&=2GB+5c(4+H)NB-4c(4+H)N^2 .
+ \end{aligned}
+\]
+These last two are the target less each alternative multiplied by the positive denominators $N(4+H)(2+H)$ and $2NB(4+H)$ respectively. Their bidegrees are at most $(7,3)$. A rectangle passes if either polynomial has all Bernstein coefficients nonnegative, by the nonnegative partition of unity.
+
+The supplied \lean{bernstein.py} uses rational values at $(i/7,j/3)$, converts Newton differences to powers and expands each monomial $x^k$ in degree $n$ using coefficients $\binom{i}{k}/\binom{n}{k}$, zero for $i<k$. After clearing denominators it bisects by the de Casteljau triangle at $1/2$, scaling each child by $2^n$. It alternates coordinates, retaining both children whenever needed. The complete counts are
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$A$ & Settled by $P$ & Settled by $Q$ & Maximum depth\\\midrule
+$H+c$ & 26 & 23 & 15\\
+$6/5$ & 8 & 4 & 7\\\bottomrule
+\end{tabular}
+\end{center}
+Thus (8) holds. This completes (5) and proves (4) in either direction.\pmark
+
+\subsection*{Verification and sources}
+\begin{tabular}{@{}ll}
+\toprule
+Statement & Verification\\\midrule
+Edge estimates and projection argument & Written proof\\
+Transfer and Theorem 1 & Written proof with exact check of (8)\\
+\bottomrule
+\end{tabular}
+
+Run \lean{bash replay.sh} in the \href{https://github.com/Sinity/independent-transversals/tree/master/computations/forest-laws}{computation directory}. It also checks (8) by a second polynomial expansion and exercises the rational construction on examples. A limited search on 28 December 2026 covered counting independent transversals, fractional strong colouring and projection laws. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
+
+\references
+\bibentry{1}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026), Section 7.}
+\bibentry{2}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/lean-energy/Stars.md}{\emph{All projection bounds for a star of rows}} and \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/lean-energy/Forests.md}{\emph{Projection bounds on forests, including maximum degree two}} (2026).}
+\bibentry{3}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/projection-laws.pdf}{\emph{One law for every projection of an independent transversal}} (2026).}
+\end{document}
