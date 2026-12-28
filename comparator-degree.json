@@ -1,0 +1,17 @@
+{
+  "challenge_module": "DegreeChallenge",
+  "solution_module": "CheckDegree",
+  "theorem_names": [
+    "CheckDegree.closed_count",
+    "CheckDegree.uniform_count",
+    "CheckDegree.count_ten",
+    "CheckDegree.count_hundred"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

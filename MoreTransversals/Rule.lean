@@ -161,20 +161,12 @@ theorem sum_costs : ∑ i ∈ D, ∑ a, (bad G X (i, a) + 3 * hit G D X (i, a) +
   simp only [add_div, sum_add_distrib, mul_div_assoc, ← mul_sum] at h3 ⊢
   linarith
 
-/-- **The steps from one member.** -/
-theorem forward_total (hX : X ∈ F) : (5 * #D - Fintype.card ι : ℝ) * d ≤
-    ∑ i ∈ D, ∑ Y ∈ F with Kept D X i Y, three G d i X Y := by
+omit [DecidableEq κ] in
+/-- The lower bounds for the steps that write one label, over all labels of the rows of `D`. -/
+theorem sum_gain : (5 * #D - Fintype.card ι : ℝ) * d ≤
+    ∑ i ∈ D, ∑ a, (4 - bad G X (i, a) - 3 * hit G D X (i, a) -
+      charge G X (L3 G d D X) (i, a)) := by
   have hd := h.d_pos
-  have h1 : ∑ i ∈ D, ∑ a, (4 - bad G X (i, a) - 3 * hit G D X (i, a) -
-      charge G X (L3 G d D X) (i, a)) ≤ ∑ i ∈ D, ∑ Y ∈ F with Kept D X i Y, three G d i X Y := by
-    refine sum_le_sum fun i hi ↦ ?_
-    rw [← sum_fiberwise (F.filter (Kept D X i)) fun Y ↦ Y i]
-    refine sum_le_sum fun a _ ↦ (three_forward h hX hi a).trans (le_of_eq ?_)
-    refine sum_congr ?_ fun _ _ ↦ rfl
-    ext Y
-    simp only [arrive, mem_filter]
-    tauto
-  refine le_trans ?_ h1
   have h2 := sum_costs (X := X) (D := D) h
   have h3 : ∑ i ∈ D, ∑ a, (4 - bad G X (i, a) - 3 * hit G D X (i, a) -
       charge G X (L3 G d D X) (i, a)) = (8 * #D - ∑ i ∈ D, ∑ a, (bad G X (i, a) +
@@ -191,6 +183,49 @@ theorem forward_total (hX : X ∈ F) : (5 * #D - Fintype.card ι : ℝ) * d ≤
     exact sum_congr rfl fun a _ ↦ by ring
   rw [h3]
   exact mul_le_mul_of_nonneg_right (by linarith) hd.le
+
+/-- **The steps from one member.** -/
+theorem forward_total (hX : X ∈ F) : (5 * #D - Fintype.card ι : ℝ) * d ≤
+    ∑ i ∈ D, ∑ Y ∈ F with Kept D X i Y, three G d i X Y := by
+  refine (sum_gain (X := X) h).trans (sum_le_sum fun i hi ↦ ?_)
+  rw [← sum_fiberwise (F.filter (Kept D X i)) fun Y ↦ Y i]
+  refine sum_le_sum fun a _ ↦ (three_forward h hX hi a).trans (le_of_eq ?_)
+  refine sum_congr ?_ fun _ _ ↦ rfl
+  ext Y
+  simp only [arrive, mem_filter]
+  tauto
+
+/-- The steps from one member that change the label of the root. -/
+theorem forward_new (hX : X ∈ F) : (5 * #D - Fintype.card ι : ℝ) * d - 4 * #D ≤
+    ∑ i ∈ D, ∑ Y ∈ F with Kept D X i Y ∧ Y i ≠ X i, three G d i X Y := by
+  have h1 := sum_gain (X := X) (D := D) h
+  have h2 : (4 * #D : ℝ) = ∑ _i ∈ D, (4 : ℝ) := by rw [sum_const, nsmul_eq_mul, mul_comm]
+  rw [h2]
+  refine (sub_le_sub_right h1 _).trans ?_
+  rw [← sum_sub_distrib]
+  refine sum_le_sum fun i hi ↦ ?_
+  rw [← sum_fiberwise (F.filter fun Y ↦ Kept D X i Y ∧ Y i ≠ X i) fun Y ↦ Y i,
+    ← add_sum_erase _ _ (mem_univ (X i)), ← add_sum_erase _ _ (mem_univ (X i))]
+  have g1 := bad_nonneg (G := G) (X := X) (i, X i)
+  have g2 := hit_nonneg (G := G) (D := D) (X := X) (i, X i)
+  have g3 := charge_nonneg (G := G) (X := X) (L3_nonneg (G := G) (d := d) (D := D) (X := X))
+    (i, X i)
+  have h3 : 0 ≤ ∑ Y ∈ F.filter (fun Y ↦ Kept D X i Y ∧ Y i ≠ X i) with Y i = X i,
+      three G d i X Y := sum_nonneg fun _ _ ↦ three_nonneg h
+  have h4 : ∑ a ∈ univ.erase (X i), (4 - bad G X (i, a) - 3 * hit G D X (i, a) -
+      charge G X (L3 G d D X) (i, a)) ≤ ∑ a ∈ univ.erase (X i),
+        ∑ Y ∈ F.filter (fun Y ↦ Kept D X i Y ∧ Y i ≠ X i) with Y i = a, three G d i X Y := by
+    refine sum_le_sum fun a ha ↦ (three_forward h hX hi a).trans (le_of_eq ?_)
+    refine sum_congr ?_ fun _ _ ↦ rfl
+    ext Y
+    have := ne_of_mem_erase ha
+    simp only [arrive, mem_filter]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨⟨h1, h3, h2 ▸ this⟩, h2⟩
+    · rintro ⟨⟨h1, h3, -⟩, h2⟩
+      exact ⟨h1, h2, h3⟩
+  linarith
 
 end
 

@@ -206,6 +206,10 @@ alignment:
       lean: "CheckMore.closed_count"
       module: "CheckMore"
       status: proved
+    - source: "Minimizing agreements between independent transversals, inequality (9) with three helpers only, for single degrees"
+      lean: "CheckDegree.closed_count"
+      module: "CheckDegree"
+      status: proved
     - source: "paper, Theorem 3.1"
       lean: "Transversals.uniform_count_ten"
       module: "ConstantTen.Main"

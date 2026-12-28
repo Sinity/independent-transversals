@@ -119,6 +119,25 @@ theorem large (hX : X ∈ F) :
   gcongr
   norm_num
 
+/-- From `2 d / 7` to infinity, with one and two helpers. -/
+theorem from_two_sevenths (hX : X ∈ F) :
+    (182857 / 100000 * d : ℝ) ^ Fintype.card ι ≤
+      (188541 / 100000) ^ Fintype.card ι * pot (ind F) (d * (2 / 7)) univ X := by
+  have hd := h.d_pos
+  have hQ := ind_nonneg (F := F)
+  obtain ⟨W, hW, h2⟩ := least_mid h hn hQ (by positivity : (0 : ℝ) < d * (2 / 7))
+    (by linarith : (d * (2 / 7) : ℝ) ≤ d) hX le_rfl
+  have r2 := root_step (c := 188541 / 100000) (by norm_num) (pot_nonneg hQ hd.le)
+    (pot_nonneg hQ (by positivity)) (by norm_num) (by positivity) (by positivity) h2 (by
+      have e1 : (d : ℝ) ^ 3 * (2 * d + d) ^ 3 * (d + d) ^ 4 = (d : ℝ) ^ 10 * 432 := by ring
+      have e2 : (188541 / 100000 : ℝ) ^ 10 *
+          ((d * (2 / 7)) ^ 3 * (2 * d + d * (2 / 7)) ^ 3 * (d + d * (2 / 7)) ^ 4) =
+        (d : ℝ) ^ 10 * ((188541 / 100000) ^ 10 * ((2 / 7) ^ 3 * (16 / 7) ^ 3 * (9 / 7) ^ 4)) := by
+        ring
+      rw [e1, e2]
+      exact mul_le_mul_of_nonneg_left (by norm_num) (by positivity))
+  exact (large h hn hW).trans r2
+
 /-- From `d / 13` to infinity, with one and two helpers. -/
 theorem from_thirteenth (hX : X ∈ F) :
     (182857 / 100000 * d : ℝ) ^ Fintype.card ι ≤
@@ -128,8 +147,6 @@ theorem from_thirteenth (hX : X ∈ F) :
   have hQ := ind_nonneg (F := F)
   obtain ⟨Y, hY, h1⟩ := least_low h hn hQ (by positivity : (0 : ℝ) < d * (1 / 13))
     (by linarith : (d * (1 / 13) : ℝ) ≤ d * (2 / 7)) hX (by linarith)
-  obtain ⟨W, hW, h2⟩ := least_mid h hn hQ (by positivity : (0 : ℝ) < d * (2 / 7))
-    (by linarith : (d * (2 / 7) : ℝ) ≤ d) hY le_rfl
   have p (s : ℝ) (hs : 0 ≤ s) (Z : ι → κ) : 0 ≤ pot (ind F) s univ Z := pot_nonneg hQ hs
   have r1 := root_step (c := 161321 / 100000) (by norm_num) (p _ (by positivity) Y)
     (p _ (by positivity) X) (by norm_num) (by positivity) (by positivity) h1 (by
@@ -141,18 +158,8 @@ theorem from_thirteenth (hX : X ∈ F) :
         ring
       rw [e1, e2]
       exact mul_le_mul_of_nonneg_left (by norm_num) (by positivity))
-  have r2 := root_step (c := 188541 / 100000) (by norm_num) (p _ hd.le W)
-    (p _ (by positivity) Y) (by norm_num) (by positivity) (by positivity) h2 (by
-      have e1 : (d : ℝ) ^ 3 * (2 * d + d) ^ 3 * (d + d) ^ 4 = (d : ℝ) ^ 10 * 432 := by ring
-      have e2 : (188541 / 100000 : ℝ) ^ 10 *
-          ((d * (2 / 7)) ^ 3 * (2 * d + d * (2 / 7)) ^ 3 * (d + d * (2 / 7)) ^ 4) =
-        (d : ℝ) ^ 10 * ((188541 / 100000) ^ 10 * ((2 / 7) ^ 3 * (16 / 7) ^ 3 * (9 / 7) ^ 4)) := by
-        ring
-      rw [e1, e2]
-      exact mul_le_mul_of_nonneg_left (by norm_num) (by positivity))
   calc
-    _ ≤ _ := large h hn hW
-    _ ≤ _ := r2
+    _ ≤ _ := from_two_sevenths h hn hY
     _ ≤ (188541 / 100000) ^ Fintype.card ι * ((161321 / 100000) ^ Fintype.card ι *
         pot (ind F) (d * (1 / 13)) univ X) := by gcongr
     _ = _ := by rw [mul_pow]; ring

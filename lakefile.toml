@@ -3,7 +3,8 @@ version = "0.1.0"
 defaultTargets = [
   "Challenge", "IndependentTransversals", "CheckOneLinkRows", "OneLinkRowsChallenge",
   "CheckFiveQuarters", "FiveQuartersChallenge", "ConsequencesChallenge", "MergeDenseChallenge",
-  "CheckNine", "NineChallenge", "CheckTilt", "CheckMore", "MoreChallenge"
+  "CheckNine", "NineChallenge", "CheckTilt", "CheckMore", "MoreChallenge",
+  "CheckDegree", "DegreeChallenge"
 ]
 
 [[require]]
@@ -55,3 +56,9 @@ name = "CheckMore"
 
 [[lean_lib]]
 name = "MoreChallenge"
+
+[[lean_lib]]
+name = "CheckDegree"
+
+[[lean_lib]]
+name = "DegreeChallenge"
