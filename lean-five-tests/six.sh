@@ -7,19 +7,20 @@ src="$(cd "$(dirname "$0")" && pwd)"
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 cd "$src"
-sha256sum FourRows/*.lean FourRows.lean Check.lean CheckSix.lean
+checks=(CheckSix.lean CheckSplit.lean Equality.lean)
+sha256sum FourRows/*.lean FourRows.lean Check.lean "${checks[@]}"
 export LEAN_PATH="$out:$LEAN_PATH"
 mkdir -p "$out/FourRows"
-for mod in Arith Link Defs Count Identity Choices Bound Main Panel Decide Scan Remainder Weighted WeightedIdentity Mix Six SixTests; do
+for mod in Arith Link Defs Count Identity Choices Bound Main Panel Decide Scan Remainder Weighted WeightedIdentity Mix Six SixTests Split; do
   lean -j1 -o "$out/FourRows/$mod.olean" "FourRows/$mod.lean"
 done
 lean -j1 -o "$out/FourRows.olean" FourRows.lean
-lean -j1 CheckSix.lean | tee "$out/reports"
+for file in "${checks[@]}"; do lean -j1 "$file"; done | tee "$out/reports"
 while read -r name; do
-  report=$(grep -F "'$name' " "$out/reports")
-  [[ $report == "'$name' does not depend on any axioms" ]] && continue
-  prefix="'$name' depends on axioms: ["
-  [[ $report == "$prefix"*"]" ]] || { echo "Missing report for $name" >&2; exit 1; }
+  report=$(grep -E "^'(FourRows\.)?${name//./\\.}' " "$out/reports")
+  [[ $report == *"' does not depend on any axioms" ]] && continue
+  prefix="${report%%\[*}["
+  [[ $report == *"' depends on axioms: ["*"]" ]] || { echo "Missing report for $name" >&2; exit 1; }
   axioms=${report#"$prefix"}
   axioms=${axioms%]}
   for axiom in ${axioms//,/ }; do
@@ -28,5 +29,5 @@ while read -r name; do
       *) echo "Unexpected dependency $axiom in $name" >&2; exit 1 ;;
     esac
   done
-done < <(sed -n 's/^#print axioms //p' CheckSix.lean)
+done < <(sed -n 's/^#print axioms //p' "${checks[@]}")
 echo 'All reports passed.'

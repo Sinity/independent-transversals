@@ -164,94 +164,231 @@
   \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
 \end{tikzpicture}}
 \makeatother
-\hypersetup{pdftitle={A sixth test for weighted choices in four rows}}
-\shorttitle{A sixth test for weighted choices}
+\hypersetup{pdftitle={Six tests decide weighted choices in four rows},pdfsubject={Sharp linear corrections to the count of independent transversals of four parts},pdfkeywords={independent transversals, linear inequalities, extremal graphs, Lean}}
+\shorttitle{Six tests for four rows}
 \field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:3]{Core bound}\slashsep\hyperref[sec:6]{Tests}\slashsep\hyperref[sec:8]{Lean}}
+\newcommand{\one}{\mathbf 1}
 \begin{document}
-\papertitle[25]{A sixth test for weighted choices\\in four rows}{AI systems developed the argument, formal proof and text under Sinity's direction.}
-{\small\lead{Abstract.} Adding four-cliques with smaller vertex weights invalidates a sharp bound on independent choices. We give an exact correction and determine the resulting six-parameter family of inequalities. Six examples suffice, and every smaller set fails. When both vertex weights occur, the corrected bound has an additional sharp margin of $5/24$.\par}
+\papertitle[25]{Six tests decide weighted choices\\in four rows}{AI systems developed the arguments, formal proofs and text under Sinity's direction.}
+{\small\lead{Abstract.} Four rows of labels have total mass two each. Labels of mass $1/2$ form a graph of maximum degree two between the rows, and labels of mass $1/3$ form disjoint four-cliques. We determine exactly which linear corrections, in six natural statistics, can be added to the lower bound for the mass of independent choices of one label per row. The valid coefficients form a region with six facets. Six explicit systems test every inequality, and no smaller collection does. Without cliques, five tests decide the five remaining coefficients for four rows of four vertices. Behind both statements is one bound with an additional sharp margin of $5/24$ when both kinds of labels occur, and we find all cases of equality in it. This text replaces two earlier notes, on five and on six tests.\par}
 
-\parttitle{1}{The model and the tests}
-There are four rows. Each row has $n$ labels of mass $1/2$ and $r$ labels of mass $1/3$, with total mass two. The first type forms a simple graph between rows of maximum degree two. The second type forms $r$ disjoint four-cliques with one label in each row. There are no other edges. Thus $3n+2r=12$ and $(n,r)$ is $(4,0)$, $(2,3)$ or $(0,6)$.
+\parttitle{1}{The result}
+There are four rows, numbered $0,1,2,3$. Each row has $n$ labels of mass $\frac12$ and $r$ labels of mass $\frac13$, with total mass two. The labels of mass $\frac12$ form a simple graph $G$. Its edges join different rows, and every degree is at most two. The labels of mass $\frac13$ form $r$ disjoint four-cliques with one label in each row. There are no other edges. So $3n+2r=12$, and $(n,r)$ is $(4,0)$, $(2,3)$ or $(0,6)$. We call this a \emph{system}, and a system with $r=0$ is \emph{pure}.
 
-Count configurations with product weights, using distinct rows throughout. Let $F$ count independent choices of one label per row, $E$ edges, $W$ two-edge paths, $T$ triangles, $H$ three-edge paths, $Z$ four-cycles and $L$ four-cliques. Paths and cycles are unoriented, with extra edges allowed. Put
+We count configurations with labels in distinct rows, each weighted by the product of its masses. Additional edges are allowed. Let
+\begin{center}\small
+\begin{tabular}{cl@{\qquad}cl}
+$F$ & independent choices of one label per row, & $H$ & paths with three edges,\\
+$E$ & edges, & $Z$ & cycles with four edges,\\
+$W$ & paths with two edges, & $L$ & four-cliques.\\
+$T$ & triangles,
+\end{tabular}
+\end{center}
+Paths are counted up to reversal, and cycles up to starting point and direction. Each row contributes at most $2$ to $2E$, so $\Delta=4-E\ge0$. Put
 \[
-  \Delta=4-E,\qquad P_2=F-2-2\Delta-(W-T).
+ P=F-2-2\Delta-(W-T).
 \]
-\lead{Theorem.} For real $a,b,c,d,e,f$ the inequality
+\thmbox{THEOREM 1.1 (SIX TESTS)}{For real $a,b,c,d,e,f$ the inequality
+\begin{equation}\tag{1}
+ 64P\ \ge\ a\,(8W)+b\,(8T)+c\,(16H)+d\,(16Z)+e\,(4\Delta)+f\,(81L)
+\end{equation}
+holds for every system if and only if
+\begin{equation}\tag{2}
+\begin{gathered}
+ a\le0,\qquad a+c\le0,\qquad 3a+b\le8,\qquad 4a+4c+d\le4,\qquad e\le0,\\
+ 96a+32b+64c+16d+27f\le192 .
+\end{gathered}
+\end{equation}
+It is enough to check (1) for the six systems in Table~3. Every collection of systems that decides all these inequalities in this way has at least six members.\leanend{panel6, six_decide, six_needed}}
+
+The factors in (1) are chosen so that for pure systems all six statistics are integers. For them $16F$ is the number $I$ of independent transversals of a graph with four parts of four vertices, and with the counts $s,k,t,h,z$ of Section~2 the left side of (1) is $4\bigl(I-160+8s-2(k-t)\bigr)$.
+
+\thm{1.2 (five tests)}{panel, five_decide, five_needed}
+For pure systems and real $a,b,c,d,e$, the inequality (1) without its last term holds for all systems if and only if the first five conditions in (2) hold. The first five systems in Table~3 decide it, and no collection with fewer than five members does.\upr
+
+\noindent Both theorems follow from one bound.
+
+\thmbox{THEOREM 1.3 (THE CORE BOUND)}{For every system
+\begin{equation}\tag{3}
+ P\ \ge\ T+Z-6L+\tfrac5{24}\,\one_{\{r=3\}} .
+\end{equation}
+For $r=6$ equality always holds. For $r=3$ equality holds exactly for two graphs $G$, up to renaming rows and labels: a triangle on the rows $0,1,2$ with a five-cycle on the rows $0,3,2,1,3$, and two four-cycles on the rows $0,1,2,3$ and $0,1,3,2$.\leanend{Mix.margin, margin_sharp, margin_sharp_two}}
+
+The inequality (3) and its equality for $r=6$ and for both graphs are proved in Lean. That there is no third graph has a written proof (Section~5). Lean has its first step, that equality for $r=3$ means $s=8$ and $D=14$ in the notation of Section~2.
+
+\thm{1.4}{three_parameters}
+For real $\alpha,\beta,\gamma$, the inequality $P\ge\alpha T+\beta Z+\gamma L$ holds for all systems if and only if $\alpha\le1$, $\beta\le1$ and $12\alpha+3\beta+\gamma\le9$.\upr
+
+\pf Put $b=8\alpha$, $d=4\beta$, $f=\frac{64}{81}\gamma$ and $a=c=e=0$ in Theorem~1.1.\pmark
+
+\lead{Relation to the general bound.} For arbitrary masses with sum two in each row, and conflicts that give every label total load at most one, it is known that $F\ge2+2\Delta+\frac34(W-T)$, and the constant $\frac34$ cannot be replaced by a number larger than~$1$ \cite{FR}. Whether $1$ is possible is open. In our class it is. In the notation of Section~2, $T+Z-6L=\frac t8+\frac z{16}+\frac r9$, so (3) gives
 \[
- 64P_2\ge a(8W)+b(8T)+c(16H)+d(16Z)+e(4\Delta)+f(81L) \tag{1}
+ F\ \ge\ 2+2\Delta+(W-T)+\tfrac t8+\tfrac z{16}+\tfrac r9+\tfrac5{24}\one_{\{r=3\}} .
 \]
-holds throughout this class if and only if
+Theorem~1.1 concerns only the class above. It gives no bound for other masses.
+
+\lead{Why a sixth test.} On pure systems $P\ge T+Z$. This is false for six cliques, where $P=\frac23$ and $T=\frac89$. The loss against $T+Z$ is exactly $6L$. A linear correction that is right for $r=0$ and for $r=6$ has room to spare in between, and (3) says how much.
+
+\parttitle{2}{One formula for the three types}
+In the graph $G$ on the $4n$ labels of mass $\frac12$ we count without weights. Let $s$ be the number of edges, $k$ the number of vertices with neighbours in two different rows, $t$ the number of triangles, $h$ the number of three-edge paths through all four rows, and $z$ the number of four-cycles through all four rows. A \emph{link} is the set of edges between two given rows, and $n_{ij}$ is its size. Two links are \emph{opposite} if together they use all four rows. Let
+\[
+ m=n_{01}n_{23}+n_{02}n_{13}+n_{03}n_{12},\qquad \ell=4n-s,\qquad D=m+2k-4t-h .
+\]
+Since each row has $2n$ incidences at most, $\ell\ge0$, and the sum of $2-\deg v$ over all labels of $G$ is $2\ell$.
+
+\lem{2.1}{wF_eq, choices_eq, Mix.E_eq, Mix.W_eq, Mix.T_eq, Mix.H_eq, Mix.Z_eq, Mix.L_eq, Mix.P_eq}
+For every system
+\begin{equation}\tag{4}
+ P-T-Z+6L=6-\tfrac{11}9r+\tfrac1{27}r^2-\tfrac{18-r}{36}\,s+\tfrac1{16}D .
+\end{equation}
+\upr
+
+\pf Let $M$ be the sum over the three pairs of opposite links of the products of their edge masses. Expand the indicator of an independent choice over the sets of its possible edges. A single edge leaves two rows free and gives $-4E$. Two edges are opposite, or they meet and leave one row free. Three edges form a triangle with one free row, or they connect all four rows. A star with three edges can occur only in a four-clique, as degrees in $G$ are at most two. If the four labels do not form a clique, the only connected sets of edges on them are paths, and cycles with four edges. In a clique there are in addition $4$ stars, $12$ sets of four edges that are not cycles, $6$ sets of five edges and one of six. They contribute $-4+12-6+1=3$. Therefore
+\begin{equation}\tag{5}
+ F=16-4E+2(W-T)+M-H+Z+3L .
+\end{equation}
+The components give
 \begin{align*}
- a&\le0,\quad a+c\le0,\quad 3a+b\le8,\quad 4a+4c+d\le4,\quad e\le0,\\
- 96a+32b+64c+16d+27f&\le192. \tag{2}
+ E&=\tfrac s4+\tfrac{2r}3, & M&=\tfrac m{16}+\tfrac{sr}{36}+\tfrac{r^2}{27}, & W&=\tfrac k8+\tfrac{4r}9,\\
+ T&=\tfrac t8+\tfrac{4r}{27}, & H&=\tfrac h{16}+\tfrac{4r}{27}, & Z&=\tfrac z{16}+\tfrac r{27},\qquad L=\tfrac r{81} .
 \end{align*}
-A smallest testing set consists of the five graphs in \href{https://sinity.github.io/math/papers/five-tests.pdf}{Five tests for counting independent choices in four rows}, Section~3, with mass $1/2$ per label, and the system of six four-cliques. In particular
+For $M$ note that the link $ij$ has mass $\frac14n_{ij}+\frac r9$. By (5) the left side of (4) is $6-2E+W-2T+M-H+9L$. Now substitute.\pmark
+
+For $r=0$ the right side of (4) is $\frac1{16}(96-8s+D)$, for $r=3$ it is $\frac83-\frac5{12}s+\frac1{16}D$, and for $r=6$, where $G$ is empty, it is~$0$. So Theorem~1.3, without the cases of equality, says
+\begin{equation}\tag{6}
+ D\ \ge\ 32-8\ell\quad(n=4),\qquad\qquad 3D\ \ge\ 42-20\ell\quad(n=2).
+\end{equation}
+
+\parttitle{3}{What a graph has to pay}
+In this section $n$ is any positive integer and $G$ is a graph between four rows of $n$ labels with all degrees at most two. Put $\phi(1)=1$, $\phi(2)=\phi(3)=2$ and $\phi(j)=0$ for all other $j$.
+
+\lem{3.1}{core, four_squares, link}
+(a) $h+3t\le k$ and $4z\le h$.\quad(b) The triangles are components of $G$. Delete them, and let $\Phi$ be the sum of $\phi$ over the six sizes of the remaining links. Then $\Phi+h+6t\le2k+2\ell$. In particular
+\begin{equation}\tag{7}
+ D\ \ge\ m+2t+\max(0,\ \Phi-2\ell) .
+\end{equation}
+\upr
+
+\pf (a) The middle edge of a path counted by $h$ joins two vertices counted by $k$, and since degrees are at most two the edge determines the path. The three edges of a triangle also join such vertices. A triangle is a component, so its edges are not middle edges. We have found $h+3t$ edges between vertices counted by $k$, and each such vertex is on at most two of them. A cycle counted by $z$ contains four paths counted by $h$, and none of them lies in another cycle.
+
+(b) Mark an end of an edge if it is the only edge of its link at that vertex. A link with $j$ edges has at least $\phi(j)$ edges with a mark. Indeed, an edge without a mark meets two other edges of the link, one at each end, and in a link with three edges each side has at most one vertex of degree two, so at most one edge has no mark. After deletion of the triangles the vertices counted by $k$ carry $2(k-3t)$ marks and the vertices of degree one carry one mark each. There are at most $2\ell$ of the latter. The $h$ middle edges have two marks each, so the number of marks is at least $\Phi+h$.
+
+Finally (a) gives $2k-4t-h\ge2t$, and (b) gives $2k-4t-h\ge2t+\Phi-2\ell$.\pmark
+
+\lem{3.2}{opposite, row_le}
+If $x$ and $y$ are the sizes of two opposite links, then $|x-y|\le\ell$. Each triangle has exactly one edge in every pair of opposite links.\upr
+
+\pf Let the links be $01$ and $23$. The sum of the degrees in rows $0$ and $1$ minus that in rows $2$ and $3$ is $2(x-y)$. Each of the two sums is at most $4n$, and together they lack $2\ell$. The second claim is clear.\pmark
+
+So if $t$ triangles are deleted, a pair $(x,y)$ of opposite sizes becomes $(x-i,y-t+i)$ for some $i$ with $0\le i\le x$ and $0\le t-i\le y$. Let $g_t(x,y)$ be the least value of $\phi(x-i)+\phi(y-t+i)$ over these~$i$. Then $\Phi\ge\sum g_t(x,y)$, with the sum over the three pairs, and $\sum(x+y)=s$.
+
+\parttitle{4}{Pure systems}
+Let $n=4$, so $s=16-\ell$. We prove $D\ge32-8\ell$.
+
+\emph{At least three missing edges.} By (7), $D\ge m\ge0$, which is enough for $\ell\ge4$. For $\ell=3$ each pair satisfies $2(x+y)\le xy+6$. This is $(x-2)(y-2)\ge-2$, and it holds because $|x-y|\le3$. Adding the three pairs gives $m\ge26-18=8$.
+
+\emph{At most two missing edges.} By (7) it is enough that
+\begin{equation}\tag{8}
+ m+\Phi+2t\ \ge\ 32-6\ell .
+\end{equation}
+Let $C_{\ell t}$ be the largest value of $(6-\ell)(x+y)-2xy-2g_t(x,y)$ over integers $0\le x,y\le8$ with $|x-y|\le\ell$ and $x+y\ge t$. Table~1 lists these numbers.
+
+\begin{center}\small
+\begin{tabular}{@{}c@{\qquad}rrrrrr@{}}\toprule
+$\ell\backslash t$&0&1&2&3&4&5\\\midrule
+0&16&12&12&14&16&16\\
+1& 8& 7& 9&11&12&13\\
+2& 4& 6& 8& 8&10&--\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{1}{The numbers $C_{\ell t}$. As $3t\le s$, there are no other cases. Each entry is a maximum over at most $81$ pairs and six deletions.}
+Adding the three pairs gives $2m+2\Phi\ge(6-\ell)(16-\ell)-3C_{\ell t}$. Since $m+\Phi$ is an integer, this implies (8) in every case except $\ell=t=0$. There all pairs have the form $(x,x)$, and the three values $x$ have sum $8$. We need $\sum(x^2+2\phi(x))\ge32$, or $\sum\psi(x)\ge0$ with $\psi(x)=x^2+2\phi(x)-4x$. The values $\psi(0),\dots,\psi(4)$ are $0,-1,0,1,0$, and $\psi(x)\ge5$ for $x\ge5$. If one value $x$ is $1$, the other two have sum $7$, and they are $(1,6)$, or $(2,5)$, or $(3,4)$, or $(0,7)$. In all cases the sum is not negative.\pmark
+
+\parttitle{5}{Mixed systems, and equality}
+Let $n=2$, so $s=8-\ell$ and every link has at most four edges. We prove $3D\ge42-20\ell$. For $\ell\ge3$ this holds since $D\ge0$. As $D$ is an integer, we have to show $D\ge1$, $8$, $14$ for $\ell=2,1,0$.
+
+\emph{Case $\ell=2$.} By (7) we may assume $m=t=0$. Then every pair is $(x,0)$ or $(0,x)$ with $x\le2$, and $s=6$ forces three pairs $(2,0)$. So $\Phi=6$ and $D\ge6-4$.
+
+\emph{Case $\ell=1$.} Here $s=7$ and $|x-y|\le1$, so $xy\ge\frac14((x+y)^2-1)$ and $m\ge\frac14(\frac{49}3-3)>3$. Hence $m\ge4$, and (7) is enough if $t\ge2$ or $m\ge8$. Table~2 has the other cases.
+
+\begin{center}\small
+\begin{tabular}{@{}l@{\qquad}ccc@{}}\toprule
+opposite pairs&$m$&$t=0$&$t=1$\\\midrule
+$00\ \ 11\ \ 32$&7&11&--\\
+$00\ \ 21\ \ 22$&6&11&--\\
+$10\ \ 10\ \ 32$&6&10&9\\
+$10\ \ 11\ \ 22$&5&10&9\\
+$10\ \ 21\ \ 21$&4&9&8\\
+$11\ \ 11\ \ 21$&4&9&8\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{2}{All triples of pairs with $s=7$, $|x-y|\le1$ and $m<8$, up to order. The last columns are the lower bounds $m+2t+\sum g_t-2$ for $D$. A triangle needs an edge in every pair.}
+
+\emph{Case $\ell=0$ without a triangle.} All pairs are $(x,x)$, and the three values have sum $4$. For $(4,0,0)$, $(3,1,0)$, $(2,2,0)$ and $(2,1,1)$ the bound $m+\Phi$ is $16$, $16$, $16$ and $14$.
+
+\emph{Case $\ell=0$ with a triangle.} All degrees are two. Let the triangle use the rows $0,1,2$. The other five vertices are one in each of these rows and two in row $3$, and they form a five-cycle, since a graph on five vertices with all degrees two is one. The two vertices of row $3$ are not adjacent, so the cycle has rows $3,a,3,b,c$ with $\{a,b,c\}=\{0,1,2\}$. Up to renaming there is one such graph. Its links $ab$, $ac$, $3b$, $3c$ have one edge and $3a$, $bc$ have two, so $m=6$. All vertices except the one in row $a$ of the cycle count for $k$, so $k=7$. The paths counted by $h$ are the two that omit a vertex of row~$3$. Hence $D=6+14-4-2=14$. This completes the proof of (3).\pmark
+
+\lead{Equality for $r=3$.} By (4) equality in (3) means $3D=42-20\ell$. For $\ell\ge3$ the right side is negative, and for $\ell=1,2$ it is not divisible by three. So $\ell=0$ and $D=14$. With a triangle we found one graph, and it has $D=14$. Without a triangle the pairs are $(2,2),(1,1),(1,1)$, so $m=6$ and $2k-h=8$. Here $\Phi=8$, and the proof of Lemma~3.1(b) gives $2k$ marks with $2k\ge\Phi+h$. Equality holds, so every edge with two marks is a middle edge. Suppose that a label $v$ is not counted by $k$. Then both its edges lie in one link with two edges, say $v$ in row $0$ and the link $01$. The other label $v'$ of row $0$ has its edges in the links $02$ and $03$, to $b$ and $c$. These links have one edge each, so $v'b$ and $v'c$ have two marks and are middle edges. So the second neighbours of $b$ and of $c$ lie in row $1$. Then both edges of the link $23$ join the other label of row $2$ to the other label of row $3$, which is impossible. Hence $k=8$ and $h=8$. So each of the eight edges is the middle of a path through all four rows, and any four consecutive vertices on a component are in different rows. Therefore each component is a cycle whose rows repeat with period four. It is an eight-cycle, or there are two four-cycles. If all of $G$ follows one cyclic order of the rows, then four links have two edges each and $m=8$, a contradiction. So there are two four-cycles with different cyclic orders, and up to renaming these are $0123$ and $0132$. For them $m=2\cdot2+1+1=6$ and $D=6+16-8=14$.\pmark
+
+\parttitle{6}{Six tests are enough}
+Let $R$ be the left side of (4), and for a system put
 \[
- P_2\ge\alpha T+\beta Z+\gamma L\quad\text{universally}
- \iff \alpha\le1,\quad\beta\le1,\quad12\alpha+3\beta+\gamma\le9 .
+ X=(k-3t-h,\ \ h-4z,\ \ t,\ \ z,\ \ 4\Delta,\ \ \tfrac r{27}) .
 \]
+Here $4\Delta=\ell$. By Theorem~1.3 and Lemma~3.1, $R$ and all entries of $X$ are nonnegative. Let $u_1,\dots,u_6$ be the right sides minus the left sides of the six conditions in (2), in this order.
 
-\newpage
-\parttitle{2}{A sharp margin in the mixed case}
-We prove
+\lem{6.1}{Mix.slack}
+The left side minus the right side of (1) is $64R+\sum_{i=1}^6u_iX_i$.\upr
+
+\pf Write $64P=64R+64T+64Z-384L$ and insert the formulas for $W,T,H,Z,L$ from Section~2. The coefficients of $k$, $h$, $t$, $z$ and $\ell$ on both sides agree: for example that of $t$ is $8-b$, and on the right $u_3-3u_1=8-3a-b+3a$. The terms with $r$ are $\frac r{27}(256+64-128)=\frac{192r}{27}$ from $64(T+Z-6L)$, and $-\frac r{27}(96a+32b+64c+16d+27f)$.\pmark
+
+So (2) implies (1). For the converse we use the systems in Table~3. Each digit denotes a new label of that row. A word in parentheses is a cycle, and a digit in brackets is an isolated label.
+
+\begin{center}\small
+\begin{tabular}{@{}clcc@{}}\toprule
+test&system&$(64P,\,8W,\,8T,\,16H,\,16Z,\,4\Delta,\,81L)$&positive entry of $X$\\\midrule
+1&$(0101)(0212)(0313)(2323)$&$(0,4,0,0,0,0,0)$&$X_1=4$\\
+2&$(0303)(01320132)(1212)$&$(0,8,0,8,0,0,0)$&$X_2=8$\\
+3&$(012)(012)(0303)(123)(123)$&$(32,12,4,0,0,0,0)$&$X_3=4$\\
+4&$(0132)(0132)(0303)(1212)$&$(8,8,0,8,2,0,0)$&$X_4=2$\\
+5&$(0202)(0303)[1][1][1][1](2323)$&$(0,0,0,0,0,4,0)$&$X_5=4$\\
+6&six four-cliques, labels of mass $\frac13$&$(\frac{128}3,\frac{64}3,\frac{64}9,\frac{128}9,\frac{32}9,0,6)$&$X_6=\frac29$\\\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{3}{The six tests. In each of them $R=0$ and exactly one entry of $X$ is positive. The first five are pure.\ \ {\ttfamily\footnotesize[stats0 -- stats4, sixCliques\_holds]}}
+By Lemma~6.1 test $i$ satisfies (1) if and only if $u_i\ge0$. This proves the first two claims of Theorem~1.1. For pure systems $X_6=0$ and the last condition disappears, which gives the same claims of Theorem~1.2.
+
+\parttitle{7}{Fewer tests are not enough}
+The numbers $u_1,\dots,u_6$ can be prescribed: the conditions in (2) determine $a,c,b,d,e,f$ one after the other. For $i=1,\dots,6$ let $q_i$ be the inequality (1) with $u_i=-1$ and $u_j=1$ for all $j\ne i$. By Theorem~1.1 it is not valid, as test $i$ fails it. If a system fails $q_i$, then $64R-X_i+\sum_{j\ne i}X_j<0$, and therefore
 \[
- P_2\ge T+Z-6L+\frac5{24}\,\mathbf1_{\{r=3\}}. \tag{3}
+ X_i>X_j\qquad\text{for all }j\ne i .
 \]
-In the half-unit graph let $s,k,t,h,z$ count, without weights, edges, vertices with neighbours in two different rows, triangles, three-edge paths and four-cycles, again using distinct rows for each configuration. Let $m$ be the sum over three pairings of rows of the products of the two edge counts within each pairing.
+So no system fails two of $q_1,\dots,q_6$. A collection that decides all inequalities must contain a system that fails $q_i$, for every~$i$, and has at least six members. For pure systems the same argument with $u_1,\dots,u_5$ gives five.\pmark
 
-A link is the set of edges between two specified rows. Write $M$ for the weighted analogue of $m$. Inclusion-exclusion gives
-\[
- F=16-4E+2(W-T)+M-H+Z+3L.
-\]
-Indeed, on a choice of four labels, a star of degree three can occur only in a four-clique. Without a star the usual expansion through paths and cycles is exact. On a four-clique the missing terms are four negative stars, twelve positive four-edge sets other than cycles, six negative five-edge sets and the positive six-edge set, giving $3$.
+\lead{Splitting labels.} The class can be enlarged at no cost. Replace a label by several labels in the same row with the same neighbours and the same total mass. All counted configurations have at most one label in each row, so $F,E,W,T,H,Z,L$ do not change, and Theorems 1.1, 1.3 and 1.4 hold for all systems that arise in this way \textcolor{muted}{\footnotesize[\lean{Mix.split}, \lean{Mix.margin_split}]}. The cases of equality are the split versions of those above.
 
-Counting within the components gives
-\begin{align*}
- E&=s/4+2r/3, & M&=m/16+sr/36+r^2/27,\\
- W&=k/8+4r/9,& T&=t/8+4r/27,\\
- H&=h/16+4r/27,& Z&=z/16+r/27,\qquad L=r/81.
-\end{align*}
-For $M$, each link contributes its half-unit edge count divided by four, plus $r/9$. When $r=0$, (3) is the bound in Section~2 of \emph{Five tests}, divided by 16. For $r=6$, substitution gives equality in (3) and $P_2<T$.
+\parttitle{8}{What is proved in Lean}
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l@{\hspace{6mm}}l@{}}\toprule
+{\sffamily\bfseries Lean name}&{\sffamily\bfseries In this paper}\\\midrule
+\lean{panel6}, \lean{six_decide}, \lean{six_needed}&Theorem 1.1\\
+\lean{panel}, \lean{five_decide}, \lean{five_needed}&Theorem 1.2\\
+\lean{Mix.margin}&Theorem 1.3, inequality (3)\\
+\lean{margin_sharp}, \lean{margin_sharp_two}&Equality for the two graphs\\
+\lean{Mix.margin_eq_iff}&Equality for $r=3$ means $s=8$, $D=14$\\
+\lean{three_parameters}&Theorem 1.4\\
+\lean{wF_eq}, \lean{choices_eq}, \lean{Mix.P_eq}&(5), Lemma 2.1\\
+\lean{core}, \lean{four_squares}, \lean{link}, \lean{opposite}, \lean{row_le}&Lemmas 3.1, 3.2\\
+\lean{bound}, \lean{remainder}&(6) for $n=4$ and $n=2$\\
+\lean{Mix.slack}, \lean{query6_false}, \lean{probe6_large}&Sections 6 and 7\\
+\lean{Mix.split}, \lean{Mix.margin_split}&Splitting labels\\\bottomrule
+\end{tabular}\end{center}
+The names are in the namespace \lean{FourRows}. The files are in the folder \href{https://github.com/Sinity/independent-transversals/tree/master/lean-five-tests}{\texttt{lean-five-tests}} of the repository Sinity/independent-transversals, with \texttt{check.py}. The proofs use Lean 4.37.1 with Mathlib and only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The finite tables are checked by kernel reduction. Two steps differ from the text. The Lean proof does not delete triangles, but proves an inequality for each link that includes them. And for $\ell=0$ with a triangle in Section~5 it runs through the possible neighbours of all labels instead of using the five-cycle. \emph{Not in Lean} are the statement that only two graphs have $s=8$ and $D=14$, the cases of equality after splitting labels, and the display with $\frac t8+\frac z{16}+\frac r9$ in Section~1, which only rewrites (3).
 
-For $r=3$ substitution gives
-\[
- P_2-T-Z+6L=\frac83-\frac{5s}{12}+\frac D{16},\qquad D=m+2k-4t-h.
-\]
-Thus we need $20s\le118+3D$. Equality occurs for a triangle on rows $012$ and a five-cycle on rows $03213$, each digit denoting a fresh label. Here $(s,m,k,t,h,z)=(8,6,7,1,2,0)$.
+The program \lean{check.py} is not part of the proof. It recomputes the tables, compares (4) with direct counts, and runs through all $63{,}358$ labelled graphs with $n=2$. The bound (6) holds for each of them, and equality occurs only with the statistics of the two graphs in Theorem~1.3.
 
-\parttitle{3}{Checking the eight remaining vertices}
-Here are the finite steps of the proof, with ranges to reproduce the checks. The accompanying Lean proof verifies both searches by kernel reduction. By the path and mark bounds of \emph{Five tests}, applied with two labels per row, $h+3t\le k$ and
-\[
- D\ge m+2t+\max\{0,B-2(8-s)\},
-\]
-where $B$ sums $f_0$ of the six link sizes after deleting triangles, with $f_0(1)=1$, $f_0(2)=f_0(3)=2$ and zero otherwise.
-
-\newpage
-For $s\le5$ the result follows from $D\ge0$. For $6\le s\le8$, excluding $s=8$ with a triangle, perform the following check.
-\begin{enumerate}
-\item Loop over the six link sizes from 0 to 4. Retain the specified range of their sum $s$ and require that the three sizes incident to each row sum to at most four.
-\item Loop over the four triangle counts by omitted row from 0 to 2. Require their sum $t$ to vanish if $s=8$. Subtract each count from the three link sizes on the other rows. Reject negative remainders.
-\item Compute $B$ on the remainders and $m$ on the original sizes. In every case
-\[
- 20s\le118+3\big(m+2t+\max\{0,B-2(8-s)\}\big).
-\]
-\end{enumerate}
-For $s=8$ every degree is two. If there is a triangle, fix its vertices in each of the $4\cdot 2^3$ possible ways. In order, give each vertex two neighbours outside its row, respecting all earlier adjacency decisions. Triangle vertices must see the other two, and all other vertices must avoid the triangle. At each completed graph the direct counts give $D\ge14$. This exhausts the exceptional case and proves (3).
-
-\parttitle{4}{Why exactly six tests}
-Put $R=P_2-T-Z+6L$ and
-\[
- X=(k-3t-h,\ h-4z,\ t,\ z,\ 4\Delta,\ r/27).
-\]
-All are nonnegative by (3), the path counts and $s\le4n$. If $u$ lists the six right sides minus left sides in (2), then the slack of (1) is
-\[
-                       64R+\sum_{i=1}^6 u_iX_i.
-\]
-This proves sufficiency. On the half-unit graphs (1) reduces to the original five tests. On six cliques it is the last condition of (2). The three-parameter statement follows on setting $b=8\alpha$, $d=4\beta$, $f=64\gamma/81$ and $a=c=e=0$.
-
-Finally one can prescribe $u$ arbitrarily by solving in order for $a,c,b,d,e,f$. Set one $u_i=-1$ and all the others to one. Each such inequality is invalid by (2). A system violating it must have $X_i>X_j$ for every $j\ne i$. Thus one system can detect at most one of these six failures. Every deciding set has at least six members.
-
-\provenance{Sinity directed the work. AI systems developed and checked the argument, formal proof and text. No human peer review or priority claim.}
+\references
+\bibentry{FR}{Sinity, \emph{Four rows: stability of the ring}, 2026, \href{https://sinity.github.io/math/papers/four-rows.pdf}{paper} and code. It also has the sources for the bound $F\ge2$.}
+\provenance{Sinity directed the work. AI systems developed and checked the arguments, formal proofs and text. No human peer review and no claim of priority. This text combines \emph{Five tests for counting independent choices in four rows} and \emph{A sixth test for weighted choices in four rows}, both of 28 December 2026. The single formula (4), the hand proof for the five-cycle and the cases of equality are additions.}
 \end{document}
