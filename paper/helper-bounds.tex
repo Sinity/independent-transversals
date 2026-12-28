@@ -164,275 +164,307 @@
 \makeatother
 \renewcommand*{\ttdefault}{lmtt}
 \hypersetup{pdftitle={Counting independent transversals with three helpers}}
-\field{COMBINATORICS}\version{Research preprint}\paperdate{28 December 2026}
+\field{COMBINATORICS}\version{Research preprint, second edition}\paperdate{28 December 2026}
 \shorttitle{Counting independent transversals with three helpers}
-\footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:4]{Packing}\slashsep\hyperref[sec:6]{Integration}}
+\footlinks{\hyperref[sec:1]{Result}\slashsep\hyperref[sec:3]{Start}\slashsep\hyperref[sec:4]{Three helpers}\slashsep\hyperref[sec:5]{Two helpers}\slashsep\hyperref[sec:6]{Constant}}
 \newcommand{\FF}{\mathcal F}
 \newcommand{\EE}{\mathbb E}
-\newcommand{\av}{\overline r}
 \begin{document}
 \papertitle[26]{Counting independent transversals\\with three helpers}{Under Sinity's direction, AI systems developed the arguments, code, formal proofs and text. There has been no independent human review.}
 
-\lead{Abstract.} In a graph of maximum degree $d$ with $n$ parts of size $2d$, every component of independent transversals under single-part changes has more than $(d/5.973)^n$ members. We minimize an agreement potential against a fixed distribution. To change one choice we pack legal changes in up to three other parts. A flow controls the load on individual choices, and an ordering of the changes charges simultaneous agreements only once. For larger parameters we use two helpers and interpolate using the free mass in each part.
+\lead{Abstract.} A graph of maximum degree $d$ has $n\ge1$ parts of size $2d$. We prove that every nonempty family of independent transversals that is closed under legal changes in one part has more than $(d/4.71)^n$ members. In particular there are more than $(d/4.71)^n$ independent transversals. Lean verifies both statements, from the graph to the count. The proof follows a potential, the number of transversals weighted by their agreement with a fixed one. A random order of the labels gives a good start, changes with up to three helpers in other parts control the potential for small weights, and changes with two helpers do so for the rest. The conjectured number $2d^n$ remains open.
 
-\parttitle{1}{The count and the potential}
-Choose one label from each of $n\ge1$ finite rows. Each label has positive mass $\mu$, each row has mass two, and conflicts are symmetric between rows. Each label forbids total mass at most one. A word is legal if none of its labels conflict. Call a nonempty family $\FF$ of legal words closed if every legal change of one entry stays in the family.
+\parttitle{1}{Result}
+A graph is given on $n\ge1$ disjoint \emph{rows} of $2d$ vertices, $d\ge1$. We call the vertices \emph{labels}. Every label has at most $d$ neighbours. An \emph{independent transversal} has one label in every row and no edge between two of its labels. Edges inside a row play no role, and we discard them. A family $\FF$ of independent transversals is \emph{closed} if it contains every independent transversal that differs from a member in one row only. Examples are the family of all independent transversals and every component of the reconfiguration graph, in which two of them are joined if they differ in one row.
 
-\thmbox{THEOREM 1}{Every closed family has product mass
-$\sum_{\sigma\in\FF}\prod_i\mu(\sigma_i)>5.973^{-n}$.
-In particular, taking mass $1/d$ per label gives the count in the abstract for integer $d\ge1$.}
+\thmbox{THEOREM 1}{Every nonempty closed family has more than $(d/4.71)^n$ members.\leanend{HelperBounds.closed_count}}
 
-Haxell's theorem~\cite{1} ensures existence in the graph setting. Cames van Batenburg, Haxell, Kang and Wdowinski~\cite{2} proved exponential supersaturation. We improve the denominator $6.455$ of~\cite{3} by refining its differential inequality. The conjecture of Buys, Kang and Ozeki~\cite{5} that the whole family has size at least $2d^n$ remains open. See also~\cite[Conjecture 4]{2}.
+\thmbox{COROLLARY 2}{There are more than $(d/4.71)^n$ independent transversals.\leanend{HelperBounds.uniform_count}}
 
-Fix a law $Q$ on $\FF$, $0\le t_i\le t$, $t>0$. Minimize over $\sigma\in\FF$ the potential
+Corollary~2 is Theorem~1 for the family of all independent transversals. It is not empty by Haxell's theorem~\cite{1}, which the Lean proof includes.
+
+Buys, Kang and Ozeki~\cite{5} conjectured that there are at least $2d^n$ independent transversals; see also \cite[Conjecture~4]{2}. \bd{This conjecture is not proved here.} Theorem~1 has the conjectured order of growth in $d$ for fixed~$n$, with a constant that is exponentially small in~$n$. Cames van Batenburg, Haxell, Kang and Wdowinski~\cite{2} proved the first bounds of this kind that are exponential in~$n$.
+
+\lead{Earlier constants.} Theorem~1 replaces the constant $5.973$ of the first edition of this paper~\cite{6}, $6.455$ of~\cite{3} and $7.629$ of~\cite{4}, which have written proofs, and the constant $6.5$ verified in Lean before. All of them concern the same closed families. For a single moderate $d$ the explicit bounds in \cite{3,4} can be better. For example \cite{3} gives a base above $218.85$ for $d=1000$, and $1000/4.71<212.4$.
+
+\stmt[clay]{COROLLARY 3} \emph{Let the labels of $n\ge1$ finite rows have positive masses $\mu$, with mass two in every row, and let the neighbours of every label in other rows have total mass at most one. Then every nonempty closed family $\FF$ satisfies $\sum_{\sigma\in\FF}\prod_i\mu(\sigma_i)\ge4.71^{-n}$.}\flushend{\footnotesize\color{clay}\sffamily written proof, not formalized}
+\pf Suppose first that the masses are rational, and choose $d$ such that all $d\mu(v)$ are integers. Replace each label $v$ by $d\mu(v)$ copies and join copies of adjacent labels. The rows have $2d$ labels and the degrees are at most~$d$. The choices of copies of members of $\FF$ form a nonempty closed family. By Theorem~1, $\sum_{\sigma\in\FF}\prod_id\mu(\sigma_i)>(d/4.71)^n$. In general the admissible masses form a polytope with rational coefficients. So $\mu$ is a limit of positive rational admissible masses, for the same graph and the same~$\FF$. Pass to the limit.\pmark
+
+This contains the weighted Theorem~1 of the first edition, since $4.71<5.973$. Corollary~3 of~\cite{4} derives bounds for independent random variables, list colourings and rainbow matchings from any constant $c$ in Theorem~1. With $c=4.71$ that argument gives $9.42^{-n}$, $(d/4.71)^n$ and $\bigl(2(D-1)/4.71\bigr)^n$ in place of $15.258^{-n}$, $(d/7.629)^n$ and $\bigl(2(D-1)/7.629\bigr)^n$. These consequences are not formalized.
+
+\parttitle{2}{The potential}
+Give every label the mass $\frac1d$, and write $\int_j$ for the sum over the labels of row $j$ with these masses. A row has mass~$2$. A label \emph{forbids} its neighbours, which have mass at most~$1$. Fix a nonempty closed family $\FF$. For $\sigma\in\FF$ and $t\ge0$ let
 \[
- \EE_{\tau\sim Q}\prod_i(1+t_i{\bf1}_{\sigma_i=\tau_i}/\mu(\tau_i)).
+\Phi_t(\sigma)=\sum_{\tau\in\FF}\prod_i\bigl(1+dt\,[\sigma_i=\tau_i]\bigr),\qquad m(t)=\min_{\sigma\in\FF}\Phi_t(\sigma).
 \]
-Divide all values by this minimum. At a minimizer write $r_i$ for the value omitting factor $i$, and $V_u,V_{u,w},\ldots$ for values replacing entries by the indicated labels, even on illegal words. Integrals use label masses. With any other entries fixed, omission value $r'$ and insertion values $v_y$ in row $j$, we have $v_y\ge r'$ and
-$\int_j(v_y-r')=t_jr'$. Thus $\int_j(v_y-v)_+\le tv$ for $v\ge r'$.
-Put
+At a member $\sigma$ with $\Phi_t(\sigma)=m(t)$ let $r_i\,m(t)$ be the same sum without the factor of row~$i$. So $0<r_i\le1$. The proof has three inputs. Let
 \[
- z=2+t,\quad A=(1+t)^{-1},\quad D(f)=f/(t+f),\quad \av=n^{-1}\sum_i r_i.
+Z=\tfrac{2199223}{33500}\approx65.6484,\qquad a=\tfrac1{4Z-10}\approx0.00396 .
 \]
-Old entries conflicting with $u$ are its blockers. Call labels with zero, one or two blockers free, singles or doubles. On free labels $V_u\ge1$ by closure. Hence with free mass $f_i$,
-$zr_i\ge\int_i V_u\ge f_i+(2-f_i)r_i$, so $1\ge r_i\ge D(f_i)$.
-
-\parttitle{2}{Changing two other entries}
-Set $x_i=(f_i-1)_+$, $h_i=\int_{\text{singles in }i}x_j$ with $j$ the blocker, and
+\entry{(A)}{\emph{Start.} $m(t)\le\bigl(1.01^{18}(1+Zt)\bigr)^n\,|\FF|$ for all $t\ge0$ (Section~3).}
+\entry{(B)}{\emph{Three helpers.} $\sum_ir_i\ge\frac{4n}{5+10t}$ at every minimizer for $0\le t\le\frac3{50}$ (Section~4).}
+\entry{(C)}{\emph{Two helpers.} $\sum_ir_i\ge n\,g(t)$ at every minimizer for $t\ge\frac{299}{5000}$, with a function $g$ given in Section~5.}
+Put $g(t)=\frac4{5+10t}$ for $t<\frac{299}{5000}$. On each of finitely many intervals one polynomial $\Phi_t(\sigma)$ is the minimum. As $t\frac d{dt}(1+dt)=(1+dt)-1$, inside each interval
 \[
- y_i=(h_i-(1-f_i)_+/A)_+,\qquad
- b_i=Ax_i+A^2y_i=A(f_i-1+Ah_i)_+.
+t\,\frac{m'(t)}{m(t)}=\sum_i(1-r_i)\le n\,(1-g(t))\qquad(t\ge a).
 \]
-Since $h_i\le2-f_i$, $x_i+y_i\le1$.
+The term $\tau=\sigma$ gives $m(T)\ge(dT)^n$. We integrate from $a$ to $T$ and let $T\to\infty$:
+\begin{equation}\tag{1}
+|\FF|\ \ge\ \Bigl(\frac dC\Bigr)^n,\qquad C=1.01^{18}\,\frac{1+Za}a\,\exp\Bigl(-\int_a^\infty g(t)\,\frac{dt}t\Bigr).
+\end{equation}
+Section~6 gives $C\approx4.70923$. This $a$ minimizes $C$, as $\frac1{1+Za}=\frac4{5+10a}$. In Lean this step is \lean{Balance.count_from_tail}.
 
-\stmt{Single} If $u$ in row $i$ has blocker $j$, then $V_u\ge\max(D(x_j),b_j)$.
-\pf Free choices in $j$ avoiding $u$ have mass at least $x_j$. Write one, then $u$. Integrating $V_{u,w}\ge1$ there gives $V_u\ge D(x_j)$ by the insertion bound.
+\parttitle{3}{The start}
+\stmt{PROPOSITION 4}\ For every $t\ge0$ some $\sigma\in\FF$ has $\Phi_t(\sigma)\le\bigl(1.01^{18}(1+Zt)\bigr)^n|\FF|$.\leanend{Helpers.start}
 
-Assume $v=V_u<A$, and put $R=tv/(1-v)$. Let $u$ forbid mass $1-e$ in $j$ and masses $e_k$ elsewhere, with $e_i=0$. Thus $\sum e_k\le e$. On compatible $w$ in $j$, $(V_{u,w}-v)_+/(1-v)$ is at least one for free $w$ and at least $A(x_k-e_k-R)$ for a single blocked by $k$. Indeed for $k\ne i$ the free choices in $k$ avoiding both labels have mass at least $a=(x_k-e_k)_+$. Write one, then $w,u$. Integration gives $V_{u,w}\ge D(a)$, and for $a\ge R$,
-$(D(a)-v)/(1-v)=(a-R)/(a+t)\ge A(a-R)$. For $k=i$ and $x_i>0$ temporarily write a free choice in $i$ avoiding $w$, then $w,u$. Otherwise the lower bound for $k=i$ is trivial.
+\lead{Deadlines.} For $j\ge0$ let $x_j=0.09/1.01^j$ and $K_j=2.477/x_j+9.06+\frac j{40}$. Every label gets an independent exponential time of rate $\frac1d$. It is \emph{late} at $j$ if its time is after $K_j$, and \emph{early} at $j$ otherwise. Its \emph{level} is the number $l$ of deadlines at which it is late, and its \emph{score} is $1$ if $l=0$ and $1.0201^{-(l-1)}$ if $l\ge1$.
 
-Integrate these lower bounds, using zero on other types. Excluding incompatible labels costs at most $1-e$. Each $k$ blocks at most unit mass, so the $e_k$ deductions cost at most $Ae$. The integral of the positive part divided by $1-v$ is at most $R$. Hence
+Suppose that some $\sigma\in\FF$ has at most $x_jn$ late labels at every~$j$. The product of its scores is at least $1.0201^{-\sum_{j\ge1}x_jn}=1.0201^{-9n}=1.01^{-18n}$. For a score $w\in[0,1]$ we have $(1+dt[\sigma_i=\tau_i])\,w(\sigma_i)\le1+dt\,w(\tau_i)$. So
+\begin{equation}\tag{2}
+m(t)\le1.01^{18n}\sum_{\tau\in\FF}\prod_i\bigl(1+dt\,w(\tau_i)\bigr).
+\end{equation}
+The scores are independent. A label with level $l\ge1$ has its time in $(K_{l-1},K_l]$, so the mean score is at most $\frac1d\bigl(K_0+\sum_{l\ge1}(K_l-K_{l-1})1.0201^{-(l-1)}\bigr)\le\frac Zd$. Hence the mean of the sum in (2) is at most $(1+Zt)^n|\FF|$. If (2) holds with probability at least~$\frac12$, then $m(t)\le2\,\bigl(1.01^{18}(1+Zt)\bigr)^n|\FF|$. We apply this to $k$ disjoint copies of the graph and the family $\FF^k$, which is closed and has the minimum $m(t)^k$. As $k\to\infty$ the factor $2$ disappears. So we need only show that for fixed $d$ and large $n$ the required $\sigma$ exists with probability at least~$\frac12$. It is enough to use the deadlines $j<n$, because the probability that a label is late at $j=n-1$ is at most $2dn\,e^{-K_{n-1}/d}$ in total, and this tends to~$0$.
+
+\subsection*{A chain argument}
+We use chains with coefficients modulo two on the independent sets of labels, with the empty set as a face. A set of $b$ labels is a face \emph{of size}~$b$. A set $S$ of labels has an \emph{obstruction of size $b$} if there is a cycle on independent subsets of $S$ of size $b$ that is not the boundary of a chain on independent subsets of $S$ of size $b+1$.
+
+\lem{5}{Helpers.all_quotas} Let $q_j$, $j<J$, be integers. If no member of $\FF$ has at most $q_j$ late labels at every $j<J$, then for some $j<J$ there are a set $I$ of rows and an independent set $A$ of labels in $I$ that are late at~$j$, with $q_j<|A|\le|I|$, such that
+\entry{(a)}{$A$ has at most $q_i$ late labels at every $i$ with $j<i<J$;}
+\entry{(b)}{the labels of $I$ that are early at $j$ and have no neighbour in $A$ have an obstruction of size $|I|-|A|$.}\upr
+\pf Suppose there are no such $j,I,A$. For $0\le j\le J$ we construct chains $C(I)$, one for each set $I$ of rows, on independent sets of $|I|$ labels in $I$ that satisfy the quotas $q_i$ with $i\ge j$, such that $\partial C(I)=\sum_{i\in I}C(I-i)$ and the number of $\sigma\in\FF$ in $C(\text{all rows})$ is odd. For $j=0$ this gives a member within all quotas.
+
+For $j=J$ take any $\sigma\in\FF$, and let $C(I)$ consist of $\sigma$ restricted to~$I$. Now let the chains for $j+1$ be given. By induction on $|I|$ we find chains $B(I)$ on independent sets of $|I|+1$ labels in $I$, within the quotas $q_i$, $i>j$, such that
 \[
- R(1+A(2-f_j))\ge N+(1-A)e,\qquad N=f_j-1+Ah_j.
+C'(I)=C(I)+\sum_{i\in I}B(I-i)+\partial B(I)
 \]
-If $N>0$, then $v\ge N/(N+t(1+A(2-f_j)))\ge AN$, since $N+tA(2-f_j)\le1$.\pmark
+satisfies the quota at $j$ too. Any such chains have $\partial C'(I)=\sum_{i\in I}C'(I-i)$, as each $B(I-i-k)$ occurs twice. So the chain $T=C(I)+\sum_iB(I-i)$ has a boundary that satisfies the quota at~$j$. Let $m>q_j$ be the largest number of late labels at $j$ in a face of~$T$. For a set $A$ of $m$ late labels let $T_A$ consist of the faces of $T$ whose late part is~$A$, with $A$ removed. Then $\partial T_A=0$, because no face of $T$ has more than $m$ late labels and no face of $\partial T$ has~$m$. If $T_A\ne0$, then $A$ satisfies (a), and $T_A$ lives on the labels in~(b). So $T_A=\partial B_A$ by assumption. Adding the boundary of $\sum_A\{A\cup\beta:\beta\in B_A\}$ to $T$ removes all faces with $m$ late labels and creates only faces with fewer. The new chains satisfy the later quotas, since labels that are early at $j$ stay early. After finitely many steps $B(I)$ is found.
 
-\stmt{Double} With blockers $j,k$ and $S=x_j+x_k>1$,
-$V_u\ge(S-1)/(1+4t+2t^2)$.
-\pf Free masses $p\le q$ avoiding $u$ have sum $s\ge1+S$. Compatible pairs have mass $m\ge p(q-1)\ge s(s-2)/4$ by concavity in $q\in[s/2,2]$. Write the pair before $u$. Integrating over pairs, the constant, linear and quadratic terms cost at most $m,st,t^2$ times the value omitting both blockers, at most $V_u$. Thus $V_u\ge m/(m+st+t^2)\ge(S-1)/(S-1+4t+2t^2)$.\pmark
+It remains to check the parity. A face of $B(I-i)$ is no transversal. A face of $B(\text{all rows})$ has $n+1$ labels. If its boundary contains a transversal, then the face has two labels in exactly one row. It contains exactly two transversals, which differ in this row, and $\FF$ contains both or none. So $\partial B$ contains an even number of members.\pmark
 
-\parttitle{3}{Two ways to sum the estimates}
-\subsection*{Row prices}
-For $t\le1$ and $0<L\le1$ put $M=LA/(2z)$, $g=1/z+M$ and $P_i=g-M(2x_i+y_i)$. For each blocked label assign $(X,Y)=(x_j,y_j)$ for a single, $(0,(S-1-2t)_+)$ for a double and $(0,0)$ otherwise. With $r$ in its own row,
+\lem{6}{Helpers.rank_bound} Let every label be marked independently with probability $1-e^{-K/d}$, $K>0$. For a set $S$ of labels and $b\ge0$, the marked labels of $S$ have an obstruction of size $b$ with probability at most $(\frac{25}4)^b\,e^{-\frac{4K}{5d}(|S|-2db)}$.\upr
+\pf \emph{Pivot.} Let $v$ be in a set $S$ with an obstruction of size $b$, and let $y_1,\dots,y_k$ be all neighbours of~$v$. Then $b\ge1$, and for some $s$ with $y_s\in S$ there is an obstruction of size $b-1$ on $S$ without $y_s,\dots,y_k$ and without the neighbours of~$y_s$. To see this, delete the edges $vy_1,vy_2,\dots$ one after another. When $vy$ is deleted, the complex grows. If the cycle $z$ becomes a boundary, $z=\partial c$, let $e$ consist of the faces of $c$ that contain $v$ and~$y$, with $v,y$ removed. Then $e$ is a cycle of size $b-1$ on the labels adjacent to neither $v$ nor~$y$ at this moment. It is not a boundary there: if $e=\partial f$, then $c$ plus the boundary of the chain $\{v,y\}\cup f$ has no face that contains $v$ and~$y$, and its boundary is~$z$. This is the claim. It happens at some step, because at the end $v$ has no neighbours and every cycle on $S$ is a boundary.
+
+\emph{Probability.} Put $y=e^{-K/(5d)}$, $p=1-y^5$ and $\rho=y^4$. We show the bound $D^b\rho^{|S|-2db}$ with $D=\frac{25}4$ by induction on~$b$. An obstruction of size $0$ means that no label of $S$ is marked. This has probability $y^{5|S|}\le\rho^{|S|}$. For $b\ge1$ go through $S$ in a fixed order until the first marked label~$v$, after $k$ labels that are not marked. List its neighbours. For the $s$ of the pivot, $y_s$ is marked, and at most $k+2d-(s-1)$ labels of $S$ are removed; this includes $v$, a neighbour of~$y_s$. The remaining labels are independent of what we have seen and of~$y_s$. So the probability is at most
 \[
- \sum_{\text{blockers }j}P_j\ge g-M(2X+Y),\qquad
- V_u\ge AX+A^2Y,\quad V_u\ge AX+Ar(1-X). \tag{1}
+\sum_{k\ge0}(1-p)^k\,p^2\sum_{s\ge1}D^{b-1}\rho^{|S|-k-2d+s-1-2d(b-1)}
+\le D^{b-1}\rho^{|S|-2db}\,\frac{(1-y^5)^2}{(1-y)(1-y^4)},
 \]
-Indeed $g/M\ge3+2t$ and $2x+y\le1+x\le2$. For doubles compare the first potential bound with Section~2 at $S=1+2t$ and $2$, using
-$(1+t)^2-(1-2t)(1+4t+2t^2)=7t^2+4t^3$ when $2t<1$. The last bound follows from $\max(r,D(X))$, since the two alternatives meet at $r=D(X)$.
+as $(1-p)/\rho=y$. Let $q=1+y+y^2+y^3\le4$. Then $y^4\le\frac q4$, so the last quotient $(q+y^4)^2/q$ is at most $\frac{25}{16}q\le\frac{25}4$.\pmark
 
-In each row $\int X=h$, $\int Y=H$ on blocked mass. It suffices for $\av\ge g$ to prove
+\subsection*{Failures are rare}
+Fix a deadline $j$ and write $x,K$ for $x_j,K_j$. Let $\nu=2.477\cdot1.01/x+\frac{10201}{8040}$. We bound the probability that some $I,A$ as in Lemma~5 exist with $q_i=\lfloor x_in\rfloor$. By (a), $\sum_{v\in A}(l_v-j-1)\le\sum_{i>j}x_in=100xn$ for the levels~$l_v$. Given which labels are late at $j$, the levels of the late ones are independent, and for each of them the mean of $1.0201^{-(l-j-1)}$ is at most $\sum_{l>j}\frac{K_l-K_{l-1}}d\,1.0201^{-(l-j-1)}\le\frac\nu d$. By (b) and Lemma~6, for given $I$ and $A$, the probability is therefore at most
+\begin{equation}\tag{3}
+1.0201^{100xn}\,\Bigl(\frac\nu d\Bigr)^{|A|}\Bigl(\frac{25}4\Bigr)^{|I|-|A|}e^{-\frac45K|A|},
+\end{equation}
+because the labels of $I$ without a neighbour in $A$ number at least $2d|I|-d|A|=2d(|I|-|A|)+d|A|$.
+
+\emph{Acceleration.} We can replace $K$ in (3) by $(1+\varepsilon)K$ with $\varepsilon=0.4x$, at a small price. Put $\kappa=\frac Kd$, $p=1-e^{-\kappa}$, $p'=1-e^{-(1+\varepsilon)\kappa}$, $\alpha=\frac1{8000}$ and $N=2dn$. With probability at least $1-e^{-\alpha^2n/(4d)}$ there are at least $Np-\alpha n$ early labels, by the usual exponential bound. On such sets the density of the law with $p$ relative to the law with $p'$ is at most $\exp\bigl(N\frac{\kappa\varepsilon^2}2+\alpha n(\varepsilon+\varepsilon\kappa)\bigr)$. Indeed its logarithm decreases in the number of early labels, $\log\frac{p'}p\le\varepsilon$, and $p\log\frac p{p'}+(1-p)\varepsilon\kappa\le\frac{\kappa\varepsilon^2}2$, since the left side and its derivative vanish at $\varepsilon=0$ and its second derivative is at most $\kappa^2/(e^\kappa-1)\le\kappa$. As $\kappa\le K$, the price is at most a factor $\exp\bigl(n(K\varepsilon^2+\alpha(\varepsilon+\varepsilon K))\bigr)$.
+
+\emph{Sum.} Let $\theta=\frac{2\nu}{6.25x}e^{-\frac45(1+\varepsilon)K}$. Then $\theta\le1$, and (3) without its first factor is $\theta^{|A|}(\frac{25}4)^{|I|}(\frac x{2d})^{|A|}$. Here $|A|>xn$. Indeed $\frac45K\ge4.64+0.02j$, and see below for the logarithm. The sum over all $I$ and $A$ is at most $\theta^{xn}(\frac{29}4)^n(1+\frac x{2d})^{2dn}$. Altogether the failure probability at $j$ is at most $e^{-\alpha^2n/(4d)}+e^{nE}$ with
 \[
- r\ge gf+M(2h+H-2x-y). \tag{2}
+E=\log\tfrac{29}4+x+200x\log1.01+x\Bigl(\log\frac{2\nu}{6.25x}-\tfrac45(1+\varepsilon)K\Bigr)+K\varepsilon^2+\alpha(\varepsilon+\varepsilon K).
 \]
-Indeed add integrated blocker prices and subtract the row's own price. By (1) the result is at least $g$, and each nonnegative price is used on mass at most one. For $f\ge1$ the right side is at most $gf+M(4-3f)$, below $D$ by checking $1,2$ and using concavity.
-
-For $B=1-f>0$ either of two tests suffices. Using $h+H\le1+B$, $h-y\le B/A$ and $zD(f)-f=(1+B)D(f)$ gives the capacity test
+We have $\log\frac{29}4<1.98101$, $200\log1.01<1.9901$ and $\log\frac{2\nu}{6.25x}\le4.64+0.02j$, since at $j=0$ the logarithm is below $4.64$ and it grows by at most $2\log1.01$ per step. As $xK=2.477+x(9.06+\frac j{40})$ and $xj\le9$,
 \[
- (1+B)D(f)\ge L(A+B/2). \tag{C}
+E\le1.98101-1.9816+x\bigl(1+1.9901+4.64-7.248-0.79264+0.39632\bigr)+0.0002<-\tfrac1{4000}.
 \]
-Alternatively (1) gives
-$V_u-LAX-LAY/2\ge(1-L/(2A))Ar(1-X)+(1-L)AX$.
-Integrating and using $zr\ge f+\int_{\rm blocked} V_u$ gives the sufficient test
+The terms with $xj$ cancel, and we dropped the negative term $-0.16x^2(9.06+\frac j{40})$. So the sum of the failure probabilities over $j<n$ tends to $0$ as $n\to\infty$ for fixed~$d$. This proves Proposition~4.\pmark
+
+\parttitle{4}{Three helpers}
+\stmt{PROPOSITION 7}\ For $0\le t\le\frac3{50}$, at every $\sigma\in\FF$ with $\Phi_t(\sigma)=m(t)$, $\ 4n\le(5+10t)\sum_ir_i$.\leanend{Helpers.early_mean}
+
+The first edition proved this for $t\le\frac1{13}$ with flows. The present proof prices labels instead. It is the one verified in Lean.
+
+\lead{Charges.} Divide $\Phi_t$ by $m(t)$, so that the minimum is~$1$, and write $\EE\,\psi=\frac1{m(t)}\sum_{\tau\in\FF}\psi(\tau)$. For a label $v$ of row $k$ let $\beta_v(\tau)=dt\,[\tau_k=v]$ and $\varphi_v=1+\beta_v$. So $\int_k\beta=t$ and $\int_k\varphi=2+t$. Let $c_v=\beta_v\prod_{i\ne k}\varphi_{\sigma_i}$ and $f_v=\EE\,c_v$, the \emph{charge} of~$v$. Then $\int_kf=t\,r_k$. Let $g_i=1-r_i$. If writing $u$ in row $i$ and labels $v,w,z$ in three other rows turns $\sigma$ into a member of~$\FF$, then the new potential is at least~$1$, and a telescoping product gives
+\begin{equation}\tag{4}
+g_i\le\EE\bigl[c_u\varphi_v\varphi_w\varphi_z+c_v\varphi_w\varphi_z+c_w\varphi_z+c_z\bigr],
+\end{equation}
+in any order of the helpers, and similarly with fewer of them.
+
+\lead{Demand.} The \emph{blockers} of $u$ are the rows $j$ with $\sigma_j$ adjacent to $u$. Let $B(u)$ be their set and $b(u)$ their number. A label with $b=0$ is \emph{free}, and it may be written into its row. A label with $b=1$ is a \emph{single}. For a set $D$ of rows with complement $H$ let $h(u)=1$ if $B(u)$ meets $D$ and $0$ otherwise, and $(Cl)(u)=\sum_{j\in B(u)\cap H}l_j$. As in~\cite[Section~2]{4} define on $H$
 \[
- (2-L/A)D(f)(1+B-h)+2(1-L)h\ge L(f-(h-B/A)_+). \tag{P}
+L^1_j=\int_j[b>0],\qquad L^2_j=\int_j(b+h+CL^1),\qquad L^3_j=\int_j(b+2h+CL^2),
 \]
-Check $h=0,B/A$ only, since the difference is piecewise linear and nondecreasing past the second knot. For $L=1$, (C) holds up to $B=(1-2t-t^2)/(1+t)$ and (P) from $B=2t/(1-t+t^2)$ onwards by substitution. They overlap through $t=0.19$, since $1-5t-t^3-t^4\ge0$. This gives $\av\ge(A+1/z)/2$ there.
+and $L^k=0$ on~$D$. Let $W(u)=4-b(u)-3h(u)-(CL^3)(u)$. Every row blocks labels of mass at most~$1$. So $\int_DCL^3\le\sum_HL^3-\int_HCL^3\le\int_H(b+2h)$, and
+\begin{equation}\tag{5}
+\sum_{i\in D}\int_iW\ \ge\ 8|D|-\int b-3\int h\ \ge\ 5|D|-n .
+\end{equation}
 
-\subsection*{Interpolation}
-Let $B_0$ be the positive root of $B_0^2+(1+t)B_0=1$. For any $t>0$ we claim
+\lead{Loads.} For a function $T\ge0$ on the labels let $T^\uparrow(v)=\sum_{j\in B(v)}\int_jT$ if $b(v)\le2$ and $0$ otherwise, and let $T^{\uparrow3}(v)$ be the same sum if $b(v)=3$ and $0$ otherwise. Put $c_1=3$, $c_2=2$ on free labels and $c_1=3-t$, $c_2=2+t$ on the others, and
 \[
- \av\ge g(t;s)=1/z+(A/z)(1+s)/(3+s),\quad
- s=(1+2t-c)^{-1},\quad 0\le c\le\min(t,2B_0(1+B_0)/z). \tag{3}
+F_2=c_2f+f^\uparrow,\qquad F_1=c_1f+F_2^\uparrow,\qquad F_0=4f+4f^{\uparrow3}+F_1^\uparrow .
 \]
-Put $\beta=(1+s)z/2$, $\lambda=A\beta$, $\gamma=As$. In particular $s\le A$. On a label with $l\ge1$ blockers charge
-$\sum_j(1-b_j-\gamma x_j)+\lambda(l-1)$ over its blockers. This covers $1-V_u$ after adding $\gamma x_j$ on singles. For $l\ge3$ the charge is at least $l(1-A(1+s))+\lambda(l-1)$, increasing and at least one at three. For doubles the required lower bound on $V_u$ is at most
-$A(2A+(1-A+s)S)-1-\lambda$. At $S=1$ it is nonpositive. At $S=2$ it is negative for $t\ge2$ and otherwise largest at $s=A$. Comparison with Section~2 then reduces to $17t^2+20t^3+6t^4\ge0$. Interpolate linearly. Including $\lambda$ per incidence gives nonnegative charges, so using the unit load bound and subtracting $\lambda$ per blocked label yields
+We show below that
+\begin{equation}\tag{6}
+W(u)\,g_i\le F_0(u)\qquad\text{for every set }D,\ i\in D\text{ and every label }u\text{ of row }i.
+\end{equation}
+
+\emph{(6) implies the proposition.} Let the labels with at most two, and with exactly three, blockers that $j$ blocks have masses $p_j$ and $p'_j$. So $p_j+p'_j\le1$, and $\int T^\uparrow=\sum_jp_j\int_jT$. Using $p\le1$ for the inner arrows we get
 \[
- z\sum r_i\ge n+\sum_i(b_i+\gamma x_i-\lambda(f_i-1)-\gamma h_i).
+\int F_0\le\sum_j\int_jf\,\bigl(4+4p'_j+p_j(c_1+c_2+1)\bigr)\le10\int f=10t\sum_ir_i,
 \]
-Let $J$ interpolate $D$ linearly at $0,1,2$. We show
-$b+\beta r\ge Ax+\gamma h+\beta J(f)$.
-For $f\ge1$ this follows by concavity and $s\le A$. Otherwise set $B=1-f$. It suffices that $\beta(r-Af)\ge s\min(Ah,B)$.
-Integrating the last potential inequality of (1), valid for all $t$, gives
-\[
- r\ge\max\{D(f),D((f+Ah)/(1+A(2-f)))\}.
-\]
-This bound is constant up to $h_0=1-B^2$ and increasing concave thereafter. Check $\min(h_0,B/A)$ and, if larger, $B/A$. At the first knot for $f>0$ the condition is
-$\beta\max(AD(f),B/((t+f)(1+B)))\ge s$.
-The two entries decrease and increase in $B$, meeting at $B_0$. For $f=0$ the first knot is trivial. At the second knot $B\ge B_0$ the lower bound on $(r-Af)/B$ is
-\[
- A-\frac{tA^2(1+1/B)}{1+t+tA(1+B)},
-\]
-increasing from $AD(1-B_0)$. Thus it suffices that $s\le\beta AD(1-B_0)$, exactly the second upper bound on $c$ since
-$2+2t-2/(zAD(1-B_0))=2B_0(1+B_0)/z$.
-Adding $\beta\sum r_i$ to both sides of the summed inequality now gives (3), as $(A+\gamma)x-\lambda(f-1)+\beta J(f)=\lambda$ at all three knots and hence throughout.\pmark
+as $c_1+c_2=5$. For $0<\theta\le1$ apply (5) and (6) with $D_\theta=\{i:g_i\ge\theta\}$. The result is $5|D_\theta|-n\le\sum_{i\in D_\theta}\frac1{g_i}\int_iF_0$. Integration over $\theta\in(0,1]$ gives $5\sum g_i-n\le\int F_0\le10t\sum r_i$, which is the proposition.
 
-\parttitle{4}{Packing changes with three helpers}
-We now prove $\av\ge4/(5+10t)$ for $0<t\le1/13$. We adapt the forward changes of~\cite[Section 2]{4}. The target law stays fixed. What matters here is how often a given new label occurs, including on steps that change three other entries.
+\lead{Two facts.} Labels are \emph{compatible} if they are not adjacent. The first fact is: if $P,Q\le2$ are the masses of two sets of labels in different rows, then their compatible pairs have mass at least $\frac{P+Q-2}2$. For $P\le Q$ the mass is at least $P(Q-1)$, which implies this. The second is \cite[Lemma~5]{4}: for three sets of masses $P,Q,R$ in different rows the compatible triples have mass at least $\frac{P+Q+R-4}2$. A third fact is stated where it is used. All are verified in Lean.
 
-Write $B(u)$ for the old blockers and $b=|B(u)|$. For a row set $D$ with complement $H$, let $h(u)$ indicate a blocker in $D$, and $Cg(u)=\sum_{j\in B(u)\cap H}g_j$. Define on $H$
-\[
- L^1_j=\int_j{\bf1}_{b>0},\quad L^2_j=\int_j(b+h+CL^1),\quad
- L^3_j=\int_j(b+2h+CL^2).
-\]
-These increase with superscript. For $u$ in row $i$ let
-$W(u)=\max_{D\ni i}(4-b-3h-CL^3)_+$.
-For every $D$,
-$\int_D CL^3\le\sum_H L^3-\int_H CL^3\le\int_H(b+2h)$
-by unit blocker loads. Thus $\int_D W\ge8|D|-\int b-3\int h\ge5|D|-n$.
-Integrate this for $D=\{i:1-r_i\ge s\}$ over $0<s<1$ to get
-\[
- 5\sum_i(1-r_i)-n\le\sum_i(1-r_i)\int_i W. \tag{4}
-\]
-
-Fix a maximizing set for each root $u$ with $W>0$. Then $b\le3$ and $h=0$. We supply mass $W$ of lists of replacements in distinct other rows, before multiplying by $\mu(u)$. Densities including marginal densities are relative to products of label masses. We may always thin by scaling. Each list together with $u$ gives a word in $\FF$. For $b=0$ take the empty list with weight four. Call the replacements for the blockers of $u$ primary.
-
-\subsection*{One blocker}
-Let $j$ block $u$. For $k,l\in H\setminus\{j\}$ let $a_k$ be the mass $u$ forbids in $k$, and $p_{kl}$ the mass of singles in $k$ blocked by $l$, extending by zero elsewhere. For each primary $w$ avoiding $u$ supply density
-\[
- \left(3-b(w)-2h(w)-\sum_{k\in B(w)\cap H}
- (L^2_k+2a_k+\sum_l p_{kl}a_l)\right)_+. \tag{5}
-\]
-Its integral is at least $3-L^3_j=W$. Indeed the extra deductions total at most $3\sum a_k$ by unit column sums, and excluding mass forbidden by $u$ in $j$ costs at most three times that mass.
-
-A free $w$ gets three. For a single $w$ blocked by $k\in H$, let $c$ be the mass it forbids in $k$. The choices $y$ in $k$ avoiding $u,w$ have mass at least $2-c-a_k$. Give free $y$ weight $2/(2-c)$. For a single $y$ blocked by $l\in H\setminus\{j\}$ take a free $z$ in $l$ avoiding $u,w,y$ with joint density one. Available mass is at least $c-L^1_l-a_l$ since $w$ spends at most $1-c$ there. Write $z,y,w,u$ in that order. If instead $j$ alone blocks $y$ and $L^1_j<1$, temporarily write a free choice in $j$ avoiding $y$, then $y,w,u$. Give this $y$ weight $2/(2-c)$ and omit the temporary choice from the list.
-
-The density at $y$ plus $b(y)+h(y)+CL^1(y)$ is at least $2/(2-c)$ less $a_l$ in the external single case, since $1+c\ge2/(2-c)$. Unused patterns cost at least two. Integration gives (5) after thinning. The density at $y$ is at most two and at $(y,z)$ at most one.
-
-For a double $w$ with blockers $k,l\in H$ use compatible free choices in those rows avoiding $u,w$, writing both before $w,u$. If their masses are $p\le q$, positive demand (5) is at most
-$1-L^1_k-L^1_l-a_k-a_l\le p+q-2$. Use constant density on compatible pairs. Their mass is at least $p(q-1)\ge(p+q)(p+q-2)/4$. Joint and marginal densities are at most two, the latter since $(p+q-2)q\le2p(q-1)$. In all remaining cases (5) vanishes.
-
-\subsection*{Two blockers}
-In the two rows $j,k$ use compatible primaries avoiding $u$. Both may be free, or one may be a single $v$ blocked in $H$. If its blocker is the opposite primary row, write that free primary first. Otherwise take a free $z$ in the blocking row compatible with $u$ and both primaries, and write $z$, the free primary, $v$, then $u$. Call this single external.
-
-We require densities at most two per primary, four per primary pair, two per triple and one per external pair $(v,z)$. Make a network directed from the $j$ side to the $k$ side. Source and sink arcs have twice the primary masses as capacities. Subdivide external choices on their own side with nodes $(v,z)$ joined to $v$ by arcs of capacity $\mu(v)\mu(z)$ oriented toward the sink. Each legal crossing has capacity four times product mass for two labels or twice product mass for three. Only one side can be external. A flow of value $W$ gives the bounds, since the row of $z$ is fixed by $v$ and has mass two.
-
-A cut pays for removing primary mass $a$ and auxiliary pair mass $d$, then pays all surviving crossings. We prove their capacity is at least $W-2a-d$. Let $u$ forbid mass $1-s$ in $j,k$ together. Split the other $3+s$ into surviving free masses $x\le y$, surviving singles blocked in $H$ of masses $\alpha,\beta$ respectively, and waste $B$ including all removed primaries. Put $L=\int_{j,k}CL^2+d$ on the original rows. Then
-\[
- W-2a-d\le T=x+y-1-s-B-L.
-\]
-Indeed $b+2h$ charges at least one per single and two per original waste label outside the forbidden mass. Moving free mass or singles to waste decreases the right side by at most twice that mass.
-
-For external $v$ blocked by $l$ put $S_v=L^1_l+s_l(u)+\zeta_v$, adding the mass forbidden by $u$ in $l$ and deleted auxiliary mass there for $v$. For internal singles use just $L^1_l$. Then $\int S_v\le L+s$ over singles by unit blocker loads. Let $M$ be compatible free pair mass. For a single on the $x$ side let $c$ be its neighbour mass in the opposite free set, $a_v=y-c$, $b_0$ the available mass of $z$ avoiding $u,v$ after deletions, and $P_v$ compatible pair mass between these two available sets. For internal singles put $b_0=2$, $P_v=2a_v$. We have
-\[
- \begin{aligned}
- b_0&\ge1+c-S_v,& P_v+M&\ge a_v(b_0-1+x)\ge(y-c)(x+c-S_v),\\
- P_v&\ge b_0(a_v-1),&\int_{x\text{ side}}c&\le y(1-x)+M .
- \end{aligned}
-\]
-The first bound uses the degree of $v$. Each opposite free choice already spends $x$ less its compatible free mass on the first free set, giving the second and last estimates. For internal singles use $M\ge y(x-1)_+$. The third follows from the degree at $z$.
-
-Write $P=\int P_v$ over both sides. We need $4M+2P\ge T$, so suppose $T>0$.
-If $y\le1+x$ put $w=(y-1)_+\le x$. Using $c(y-c)\ge wc$, integration on the first side gives at least
-\[
- xy\alpha-y(x-w)(1-x)-y\int_{x\text{ side}} S_v-(\alpha+x-w)M .
-\]
-Add the exchanged bound using zero for $w$ on the other side. Substitute $\alpha+\beta=3+s-x-y-B$ and discard $B(M+y(1-x))\ge0$. This gives
-\[
- P+(3+s-w)M\ge yT+xy(s-w)+y(1-y)_+ .
-\]
-For $y\le1$ use $T\le y$. For $y\ge1$ and $w\le s$ the right side is at least $T$. Otherwise $xy(w-s)\le(y-s)M$ since $M\ge xw$. Thus $P+4M\ge T$.
-
-If $y>1+x$ put $q=y-1$, $Q'=x+q$, so $x<q\le1$, $M\ge xq$. On the first side $2(P_v+M)\ge E=Q'-S_v$. Indeed for $E>0$, $q\le a_v\le1+q$, $b_0\ge2-x+E-a_v$ and $E/2\le q$. Up to $a_v=1+E/2$ use $a_v(1+E-a_v)$ as lower bound for $P_v+M$, and thereafter $(2-x+E-a_v)(a_v-1)+xq$. Both are concave with endpoint values at least $E/2$, using $q(1+E-q)\ge E/2$.
-Hence $2P+2\alpha M\ge\alpha Q'-L-s$. It suffices that $(4-2\alpha)M\ge(1-\alpha)Q'-B$. This is immediate for $\alpha\ge1$. Otherwise $1-\alpha\le x+B$ since $\beta\le2-y$. For $Q'\le1$ the right side is at most $xQ'\le2xq$. For $Q'>1$ it is at most $x+(1-\alpha)xq$ since $Q'-1\le xq$, and $q\ge1/2$ suffices. This proves the cut estimate and hence the packing by max-flow min-cut.
+Now fix $D$, $i\in D$ and $u$ in row~$i$. We may assume $W(u)>0$. So $h(u)=0$, $b(u)\le3$ and $W(u)\le4-b(u)$. If $u$ is free, then $g_i\le f_u$ by (4), and (6) holds. Otherwise let $g'=g_i-f_u$. If $g'\le0$, then $Wg_i\le3f_u$, and (6) holds. So let $g'>0$. Write $s_l(v)$ for the mass that $v$ forbids in row~$l$.
 
 \subsection*{Three blockers}
-Free labels avoiding $u$ in the three rows have total mass at least $5-\sum L^1_j\ge4+W$. Give compatible triples capacity twice product mass and labels capacity three times their mass. Fill greedily until no triple can be increased. Saturated labels of total mass $a$ account for at least $a$ of filled triples, counting each at most three times. If $a<W$, the other triples are full and carry at least $W-a$ by the weighted three-set inequality~\cite[Lemma 5]{4}. Thin to $W$. Densities on labels, pairs and triples are at most $3,4,2$ respectively. Write the free labels before $u$.
-
-\parttitle{5}{Charging an agreement once}
-For fixed $\tau$ put $F_v=t_j{\bf1}_{v=\tau_j}/\mu(v)$ for a label in row $j$. Order each list root first, then primaries, then later generations, breaking ties by row. This is independent of the order of writing. Expand
+Let $B(u)=\{j,l,m\}$. The free labels of the three rows that are compatible with $u$ have mass at least $6-L^3_j-L^3_l-L^3_m-1$. A compatible triple $v,w,z$ of them may be written before~$u$, and (4) is $g'\le f_v+f_w+f_z+X$ with the cross terms $X=\EE[c_u(\varphi_v\varphi_w\varphi_z-1)+c_v(\varphi_w\varphi_z-1)+c_w(\varphi_z-1)]$. For $0<\theta\le\frac{g'}3$ keep the free labels with charge below~$\theta$. By the fact on triples, $W(u)=1-L^3_j-L^3_l-L^3_m$ is at most the mass of the removed labels plus twice the mass of the triples that are kept. Integrate over~$\theta$. A label $v$ is removed for a set of $\theta$ of length at most~$f_v$. A triple is kept only for $\max(f_v,f_w,f_z)<\theta\le\frac{g'}3$, a set of length at most $\frac X3$. So
 \[
- \prod_v(1+F_v)=1+\sum_v F_v\prod_{w\text{ later}}(1+F_w).
+W(u)\,g'\le3\int_{\{j,l,m\}}f+2\iiint X .
 \]
-Restore unchanged factors. The constant term is bounded by the old product omitting the root. In each summand restore also the old factors in all changed rows except that of $v$ for an upper bound. Without the later factors the normalized expectation of this summand is $q_v=V_v-r_j$, with $\int_j q_v=t_jr_j$. We bound the density at each $v$ including all later factors \emph{before} averaging the target.
+The last term is at most $2((2+t)^3-8)f_u+2((2+t)^2-4)\int_{\{j,l,m\}}f$. For $t\le\frac3{50}$ the coefficients are below $\frac32$ and $\frac12$. As $W\le1$, this gives (6).
 
-\lead{Root.} The cost is at most four. For one blocker, conditional on primary $w$ before its mass, the descendant integral including bonuses is at most $3$ for free $w$, $2+4t+t^2$ for a single and $1+4t+2t^2$ for a double. For a single the first descendant bonus costs at most $2t$ and the terminal bonus at most $(2+t)t$, since its row is fixed once the first descendant is given. For a double use the pair and marginal densities. Integrating over $w$, the base mass is at most three. For one, two and three blockers respectively the resulting bounds are
+\subsection*{One blocker}
+Let $B(u)=\{j\}$. For a label $c$ of row $j$ let
 \[
- \begin{aligned}
- &3+3t+(2+t)(4t+2t^2),\\
- &2+4t+4t^2+2t(2+t)^2,\\
- &1+9t+12t^2+2t^3.
- \end{aligned}
+V(c)=3-b(c)-2h(c)-\sum_{l\in B(c)}\Bigl(L^2_l+2s_l(u)+\sum_{m\ne j}p_{lm}s_m(u)\Bigr),
 \]
-The middle line uses the unique external orientation when present and the triple density two. All three are at most four at $1/13$ and increasing.
+where $p_{lm}$ is the mass of the singles of row $l$ with blocker~$m$. The integral of $V$ over the $c$ compatible with $u$ is at least $3-L^3_j=W(u)$. Indeed these $c$ have mass at least $2-s_j(u)$, and the terms with $s_l(u)$ and $s_m(u)$ add up to at most $3\sum_{l\ne j}s_l(u)\le3(1-s_j(u))$. Put $o_c=\EE[c_u\beta_c]$. We claim that
+\begin{equation}\tag{7}
+V(c)\,g'\le F_1(c)+(3+4t)\,o_c+4t f_u .
+\end{equation}
+This gives (6): integrate over row $j$, where $\int_jo=tf_u$. We get $W(u)g_i\le3f_u+F_1^\uparrow(u)+(11t+4t^2)f_u$, and $11t+4t^2\le1$.
 
-\lead{Helpers.} For a fixed $v$ in $j$, group by parent $w$, an earlier label blocked by $j$. A primary has the root as parent, the extra helper of a two-blocker root has the external single as parent, and other descendants have their immediate predecessor. Fix $w$ before its mass.
+Let $\psi=c_u\varphi_c+c_c$ and $e=\EE\,\psi=f_u+o_c+f_c$. If $c$ is free, then $g_i\le e$ by (4), $V(c)\le3$ and (7) holds. Otherwise we may assume $V(c)>0$, so $V(c)\le2$, $h(c)=0$ and $b(c)\le2$. As $g'=(g_i-e)+o_c+f_c$ and $2+4t\le3-t$, it is enough to show, for $g_i>e$,
+\begin{equation}\tag{8}
+V(c)\,(g_i-e)\le4te+F_2^\uparrow(c).
+\end{equation}
 
-If $w$ is a single, as root it costs at most three when $v$ is free and $3-t$ otherwise by the descendant bounds above. As primary under a single root it costs at most two for free $v$ and $2+t$ otherwise, allowing a terminal bonus. Under a double root the external pair density is at most one. These root alternatives are exclusive per root label, and the old choice in the row of $w$ blocks root mass at most one. Finally $w$ may be second generation in a chain. Then $v$ is terminal with density at most one and both earlier parent masses integrate successively to at most one. The total is at most six.
-
-If $w$ is a double, as root it costs at most $2+4t+2t(2+t)$ by the primary marginal, pair and triple bounds. As primary under a single root it costs at most $2+2t$ with a possible sibling bonus. Again the sum is at most six. With three blockers it can only be a root and costs at most $3+8t+2t^2$. Finally all possible $w$ together have mass at most one since the old label in $j$ blocks them.
-
-All final words have normalized value at least one. The constant terms contribute at most $\sum_i r_i\int_i W$. Subtracting these and using (4) gives
-$5\sum_i(1-r_i)-n\le(4+6)\sum_i t_i r_i$.
-This proves the claimed three-helper bound.
-
-\parttitle{6}{Integration and certificate}
-Set $t_i=t$ and let $m_Q(t)$ be the unnormalized minimum. The palette estimate~\cite[(11)]{3} gives
+\emph{$c$ has one blocker $l$.} Put $\nu=s_l(c)$ and $\omega=\frac2{2-\nu}\le1+\nu$. For a label $y$ of row $l$ that is compatible with $u$ and $c$ let $V'(y)=\omega-b(y)-h(y)-(CL^1)(y)-s_m(u)[B(y)=\{m\},m\ne j]$. These $y$ have mass at least $2-s_l(u)-\nu$, and $\omega\le2$. So the integral of $V'$ over them is at least $\omega(2-\nu)-2s_l(u)-L^2_l-\sum_{m\ne j}p_{lm}s_m(u)=V(c)$. It is enough to show
 \[
- m_Q(t)^{1/n}\le e^{L_0}(1+Zt),\quad Z=\frac{39340659122}{259133125},
- \quad L_0=\frac{493}{5000}(20\log(277/250)-\log(96/125)).
+V'(y)(g_i-e)\le2\,\EE[\psi\beta_y]+te+F_2(y),
 \]
-For rational masses replace each label by $d\mu$ identical copies for a common denominator $d$, lifting all conflicts and all words in $\FF$. Closure persists. Choose target copies independently and uniformly given the word, preserving the averaged factors. For real masses approximate in the rational polytope of row totals and conflict constraints by rational convex combinations of its vertices. Positivity eventually holds and the finite minimum is continuous.
+as $\int_l$ of the right side is at most $4te+\int_lF_2$. If $V'(y)\le0$, nothing is to be shown. If $y$ is free, write $y,c,u$. Then (4) gives $g_i-e\le\EE[\psi\beta_y]+f_y$, and $V'(y)\le2\le c_2$. The same steps work if $B(y)=\{j\}$: as $V'(y)>0$, we have $L^1_j<1$, and a free label of row $j$ compatible with $y$ can be written first and is later replaced by~$c$. In the remaining case $B(y)=\{m\}$ with $m\in H$, $m\ne j$. The free labels $z$ of row $m$ that are compatible with $u,c,y$ have mass $M\ge2-L^1_m-s_m(u)-(1-\nu)-1\ge V'(y)$. Write $z,y,c,u$. Then (4) is $g_i-e\le\EE[\psi\beta_y]+f_y+\EE[(\psi\varphi_y+c_y)\beta_z]+f_z$. We take the mean over these $z$ and multiply by $V'(y)\le\min(M,1)$. The last two terms contribute at most $t(e+\EE[\psi\beta_y]+f_y)+\int_mf$. As $1+t\le2$, the total is at most $2\EE[\psi\beta_y]+te+(2+t)f_y+f^\uparrow(y)$.
 
-Away from finitely many polynomial crossings, differentiation gives
-$t(\log m_Q)'=n(1-\av)$. Use the following lower bounds $g$ on $\av$ starting at $a=1/(4Z-10)$.
-\begin{center}\small
-\begin{tabular}{ll}
-\toprule
-Interval & Bound\\\midrule
-$a$ to $0.0598$ & $4/(5+10t)$ from Section 5\\
-$0.0598$ to $0.19$ & $(A+1/z)/2$\\
-$0.19$ to $0.30$ & Row prices or (3) with $s=A$\\
-$0.30$ to $0.50$ & (3) with $s=A$\\
-$0.50$ to $32$ & (3) with rational correction below\\
-$32$ to infinity & (3) with $c=0$\\\bottomrule
-\end{tabular}
-\end{center}
-For $t\le1/2$, $B_0\ge1/2$, so $2B_0(1+B_0)/z\ge3/5$ and $c=t$ works in (3). Take $Q$ proportional to product mass on $\FF$, of total product mass $M$. Each potential has leading coefficient $1/M$ from the diagonal term. Integrating to infinity after subtracting $n\log t$ therefore gives
+\emph{$c$ has two blockers $l,m$.} Let $\pi_v=\EE[\psi\beta_v]+f_v$. For compatible free labels $y,z$ of rows $l,m$, both compatible with $c$ and~$u$, (4) is $g_i-e\le\pi_y+\pi_z+X$ with $X=\EE[(\psi\beta_y+c_y)\beta_z]$. For $0<\theta\le g_i-e$ keep the $y$ with $\pi_y<\theta$ and the $z$ with $\pi_z\le g_i-e-\theta$. By the fact on pairs,
 \[
- M\ge C^{-n},\qquad \log C=L_0+\log((1+Za)/a)-\int_a^\infty g(t)\,\frac{dt}t.
+V(c)\le1-L^1_l-L^1_m-s_l(u)-s_m(u)
 \]
-We give details of the rational certificate in \href{https://github.com/Sinity/independent-transversals/tree/master/computations/helper-bounds}{\lean{envelope.py}}. On each thousandth $[p,q]$ between $0.19$ and $0.30$ search for $L$ in multiples of $10^{-5}$ with a cut in $B$ in multiples of $10^{-4}$. Below the cut check (C) at $q$ and both endpoints in $B$. After dividing by $A$ the left decreases in $t$, the right increases, and clearing gives a concave quadratic in $B$. Above the cut check (P) at zero after cancelling $f$ for $f>0$, using $q$ and the cut. At $h=B/A$ use $q$ in $(2-L/A)D(f)(1-tB)$ and $p$ in $2(1-L)B(1+t)$. Check the cleared quadratic at the endpoints and any interior minimum. Use row prices if $L\ge2(2+p)/(4+3p)$, otherwise (3).
+is at most the mass of the removed labels plus twice the mass of the kept pairs. Integrate over~$\theta$. A pair is kept for a set of $\theta$ of length at most~$X$. So $V(c)(g_i-e)\le\int_l\pi+\int_m\pi+2\iint X$. This is at most $2te+\int_{\{l,m\}}f+2t\bigl(te+\int_lf\bigr)$, which implies~(8).
 
-Subdivide each doubling from $1/2$ to $32$ into 64 equal intervals $[p,q]$. Take $y$ the lower endpoint after 18 bisections of $[0,1]$ for $y(1+q+y)=1$. Set $c=\min(p,2y(1+y)/(2+q))$, valid by monotonicity of $B_0$.
-Each partial fraction $K/(u+vt)$ integrates against $dt/t$ to
-$(K/u)\log((1+u/(vp))/(1+u/(vq)))$, with denominator one at infinity. Reduce arguments by powers of two to $x\in[1,2]$. With $y=(x-1)/(x+1)$ sum $2y^{2j+1}/(2j+1)$ for $0\le j<26$, bounding the remainder by $2y^{53}/(53(1-y^2))$. Signed interval arithmetic on the 498 pieces yields
+\subsection*{Two blockers}
+Let $B(u)=\{j,l\}$ and $s=1-s_j(u)-s_l(u)$. We use the third fact, from the part on two blockers in \cite[Section~2]{4}. Among the labels of the rows $j$ and $l$ that are compatible with $u$, choose sets $X\subseteq j$ and $Y\subseteq l$ of free labels and a set $S$ of singles whose blockers are in~$H$. For each $c\in S$ whose blocker $m$ is not $j$ or $l$ choose a set $R_c$ of free labels of row $m$ that are compatible with $c$ and~$u$, and let $\lambda_c$ be the mass of such labels outside~$R_c$. Otherwise $\lambda_c=0$. Let $M$ be the mass of the compatible pairs in $X\times Y$. For $c\in S$ let $P_c$ be the mass of the compatible pairs $(z,q)$ with $q\in R_c$ and $z$ in $X$ or $Y$, in the row other than that of~$c$, and compatible with~$c$. If the blocker of $c$ is this other row, let $P_c$ be twice the mass of these~$z$. Let $B$ be the mass of the labels of the two rows that are compatible with $u$ and not in $X\cup Y\cup S$. Then
+\begin{equation}\tag{9}
+\begin{gathered}
+4M+2\int_SP\ \ge\ (1+s)\,T,\qquad T=x+y-1-s-B-\Lambda,\\
+\Lambda=\int_{\{j,l\}}CL^2+\int_S\lambda,
+\end{gathered}
+\end{equation}
+where $x$ and $y$ are the masses of $X$ and~$Y$. For the full sets this is (5) in~\cite{4}. The proof there uses only the bounds (6) for the masses involved and their sums. They remain true for the chosen sets, because an omitted label counts in $B$ and $\lambda_c$ is added to~$S_c$. In Lean (9) is part of \lean{Helpers.pair_drop}.
+
+For the full sets $W(u)=2-L^3_j-L^3_l\le T$ as in~\cite{4}. Omitting a free label lowers $T$ by twice its mass, omitting a single by its mass, and $\lambda$ enters directly. So in general
+\begin{equation}\tag{10}
+W(u)\le2\,(\text{omitted free})+(\text{omitted singles})+\int_S\lambda+4M+2\int_SP .
+\end{equation}
+For $0<\theta\le g'$ choose the sets as follows. Let $\pi_v=\EE[c_u\beta_v]+f_v=o_v+f_v$. In row $j$ keep the free labels and singles $c$ with $\pi_c<\theta$, in row $l$ those with $\pi_c\le g'-\theta$. For a single $c$ let $\psi_c=c_u\varphi_c+c_c$ and $\pi'_q=\EE[\psi_c\beta_q]+f_q$. Keep $q$ in $R_c$ if $\pi_c+\pi'_q<\theta$, or $\pi_c+\pi'_q\le g'-\theta$ if $c$ is in row~$l$. We integrate (10) over $\theta\in(0,g']$ and collect the contribution of one label $c$ of the two rows.
+\begin{itemize}
+\item \emph{$c$ is free.} It is omitted for a length of at most $\pi_c$, which costs $2\pi_c$. For a free $z$ in the other row, compatible with $c$ and $u$, (4) is $g'\le\pi_c+\pi_z+\EE[(c_u\beta_c+c_c)\beta_z]$. So both are kept for a length of at most the last term. Its integral over $z$ is $t\pi_c$. The pairs cost at most $4t\pi_c$.
+\item \emph{$c$ is a single blocked by the other row.} In the same way the cost is at most $\pi_c+4t\pi_c$.
+\item \emph{$c$ is a single with blocker $m\ne j,l$.} It is omitted for a length of at most~$\pi_c$. While $c$ is kept, $q$ is omitted for a length of at most~$\pi'_q$, with integral $t\,\EE\psi_c+\int_mf$. For the pairs $(z,q)$ write $z,q,c,u$. Then (4) is $g'\le\pi_c+\pi'_q+\pi_z+\EE[(\psi_c\varphi_q+c_q-c_u)\beta_z]$, and $c,q,z$ are kept together for a length of at most the last term. Its double integral is $t\bigl((2+t)\EE\psi_c+\int_mf-2f_u\bigr)$. With $\EE\psi_c=f_u+\pi_c$ the cost is at most
 \[
- 5.9724304990<C<5.9724304991.
+(1+5t+2t^2)\,\pi_c+(t+2t^2)f_u+(1+2t)\int_mf .
 \]
-This proves Theorem 1.\pmark
+\end{itemize}
+The other labels cost nothing. For $t\le\frac3{50}$ every cost is at most $F_1(c)+3o_c+2tf_u$. Integration over both rows gives $W(u)g'\le F_1^\uparrow(u)+14t f_u$. As $W\le2$ and $14t\le1$, (6) follows. This proves Proposition~7.\pmark
+
+\parttitle{5}{Two helpers}
+Let $t>0$, and let $\sigma$ be a minimizer, with the minimum again divided out. Write $V_u,V_{u,w},\dots$ for the values of the potential after replacing entries of $\sigma$ by the indicated labels, even if the result is not independent. Put
+\[
+A=\tfrac1{1+t},\qquad D(f)=\tfrac f{f+t}.
+\]
+If all entries but one are fixed, $r'$ is the value without row $j$ and $v_y$ the value with $y$ in row~$j$, then $v_y\ge r'$ and $\int_j(v_y-r')=tr'$. So $\int_j(v_y-v)_+\le tv$ for every $v\ge r'$. Let $f_i$ now be the mass of the free labels of row~$i$. For free labels $V_u\ge1$. Let
+\[
+x_i=(f_i-1)_+,\qquad h_i=\int_{\text{singles }u\text{ of }i}x_{j(u)},
+\]
+where $j(u)$ is the blocker of~$u$. All results of this section are in Lean for the system of rows at a minimizer (\lean{Helpers.helped}).
+
+\lem{8}{Helpers.single_one, single_two} If $u$ has the only blocker $j$, then $V_u\ge\max\bigl(D(x_j),\,A(f_j-1+Ah_j)\bigr)$.\upr
+\pf The free labels of $j$ compatible with $u$ have mass at least $x_j$. Write one of them, then~$u$. Integrating $V_{u,w}\ge1$ over them gives $V_u\ge D(x_j)$.
+
+Let $u$ be in row $i$, assume $v=V_u<A$, and put $R=tv/(1-v)$. Let $u$ forbid the mass $1-e$ in $j$ and $e_k$ in the other rows~$k$. So $\sum e_k\le e$, and $e_i=0$. For $w$ in row $j$ compatible with $u$, the quotient $(V_{u,w}-v)_+/(1-v)$ is at least $1$ if $w$ is free, and at least $A(x_k-e_k-R)$ if $w$ is a single with blocker~$k$. Indeed for $k\ne i$ the free labels in $k$ compatible with $u$ and $w$ have mass at least $q=(x_k-e_k)_+$. Write one of them, then $w$ and $u$. So $V_{u,w}\ge D(q)$, and $\frac{D(q)-v}{1-v}=\frac{q-R}{q+t}\ge A(q-R)$ for $q\ge R$. For $k=i$ and $x_i>0$ a free label of row $i$ compatible with $w$ is written for a time, then $w$, then $u$, and the quotient is at least~$1$.
+
+Integrate these lower bounds over the $w$ compatible with~$u$. The labels that are not compatible cost at most $1-e$, and the $e_k$ cost at most $Ae$, since each row blocks mass at most~$1$. The integral of $(V_{u,w}-v)_+/(1-v)$ is at most~$R$. So with $N=f_j-1+Ah_j$ we have $R\,(1+A(2-f_j))\ge N$. If $N>0$, then $v\ge N/(N+t(1+A(2-f_j)))\ge AN$, because $N\le f_j-1+A(2-f_j)$ gives $N+tA(2-f_j)\le1$.\pmark
+
+\lem{9}{Helpers.double} If $u$ has exactly the blockers $j,k$ and $S=x_j+x_k>1$, then $V_u\ge\frac{S-1}{1+4t+2t^2}$.\upr
+\pf The free labels compatible with $u$ have masses $p\le q$ in the two rows, with $s=p+q\ge1+S$. The compatible pairs have mass $m\ge p(q-1)\ge\frac{s(s-2)}4$. Write a pair, then~$u$. Integration over the pairs gives $m\le(m+st+t^2)V_u$. So $V_u\ge\frac{s-2}{s-2+4t+4t^2/s}\ge\frac{S-1}{S-1+4t+2t^2}$.\pmark
+
+\lead{Levels.} Let $0\le3l-2$, $l\le1$ and $(3l-2)(1+t)\le2$. For $0\le f<1$ and a number $p\in[0,3l-2]$ let $\Delta(X,Y,V)$ be
+\[
+2lX+(3l-2)Y-\eta(X)-2(1+t)V+\frac{lf}{2-f}-p\Bigl(X-\frac{(1+t)(1-f)}{2-f}\Bigr),\qquad\eta(X)=\frac{2tX(1-X)}{1+t+X}.
+\]
+We say that $t$ \emph{admits the level} $l$ if for every $f\in[0,1)$ there is such a $p$ with $\Delta(X,Y,V)\le0$ for all $X,Y\ge0$ with $X+Y\le1$ and all $V\ge\max\bigl(D(f),D(X),AX+A^2Y\bigr)$.
+
+\stmt{PROPOSITION 10}\ If $t$ admits the level $l$, then $\ \sum_ir_i\ge n\,\Bigl(\dfrac{l/2}{1+t}+\dfrac{1-l/2}{2+t}\Bigr)$.\leanend{Integral.Rows.mean_ge}
+\pf Let $y_i=\bigl(h_i-(1+t)(1-f_i)_+\bigr)_+$. As $h_i\le2-f_i$, we have $x_i+y_i\le1$. Every row $j$ gets the price
+\[
+P_j=2(1+t)+l-2lx_j-(3l-2)y_j+\eta(x_j)\ \ge\ 2(1+t)-lx_j .
+\]
+For a blocked label $u$ let $(X,Y)$ be $(x_j,y_j)$ if $j$ is the only blocker, $\bigl(0,(x_j+x_k-1-2t)_+\bigr)$ if there are exactly two, and $(0,0)$ otherwise. Let $\operatorname{cost}(u)=2lX+(3l-2)Y-\eta(X)$. Then
+\begin{equation}\tag{11}
+\sum_{j\in B(u)}P_j\ \ge\ 2(1+t)+l-\operatorname{cost}(u).
+\end{equation}
+For one blocker this is an equality. For two, with $S=x_j+x_k$, it is enough that $4(1+t)-lS\ge2(1+t)+l-(3l-2)(S-1-2t)_+$, and this is linear between $S=0$, $1+2t$ and~$2$, where it holds. For three, use $P_j\ge2(1+t)-l$. Moreover $X+Y\le1$ and $V_u\ge\max(r_i,D(X),AX+A^2Y)$. For singles this is Lemma~8. For two blockers it follows from Lemma~9, because $\frac{S-1}{1+4t+2t^2}\ge A^2(S-1-2t)$ holds at $S=1+2t$ and, by $(1+t)^2-(1-2t)(1+4t+2t^2)=7t^2+4t^3$, at $S=2$.
+
+Now fix a row $i$ and drop the index. Integration of $V$ over the row gives $(2+t)r\ge f+\int_{\text{blocked}}V$. As $V_u\ge r$, also $r\ge D(f)$. We claim
+\begin{equation}\tag{12}
+\bigl(2(1+t)+l\bigr)f+\int_{\text{blocked}}\operatorname{cost}+P-\bigl(2(1+t)+l\bigr)\ \le\ 2(1+t)(2+t)\,r .
+\end{equation}
+For $f\ge1$ we have $x=f-1$, $y=h$ and $\operatorname{cost}\le(2-l)X+3l-2$. So the left side is at most a function of $h$ with slope $4(1-l)\ge0$. At $h=2-f$ this function equals $2(1+t)(2+t)D(f)$. For $f<1$ integrate $\Delta(X,Y,V)\le0$ over the blocked labels, which have mass $2-f$:
+\[
+\int\operatorname{cost}-2(1+t)\int V+lf\le p\,\bigl(h-(1+t)(1-f)\bigr)\le(3l-2)\,y .
+\]
+With $x=0$ and $P=2(1+t)+l-(3l-2)y$ this gives (12).
+
+Integrate (11) over all blocked labels, and use that $P_j\ge0$ and that row $j$ blocks mass at most~$1$. So $\int_{\text{blocked}}\operatorname{cost}\ge(2(1+t)+l)\sum_i(2-f_i)-\sum_jP_j$. Together with (12), summed over~$i$, we get $n\,(2(1+t)+l)\le2(1+t)(2+t)\sum r_i$.\pmark
+
+\lead{How a level is checked.} Fix $t,l,f,p$. Bound $Y$ in $\Delta$ from above and then $V$ from below. This is possible because $(3l-2)(1+t)^2\le2(1+t)$. For $X\ge f$ use $Y\le(1+t)^2V-(1+t)X$ and $V\ge D(X)$. For $X\le f$ use $V\ge D(f)$ and either the same bound for $Y$ or $Y\le1-X$. The two bounds agree at $X_0=\frac{(2+t)f-1}{f+t}$. On each piece the resulting bound is a linear function of $X$ plus nonnegative multiples of $\frac1{1+t+X}$ and $\frac1{t+X}$, so it is convex. Hence it is enough to check the inequality at $X=1$, $X=f$, and $X=0$, and at $X=X_0$ if $X_0\ge0$. This leaves polynomial inequalities in $t$ and~$f$.
+
+\entry{(i)}{For $t\ge\frac{14}5$ the level $l=\frac{2(1+t)}{1+3t}$ is admitted, with $p=0$ for $tf\le t-1$ and $p=3l-2$ otherwise.}
+\entry{(ii)}{The interval $[\frac{299}{5000},\frac{14}5]$ is divided into $42$ intervals. Each has one rational level $l$, for example $1$ on the first interval $[0.0598,0.19]$, and prices $p$ that are piecewise linear in~$f$. The polynomial inequalities are certified by nonnegative coefficients in the Bernstein basis, with integer data that the Lean kernel checks.}
+
+Let $l(t)$ be the level used at~$t$. Then (C) holds for
+\begin{equation}\tag{13}
+g(t)=\frac{l(t)/2}{1+t}+\frac{1-l(t)/2}{2+t}\quad\bigl(t\ge\tfrac{299}{5000}\bigr),\qquad
+g(t)=\frac1{2+t}\Bigl(1+\frac1{1+3t}\Bigr)\quad\bigl(t\ge\tfrac{14}5\bigr).
+\end{equation}
+
+\parttitle{6}{The constant}
+On every piece $g$ is a sum of terms $\frac c{\alpha+\beta t}$, and $\int\frac c{\alpha+\beta t}\frac{dt}t=\frac c\alpha\log\frac t{\alpha+\beta t}$. So the integral in (1) is a finite sum of rational multiples of logarithms of rational numbers. Rational bounds for these logarithms, with proved errors, give
+\[
+\log C=18\log1.01+\log\Bigl(Z+\frac1a\Bigr)-\int_a^\infty g(t)\,\frac{dt}t<\log4.71 .
+\]
+In Lean this is \lean{Integral.cert_main}. A floating-point evaluation gives $C=4.70923\ldots$. By (1), $|\FF|\ge(d/C)^n>(d/4.71)^n$, since $n\ge1$. This proves Theorem~1.\pmark
 
 \subsection*{Verification and sources}
-\begin{tabular}{@{}ll}
-\toprule
-Statement & Verification\\\midrule
-Sections 2--5 & Written proof only\\
-Theorem 1 & Written proof with scalar certificate\\
-Tail correction test & \lean{Balance.correction}\\
-Count given start and profile & \lean{Balance.count_from_tail}\\
-Strict uniform rounding & \lean{Balance.strict_count}\\
-Numerical enclosure in Section 6 & Exact Python rational arithmetic\\
-\bottomrule
-\end{tabular}
+The Lean proof covers Theorem~1 and Corollary~2 completely, from the graph to the count, with no hypothesis left open. It uses Lean and Mathlib 4.37.1 and only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The Lean statements speak of a graph on \lean{Fin n}\,$\times$\,\lean{Fin (2 * d)} in which every vertex has at most $d$ neighbours, including those in its own row, and of a nonempty finite set of functions. They use no definitions of our own. The text above follows the Lean proof, with shorter calculations.
 
-The \href{https://github.com/Sinity/independent-transversals/tree/master/lean-energy/Bounds}{Lean supplement} takes the palette bound and the omitted-row estimate as hypotheses, along with a continuous tail integral tending to zero with right derivative $-g(t)/t$. Take the right-hand value of the profile at switches. The numerical count is outside Lean.
+\begin{leantable}
+\lean{HelperBounds.closed_count}, \lean{uniform_count}&Th.~1, Cor.~2\\
+\lean{Balance.count_from_tail}, \lean{Integral.count_lt}&Section 2\\
+\lean{Helpers.all_quotas}, \lean{Obs.pivot}, \lean{rank_bound}&Lemmas 5 and 6\\
+\lean{Helpers.bern_tilt}, \lean{fail_le}, \lean{rateOf_le}, \lean{start}&Proposition 4\\
+\lean{Helpers.tree_sum}, \lean{root}, \lean{early_mean}&Proposition 7\\
+\lean{Helpers.single_one}, \lean{single_two}, \lean{double}&Lemmas 8 and 9\\
+\lean{Integral.Rows.mean_ge}, \lean{g_level}, \lean{tail_level}&Prop.~10, (i), (ii)\\
+\lean{Integral.cert_main}&Section 6\\
+\end{leantable}
 
-Run \lean{python3 -IB envelope.py} in the linked directory. The computation checks only scalar inequalities and integration. A limited literature search on 28 December 2026 covered counting and reconfiguration of independent transversals. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
+Written proofs only, not in Lean: Corollary~3 and the consequences mentioned after it.
+
+The Lean project is \href{https://github.com/Sinity/independent-transversals/tree/master/lean-helper-bounds}{\lean{lean-helper-bounds}} in the repository of this paper. To replay it, run \lean{lake exe cache get} and \lean{lake build} there. The build prints the axioms. The script \lean{computations/helper-bounds/constant.py} evaluates $C$ and the bound for $E$ again, without Lean. It is a cross-check and no part of the proof.
+
+\lead{Editions.} The first edition~\cite{6} proved the constant $5.973$, for weighted rows, with a written proof and a rational certificate. Its flow argument and its interpolation inequality are not used here and remain available there.
+
+\lead{Contributions.} Several AI sessions worked on this under Sinity's direction. The deadlines, the chain argument and its form for single components, the inequality for three helpers with the slope $10$ and the row prices were first found as written proofs in earlier sessions, among them one with OpenAI Codex. One Claude Code session proved in Lean Proposition~10, its levels and Section~6, and found the sharper levels that improve the constant $4.714$ of the written version to $4.71$. Another proved Sections 2 to 4 and Lemmas 8 and 9 in Lean, with new proofs of Lemma~6 and of the inequality (6), and connected the parts. The potentials, the three-set inequality and the scalar inequality behind (9) come from the earlier Lean proof of the constant $6.5$ in the same repository. No person has reviewed the proofs or the Lean statements.
+
+A limited literature search on 28 December 2026 covered counting and reconfiguration of independent transversals and public formalizations. We make no priority claim. Text licensed CC BY 4.0, code Apache 2.0.
 \references
 \bibentry{1}{Penny E. Haxell. \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}. Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 345--347.}
 \bibentry{2}{Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski. \href{https://arxiv.org/abs/2611.21966}{\emph{Supersaturation and reconfiguration diameter of independent transversals}}. arXiv:2611.21966 (2026).}
 \bibentry{3}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/energy-transversals.pdf}{\emph{Minimizing agreements between independent transversals}} (2026).}
 \bibentry{4}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/faedee2c01ea42c4576c0658f9b79d37cbcd7d7f/paper/more-transversals.pdf}{\emph{More independent transversals}} (2026).}
 \bibentry{5}{P.~Buys, R.~J.~Kang and K.~Ozeki. \href{https://doi.org/10.1002/rsa.70025}{\emph{Reconfiguration of independent transversals}}. Random Structures Algorithms \textbf{67} (2025), e70025.}
+\bibentry{6}{Sinity. \href{https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/helper-bounds.pdf}{\emph{Counting independent transversals with three helpers}}. First edition, 28 December 2026.}
 \end{document}

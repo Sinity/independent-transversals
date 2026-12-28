@@ -20,7 +20,8 @@ project:
 
     All graphs. For every d >= 1 and n >= 1 there are at least (d/6.5)^n, and
     as many in every component of the graph in which one step changes the
-    vertex in a single part. Every vertex lies in at least (d/14000)^(n-1)
+    vertex in a single part. (The separate project lean-helper-bounds proves
+    more than (d/4.71)^n.) Every vertex lies in at least (d/14000)^(n-1)
     independent transversals. There is also a bound for parts with fewer than
     2d vertices, if few vertices are missing in total.
 

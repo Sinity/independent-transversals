@@ -1,0 +1,37 @@
+name = "HelperBounds"
+version = "0.1.0"
+defaultTargets = ["CheckHelperBounds", "HelperBoundsChallenge", "HelpersReport"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[require]]
+name = "IndependentTransversals"
+path = ".."
+
+# The graph argument.
+[[lean_lib]]
+name = "Helpers"
+globs = ["Helpers.+"]
+leanOptions = { autoImplicit = false, linter.deprecated = false, linter.unusedSectionVars = false }
+
+# Two helpers, row prices and the certified integral.
+[[lean_lib]]
+name = "Integral"
+globs = ["Integral.+"]
+leanOptions = { autoImplicit = false }
+
+# The two theorems of paper/helper-bounds.pdf.
+[[lean_lib]]
+name = "CheckHelperBounds"
+
+# Axioms of the intermediate results.
+[[lean_lib]]
+name = "HelpersReport"
+
+# The statements without proofs, for Comparator.
+[[lean_lib]]
+name = "HelperBoundsChallenge"

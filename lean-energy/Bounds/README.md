@@ -4,7 +4,7 @@ Run bash lean-energy/Bounds/check.sh from the repository root with the pinned de
 
 ## Counting independent transversals with three helpers
 
-[Balance.lean](Balance.lean) treats the count in [Section 6](../../paper/helper-bounds.pdf). Take the right-hand profile value at every breakpoint.
+[Balance.lean](Balance.lean) treats the count in [Section 6 of the first edition](https://github.com/Sinity/independent-transversals/blob/98311fdd44b7761c3bca377e0a40574a9ba3c67b/paper/helper-bounds.pdf). Take the right-hand profile value at every breakpoint.
 
 Take any nonempty finite index type X of words, any finite row set J of size n and positive masses on the labels actually used. Put q(y) equal to the product of those masses, M equal to their sum over words, and b(x,y,i) equal to the reciprocal label mass on a match and zero otherwise. The potential V(x,t) is the q-weighted sum of the agreement products. It is M times the potential for the normalized product-mass target. Omitting a row removes its agreement factor only, retaining the **full** q(y).
 
@@ -16,11 +16,11 @@ The palette substitution is A = exp(L₀)(1+Za). For positive C = exp(−G(a)) A
 
 Balance.derivative differentiates the finite product sum. Balance.fence compares the minimum of finitely many continuous branches with a constant by bounding right slopes at an active branch. Balance.envelope applies this to H(t)V(x,t), where count_from_tail supplies H(t) = (exp(−G(t))/t)ⁿ. At ties one qualifying minimizer suffices. No enumeration of polynomial crossings is needed. Balance.diagonal proves V(x,t) ≥ tⁿ for every x at t ≥ 0, and Balance.weighted_count passes to the limit. Balance.singleton_check instantiates the latter with one word and one unit-mass row, H(t)=1/t, a=1, g=0 and C=2.
 
-Balance.correction (line 158) independently proves the sufficient test for the improved tail. For 0 ≤ t ≤ u, y ≥ 0, y(1+u+y) ≤ 1 and B > 0 solving B²+(1+t)B=1, take c ≤ t and c ≤ 2y(1+y)/(2+u). Then s=1/(1+2t−c) is positive and satisfies both upper tests in Section 3. The root is an input. Necessity and the numerical table are outside this lemma.
+Balance.correction (line 158) independently proves the sufficient test for the improved tail. For 0 ≤ t ≤ u, y ≥ 0, y(1+u+y) ≤ 1 and B > 0 solving B²+(1+t)B=1, take c ≤ t and c ≤ 2y(1+y)/(2+u). Then s=1/(1+2t−c) is positive and satisfies both upper tests in Section 3 of that edition. The root is an input. Necessity and the numerical table are outside this lemma.
 
 ## Scope
 
-The graph switching arguments, palette initialization, proof of the profile for closed families, construction and evaluation of the piecewise tail, and numerical rounding to 5.973 remain outside Lean. This file does not establish an unconditional graph count or the optimized-energy extension.
+The graph switching arguments, palette initialization, proof of the profile for closed families, construction and evaluation of the piecewise tail, and numerical rounding to 5.973 remain outside Lean. This file does not establish an unconditional graph count or the optimized-energy extension. The unconditional count, with the constant 4.71, is proved in [`lean-helper-bounds`](../../lean-helper-bounds/), which contains a copy of Balance.lean.
 
 ## Weighted projection kernels
 

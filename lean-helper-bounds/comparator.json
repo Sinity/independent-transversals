@@ -1,0 +1,15 @@
+{
+  "challenge_module": "HelperBoundsChallenge",
+  "solution_module": "CheckHelperBounds",
+  "theorem_names": [
+    "HelperBounds.closed_count",
+    "HelperBounds.uniform_count"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

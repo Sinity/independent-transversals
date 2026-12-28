@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Counting independent transversals with three helpers"
+  description: >-
+    A graph of maximum degree d >= 1 has n >= 1 parts of size 2d. Every
+    nonempty family of independent transversals that is closed under legal
+    changes in one part has more than (d/4.71)^n members. In particular there
+    are more than (d/4.71)^n independent transversals. The conjectured number
+    2 d^n is not proved here.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code, including this folder. CC-BY-4.0 covers the
+    papers (the .tex and .pdf files in ../paper/) and the Markdown prose of
+    the repository. See ../NOTICE.
+classification:
+  arxiv: ["math.CO", "math.PR"]
+  msc2020: ["05C69", "05C35", "05D15", "68V20"]
+sources:
+  - title: "Counting independent transversals with three helpers"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/Sinity/independent-transversals/blob/master/paper/helper-bounds.pdf"
+    note: "Second edition. Theorem 1 and Corollary 2."
+status:
+  scope: >-
+    Theorem 1 and Corollary 2 of the paper, with all steps from the graph to
+    the count and no hypothesis left open. Corollary 3 of the paper, for
+    weights, and the consequences mentioned after it are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude agents", "OpenAI Codex agents"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude and Codex agents found the arguments. Claude agents wrote the
+        Lean proofs. Lean checked them.
+  notes: "Sinity directed the project."
+fidelity:
+  divergences: >-
+    The rows are Fin n and the labels of a row Fin (2 * d). Edges inside a
+    row are allowed and count in the degree. The version that counts only
+    neighbours in other rows follows by deleting them. Members of a family are functions Fin n -> Fin (2 * d). The
+    constant is the real number 4.71 and the power is real.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "A separate AI session of the same model family compared the statements with the paper and replayed the proof. No human mathematical review is claimed."
+alignment:
+  namespace: "HelperBounds"
+  statements:
+    - source: "Theorem 1"
+      lean: "HelperBounds.closed_count"
+      module: "CheckHelperBounds"
+      status: proved
+    - source: "Corollary 2"
+      lean: "HelperBounds.uniform_count"
+      module: "CheckHelperBounds"
+      status: proved
