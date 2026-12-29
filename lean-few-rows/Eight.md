@@ -56,6 +56,6 @@ The script writes the data, builds the project and prints the axioms of all theo
 
 With Mathlib already compiled this took 19 minutes on a cloud machine with four processor cores, or 73 minutes of processor time. No process used more than 2.5 GB of memory, and all of them together at most 4.7 GB. The data and compiled files take 2.8 GB of disk, and Mathlib 8.3 GB.
 
-All theorems use only `propext`, `Classical.choice` and `Quot.sound`. Two other kernels, con-ron and NanoDa, have accepted the first layer (`FewRows.Compact.L6S0.piece`). No result is claimed for the complete theorems yet.
+All theorems use only `propext`, `Classical.choice` and `Quot.sound`. Two other kernels, con-ron and NanoDa, have accepted both theorems of `EightBKO.lean` with their complete proofs. con-ron also compared the statements with [`EightChallenge.lean`](EightChallenge.lean), which imports only Mathlib.
 
 The proof was developed by OpenAI Codex and Anthropic Claude under Sinity's direction. No person has reviewed it.
