@@ -1,5 +1,7 @@
 # The second deletion inequality on five weighted rows
 
+This result is part of [*An inequality for deleting one row*](../../paper/deleted-rows.pdf): Theorem 1.3 (a) for five rows.
+
 Sinity · 27 December 2026 · Supplement to [Two inequalities for counting independent transversals](../../paper/two-inequalities.pdf), version 2
 
 Take the [weighted system of the paper](../Definitions.lean) with five rows. Each row has total label mass two. For every label, the total mass of labels in other rows conflicting with it is at most one. Let $Z_i$ be the weighted count of conflict-free choices after removing row $i$. The weight of a choice is the product of its label masses.

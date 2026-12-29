@@ -1,5 +1,7 @@
 # The second deletion inequality on six weighted rows
 
+This result is part of [*An inequality for deleting one row*](../../paper/deleted-rows.pdf): Theorem 1.3 (a) for six rows.
+
 Sinity · 27 December 2026 · Supplement to [Two inequalities for counting independent transversals](../../paper/two-inequalities.pdf), version 2
 
 Take six rows of labels with the [weights and conflicts of the paper](../Definitions.lean). Each row has total mass two. For each label, the labels in other rows with which it conflicts have total mass at most one. All masses are nonnegative.

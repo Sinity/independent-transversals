@@ -1,5 +1,7 @@
 # Two inequalities for counting independent transversals, in Lean
 
+The paper with this title is now part of [*An inequality for deleting one row*](../paper/deleted-rows.pdf). The numbers below are those of the [earlier paper](../paper/two-inequalities.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proofs for the paper *Two inequalities for counting independent transversals* ([PDF](../paper/two-inequalities.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1 and imports nothing from the main project; one proof, in `FreeLabel/Haxell.lean`, is copied from there.
 
 Let the vertices of a graph of maximum degree at most *d* be divided into *n* rows of 2*d*. It is conjectured that there are always at least 2*d*<sup>*n*</sup> independent transversals. The paper proposes two inequalities that together give this bound. They concern the count *Z* for all rows and the counts *Z<sub>r</sub>* for all rows but one:

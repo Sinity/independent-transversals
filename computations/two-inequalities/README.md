@@ -1,5 +1,7 @@
 # Programs for "Two inequalities for counting independent transversals"
 
+The paper with this title is now part of [*An inequality for deleting one row*](../../paper/deleted-rows.pdf). The numbers of theorems and sections below are those of the earlier paper.
+
 Paper: [`paper/two-inequalities.pdf`](../../paper/two-inequalities.pdf). A *system* has rows of labels with masses, of sum 2 in every row; the labels in conflict with one label have total mass at most 1. *Z* is the weighted count of choices without a conflict, *Z<sub>r</sub>* the same without row *r*. The paper asks whether the sum of *Z*/*Z<sub>r</sub>* is always at least 2 and the sum of 1/*Z<sub>r</sub>* at most 1, and studies an inequality (6.7) with one more label in every row.
 
 **No theorem of the paper rests on these programs.** One statement in Section 7 does: (6.7) for three rows.

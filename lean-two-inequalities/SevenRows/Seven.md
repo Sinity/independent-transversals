@@ -1,5 +1,7 @@
 # The second deletion inequality on seven weighted rows
 
+This result is part of [*An inequality for deleting one row*](../../paper/deleted-rows.pdf): Theorem 1.3 (a) for seven rows.
+
 Lean proof of Theorem 1.1 of [*Deleting one of seven rows*](../../paper/seven-deletions.pdf). Take seven rows of labels with the [weights and conflicts of *Two inequalities*](../Definitions.lean): each row has total mass 2, and the labels in conflict with one label have total mass at most 1. Let *Z<sub>r</sub>* be the weight of the conflict-free choices of one label from every row except *r*.
 
 **Theorem** (`seven_rows_reciprocal` in [Second.lean](Second.lean)). Every *Z<sub>r</sub>* is positive, and the sum of 1/*Z<sub>r</sub>* over the seven rows is at most 1.

@@ -1,5 +1,7 @@
 # The second deletion inequality on forests
 
+This result is part of [*An inequality for deleting one row*](../paper/deleted-rows.pdf): Theorems 1.3 (b) and 2.4.
+
 Sinity · 27 December 2026 · Supplement to [Two inequalities for counting independent transversals](../paper/two-inequalities.pdf), version 2
 
 **Result.** In Question 1 the second inequality holds whenever the graph on the rows is a forest. The number of rows and the masses of individual links need no additional restrictions. Theorem 2.2 of the paper gives the first inequality on forests. The general counting conjecture remains open.

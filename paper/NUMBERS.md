@@ -220,3 +220,67 @@ New: [version 6](degree-two-or-seven-rows.pdf).
 | Table of marked rows | Table 6 |
 | Section 4, counterexample 341/112 | Section 11.2 |
 | Question: is there a certificate for eight rows? | end of Section 11 |
+
+## An inequality for deleting one row
+
+New: [`deleted-rows.pdf`](deleted-rows.pdf).
+
+### From [*Two inequalities for counting independent transversals*](two-inequalities.pdf)
+
+| Old | New |
+| --- | --- |
+| Figure 1, the two inequalities | Figure 1, (1.1) |
+| Theorem 1.1, Corollary 1.2, (1.1) | Theorem 1.1, Corollary 1.2, (1.2) |
+| Table 1 | Table 1, updated |
+| Theorem 2.1 | Theorem 4.1; the inequality is part of Theorem 1.3(a) |
+| Theorem 2.2 | Theorem 2.6 |
+| Theorem 3.1 | second part of Theorem 2.4 |
+| Lemmas 3.2, 3.3 | Lemma 3.2 with Lemma 3.1 |
+| Lemma 3.4, (3.1)–(3.5) | Lemma 3.4(b), (3.3)–(3.6) |
+| Theorem 4.1 | Theorem 3.6, last sentence, and the remark on n² after it |
+| Lemmas 4.2, 4.3, (4.1) | Lemmas 3.3, 3.5, (1.4) |
+| (4.2), (4.3) | (3.7), (3.2) |
+| Theorem 4.4 | Theorem 3.7 |
+| Theorem 5.1 | Z ≥ k + 1: Theorem 2.5; the inequality h ≤ 1: contained in Theorem 2.4 |
+| Lemma 5.2 | Lemma 2.2 |
+| Theorem 5.3 (forests, five rows) | contained in Theorem 2.4 (all forests) |
+| Theorem 6.1, Lemma 6.2, Theorems 6.3, 6.4, Lemma 6.5, Proposition 6.6, Theorem 6.7 | 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7 |
+| Figure 2, (6.1)–(6.9), "What is missing", "Where this method stops" | Figure 2, (9.1)–(9.9), same headings |
+| Remark after 6.6 (critical points) | same place |
+| Lemmas 6.8, 6.9 | 3.1, 3.2 |
+| Theorem 6.10, (6.10) | second inequality: Theorem 3.6 = 1.3(c); free labels: Theorem 9.8; (1.4) |
+| Question 1 | Question 1. Forests are settled, first inequality open from 7 rows, second from 8 rows |
+| Questions 2, 3, "On Question 2", three false statements | same in Section 10 |
+| Section 8 | Section 11 |
+
+### From [*Deleting one of seven rows*](seven-deletions.pdf)
+
+| Old | New |
+| --- | --- |
+| Theorem 1.1 | Theorem 1.3(a) for seven rows, Section 4.2 |
+| Theorem 1.2 | Theorem 1.4 for n = 7 |
+| Theorem 1.3 | Theorem 4.4 |
+| Theorem 2.1, first two lines | (4.1) |
+| Theorem 2.1, last two; Theorem 2.2 | (4.2), (4.3) |
+| Theorem 2.3 | Theorem 4.3, eight rows |
+| Theorem 4.1 | Theorem 4.3, six rows |
+| Patterns, certificates | Section 4.1 |
+| Section 3, Table 1, (3.1) | Section 4.2, Table 2, (4.5) |
+| Section 4, (4.1) | Section 4.3, (4.6) |
+| (5.1), what remains open | Question 4 (10.1), Questions 1 and 5 |
+
+### From [*Deleting a row of a cactus or of a long subdivision*](cacti-and-subdivisions.pdf)
+
+| Old | New |
+| --- | --- |
+| Theorem 1.1 (one cycle; b ≥ 25, or L ≥ 8, or a triangle with b ≥ 18) | contained in Theorem 6.3, without these conditions |
+| Theorem 1.2, (1.1), (1.2), Corollary 1.3 | Theorem 1.5, (1.5), (1.6) |
+| Theorem 1.4, (1.3) | Theorem 1.3(d), (8.1) |
+| (1.4), (1.5) | (2.1) and (2.3) |
+| Lemma 2.1, Corollary 2.2, example of 3/4, Lemma 2.3, Corollary 2.4 | Lemma 5.1, Corollary 5.2, same, Lemma 5.3, Corollary 5.4 |
+| Lemma 3.1, Lemma 3.2 | Lemmas 7.1, 7.2 |
+| Lemma 4.1 | Lemma 6.2(a) |
+| (4.1)–(4.4), proof of Theorem 1.1, `bounds.py` | replaced by Sections 6.1–6.4 |
+| Section 5 | Section 7 |
+| Lemmas 6.1, 6.2, (6.1), (6.2) | Lemmas 8.1, 8.2, (8.2), (8.3) |
+| What remains open | Question 1 |
