@@ -179,14 +179,14 @@ New: [`weighted-counts.pdf`](weighted-counts.pdf).
 
 ## Counting independent transversals: maximum degree two, or at most eight rows
 
-[Version 7](degree-two-or-seven-rows.pdf) keeps the filenames and numbering of [version 6](degree-two-or-seven-rows-v6.pdf) ([source](degree-two-or-seven-rows-v6.tex)), *Counting independent transversals: maximum degree two, or at most seven rows*. Table 1 now distinguishes the Lean proofs through seven from the written, computer-assisted proof at eight.
+[Version 8](degree-two-or-seven-rows.pdf) has the theorems and the numbering of [version 7](degree-two-or-seven-rows-v7.pdf) ([source](degree-two-or-seven-rows-v7.tex)). New is the Lean proof of Theorem 1.7, described at the end of Section 8. Version 7 added this theorem and Sections 11.5–11.6 and otherwise kept the numbering of [version 6](degree-two-or-seven-rows-v6.pdf) ([source](degree-two-or-seven-rows-v6.tex)), *Counting independent transversals: maximum degree two, or at most seven rows*.
 
-| Result | Location in version 7 |
+| Result | Location in versions 7 and 8 |
 | --- | --- |
 | Four to seven rows with ring equality, in Lean | Theorem 1.2, Sections 6–9 |
 | Necessity of three marked rows and the 19-term identity on half-row matchings, in Lean | Theorems 1.5 and 11.2 |
 | Restricted 9,240-term identity and its extra gain | Theorem 1.6 and Corollary 11.3 |
-| Eight rows without branching restrictions, with ring equality | Theorem 1.7, Section 11.5, identity (11.6) and remainder (11.7) |
+| Eight rows without branching restrictions, with ring equality, in Lean since version 8 | Theorem 1.7 and Section 8; written proof with the remainder (11.7) in Section 11.5 |
 | [Finite integer check](../computations/few-rows/eight/) for Theorem 1.7 | Lemma 11.5, Section 11.6 |
 
 ### From [version 5](degree-two-or-seven-rows-v5.pdf)

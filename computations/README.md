@@ -1,7 +1,7 @@
 # Computer-assisted parts
 
 Lean verifies the degree-two result and the four-to-seven-row counts and equality cases.
-The unrestricted eight-row proof uses the separate [integer check](few-rows/eight/) and written arguments in Sections 11.5–11.6. No Lean verification of this proof is claimed.
+The unrestricted eight-row proof uses the separate [integer check](few-rows/eight/) and written arguments in Sections 11.5–11.6. The bound and the case of equality are also proved in Lean, from another certificate, in [`lean-few-rows`](../lean-few-rows/Eight.md). The quantitative remainder is not in Lean.
 The [19-term identity](three-marked-rows/) on half-row matchings has a [Lean proof](../lean-three-marked-rows/).
 
 Lean also verifies the union bounds for four and five rows (in `lean-union/`), Theorem 6.2 using the three-row inequality, and the bound for four clear rows (in `lean-clear-sets/`). For `weighted-switches/` there is a Lean proof with a larger graph in `lean-weighted-switches/`.

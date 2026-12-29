@@ -2,7 +2,7 @@
 
 Lean 4 proof of Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most eight rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)) for *n* = 4, 5, 6, 7 and every positive integer *d*, including the case of equality. This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
 
-Theorem 1.7 for eight rows has a separate written proof and [integer check](../computations/few-rows/eight/). This project stops at seven rows.
+The project also has a Lean proof of Theorem 1.7, for eight rows, from a certificate of its own. Its data are not in the repository; a script writes them. See [Eight.md](Eight.md). The rest of this page concerns four to seven rows.
 
 ## Statements
 

@@ -16,3 +16,13 @@ name = "Check"
 
 [[lean_lib]]
 name = "FewRowsChallenge"
+
+# Eight rows. The data are generated first, see Eight.md.
+[[lean_lib]]
+name = "CheckEight"
+
+[[lean_lib]]
+name = "EightBKO"
+
+[[lean_lib]]
+name = "EightChallenge"

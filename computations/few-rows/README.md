@@ -1,6 +1,6 @@
 # Four to seven rows
 
-For **eight rows**, see the [standalone data and checker](eight/). Theorem 1.7 has a written, computer-assisted proof. The rest of this page concerns only four to seven rows.
+For **eight rows**, see the [standalone data and checker](eight/). Theorem 1.7 has a written, computer-assisted proof here and a [Lean proof](../../lean-few-rows/Eight.md) from another certificate. The rest of this page concerns only four to seven rows.
 
 Certificates for Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most eight rows* ([PDF](../../paper/degree-two-or-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302)), called the note below: at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. [Version 13](../../paper/independent-transversals-v13.pdf) of the main paper contains the same result as Theorem 9.1.
 

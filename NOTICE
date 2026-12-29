@@ -3,7 +3,9 @@ Author: Sinity
 
 For the new eight-row result in version 7 of the paper on maximum degree two
 or at most eight rows, OpenAI Codex carried out the research and wrote the
-proof, programs and text under Sinity’s direction.
+proof, programs and text under Sinity’s direction. The Lean proof of this
+result was developed by OpenAI Codex and Anthropic Claude under Sinity’s
+direction.
 
 Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-forest-law/, lean-four-rows/, lean-free-rows/, lean-half-load/, lean-helper-bounds/, lean-layered-rows/, lean-local-lemma/, lean-one-law/, lean-parity-blocks/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-marked-rows/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-boundary-queries/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
