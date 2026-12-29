@@ -12,7 +12,7 @@ $$
 
 as the ring gets longer. We ask when this limit is a lower bound for every row of every system.
 
-**Theorem.** Let τ = 3.07087… be the positive solution of
+**Theorem.** Let τ = 3.07086… be the positive solution of
 
 $$
 \frac{t}{\sqrt{1+4t}}=\log\frac{1+\sqrt{1+4t}}2 .
@@ -40,7 +40,7 @@ $$
 1-\frac1{\sqrt{1+4t}}\cdot\frac{\rho^{2n}-(\rho-1)^{2n}}{\rho^{2n}+(\rho-1)^{2n}} ,
 $$
 
-its value in the ring with *n* rows. The paper [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf) proves both, with the cases of equality, and the first one even for *t* ≤ 4.54. The Lean proof stops at τ and does not treat equality. By part 2 the second inequality fails for some system at every *t* > τ.
+its value in the ring with *n* rows. By part 2 the row inequality fails for some system at every *t* > τ. Version 3 of [*The ring minimizes weighted sums*](../../paper/ring-sums.pdf) and the [extended Lean proofs](../../lean-partial-counts/README.md#total-weight-and-row-probabilities) give the total bound for hard conflicts on 0 ≤ *t* ≤ 6300/1369, including the empty choice at *t* = 0. For *n* ≥ 3 equality characterizes a single ring on positive support for the total at 0 < *t* ≤ 6300/1369 and for a specified row at 0 < *t* ≤ τ. Lean also gives the worst-row infimum for every *t* > 0. The activity sum *Q*(*t*) here equals *t*ⁿ times the paper’s empty-weight sum at *z* = 1/*t* for *t* > 0.
 
 **Graphs.** Let the vertices of a graph be divided into *n* ≥ 1 rows of 2*d*, with at most *d* neighbours of each vertex in the other rows. Give a partial independent transversal with *k* vertices the weight (2/*d*)ᵏ. The total weight is at least 4ⁿ + 1. For *t* = 2 we have ρ = 2, so this is the comparison with the ring, and the ring attains it.
 
@@ -58,7 +58,7 @@ These are choices on some of the rows, at a positive activity. The conjecture of
 
 ## Lean
 
-All bounds above are proved in Lean, with no additional hypotheses. That the two expressions for the ring of the same size are its values is a short computation in the [paper](../../paper/ring-sums.pdf), Section 2, and not part of the Lean files. [`CheckActivity.lean`](../CheckActivity.lean) states them with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight` only.
+The table lists the original Lean bounds in [`CheckActivity.lean`](../CheckActivity.lean), stated with Mathlib and the three definitions `IsSystem`, `IsChoice` and `weight`. See also the [ring formulas](../../lean-partial-counts/Ring/Main.lean) and [the finite row comparison](../../lean-partial-counts/Total/EveryRow.lean).
 
 | Statement | Lean name |
 |---|---|

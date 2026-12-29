@@ -62,7 +62,7 @@ while time.time() < end:
     labels, c, load = system(n, h, hard)
     assert max(load.values()) <= 1 + 1e-9
     u = rng.random(); z0 = max(0, .9 * (u - .72)); z = z0 + rng.choice((0, rng.random() * .5))
-    if rng.random() < .2: u, z = 1.0, 1 / (rng.random() * 4.54 + 1e-9)
+    if rng.random() < .2: u, z = 1.0, 1 / (rng.uniform(1e-9, 6300/1369))
     l = (z + 2 + sqrt((z + 2) ** 2 - 4 * u)) / 2
     q = total(n, h, c, u, z) / (l ** n + (u / l) ** n)
     assert q >= 1 - 1e-9, (n, h, c, u, z, q); tests += 1

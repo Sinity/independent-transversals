@@ -16,7 +16,7 @@ A system has rows of mass 2, and the labels in conflict with one label have mass
 
 The proof first derives the row bound in the weighted model. Equality at one positive activity forces equality of every coefficient. The three-row coefficient imposes the local structure, and a disconnected union cannot attain the full ring value. See [the comparison](Ring/Total.lean), [connected components](Ring/Component.lean) and [the equality proof](Ring/TotalEquality.lean).
 
-**Not covered.** n = 2, where all saturated pairs give equality. n = 1 has one value only. Equality in `row_ring` for a single row. Activities above τ. Rows and labels are in `Type`, as in `row_threshold`; the published `total_ring` allows any universe.
+**Scope of this file.** The equality criterion above assumes at least three rows. One row always ties, and at two rows the paper gives equality for all saturated pairs. For hard conflicts [the extended total bound](README.md#total-weight-and-row-probabilities) reaches 6300/1369, including the [equality criterion](Weight/PairFinal.lean) for *n* ≥ 3 and 0 < *t* ≤ 6300/1369. The [comparison at a single row](WorstRow.md) holds universally only through τ. The explicit equality theorems take rows and label types in `Type`. The earlier bound `Weight.ringZ_le_Z` through 9/2 allows arbitrary universes.
 
 ## Reproduction
 

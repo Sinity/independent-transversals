@@ -166,7 +166,7 @@
 \makeatother
 \hypersetup{pdftitle={The ring minimizes weighted sums},pdfsubject={Sharp lower bounds for weighted sums over partial independent transversals},pdfkeywords={independent transversals, partial transversals, partition function, hard-core model, extremal graphs, soft conflicts, stability, Lean}}
 \shorttitle{The ring minimizes weighted sums}
-\field{GRAPH THEORY}\version{Version 2}\paperdate{29 December 2026}
+\field{GRAPH THEORY}\version{Version 3}\paperdate{29 December 2026}
 \footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:5]{Gain}\slashsep\hyperref[sec:8]{Rows}\slashsep\hyperref[sec:10]{Weak}\slashsep\hyperref[sec:11]{Fixed size}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\EE}{\mathbf E}
@@ -178,25 +178,25 @@
 \makeatother
 \begin{document}
 \papertitle[27]{The ring minimizes weighted sums}{Research directed by Sinity. AI systems developed the proofs, Lean code, computations and text.}
-{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices, and every vertex has at most $d$ neighbours in the other rows. A choice takes at most one vertex from each row. It gets a factor $dz$ for every empty row and a factor $1-u$ for every adjacent pair. When is the total weight least for the ring, in which the rows form a cycle and each row faces its two neighbours with $d$ vertices each? At $u=1$, $z=0$ this is the conjecture of Buys, Kang and Ozeki on $2d^n$ independent transversals, which stays open. We prove it for all $u\le\frac{18}{25}$ and $z\ge0$, for larger $u$ if $z\ge\frac9{10}(u-\frac{18}{25})$, and for $u=1$ already if $z\ge\frac1{4.54}$, with equality only for the ring and with stability estimates. For $u=1$ we find how rarely a single row can be used. The worst case leaves the ring at $\frac1z=3.0708\dots$ and jumps at $\frac1z=4.5373\dots$. We also show that the ring has the fewest independent sets of $k$ vertices in different rows if $130k\le53n+260$. The main proofs are written and use exact computations. Lean proves the bound for all $u$ if $z\ge\frac u2$, for $u=1$ and $\frac1z\le3.0708\dots$ with the case of equality, for $z=0$ and $u\le\frac1{220}$, and for the sets with $k=3$ and $k=4$. This text replaces four earlier papers.\par}
+{\small\lead{Abstract.} A graph has $n\ge3$ rows of $2d$ vertices. Each vertex has at most $d$ neighbours in the other rows. A choice takes at most one vertex per row, with a factor $dz$ for each empty row and $1-u$ for each adjacent pair. When is the sum least for the ring, in which each row faces its two neighbours with $d$ vertices each? At $u=1$, $z=0$ this is the open conjecture of Buys, Kang and Ozeki on $2d^n$ independent transversals. For $0<u\le1$ and $z\ge0$ we prove the bound, with stability and equality only for the ring, if $z\ge\frac9{10}(u-\frac{18}{25})$ or if $u=1$ and $z\ge1369/6300$ (activity $t=1/z$ through $6300/1369$). For hard conflicts the infimum of row use over finite weighted systems departs from the limit for long rings at $t=3.07086\dots$ and jumps at $4.5373\dots$. We also minimize the number of independent sets of $k$ vertices in different rows for $3\le k\le n$ with $130k\le53n+260$ or $k=6$. The full bounds have written proofs with exact computations. For graphs, Lean proves the bound for $z\ge u/2$ and for $z=0$, $u\le1/220$. At $u=1$ Lean reaches $t=6300/1369$ with equality characterized for $t>0$. Lean also proves the worst-row formula for all $t>0$, the finite row comparison through the crossing and the fixed-size results for $k=3$ and for $k=4$, $n\ge5$.\par}
 
 \parttitle{1}{Results}
-There are $n$ finite \emph{rows} of \emph{labels}. A label $x$ has a mass $\mu_x>0$, and every row has total mass~$2$. For labels $x,y$ of different rows there is a cost $c_{xy}=c_{yx}\in[0,1]$, and every label has \emph{load} $u_y:=\sum_x\mu_xc_{xy}\le1$. If all costs are $0$ or $1$, we speak of \emph{conflicts}. A \emph{choice} $x$ takes at most one label from every row. Fix a \emph{strength} $0\le u\le1$ and an \emph{empty weight} $z\ge0$, and let
+There are $n\ge1$ finite \emph{rows} of \emph{labels}. A label $x$ has a mass $\mu_x>0$, and every row has total mass~$2$. Labels of mass zero may simply be discarded. All descriptions of equality refer to the positive support. For labels $x,y$ of different rows there is a cost $c_{xy}=c_{yx}\in[0,1]$, and every label has \emph{load} $u_y:=\sum_x\mu_xc_{xy}\le1$. If all costs are $0$ or $1$, we speak of \emph{conflicts}. A \emph{choice} $x$ takes at most one label from every row. Fix a \emph{strength} $0\le u\le1$ and an \emph{empty weight} $z\ge0$, and let
 \begin{equation}\tag{1}
 Q(z)=\sum_x\ z^{e(x)}\prod_{y\in x}\mu_y\prod_{\{y,y'\}\subseteq x}(1-u\,c_{yy'}),
 \end{equation}
-where $e(x)$ is the number of empty rows. For $z=0$ no row is empty, and we write $F(u)=Q(0)$. For a \emph{graph} with rows of $2d$ vertices and at most $d$ neighbours of each vertex in other rows, all masses are $\frac1d$. Then $d^nQ(z)$ is the sum of $(dz)^{e(x)}(1-u)^{h(x)}$, where $h(x)$ is the number of adjacent pairs in~$x$. Edges inside a row play no role. For $u=1$ we also use $t=\frac1z$. Then
+where $e(x)$ is the number of empty rows. For $z=0$ no row is empty, and we write $F(u)=Q(0)$. For a \emph{graph} with rows of $2d$ vertices ($d$ a positive integer) and at most $d$ neighbours of each vertex in other rows, all masses are $\frac1d$. Then $d^nQ(z)$ is the sum of $(dz)^{e(x)}(1-u)^{h(x)}$, where $h(x)$ is the number of adjacent pairs in~$x$. Edges inside a row play no role. For $u=1$ and $z>0$ we also use $t=\frac1z$. Then
 \begin{equation}\tag{2}
 t^nQ\bigl(\tfrac1t\bigr)=\sum_kT_kt^k,
 \end{equation}
-where $T_k$ is the total weight of the choices of $k$ labels without conflict. For a graph $T_k=N_k/d^k$, and $N_k$ is the number of independent sets of $k$ vertices in different rows.
+where $T_k$ sums $\prod_{y\in x}\mu_y\prod_{\{y,y'\}\subseteq x}(1-c_{yy'})$ over choices of $k$ labels. We call $u=1$ with costs zero or one \emph{hard conflicts}. Only choices without a conflict then contribute. For a graph $T_k=N_k/d^k$, where $N_k$ counts independent sets of $k$ vertices in different rows.
 
 \smallskip\noindent\begin{minipage}[c]{.52\linewidth}\setlength{\parskip}{4pt}
 In the \emph{ring} the rows are in cyclic order, each row has two halves of mass~$1$, and the cost is $1$ between the second half of a row and the first half of the next, and $0$ otherwise (Figure~1). Its value, computed in Section~2, is
 \[
 Q^\circ_n(z)=l^n+\Bigl(\frac ul\Bigr)^n,
 \]
-where $l$ is the larger solution of $l+\frac ul=z+2$. For $z=0$ this is $(1+s)^n+(1-s)^n$ with $s=\sqrt{1-u}$. At $u=1$ and $z=0$ it is $2$: the choices without conflict all point clockwise or all anticlockwise.
+where $l\ge1$ solves $l+u/l=z+2$. For $z=0$ this is $(1+s)^n+(1-s)^n$ with $s=\sqrt{1-u}$. At $u=1$ and $z=0$ it is $2$: the choices without conflict all point clockwise or all anticlockwise.
 \end{minipage}\hfill
 \begin{minipage}[c]{.43\linewidth}\centering
 \begin{tikzpicture}[scale=.64]
@@ -221,62 +221,72 @@ where $l$ is the larger solution of $l+\frac ul=z+2$. For $z=0$ this is $(1+s)^n
 \thmbox{THEOREM 1.1 (THE RING BOUND)}{Let $n\ge3$, $0<u\le1$ and $z\ge0$, and suppose that
 \entry{A}{$u\le\frac{18}{25}$, or}
 \entry{B}{$u\ge\frac{18}{25}$ and $z\ge\frac9{10}\bigl(u-\frac{18}{25}\bigr)$, or}
-\entry{C}{$u=1$ and $z\ge\frac1{4.54}=0.2202\dots$}
+\entry{C}{$u=1$ and $z\ge\frac{1369}{6300}$, equivalently $0<t\le\frac{6300}{1369}$, including $t=4.6$}
 Then $Q(z)\ge Q_n^\circ(z)$, with equality only for the ring, up to splitting labels into parts.\flushend{\footnotesize\color{clay}\sffamily written proof with exact computations}}
 
-\fig{2}{\begin{tikzpicture}[x=88mm,y=88mm,font=\sffamily\footnotesize]
+\fig{2}{\begin{tikzpicture}[x=82mm,y=61mm,font=\sffamily\footnotesize]
 \fill[sea] (0,0)--(1,.5)--(0,.5)--cycle;
 \fill[warm] (0,0)--(.72,0)--(1,.252)--(1,.5)--cycle;
 \fill[paper] (.72,0)--(1,0)--(1,.252)--cycle;
 \draw[jade,line width=.8pt] (0,0)--(1,.5);
 \draw[clay,line width=1pt] (0,0)--(.72,0)--(1,.252);
-\draw[jade,line width=2.2pt] (1,.3256)--(1,.5);
-\draw[clay,line width=2.2pt] (1,.2203)--(1,.3256);
+\coordinate (endpoint) at (1,{1369/6300});
 \draw[thinrule,line width=.5pt] (0,.5)--(0,0) (.72,0)--(1,0);
 \draw[muted,dashed,line width=.6pt] plot coordinates {(.7358,0) (.76,.0238) (.80,.0615) (.84,.0972) (.88,.1309) (.92,.1626) (.96,.1925) (1,.2204)};
 \foreach \x/\l in {0/0,.25/{0.25},.5/{0.5},.72/{0.72},1/1} \draw[muted,line width=.4pt] (\x,0)--(\x,-.012) node[below,text=ink] {$\l$};
 \foreach \y/\l in {0/0,.25/{0.25},.5/{0.5}} \draw[muted,line width=.4pt] (0,\y)--(-.012,\y) node[left,text=ink] {$\l$};
 \fill[clay] (1,0) circle (1.6pt);
 \node[anchor=west,text=ink] at (1.02,0) {conjecture of Buys, Kang and Ozeki};
-\node[anchor=west,text=clay] at (1.02,.265) {case C};
-\node[anchor=west,text=jade] at (1.02,.41) {Lean, hard conflicts};
+\draw[jade,line width=2.2pt] (endpoint)--(1,.5);
+\draw[jade,line width=.5pt] (endpoint)--(1.05,.17);
+\fill[jade] (endpoint) circle (1.5pt);
+\node[anchor=west,text=jade] at (1.05,.17) {$z\ge1369/6300$};
+\node[anchor=west,text=jade] at (1.02,.37) {Lean for hard conflicts};
 \node[text=jade] at (.3,.36) {Lean for every $u$};
 \node[text=clay] at (.62,.13) {written proof};
 \node[text=muted] at (.915,.045) {open};
-\node[text=ink] at (.5,-.085) {strength $u$};
-\node[text=ink,rotate=90] at (-.105,.25) {empty weight $z$};
-\end{tikzpicture}}{Where the ring is proved to be the minimum. The dashed line is a limit of our method, see Section~18.}
+\node[text=ink] at (.5,-.107) {strength $u$};
+\node[text=ink,rotate=90] at (-.145,.25) {empty weight $z$};
+\end{tikzpicture}}{Bounds for the total. At $u=1$ the vertical line reaches the same endpoint for hard conflicts in Lean (1.2~B) and for all costs in $[0,1]$ in the written proof (1.1~C). The dashed curve marks the limit of the avoidance estimate in Section~6.}
 
-The range depends neither on $n$ nor on the graph. For $n=1$ and $n=2$ the bound holds for all $u$ and $z$, see Section~2. In parts of the range there is a proof in Lean.
+For one or two rows the bound holds for all $u$ and $z$ (Section~2).
 
+\Needspace{17\baselineskip}
+\begingroup
+\setlength{\parskip}{3pt}
 \thmbox{THEOREM 1.2 (THE RING BOUND IN LEAN)}{
 \entry{A}{\emph{Every strength.} Let $n\ge1$, $0\le u\le1$, $l\ge2$ and $z=l+\frac ul-2$. Then $Q(z)\ge l^n+(\frac ul)^n$. In particular $Q(\frac u2)\ge2^n+(\frac u2)^n$. For a graph this says $\sum_x(\frac{ud}2)^{e(x)}(1-u)^{h(x)}\ge d^n\bigl(2^n+(\frac u2)^n\bigr)$.}
-\entry{B}{\emph{Hard conflicts.} Let $u=1$, let all costs be $0$ or~$1$, and $0<t\le\tau$ with $\tau=3.07086\dots$ from Theorem~1.5. Then $Q(\frac1t)\ge Q^\circ_n(\frac1t)$. For $n\ge3$ equality holds only for the ring. For a graph and $t=2$ this says $\sum_kN_k(\frac2d)^k\ge4^n+1$.}
+\entry{B}{\emph{Hard conflicts.} Let $n\ge1$, $u=1$ and all costs be $0$ or $1$. For $0\le t\le6300/1369$ we have $\sum_{k=0}^n T_kt^k\ge\rho^{2n}+(\rho-1)^{2n}$, where $\rho=(1+\sqrt{1+4t})/2$. For $z=1/t\ge1369/6300$ we have $Q(z)\ge Q^\circ_n(z)=l^n+l^{-n}$. For graphs the activity sum is $\sum_{k=0}^n N_k(t/d)^k$ and the sum of $(dz)^{e(x)}$ over independent choices is at least $d^n Q^\circ_n(z)$. For $n\ge3$ at positive activity, each bound is an equality if and only if the positive support forms one ring. At $t=0$ all systems tie.}
 \entry{C}{\emph{No empty rows.} Let $n\ge3$, $d\ge1$ and $0\le u\le\frac1{220}$, and let $G$ be a graph with $n$ rows of $2d$ vertices as above. Then $\sum_x(1-u)^{h(x)}\ge d^n\bigl((1+s)^n+(1-s)^n\bigr)$ over the choices without empty rows. For $u>0$ equality holds if and only if $G$ is a ring.}
-\flushend{\footnotesize\color{muted}[A and C \lean{ring_bound}, B \lean{total_ring, total_ring_eq_iff}, see Table 1]}}
+\flushend{\footnotesize\color{muted}[A and C \lean{ring_bound}, B \lean{Weight.total_pair_le}, \lean{Weight.total_pair_eq_iff}]}}
 
 \lead{Stability.} Let $u_{yi}$ be the part of the load of $y$ that comes from row~$i$, and put
 \[
 D=\sum_y\mu_y(1-u_y),\qquad s_y=\sum_{i\ne j}u_{yi}u_{yj},\qquad S=\sum_y\mu_ys_y .
 \]
-So $D$ measures unused load, and $S$ labels with conflicts in several rows. The sum in $s_y$ is over ordered pairs. Both vanish for the ring.
+$D$ measures unused load and $S$ measures split load. The pairs in $s_y$ are ordered.
 
-\pthm{1.3 (stability)}{written proof with exact computations} For $n\ge3$ the number $\log\bigl(Q(z)/Q_n^\circ(z)\bigr)$ is at least the following. The last two lines hold for $n=2$ too.
+\pthm{1.3 (stability)}{written proof with exact computations} For $n\ge3$ the number $\log\bigl(Q(z)/Q_n^\circ(z)\bigr)$ is at least the following. The lines with $t\ge2$ hold for $n=2$ too.
 \begin{center}\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}l@{\hspace{9mm}}l@{\hspace{9mm}}l@{}}\toprule
 $0<u\le\frac12$&$z=0$&$0.076\,uD+0.005\,u^2S$\\
 $0<u\le\frac{18}{25}$&$z=0$&$0.06\,uD+0.0003\,u^2S$\\
 $\frac{18}{25}\le u\le1$&$z=\frac9{10}(u-\frac{18}{25})$&$0.02\,uD+0.0001\,u^2S$\\
-$u=1$&$2\le t\le4.25$&$0.09\,D+0.006\,S$\\
-$u=1$&$2\le t\le4.54$&$0.07\,D+0.001\,S$\\\bottomrule
+$u=1$&$2\le t\le4.25$&$0.09\,D+0.0077\,S$\\
+$u=1$&$2\le t\le4.54$&$0.080\,D+0.0059\,S$\\
+$u=1$&$2\le t\le4.55$&$0.078\,D+0.005\,S$\\
+$u=1$&$2\le t\le4.56$&$0.076\,D+0.0041\,S$\\
+$u=1$&$2\le t\le4.562$&$0.076\,D+0.0039\,S$\\
+$u=1$&$2\le t\le4.6$&$0.0692\,D+0.00054\,S$\\
+$u=1$&$2\le t\le6300/1369$&$0.0688\,D+0.00037\,S$\\\bottomrule
 \end{tabular}
 \end{center}\upr
 
-For weak conflicts there is another estimate, with a different proof. The \emph{defect} of a pair of rows is
+For weak conflicts we use the \emph{defect} of a pair of rows, defined by
 \[
 \Delta_{ij}=\sum_{x\in i,\,y\in j}\mu_x\mu_y\Bigl[c_{xy}\bigl(2(1-u_{xj})(1-u_{yi})+1-u_{xj}u_{yi}\bigr)+(1-c_{xy})\,u_{xj}u_{yi}\Bigr]\ \ge\ 0 .
 \]
-It is $0$ if there is no conflict between the two rows, and also if a half of one row is in full conflict with a half of the other.
+It vanishes if there are no conflicts or if the conflicts form one complete block between halves.
 
 \pthm{1.4 (stability for weak conflicts)}{in Lean for rows of $2d$ labels of equal mass: \lean{SoftConflictsCheck.log_bound}}
 Let $n\ge3$, $z=0$ and $0\le u\le\frac1{100}$. Then
@@ -285,41 +295,45 @@ Let $n\ge3$, $z=0$ and $0\le u\le\frac1{100}$. Then
 \]
 \upr
 
-None of these estimates contains the other. If $e_{ij}=\sum_{x\in i,\,y\in j}\mu_x\mu_yc_{xy}$ is the total cost between two rows, then
+\endgroup
+Neither stability estimate implies the other. If $e_{ij}=\sum_{x\in i,\,y\in j}\mu_x\mu_yc_{xy}$ is the total cost between two rows, then
 \begin{equation}\tag{3}
 \sum_{i<j}\Delta_{ij}=3\sum_{i<j}e_{ij}-2\sum_y\mu_yu_y^2+2S+\sum_{i<j}e_{ij}^2 .
 \end{equation}
 For example, two rows that have all their conflicts with each other, with all loads equal to~$1$, contribute $2$ to the defects and nothing to $D$ and~$S$.
 
-\lead{How often is a row used?} Let $u=1$ and $t=\frac1z$, let all costs be $0$ or $1$, and draw a choice with probability proportional to its weight. In a long ring every row is used with a probability close to $1-1/\sqrt{1+4t}$. Let $\omega(t)$ be the infimum, over all finite systems and all their rows, of the probability that the row is used.
+\lead{How often is a row used?} Let $u=1$ and $t=1/z>0$, let all costs be $0$ or $1$, and draw a choice with probability proportional to its weight. In a long ring every row is used with a probability close to $1-1/\sqrt{1+4t}$. Let $\omega(t)$ be the infimum, over all finite systems and all their rows, of the probability that the row is used.
 
-\thmbox{THEOREM 1.5 (THE WORST ROW)}{Let $\tau=3.07086\dots$ be the solution of $\frac t{\sqrt{1+4t}}=\log\frac{1+\sqrt{1+4t}}2$. For $t\le\tau$ let $b=1-r$, where $0<r<1$ and $t=\frac r{(1-r)^2}$. For $t\ge\tau$ let $b$ be the largest solution in $(0,1)$ of
+\thmbox{THEOREM 1.5 (THE WORST ROW)}{Let $\tau=3.07086\dots$ be the unique positive solution of $\frac t{\sqrt{1+4t}}=\log\frac{1+\sqrt{1+4t}}2$. For $t\le\tau$ let $b=1-r$, where $0<r<1$ and $t=\frac r{(1-r)^2}$. For $t\ge\tau$ let $b$ be the largest solution in $(0,1)$ of
 \[
 b=\exp\Bigl(-\frac1{1/t+2b}\Bigr).
 \]
-Then $\omega(t)=\dfrac{2b}{1/t+2b}$. For $t\le\tau$ this is $1-1/\sqrt{1+4t}$. The function $\omega$ jumps at one point, $t_*=X^2/(X-1)=4.5373\dots$, where $X\in(1,2)$ and $e^X=2X^2$: we have $\omega(t_*)=\frac1X>0.67$, and $\omega(t)<0.19$ for all $t>t_*$.\flushend{\footnotesize\color{clay}\sffamily written proof; $t\le\tau$, and that $\omega(t)$ is smaller for $t>\tau$, in Lean: \lean{row_threshold}}}
+Then $\omega(t)=\dfrac{2b}{1/t+2b}$. The two formulas agree at $\tau$. For $t\le\tau$ the value is $1-1/\sqrt{1+4t}$. No finite system attains the infimum. The function $\omega$ jumps only at $t_*=X^2/(X-1)=4.5373\dots$, where $X\in(1,2)$ and $e^X=2X^2$. We have $\omega(t_*)=\frac1X>0.67$, and $\omega(t)<0.19$ for all $t>t_*$.\flushend{\footnotesize\color{muted}\sffamily in Lean [\lean{Worst.worst_row_all}, \lean{Worst.one_jump}]}}
 
 \fig{3}{\begin{tikzpicture}[x=17mm,y=42mm,font=\sffamily\footnotesize]
 \draw[thinrule,line width=.5pt] (1,0)--(6.1,0) (1,0)--(1,.86);
 \foreach \x in {1,2,...,6} \draw[muted,line width=.4pt] (\x,0)--(\x,-.018) node[below,text=ink] {$\x$};
 \foreach \y/\l in {0/0,.2/{0.2},.4/{0.4},.6/{0.6},.8/{0.8}} \draw[muted,line width=.4pt] (1,\y)--(.95,\y) node[left,text=ink] {$\l$};
 \draw[jade,line width=1pt,dashed] plot coordinates {(1.000,0.5528) (1.500,0.6220) (2.000,0.6667) (2.500,0.6985) (3.000,0.7226) (3.500,0.7418) (4.000,0.7575) (4.500,0.7706) (5.000,0.7818) (5.500,0.7915) (6.000,0.8000)};
-\draw[clay,line width=1.2pt] plot coordinates {(1.000,0.5528) (1.500,0.6220) (2.000,0.6667) (2.500,0.6985) (3.000,0.7226) (3.070,0.7256) (3.400,0.7325) (3.700,0.7356) (4.000,0.7344) (4.200,0.7296) (4.400,0.7169) (4.500,0.6997) (4.530,0.6857) (4.537,0.6738)};
+\draw[clay,line width=1.2pt] plot coordinates {(1.000,0.5528) (1.500,0.6220) (2.000,0.6667) (2.500,0.6985) (3.000,0.7226) (3.070,0.7256) (3.400,0.7325) (3.700,0.7356) (4.000,0.7344) (4.200,0.7296) (4.400,0.7169) (4.500,0.6997) (4.530,0.6857) (4.5373,0.6721)};
 \draw[clay,line width=1.2pt] plot coordinates {(4.5374,0.1805) (4.600,0.1649) (4.800,0.1268) (5.000,0.1000) (5.500,0.0583) (6.000,0.0355)};
-\draw[clay,densely dotted,line width=.7pt] (4.5373,.6738)--(4.5373,.1805);
+\draw[clay,densely dotted,line width=.7pt] (4.5373,.6721)--(4.5373,.1805);
+\fill[clay] (4.5373,.6721) circle (1.7pt);
+\draw[clay,fill=white,line width=.7pt] (4.5373,.1805) circle (1.6pt);
+\node[below left,text=ink] at (4.5373,.18) {$t_*$};
 \draw[muted,line width=.4pt] (3.0709,.7257)--(3.0709,0) node[above right,text=ink] {$\tau$};
 \node[text=jade,anchor=south west] at (5.1,.80) {long ring};
 \node[text=clay,anchor=west] at (4.9,.2) {worst case $\omega(t)$};
 \node[text=ink,anchor=west] at (6.1,0) {$t$};
-\end{tikzpicture}}{How often a row is used. The worst case over all systems leaves the ring at $\tau$ and jumps at $t_*$. The total weight is still at least that of the ring at $t=4.54$, just after the jump.}
+\end{tikzpicture}}{The infimum of row use departs from the long-ring limit at $\tau$ and jumps at $t_*$. Both proofs of the total bound for hard conflicts reach $t=6300/1369$, beyond the jump.}
 
-Theorem~1.1 C goes slightly beyond the jump. There the worst case of a single row is far too weak for it, and our proof adds up the losses of all rows. Up to $\tau$ each row can be compared with the ring of the same size.
+To prove Theorem~1.1 C we control the sum of the losses over all rows. Up to $\tau$ each row can be compared with the ring of the same size.
 
 \thmbox{THEOREM 1.6 (EVERY ROW)}{Let $u=1$, let all costs be $0$ or $1$, and $0<t\le\tau$. In every system of $n\ge1$ rows each row is used with probability at least
 \[
-1-\frac1{\sqrt{1+4t}}\cdot\frac{1-r^{2n}}{1+r^{2n}} ,\qquad t=\frac r{(1-r)^2},
+1-\frac1{\sqrt{1+4t}}\cdot\frac{1-r^{2n}}{1+r^{2n}} ,\qquad t=\frac r{(1-r)^2},\quad 0<r<1,
 \]
-its value in the ring with $n$ rows. If $n\ge3$ and equality holds for one row, then the system is the ring, up to splitting labels into parts. For no $t>\tau$ does this bound hold for all systems.\flushend{\footnotesize\color{clay}\sffamily written proof; the inequality in Lean: \lean{row_ring}}}
+its value in the ring with $n$ rows. For $n\ge3$, equality at a specified row holds exactly for a single ring, up to splitting labels. For every $t>\tau$ some finite system, whose size may depend on $t$, has a row below this bound.\flushend{\footnotesize\color{muted}\sffamily in Lean [\lean{Worst.every_row}, \lean{Worst.every_row_iff}]}}
 
 \lead{Sets of a fixed size.} Now we compare single coefficients in (2). Choices of halves in the ring are independent sets in a cycle of length~$2n$, so the ring has
 \[
@@ -342,7 +356,7 @@ For example, $k\le42$ is allowed for $n=100$, and $k\le409$ for $n=1000$. The bo
 
 If $k$ is a fixed part of $n$ and $D$ or $S$ is at least a fixed part of~$n$, then $T_k$ exceeds $R_{n,k}$ by an exponential factor. A single set of $k$ rows can have fewer choices than the average for the ring.
 
-\lead{Costs between $0$ and $1$.} For $u=1$ all lower bounds that are stated for costs $0$ and $1$ hold for costs in $[0,1]$ too. The cases of equality in Theorem~1.1 C and in Theorem~1.7 for $130k\le53n+94$ also stay the same. This is shown at the end of Section~7. In Theorem~1.1 all costs in $[0,1]$ are allowed.
+\lead{Costs between $0$ and $1$.} For $u=1$ all the non-strict lower bounds for costs $0$ and $1$ hold for costs in $[0,1]$ too. The cases of equality in Theorem~1.1 C and in Theorem~1.7 for $130k\le53n+94$ also stay the same. This is shown at the end of Section~7. In Theorem~1.1 all costs in $[0,1]$ are allowed.
 
 \lead{In terms of random edges.} If every edge of a graph is kept independently with probability~$u$, then $d^nF(u)$ is the expected number of independent transversals of the graph that remains (\lean{CheckRemarks.total_eq_expected}). So for $u\le0.72$ the ring minimizes this expectation. For $z>0$ the sum $d^nQ(z)$ is the expected value of the sum of $(dz)^{e(x)}$ over the choices $x$ without an edge.
 
@@ -381,7 +395,7 @@ Hence $uP_{m-1}/P_m=\beta-d_m$ for $m\ge0$, with $P_{-1}=0$. In the same way the
 \begin{equation}\tag{6}
 Q^\circ_n=P_n-uP_{n-2}=l^n+\beta^n .
 \end{equation}
-If a row of the ring is deleted, a path remains, and each label of the deleted row has cost $1$ with a free end half of this path. So also $Q^\circ_n=B^\circ P_{n-1}$ with $B^\circ=c-2(\beta-d_{n-1})=C+2d_{n-1}$. For $z=0$ it is $(1+s)^n+(1-s)^n$. We use the same definition of $Q_n^\circ$ for $n=1,2$. For $n=2$ it is the sum for two rows with all loads equal to~$1$, since their total cost is~$2$ and $c^2-2u=l^2+\beta^2$.
+If a row of the ring is deleted, a path remains, and each label of the deleted row has cost $1$ with a free end half of this path. So also $Q^\circ_n=B^\circ P_{n-1}$ with $B^\circ=c-2(\beta-d_{n-1})=C+2d_{n-1}$. For $z=0$ it is $(1+s)^n+(1-s)^n$. We use the same definition of $Q_n^\circ$ for $n=1,2$. For $n=1$ the reference system is just one row. For $n=2$ it is the sum for two rows with all loads equal to~$1$, since their total cost is~$2$ and $c^2-2u=l^2+\beta^2$.
 
 \wlem{2.1 (equality)} Let $n\ge3$ and $D=S=0$. Then the system is, up to splitting labels, a union of rings and of pairs of rows that have all their conflicts with each other and all loads equal to~$1$. If it is not a single ring, then $Q(z)>Q^\circ_n$ for all $z\ge0$.\upr
 \pf Every label has load exactly~$1$, all from one row. Let $X_{ik}$ be the set of labels of row $i$ with load $1$ from row~$k$. All their costs are with $X_{ki}$, and adding up the costs shows that $X_{ik}$ and $X_{ki}$ have the same mass. If it is positive, it is at least~$1$, since costs are at most~$1$. So either rows $i$ and $k$ have costs only with each other, or each row consists of two sets of mass~$1$, and the cost is $1$ on $X_{ik}\times X_{ki}$ whenever these are not empty. This proves the first claim. If the components have $n_1,\dots,n_h\ge2$ rows, then $Q=\prod_i(l^{n_i}+\beta^{n_i})$, which for $h\ge2$ is larger than $l^n+\beta^n$.\pmark
@@ -395,7 +409,7 @@ If a row of the ring is deleted, a path remains, and each label of the deleted r
 \[
 \frac Q{Q^\circ_2}=1+\frac{uD}{2(c^2-2u)},\qquad D\le4 .
 \]
-So the ring bound holds for all $u$ and~$z$, with equality for $n=2$ if and only if all loads are~$1$. For $z=0$ concavity gives $G\ge\frac D4\log\frac2{2-u}\ge\frac{uD}8$. For $u=1$ and $t\ge2$ we have $c\le\frac52$, and $\log\frac{25}{17}>0.36$ gives $G\ge0.09\,D$. This proves the last two lines of Theorem~1.3 for $n=2$. \emph{In the proof of Theorems 1.1 and~1.3 we have $n\ge3$ from now on.}
+So the ring bound holds for all $u$ and~$z$. For $u=0$ every system ties. For $u>0$ and $n=2$ equality means all loads are~$1$, with no requirement of a split into halves. For $z=0$ concavity gives $G\ge\frac D4\log\frac2{2-u}\ge\frac{uD}8$. For $u=1$ and $t\ge2$ we have $c\le\frac52$, and $\log\frac{25}{17}>0.36$ gives $G\ge0.09\,D$. This proves the lines with $t\ge2$ of Theorem~1.3 for $n=2$. \emph{In the proof of Theorems 1.1 and~1.3 we have $n\ge3$ from now on.}
 
 
 \parttitle{3}{Marks}
@@ -420,7 +434,10 @@ E_1\le sM,\qquad E_{k+1}\le ME_k,\qquad 1+(1-\alpha)E_1\le W\le e^{(1-\alpha)M}.
 \parttitle{4}{Counting spare capacity}
 In this section missing mass is replaced at the rate $a$: row $i$ has ordinary mass $2-b_i$ and empty weight $z+ab_i$. For $m$ rows with total cost $e=\sum\mu_x\mu_yc_{xy}$ (each pair once) put
 \[
-j=m-\sum_ib_i-e,\ \ g=\min(1,\max(j,0)),\quad P=\prod_i\max(1-b_i,0),\quad H=gP,\quad A_0=a+d_mH.
+\begin{gathered}
+j=m-\sum_ib_i-e,\qquad g=\min(1,\max(j,0)),\qquad P=\prod_i\max(1-b_i,0),\\
+H=gP,\qquad A_0=a+d_mH.
+\end{gathered}
 \]
 Freeing marks increases $j$ and~$H$. If row $i$ is deleted from a full system of $m+1$ rows and $\ell_i=\sum_{y\in i}\mu_y(1-u_y)$, then
 \begin{equation}\tag{11}
@@ -564,9 +581,12 @@ Take such a system with $m\ge2$ and free the marks; by (22) the new mean is $A^*
 \[
 \epsilon_i=\epsilon_i(y)=\sum_{x\in i}\mu_x(1-c_{yx})\,e_{x,m-1}\ \le\ 2(a-b+d_{m-1})\quad(m\ge3).
 \]
-For $E_3$ we use a better bound, $E_3\le(1-\frac2m)ME_2$. Indeed draw a set $I$ of $k$ rows with probability proportional to $\prod_{i\in I}u_i$. Such sets for $k=2$ and $k=3$ can be coupled so that the first is contained in the second: decide first, with one uniform random number, whether the last row belongs to them; by Newton's inequalities this is more likely for the larger set, and one can use induction. So the mean of $T_I/M^{|I|}$ is not larger for $k=3$. The quotient of the elementary symmetric functions satisfies $3\sigma_3/\sigma_2\le(1-\frac2m)s$, again by Newton. Put
+For $E_3$ we use a better bound, $E_3\le(1-\frac2m)ME_2$. If fewer than three rows carry marks then $E_3=0$. Otherwise draw a set $I$ of $k$ rows with probability proportional to $\prod_{i\in I}u_i$. Such sets for $k=2$ and $k=3$ can be coupled so that the first is contained in the second: decide first, with one uniform random number, whether the last row belongs to them; by Newton's inequalities this is more likely for the larger set, and one can use induction. So the mean of $T_I/M^{|I|}$ is not larger for $k=3$. The quotient of the elementary symmetric functions satisfies $3\sigma_3/\sigma_2\le(1-\frac2m)s$, again by Newton. Put
 \[
-K_m=\max\Bigl(\tfrac12\bigl[(a+d_m)\beta^2-\gamma^2\bigr]+\one_{m\ge3}\tfrac12u(1+r^2)d_{m-1}+\bigl(1-\tfrac2m\bigr)\Bigl[\Theta(M)+\frac{d_m\beta^3M}{6(1-\beta M/4)}\Bigr],\,0\Bigr).
+\begin{aligned}
+K_m=\max\Bigl(&\tfrac12\bigl[(a+d_m)\beta^2-\gamma^2\bigr]+\one_{m\ge3}\tfrac12u(1+r^2)d_{m-1}\\
+ &+\bigl(1-\tfrac2m\bigr)\Bigl[\Theta(M)+\frac{d_m\beta^3M}{6(1-\beta M/4)}\Bigr],\,0\Bigr).
+\end{aligned}
 \]
 Let $\xi=A_0+\eta(1-s)-A^*$, and suppose $\xi>0$. Then (9) and (13) give
 \[
@@ -594,8 +614,8 @@ V_1=0,\qquad V_m=\gamma_0\min(2V_{m-1},\,V_{m-1}+h_m)+q_m .
 \]
 If we use only $2e$ in (25), we get a bound $V_m'S$ with $V_1'=0$ and $V_m'=2\gamma_0V_{m-1}'+q_m$. The numbers $d_m$ and $d_{m-1}$ decrease in $m$ and $U$ increases. So for $m\ge9$ we have $q_m\le q^*$, where $q^*$ is $q_9$ with $1$ in place of $1-\frac29$, and $h_m\le h_9$. Hence all $V_m$ are at most
 \[
-V=\max\Bigl\{V_2,\dots,V_8,\ \min\Bigl(\frac{q^*}{1-2\gamma_0},\frac{q^*+\gamma_0h_9}{1-\gamma_0}\Bigr)\Bigr\},\qquad
-V'_m\le V'=\max\Bigl\{V'_2,\dots,V'_8,\ \frac{q^*}{1-2\gamma_0}\Bigr\}.
+\begin{gathered}V=\max\Bigl\{V_2,\dots,V_8,\ \min\Bigl(\frac{q^*}{1-2\gamma_0},\frac{q^*+\gamma_0h_9}{1-\gamma_0}\Bigr)\Bigr\},\\
+V'_m\le V'=\max\Bigl\{V'_2,\dots,V'_8,\ \frac{q^*}{1-2\gamma_0}\Bigr\}.\end{gathered}
 \]
 For a row $i$ of the full system, (11) gives $B_i-B^\circ\ge(\eta-d_{n-1})\ell_i-\sum_{y\in i}\mu_ye_{y,n-1}$, and $\eta\ge d_{n-1}$. Since $B_i\ge\frac1M$ and $C\le B^\circ$, (7) yields for late~$r$
 \begin{equation}\tag{26}
@@ -603,7 +623,7 @@ For a row $i$ of the full system, (11) gives $B_i-B^\circ\ge(\eta-d_{n-1})\ell_i
 \end{equation}
 
 \parttitle{7}{Proof of Theorems 1.1 and 1.3}
-In each case we show that all $r$ up to some point are early and the later ones late, and integrate (20) and~(26). The bound for the loss is negative. So a lower bound for $G$ at one late $r$ that uses the whole range up to $r$ also holds at all smaller late~$r$. At an early $r$ all terms are positive multiples of $D$ and~$S$. So one computation for each $u$ covers all larger $z$ too.
+We integrate (20) on an early interval and (26) on a late interval. In case C a final interval uses (27). The bound for the loss is negative. So a lower bound for $G$ at one late $r$ that uses the whole range up to $r$ also holds at all smaller late~$r$. At an early $r$ all terms are positive multiples of $D$ and~$S$. So one computation for each $u$ covers all larger $z$ too.
 
 \subsection*{7.1. The cases A and B}
 Let $u=\frac{4\rho^2}{(1+\rho^2)^2}$ with $0<\rho\le1$, so that $\omega=\frac{2\rho}{1+\rho^2}$ and $r_1=\rho$. For $\rho=0.555$ this is $u>\frac{18}{25}$. The program \lean{soft_certificate.py} writes $r=\rho x$ and divides the ranges of $\rho$ and $x$ into intervals. On each cell it computes with intervals whose ends are integer multiples of $2^{-80}$, rounded outwards. For every small interval of $\rho$ it proves that a first part of the cells is early, and bounds the factors in (20) from below. It proves that all other cells are late, with $\eta=2d_2$ and $b=a-\varepsilon$, $M=\frac1{C-2\varepsilon}$ for a function $\varepsilon=\hat\varepsilon\rho^4$ with rational~$\hat\varepsilon$, and bounds the factor in the first part of (26) from above. The powers of $\rho$ are divided out before, so that the cells at $\rho=0$ need no separate argument. As $\rho^2\ge\frac u4$, a bound $G\ge\sigma_1\rho^2D+\sigma_2\rho^4S$ with $\sigma_1,\sigma_2>0$ gives $G\ge\frac{\sigma_1}4uD+\frac{\sigma_2}{16}u^2S$.
@@ -613,32 +633,431 @@ Let $u=\frac{4\rho^2}{(1+\rho^2)^2}$ with $0<\rho\le1$, so that $\omega=\frac{2\
 \lead{Case B.} Let $z_0=\frac9{10}(u-\frac{18}{25})$, and let $r_0$ be the value of $r$ for $z=z_0$. In the second part of the program $0.555\le\rho\le1$. For every small interval of $\rho$ it determines a number $\bar x$ with $r_0\le\rho\bar x$; it is enough that $\omega\bigl(\rho\bar x+\frac1{\rho\bar x}\bigr)\le2+z_0$. It divides $[0,\bar x]$ into cells as above and proves that $r_0$ is not in the first part. Adding the bounds it finds $\frac{\sigma_1}4\ge0.02$ and $\frac{\sigma_2}{16}\ge0.0001$. This is a lower bound for $G(r_0)$, because the interval up to $\rho\bar x$ is not shorter. For $\rho<0.555$ we have $u<0.7202$, and the first part of the program applies: $r_0$ is late there, and leaving out the late part beyond $r_0$ keeps the bound. So $G(r)\ge0$ for all $z\ge z_0$, and equality requires $D=S=0$. Now use Lemma~2.1.
 
 \subsection*{7.2. Case C}
-Let $u=1$ and let all costs be $0$ or~$1$. For $0<r\le\frac12$ use Lemma~5.2. Let $r_*$ belong to $t_*$ in Theorem~1.5; then $0.627974<r_*<0.628$. For $\frac12\le r\le r_*$ we show that $r$ is late with $\eta=0.13$. For $r\le0.569$ take $b=a$ and $M=L$; the program proves $\frac12(ar^2-a^2)+\Theta(L)\le0$. For $r\ge0.569$ it takes $b\in[0.225,0.38]$, constant on small intervals, and $M\le1.49$ with $be^M\le1$; for $r>0.6279$ it is $b=e^{-X_*}$ with $M=X_*$, where $X_*$ is the number $X$ in Theorem~1.5. Then $(1-b)^2\ge b$, so no coefficient in (21) is negative, and the left side of (21) is $be^{(1-b)M}-e^{-bM}+1-b\le1-b$. The program also proves the other conditions in~(23).
+Let $u=1$ and let all costs be $0$ or $1$. Write $T=2D+S$.
+We first improve the gain from restoring conflicts. Up to $r_0=0.627973$
+we can then use Section~6. For the last interval, which contains the jump
+of Theorem~1.5, we measure each error relative to the weight that remains
+available in a row.
 
-\lead{Across the jump.} The next bound holds for every~$z>0$. It uses no lower bound for~$A$. Write $R_m=r-d_m$, so $R_0=0$ and $R_m=\frac1{c-R_{m-1}}$. For a label $y$ and $m\ge1$ consider all systems of $m$ full rows of the given system, without the row of~$y$, with any part of the conflicts. Mark all labels of these rows that are in conflict with $y$ in the \emph{given} system. Let $e'_{y,m}\ge0$ be the largest excess over~$R_m$ of the probability that a marked label is chosen, or~$0$. Then $e'_{y,1}=0$. Let $m\ge2$ and free the marks; this gives a system of the same kind. Let $\Pi$ be the probability of a hit, that is, that a marked label is chosen, $\Pi_i$ that of a hit in row~$i$, and $\epsilon_i'=\sum\mu_xe'_{x,m-1}$ over the labels $x$ of row $i$ that are not in conflict with~$y$. After deleting row $i$, such an $x$ avoids its remaining neighbours with probability at least $1-R_{m-1}-e'_{x,m-1}$. These labels have mass at least~$1$. So
+\lead{Freeing in two stages.} Let $0<r\le\frac12$. Delete the row of $y$
+and mark its neighbours. For a marked $x$ let $o_x$ and $b_x$ be the
+masses of its unmarked and marked neighbours in the remaining rows.
+Write $F$ for the sum before freeing and $F^*$ for the sum after freeing.
+We show
 \[
-\Pi_i\ \le\ \frac1{z+1+\max(1-R_{m-1}-\epsilon_i',0)}\ \le\ R_m+\lambda\epsilon_i',\qquad\lambda=\frac r{1+z}.
+ c^2\frac{F^*-F}{F}\ \ge\ \chi_1\sum_{x\ {\rm marked}}\mu_x(o_x+b_x),
+ \qquad
+ \chi_1=\frac12-\frac L3-
+ \frac{\max(0,r+2L/3-1/2)^2}{2L}.
 \]
-If no mark in row $i$ is chosen, every other label $v$ has conditional probability at most $\mu_v/z$; compare with the choice without~$v$. Hence
+In all intermediate systems and after any further row deletions, marks
+of mass at most one are avoided with probability at least $a$ by
+Sections~4 and~5. This includes the empty system. Hence deleting one
+row multiplies the sum by a factor in $[1/c,L]$, and any label $v$ is
+chosen with probability at most $L\mu_v$.
+
+First remove, one marked label $x$ at a time, all its conflicts with
+unmarked labels. Keep the conflicts between marks. In the current system
+without the row of $x$ the sum is at least $F/c$. The increase at this
+step is $\mu_x$ times the weight there of choices hitting an unmarked
+neighbour of $x$ and avoiding all its marked neighbours. Order the
+unmarked neighbours. For $v$ among them let $p_v$ be the mass before
+$v$ in this order. The probability of hitting $v$ first and avoiding
+the marked neighbours is at least
 \[
-\Pi-R_m\ \le\ \lambda\epsilon_i'+(1-R_m)\frac{s-u_i}z .
+ \frac{\mu_v}{c}\max\{0,a-L(b_x+p_v)\}.
 \]
-Take the mean over $i$ with the weights $u_i=u_{yi}$, and a dummy of weight $1-s$ with $u_i=\epsilon_i'=0$. The mean of $s-u_i$ is $s-\sum u_i^2\le\sum_iu_{yi}(1-u_{yi})\le1-u_y+s_y$. Now multiply by $\mu_y$, add, and use (25) with $e'\le1-R_1\le r$. The last inequality holds for $r\ge0.6279$. Since $1-R_m\le1-R_2$, all sums $\sum_y\mu_ye'_{y,m}$ are at most $\frac{\lambda r+(1-R_2)/z}{1-\lambda}(2D+S)$. As $B_i\ge z$, (7) gives
+Indeed, delete the row of $v$. Its own conflicts are avoided with
+probability at least $a$ and the extra exclusions in the rows still
+present cost at most $L(b_x+p_v)$ by the union bound. Now insert $v$.
+The events are disjoint, and $\sum_v\mu_vp_v\le o_x^2/2$. Thus the
+increase, in units of $F/c^2$, is at least
+$\mu_x o_x(a-Lb_x-Lo_x/2)$.
+
+Next remove the conflicts between marks. The newly admitted choices
+are exactly those in the freed system containing such a pair. With $k$
+marks chosen, give each such unordered pair present weight $1-2(k-2)/3$.
+Their sum is at most the indicator of having a pair. For $k=2,3$ there
+are at most one and three pairs respectively, and for $k\ge4$ every
+weight is negative. In the freed system each pair $x,v$ is chosen
+with probability at least $\mu_x\mu_v/c^2$ by two deletions. Given this
+choice the other rows have their unrestricted law in the freed system.
+The expected number of further marks is at most $L$, since their mass
+is at most one. As $1-2L/3>0$ and $F^*\ge F$, this stage gives at least
+$\sum_x\mu_x b_x(1/2-L/3)$ in the same units, counting both orientations.
+
+For $w=o_x+b_x>0$ set $v=o_x/w$. Divide the combined contribution by
+$\mu_x w$. Since $w\le1$, we obtain at least
+\[
+ \tfrac12-L/3-(r+2L/3-\tfrac12)v+Lv^2/2\ \ge\ \chi_1
+\]
+by minimizing over $v\ge0$. This proves the claim. In fact $\chi_1$
+decreases to $7/54$, since for each $v$ in $[0,1]$ the quadratic
+decreases with $r$, and the minimizer over $v\ge0$ is at most $2/3$ since $r\le1/2$.
+
+Avoidance has the same numerator before and after freeing, so
+$A_y-A_y^*=A_y^*(F^*-F)/F$, with $A_y^*\ge a$. Multiplying the sum
+in the claim by $\mu_y$ and adding over $y$ counts $S$ exactly, as in
+Section~5.3. Deleting the row of $y$ ensures that the two ends of each such path lie in distinct rows.
+Thus (20) holds with $K_0$ of Lemma~5.2 in $p$ and $p'=a\chi_1/c^2$.
+Here $U_2/c=r^2$. The bounds on $S_i,S_i'$ and the concavity argument
+are unchanged. If $\ell_i=2$ both split terms vanish.
+
+\lead{Loss up to $r_0$.} For $\frac12\le r\le r_0$ we verify (23)
+with $\eta=0.13$. Through $0.569$ take $b=a$ and verify
+$\tfrac12(ar^2-a^2)+\Theta(L)\le0$. Thereafter use constant $b$
+on each interval, with $0.225\le b\le\min(a,0.38)$. Take
+$M\ge1/(z+2b)$ and check $be^M\le1$. Since $(1-b)^2\ge b$, no term
+in (21) is discarded. Its left side is
+$be^{(1-b)M}-e^{-bM}+1-b\le1-b$. This proves (22) and allows both
+estimates in (26).
+
+\lead{A normalized error.} We turn to $r_0\le r\le0.63$. Here a
+single row can have very small avoidance. To control the sum of the
+errors we first condition on all the unmarked labels chosen. This
+separates the effect of a vacancy in a row carrying most of the marks
+from the effect of marks elsewhere.
+
+Put
+\[
+ R_0=0,\qquad R_m=r-d_m=\frac1{c-R_{m-1}},\qquad
+ a_m=1-R_m,\qquad \mathcal B_m=z+2a_m .
+\]
+Thus $a_m$ decreases to $1-r$ and $\mathcal B_{n-1}=B^\circ$.
+For a label $y$ keep any $m$ full rows other than its own and any
+subset of the conflicts between them. Mark all original neighbours
+of $y$ in these rows. Let $A$ be the probability of avoiding all
+marks. Define
+\[
+ f_m(A)=\frac{a_m-A}{z+2A},\qquad
+ e'_{y,m}=\max\bigl(\{0\}\cup\{f_m(A)\text{ for all such systems}\}\bigr).
+\]
+Since $1+2f_m(A)=\mathcal B_m/(z+2A)$, $f_m$ is decreasing and
+convex. We have $e'_{y,1}=0$ since $A\ge1-1/c$. All the arguments
+also allow zero masses, which can simply be dropped.
+
+For $m\ge2$ write $u_i=u_{yi}$ and set
+$\epsilon_i=\sum_{x\in i,\ x\not\sim y}\mu_x e'_{x,m-1}$.
+We shall prove
+\begin{equation}\tag{27a}
+ e'_{y,m}\le g\sum_i u_i\epsilon_i+
+ q\Bigl(1-\sum_i u_i^2\Bigr),\qquad
+ g=0.4,\qquad q=\begin{cases}0.9&m\le5,\\0.54&m\ge6.\end{cases}
+\end{equation}
+Both sums use \emph{all original rows}, including those left out.
+
+\lead{The law after freeing.} Free the marks. The numerator for
+avoidance stays the same and the denominator can only increase,
+so it suffices to bound the new $A$ from below. In a retained row $i$
+let $p=u_i$. For each unmarked $x$ there, let $A_x$ be the probability
+of avoiding its original neighbours after deleting $i$ from the freed
+system. This child belongs to the class defining $e'_{x,m-1}$.
+Avoiding the remaining conflicts of $x$ has probability at least $A_x$.
+Put
+\[
+ b_i=\frac1{2-p}\sum_{x\in i,\ x\not\sim y}\mu_x\min(A_x,a_{m-1}).
+\]
+Here $2-p\ge1$. Write $b=b_i$. By Jensen's inequality, and then
+by splitting the sum according to the choice in row $i$, we have
+\[
+ (2-p)f_{m-1}(b)\le\epsilon_i,\qquad
+ A_i\ge\alpha=\frac{z+(2-p)b}{z+p+(2-p)b},
+\]
+where $A_i$ is the probability of avoiding marks in $i$ alone.
+Indeed, in units of the sum without $i$, the marked term is $p$
+and the unmarked term is at least $(2-p)b$.
+
+Condition on the entire set of chosen unmarked labels. Write $I_i=1$
+if it leaves row $i$ unfilled, and $I_i=0$ otherwise. Each unfilled
+row contributes a factor $z+u_i$ to the weight of this set. Given
+the set, the remaining choices are independent, with vacancy probability
+$z/(z+u_i)$ in each unfilled row. Thus for any subset $J$ of the
+retained rows the probability of avoiding marks there is
+\begin{equation}\tag{27b}
+ A_J=\EE e^{-X_J},\qquad X_J=\sum_{i\in J} I_i\log(1+u_i/z).
+\end{equation}
+The same row split gives $\EE I_i\le(z+p)/(z+p+(2-p)b)$. Hence
+\[
+ A_J\ge e^{-\EE X_J},\qquad
+ \EE X_J\le\sum_{i\in J}u_i\,d(u_i,b_i),\qquad
+ d(p,b)=\frac{(1+z/p)\log(1+p/z)}{z+p+(2-p)b}.
+\]
+At $p=0$ take the numerator to be $1$.
+
+\lead{Uniform bounds.} The scalar inequalities used below are
+verified at the end of the argument. For a lower bound on $b$ the
+following table gives an upper bound on $d$ for $0\le p\le1$ and
+a resulting lower bound on $A$ by (27b), since $\sum_i u_i\le1$.
+\[
+\begin{array}{c|cccc}
+ b\text{ at least}&0.54&0.29&0.21&0.021\\
+ d\text{ at most}&1.23&1.55&1.77&3.857\\
+ A\text{ at least}&0.29&0.21&0.17&0.021
+\end{array}
+\]
+Start at $m=1$ with $A\ge a_1\ge0.54$. For $m=2,3,4$ use the first
+three columns successively. Every child bound survives clipping at
+$a_{m-1}$, since $a_j\ge0.37$ and $a_1\ge0.54$. The last column
+thus gives $A\ge0.021$ for every $m$. Consequently $e'_{y,m}\le h_m$
+where $h_1=0$, $h_2=h_3=h_4=0.4$ and $h_m=1.37$ thereafter.
+Use the following bounds, with $B=0.2204+2a_*$, so
+$\mathcal B_m\le B$ and $X\le-\log a_*$.
+\[
+\begin{array}{c|ccc}
+ m & a_m\le a_* & a_{m-1}\le b_* & X\\ \hline
+ 2,\dots,5 & 0.436 & 0.55 & 0.829\\
+ m\ge6 & 0.374 & 0.377 & 0.983
+\end{array}
+\]
+
+\lead{No retained row has marked mass above $0.55$.}
+For $p=u_i\le0.55$ the scalar bound is
+\[
+ d(p,b_i)\le X+\frac{8z}B\bigl(g\epsilon_i+q(1-p)\bigr).
+\]
+Sum with weights $u_i$ over retained rows in (27b). The constant
+term contributes at most $X\le-\log a_m$. The derivative of $f_m(A)$
+with respect to $-\log A$ is
+$\mathcal B_m A/(z+2A)^2\le B/(8z)$. Comparing with $f_m(a_m)=0$
+gives (27a), since
+$\sum_{i\ {\rm retained}}u_i(1-u_i)\le 1-\sum_i u_i^2$.
+This also covers the deletion of the only row carrying marks.
+
+\lead{A retained row $i$ has marked mass $p>0.55$.}
+Let $J$ consist of the other retained rows. Put
+\[
+ v=1-p,\qquad w=\frac z{z+p},\qquad E=\sum_{j\in J}u_j\epsilon_j,
+ \qquad K=\sum_{j\ne i}u_j^2 .
+\]
+Then $E\le2(1.37)v$ and $0\le K\le v^2$. The scalar estimate
+$d(u_j,b_j)\le1.36+0.95\epsilon_j$ gives
+$\EE X_J\le1.36v+0.95E$. We also have a pointwise estimate.
+Include even the absent rows before applying
+$\log(1+4.603s)\le4.603s-4s^2$ for $0\le s\le0.45$. As
+$1/z\le4.603$, we get
+\[
+ X_J\le\sum_{j\ne i}\log(1+4.603u_j)\le4.603v-4K .
+\]
+The conditional probability $W$ of avoiding marks in $i$ is $w$
+or $1$, with mean $A_i\ge\alpha$. In $\EE[W e^{-X_J}]$ use Jensen's
+inequality for the constant part $w$, and the pointwise estimate
+for the nonnegative remainder $W-w$. Since $e^{4K}\ge1+4K$,
+\begin{equation}\tag{27c}
+ A\ge w e^{-1.36v-0.95E}+(\alpha-w)e^{-4.603v}(1+4K).
+\end{equation}
+This step allows dependence between $I_i$ and the other indicators.
+
+Let $F(K)$ denote the right side of (27c) at $E=0$, and put
+\[
+ x=2(\alpha-w)e^{-4.603v},\qquad A_0=\frac{z+b}{z+1+b},\qquad b=b_i .
+\]
+Write $Y_1=w e^{-1.36v-0.95E}$. The derivative in $E$ of $f_m$
+applied to the right side of (27c) is at most
+\[
+ \frac{0.95 B Y_1}{(z+x+2Y_1)^2}\le\frac{0.95 B}{8(z+x)} .
+\]
+With $[s]_+=\max(s,0)$ our last scalar estimate is
+\begin{equation}\tag{27d}
+\begin{aligned}
+ f_m(F(K))-f_m(A_0)&+0.026v\\
+ &+2(1.37)v\left[\frac{0.95B}{8(z+x)}-g\right]_+
+ \le q\bigl((1+p)v-K\bigr).
+\end{aligned}
+\end{equation}
+It suffices to check $K=0,v^2$ since $F$ is affine in $K$ and $f_m$
+is convex. Integrating the derivative bound and using the cap on $E$
+therefore gives
+\[
+ f_m(A)\le f_m(A_0)-0.026v+gE+q\bigl(1-\sum_j u_j^2\bigr).
+\]
+
+\lead{Propagation in row $i$.} The comparison $A_0$ is the avoidance
+with one full unit of marks and the same $b$. With $e=f_{m-1}(b)\ge0$,
+\[
+ f_m(A_0)=
+ \frac{R_m^2\mathcal B_{m-1}e}{\mathcal B_m+(c^2-4)R_m e}
+ \le\frac{ge}{1+0.45e}
+ \le g(1-v^2)e+0.026v .
+\]
+For the identity use $1-A_0=R_m/(1-R_m(a_{m-1}-b))$.
+The first inequality uses $r^2\le g$ and
+\[
+ r^2\mathcal B_m-R_m^2\mathcal B_{m-1}=c(r-R_m)^2,\qquad
+ (c^2-4)R_m\ge0.45\mathcal B_m .
+\]
+For the second, $v^2e\le0.45(1-v^2)e^2+0.026v/g$ by completing
+a square, since $v^3\le4(0.026/g)(0.45)(1-v^2)$ for $0\le v\le0.45$.
+Now $(1-v^2)e=p(2-p)e\le p\epsilon_i$. This proves (27a) also in
+this case, including $v=0$.
+
+\lead{Summing the errors.} Write $L_m=\sum_y\mu_y e'_{y,m}$.
+Apply (25) to the first sum of (27a), and for the second use
+$1-\sum_i u_{yi}^2\le2(1-u_y)+s_y$. Thus
+\[
+ L_1=0,\qquad L_m\le g(L_{m-1}+h_{m-1}T)+qT .
+\]
+Through $m=5$ this gives successive multipliers of $T$ equal to
+$0,0.9,1.42,1.628,1.7112$. For all $m$ we have $L_m\le1.814T$,
+since $0.4(1.814+1.37)+0.54\le1.814$.
+In the original system $B_i=z+\sum_{y\in i}\mu_y A_y$. Hence
+\[
+ \frac{B^\circ-B_i}{B_i}
+ =2 f_{n-1}\Bigl(\tfrac12\sum_{y\in i}\mu_y A_y\Bigr)
+ \le\sum_{y\in i}\mu_y e'_{y,n-1}
+\]
+by Jensen's inequality. As $C\le B^\circ$, (7) gives
 \begin{equation}\tag{27}
-\frac{dG}{dr}\ \ge\ -\frac{\lambda r+(1-R_2)/z}{(1-\lambda)\,rz}\,(2D+S)\qquad(r\ge0.6279).
+ G'(r)\ge-\frac C{rB^\circ}L_{n-1}\ge-2.89T
+ \qquad(0.627973\le r\le0.63).
 \end{equation}
 
-\lead{Integration.} The program \lean{constants.py} divides $[0,\frac12]$ into $2500$ intervals and $[\frac12,0.628]$ into $1280$, and bounds the factors in (20) and (26) on each by rational numbers, with all roundings in the safe direction. It uses that $L,r,\frac1c,d_m,R_m$ increase and $z,a$ decrease. The results are:
-\begin{center}\small\begin{tabular}{@{}l@{\hspace{8mm}}l@{\hspace{8mm}}l@{}}\toprule
-range of $r$&factor of $D$&factor of $S$\\\midrule
-$0$ to $\frac12$, by (20)&at least $0.09241$&at least $0.010427$\\
-$\frac12$ to $0.619$, first bound in (26)&$0$&at least $-0.004395$\\
-$\frac12$ to $r_*$, second bound in (26)&at least $-0.011920$&at least $-0.005960$\\
-$r_*$ to $0.628061$, by (27)&at least $-0.005958$&at least $-0.002979$\\\bottomrule\end{tabular}\end{center}
-At $r=\frac12$ we have $t=2$, at $r=0.619$ we have $t>4.25$, and at $r=0.628061$ we have $t>4.54$. The first two rows prove the fourth line of Theorem~1.3. The first, third and fourth prove the last line, with $0.0745$ and $0.00148$ in place of $0.07$ and $0.001$. For $t<2$ (20) alone shows $G\ge0$. Equality for $n\ge3$ requires $D=S=0$, and Lemma~2.1 shows that the system is a single ring.\pmark
+\lead{Checking the scalar bounds.} All decimals in the proof denote
+exact rationals. We give the reductions used in \lean{activity.py}.
+Write $\ell=0.2173$, $h=0.2204$ and $t_+=4.603$.
+We have $\ell\le z\le h$ and $1/\ell\le t_+$. At $r_0$ the recurrence
+for $R_m$ gives upper bounds $0.55,0.436,0.396,0.382,0.376,0.374$
+for $a_1,\dots,a_6$. These suffice for all the caps and the lower
+bound on $(c^2-4)R_m/\mathcal B_m$, since $R_m$ increases with
+both $m$ and $r$ and $c\ge2+\ell$.
+
+For $s\ge0$ use
+\[
+ \log(1+s)\le\frac{s(s^2+21s+30)}{9s^2+36s+30}.
+\]
+The derivative of the difference, right minus left, is
+$s^5/((1+s)(3s^2+12s+10)^2)$. This gives the quadratic saving
+in (27c) by substitution and clearing denominators. In $d(p,b)$
+first replace $z$ by $\ell$ for an upper bound, since
+$(1+1/s)\log(1+s)$ increases with $s=p/z$. Apply the rational
+bound and use each of the four lower bounds on $b$ in the first
+table. To check the two estimates involving $\epsilon_i$, decrease
+$b$ to $\min(b,0.37)$ in $d$, and with this clipped $b$ use
+\[
+ \epsilon_i\ge(2-p)\frac{0.37-b}{h+2b}.
+\]
+Indeed $a_{m-1}\ge0.37$, and clipping here gives a zero right side
+when the original $b$ exceeds $0.37$.
+
+For (27d) we need a lower bound for two exponentials. Use
+\[
+ P(s)=\frac{60-36s+9s^2-s^3}{60+24s+3s^2},\qquad
+ 0<P(s)\le e^{-s}\quad(0\le s\le2.1).
+\]
+Indeed $P'+P=-s^5/(3(s^2+8s+20)^2)$ and $P(2.1)>0$.
+Put $L=\ell+p$, $M=L+(1+v)b$, $J_0=p(1+v)b/(LM)$ and
+\[
+\begin{gathered}
+ x_-=2(0.99)J_0P(t_+v),\qquad
+ Y=\ell+2(\ell/L)P(1.36v)+x_-,\\
+ H=\frac hL\frac{1-P(1.36v)}v
+       +J_0\frac{1-P(t_+v)}v
+       -\frac{0.99(\ell+2b)}{(\ell+1+b)M}.
+\end{gathered}
+\]
+Cancel $v$ in each quotient. To see the bounds, observe that
+$\ell/L\le w\le h/L$ and
+\[
+ \alpha-w=\frac{p(1+v)b}{(z+p)(z+p+(1+v)b)},\qquad
+ \alpha-A_0=\frac{v(z+2b)}{(z+1+b)(z+p+(1+v)b)}.
+\]
+Each denominator factor at $\ell$ is at least $0.995$ times its
+value at $h$. Thus $0.99J_0\le\alpha-w\le J_0$ and $x\ge x_-$.
+Writing $A_0-F(K)$ as the loss from the two exponentials minus
+$\alpha-A_0$ and $2Kx$ gives
+\[
+ A_0-F(K)\le vH-2Kx_-,\qquad z+2F(K)\ge Y+4Kx_- .
+\]
+If $F(K)\ge A_0$, the first difference in (27d) is nonpositive.
+The two remaining terms together cost at most $2qpv$ even with
+$x=0$, which suffices since $K\le v^2$. Otherwise subtract the
+two fractions in $f_m$, use the last two bounds and put $K=jv^2$.
+For $j=0,1$ it suffices to verify
+\[
+ \begin{aligned}
+ \frac{B(H-2jvx_-)}
+ { (\ell+2(\ell+b)/(\ell+1+b))(Y+4jv^2x_-) }&+0.026\\
+ &+2(1.37)\left[\frac{0.95B}{8(\ell+x_-)}-g\right]_+
+ \le q(1+p-jv).
+ \end{aligned}
+\]
+At $v=0$ we already have equality in (27d).
+
+For each rational inequality the program clears positive denominators.
+On $[a,b]$ in one variable substitute $(a+bs)/(1+s)$ and multiply
+by $(1+s)$ to the degree in that variable. Do this in both variables
+when necessary. Nonnegative coefficients prove the sign on the whole
+box by continuity. For the four bounds on $d$ split $[0,1]$ at
+$0.4$. For the estimates with $\epsilon_i$, split $[0.021,0.37]$
+at $0.17,0.25$ for $p\le0.55$ and at $0.1,0.24$ for the other
+rows with $p\le0.45$. For the last display take the whole rectangle
+$[0,0.45]\times[0.021,b_*]$ in $(v,b)$ and check both alternatives
+in the positive part. There are $530$ coefficients altogether.
+
+\lead{Integration.} The same program bounds $e^x$ for $0\le x<2$
+by the sum through degree $14$ plus $x^{15}/(15!(1-x/16))$.
+For larger arguments in the first table use the square of this
+bound at $x/2$. This checks the avoidance bounds and the two
+values of $X$. For the earlier intervals the program uses rational
+endpoints and rounds outwards.
+\begin{itemize}
+\item On $2500$ equal intervals in $[0,\frac12]$ it sums lower bounds
+in (20). It uses $d_2/r\le r^4$ in $\Gamma$, and that the split rate
+increases in $p+p'$. At $r=\frac12$ this gives
+$G\ge0.09241D+0.01214S$.
+\item On $[\frac12,r_0]$ it uses $2560$ intervals of length at most
+$0.00005$, checking (21) or its alternative and (23).
+For $\Theta$ it keeps terms through degree $12$ and adds
+$2M^{11}/(13!(1-M/14))$. It uses the common bound in Section~6
+starting at $m=10$ instead of $9$. The first inequality of (26)
+costs at most $0.004370S$ through $0.619$, the second at most
+$0.005907T$ through $r_0$.
+\end{itemize}
+Thus for $\frac12\le r\le0.63$ we have
+\[
+ G\ge0.09241D+0.01214S-
+ \bigl(0.005907+2.89[r-r_0]_+\bigr)(2D+S).
+\]
+The losses also bound every shorter interval. Use the first estimate
+of (26) through $r=0.619$, where $t>4.25$. For the next five lines
+of Theorem~1.3 take respectively
+$r=0.628061,0.628376,0.628700,0.628760,0.629941$.
+The last line uses $t(0.63)=6300/1369$. For $0<t<2$ integrate
+(20) from zero. In either range equality in Theorem~1.1 C requires
+$D=S=0$. Lemma~2.1 gives a single ring and (6) gives the converse.\pmark
 
 \subsection*{7.3. Costs between $0$ and $1$}
-Let $u=1$ and let the costs be in $[0,1]$. Multiply them by $\kappa_N=1-N^{-1/3}$ and split every label into $N$ parts of equal mass. For all pairs of parts of two labels $x,y$ of different rows decide independently, with probability $\kappa_Nc_{xy}$, whether they are in conflict. By Hoeffding's inequality the load of every part from every row converges to $u_{yi}$, uniformly and in probability, and for large $N$ all loads are at most~$1$ with probability close to~$1$. The mean of $T_k$ for the new system is the value for the costs $\kappa_Nc_{xy}$, and its variance tends to~$0$, because two choices of parts without a common pair of parts are independent. So there are systems with conflicts for which all $T_k$, the numbers $D$ and $S$ and the probabilities that a row is used converge to those of the given system. Hence all inequalities for hard conflicts pass to the limit. For $t\ge2$ the last line of Theorem~1.3 shows that equality in Theorem~1.1 C still requires $D=S=0$, and for $t\le2$ this follows from (20), which holds for costs. In the same way Theorem~1.8 gives $D=S=0$ in Theorem~1.7. Then Lemma~2.1 applies. In a ring all costs are $0$ or $1$, up to splitting labels. In a full pair only the loads are fixed, and the costs may lie strictly between $0$ and~$1$.
+Let $u=1$. Section~7.2 allows arbitrary positive
+real masses. To allow arbitrary costs, split each label into $N$ equal
+parts. For each unordered pair of parts from distinct rows independently,
+declare a conflict with probability $\kappa_N c_{xy}$, where $x,y$
+are their original labels and $\kappa_N=1-N^{-1/3}$.
+
+With the original rows fixed, each part of $y$ has mean load $\kappa_Nu_y\le1-N^{-1/3}$.
+For a fixed part the sum of the squares of the summand ranges is
+at most $\sum_x\mu_x^2/N$. Thus by Hoeffding's inequality \cite[Theorem~2]{Hoe} and a
+union bound over $O(N)$ parts, the failure probability is $O(N\exp(-c_0N^{1/3}))$ for some $c_0>0$. Hence all loads are at most one with
+probability tending to one. The loads from each row converge uniformly
+in probability to $u_{yi}$ by the same estimate, so $D,S$ converge
+as well. The mean of each $T_k$ equals its value with costs
+$\kappa_N c_{xy}$. In its variance only two choices sharing at least
+one pair of parts can contribute. For $k\ge2$ there are
+$O(N^{2k-2})$ such pairs of choices, each contributing $O(N^{-2k})$.
+The same proof applies with a specified row required to be used.
+
+There are only finitely many coefficients and rows. We can therefore
+choose admissible realizations along a subsequence on which all these
+quantities converge simultaneously. By (2) this gives convergence of
+the sums, their logarithms and the probabilities of row use at each
+$t>0$, since the vacant choice has positive weight. Thus the bounds
+pass to real costs. For $t\ge2$ use Theorem~1.3 for equality in
+Theorem~1.1 C, and for $0<t<2$ use (20) directly with costs.
+In both cases $D=S=0$ is necessary. For equality in Theorem~1.7
+when $130k\le53n+94$, Theorem~1.8 likewise forces $D=S=0$.
+Apply Lemma~2.1. In a ring of at least three rows all costs are zero or one, up to splitting
+labels. Within a full pair only the loads are fixed, and the costs
+may lie strictly between zero and one. Its polynomial in (2) is
+$1+4t+2t^2$, independent of the individual costs. Thus the same
+component comparison as for conflicts applies.
 
 \parttitle{8}{The worst row}
 In this section and the next one $u=1$, $\beta=r$, $\gamma=a=1-r$, and all costs are $0$ or~$1$. We prove Theorem~1.5.
@@ -651,13 +1070,14 @@ b^2\le(1-b)z .
 \end{equation}
 Put $r'=1-b$. By $z=\frac1X-2b$, (28) says $-\log(1-r')\le\frac{r'}{1-r'^2}$. This is true for $r'\ge r(\tau)$, because $\frac{r}{1-r^2}+\log(1-r)$ is negative before its only zero $r(\tau)$ in $(0,1)$ and positive after it; its derivative has the sign of $r^2+2r-1$, which changes once.
 
-\lead{The lower bound.} For $t\le\tau$ it follows from Theorem~1.6, which is proved in the next section, and in Lean. Let $t\ge\tau$ and $M=\frac1{z+2b}$. We show $A\ge b$ for all marks of mass at most~$1$, if missing mass is replaced at a rate of at least~$b$. As for (22) we use induction, free the marks, and get all quotients at most~$M$. Now (9) with $\alpha=A_0=b$ is
+\lead{The lower bound.} For $t\le\tau$ this follows from the finite comparison proved in Section~9. Let $t\ge\tau$ and $M=\frac1{z+2b}$. We show $A\ge b$ for all marks of mass at most~$1$, if missing mass is replaced at a rate of at least~$b$. As for (22) we use induction, free the marks, and get all quotients at most~$M$. Now (9) with $\alpha=A_0=b$ is
 \[
 W(b-A^*)=-(1-b)+b(2-b)E_1+\sum_{k\ge2}\beta_k\frac{E_k}{k!},\qquad\beta_k=b(1-b)^k-(-b)^k .
 \]
 For $E_k=M^k$ the whole expression is $be^{(1-b)M}-e^{-bM}=0$, because $be^M=1$. The first two terms are then $M(b^2-(1-b)z)\le0$ by~(28). So $\sigma=\sum_{k\ge2}\beta_kM^{k-2}/k!\ge0$. For $k\ge3$ we have $\beta_k>0$, as $1-b>b$ and $(1-b)^4>b^3$ for $b\le0.431$. In general $E_1\le M$ and $E_k\le M^{k-2}E_2$, so the sum over $k\ge2$ is at most $\sigma E_2\le\sigma M^2$. Hence the expression is at most its value for $E_k=M^k$, which is~$0$.
 
 If a row $i$ is deleted from a full system, we get $B_i\ge z+2b$. The row is used with probability $1-z/B_i\ge\frac{2b}{z+2b}$.
+\par For $t>\tau$ inequality (28) is strict, so $\sigma>0$. If $E_2=0$ the bound $\sigma E_2\le\sigma M^2$ is strict. If $E_2>0$, at least one estimate $E_k\le M^{k-2}E_2$ with $\beta_k>0$ is strict because a finite system has $E_k=0$ for large $k$. Thus $A^*>b$, which gives $A>b$ on restoring the conflicts. Hence the row bound is strict. For $t\le\tau$ strictness follows from the factor $(1-r^{2n})/(1+r^{2n})<1$ in Theorem~1.6.
 
 \lead{Examples.} Let $t\ge\tau$ and $q\ge2$. We build trees of rows. The first row of a tree has an \emph{entrance} of mass $\frac1q$ and two blocks of masses $1$ and $1-\frac1q$. Each of the two blocks is in conflict with the entrances of $q$ new trees of smaller depth, and with nothing else. In a tree of depth $1$ the blocks have no conflicts. All loads are at most~$1$. Take $q$ trees of depth~$m$, mark their entrances, and let $\beta_m$ be the probability that no entrance is chosen. If an entrance is chosen, the rows below are not restricted. So $\beta_0=1$ and
 \[
@@ -666,8 +1086,8 @@ If a row $i$ is deleted from a full system, we get $B_i\ge z+2b$. The row is use
 For $q\to\infty$ this becomes $x\mapsto\exp(-1/(z+2x))$. This function increases, so its iterates from $1$ decrease to its largest fixed point~$b$. For given $\varepsilon>0$ take $m$ and then $q$ large, so that $\beta_m<b+\varepsilon$. Finally take a row with two blocks of mass~$1$, each in conflict with the entrances of $q$ trees of its own. It is used with probability $\frac{2\beta_m}{z+2\beta_m}$. For $t\le\tau$ long rings show that nothing better is possible.\pmark
 
 
-\parttitle{9}{Every row, up to $\tau$}
-We prove Theorem~1.6. The last statement follows from Theorem~1.5: for $t>\tau$ the equation for $b$ has $b<1-r$, so $\omega(t)<1-1/\sqrt{1+4t}$, and the bound in Theorem~1.6 is larger than this. For $t\le\tau$ Theorem~1.6 and (7) prove Theorem~1.1 C again. Since $\frac{1-r^{2n}}{1+r^{2n}}<1$, Theorem~1.6 gives $\omega(t)\ge1-1/\sqrt{1+4t}$, as claimed in Section~8.
+\parttitle{9}{Every row, up to \texorpdfstring{$\tau$}{tau}}
+We prove Theorem~1.6. For the last statement, the high-activity branch of Theorem~1.5 suffices. For $t>\tau$ the equation for $b$ has $b<1-r$, so $\omega(t)<1-1/\sqrt{1+4t}$, and the bound in Theorem~1.6 is larger than this. For $t\le\tau$ Theorem~1.6 and (7) also give the total bound for hard conflicts. Since $\frac{1-r^{2n}}{1+r^{2n}}<1$, Theorem~1.6 gives $\omega(t)\ge1-1/\sqrt{1+4t}$, as claimed in Section~8.
 
 We use the notation of Sections 4 and~5 and $R_m=r-d_m$. Let $0<r\le r(\tau)$; so $r<0.5694$ and $L\le-\log a$. The program \lean{same_size.py} proves the numerical statements below. Put $B=\frac12(a^2-ar^2)>0$. First,
 \begin{equation}\tag{29}
@@ -1145,7 +1565,7 @@ U_{r,l}&=U_{r,l-1}+awU_1+\kappa_2U_2+\max\Bigl(0,-\kappa_3L_3+\sum_{j\ge4\text{ 
 \end{equation}
 where $j\ge3$ in the first sum, $c_3=\kappa_3U_3$, $c_4=\kappa_4U_4$, and $c_j=\kappa_j\max\bigl(0,U_j-\frac2{jw}\max(0,L_{j-1})\bigr)$ for $j\ge5$. Indeed, by (48) the blocks of size $j$ have mass at most $a_jB_2$, which is $\frac{B_2}2\cdot2a_j$. In the first line $\frac{B_2}2\in[0,1]$ is a common factor. A good size $j-1$ pays for a part of the bad size~$j$, because $B_{j-1}\ge\frac2jB_j$. In the second line the pairs have mass at most $2$, and $\frac{B_3}3\in[0,1]$ is the common factor. All $U_{r,l}$ in the computation are nonnegative, as this needs. For $3\le r\le17$ the largest $U_{r,1}$ is less than $0.607260$, and $(1-\tau_0)P(w)>0.607298$.
 
-For $r\ge17$ we use the whole series. At real $y=Y$, that is $t=\frac Y{1-2Y}=0.49\dots$, the number $(1-2Y)H_i(Y)$ is the probability that row $i$ is empty in a random choice with weights $\prod t\mu_x$. By Theorem~1.5, which is proved in Lean for $t\le\tau$, it is at most $(1+4t)^{-1/2}=\bigl(\frac{1-2Y}{1+2Y}\bigr)^{1/2}$. Since $\frac{1-Az}{1-az}=1-2y$, we have $F\hH_i=(1-2y)P(z)H_i$, so
+For $r\ge17$ we use the whole series. At real $y=Y$, that is $t=\frac Y{1-2Y}=0.49\dots$, the number $(1-2Y)H_i(Y)$ is the probability that row $i$ is empty in a random choice with weights $\prod t\mu_x$. By the $t\le\tau$ case of Theorem~1.5 it is at most $(1+4t)^{-1/2}=\bigl(\frac{1-2Y}{1+2Y}\bigr)^{1/2}$. Since $\frac{1-Az}{1-az}=1-2y$, we have $F\hH_i=(1-2y)P(z)H_i$, so
 \[
 (F\hH_i)(w)\le P(w)\Bigl(\frac{1-2Y}{1+2Y}\Bigr)^{1/2}<(1-\tau_0)P(w)-0.0113 .
 \]
@@ -1361,17 +1781,19 @@ Davies, Jenssen and Perkins also state an informal principle \cite[Section~1]{DJ
 Searches on 23, 27 and 28~December 2026, which were not exhaustive, found no earlier theorem on these sums.
 
 \parttitle{18}{Verification and limits}
+\begingroup
+\setlength{\parskip}{3pt}
 \begin{center}\small\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}p{.40\linewidth}p{.56\linewidth}@{}}\toprule
 {\sffamily\bfseries Statement}&{\sffamily\bfseries Verification}\\\midrule
-Theorem 1.1, Theorem 1.3, Lemmas 2.1, 4.1, 5.2, Section~6&Written proofs with exact programs. No Lean beyond Theorem~1.2\\
-Theorem 1.2 A, B, C&Lean, see Table 1\\
+Theorems 1.1 and 1.3, Lemmas 2.1, 4.1, 5.2, Section~6&Written proofs with exact computations. Lean covers the ranges in 1.2 and the separate stability estimates below\\
+Theorem 1.2 A, B, C&Lean. Part B includes both graph sums for $n\ge1$ and equality for $n\ge3$, $0<t\le6300/1369$\\
 Lemma 5.1&Written proof. Lean has the case $l\ge2$ with a weaker step\\
 Equality for $l\ge2$ in Section~5.2&Written proof\\
 Theorem 1.4&Lean for rows of $2d$ labels of equal mass. Written proof for other masses\\
 Identity (3), the expansions of logarithms in Section~1, the end of Section~10&Written proofs\\
-Theorem 1.5&Written proof with exact numbers. Lean: every row is used with probability above $1-1/\sqrt{1+4t}$ for $t\le\tau$, and this fails for every $t>\tau$\\
-Theorem 1.6, Lemma 9.1&Written proofs. Lean has the inequality of the theorem\\
+Theorem 1.5&Lean for all positive activities, including agreement at $\tau$ and uniqueness of the jump\\
+Theorem 1.6, Lemma 9.1&Lean for the theorem, including equality. Lemma~9.1 has a written proof\\
 Theorem 1.7&Written proof with exact programs. Lean for $k=3$, $n\ge3$ and $k=4$, $n\ge5$, with the cases of equality\\
 Theorem 1.8, Lemmas 11.1 to 14.1&Written proofs with exact programs, not formalized\\
 Theorem 16.1&Written proof with an exact program\\
@@ -1382,12 +1804,16 @@ Section 7.3&Written proof\\\bottomrule
 
 \begin{leantable}
 \lean{EmptyRowsCheck.ring_bound}, \lean{ring_bound_two}, \lean{graph_bound}&1.2 A\\
-\lean{total_ring}, \lean{partial_transversals_ring}&1.2 B\\
-\lean{Total.total_ring_eq_iff}, \lean{partial_transversals_eq_iff}&1.2 B, equality\\
+\lean{Weight.hard_pair_le}, \lean{Weight.hard_pair_eq_iff}, \lean{Weight.vacancy_pair}&1.2 B\\
+\lean{Weight.graph_pair_by_size}, \lean{Weight.graph_vacancy_pair}&1.2 B for graphs\\
+\lean{Weight.total_pair_le}, \lean{Weight.total_pair_eq_iff}&1.2 B in activity\\
+\lean{Weight.hard_stability}, \lean{Weight.final_4562}, \lean{Weight.final_456632}&Stability below\\
+\lean{Weight.pair_loss}, \lean{Weight.pair_input}, \lean{Weight.final_63}&Endpoint estimate\\
+\lean{Weight.deriv_final}, \lean{Weight.final_loss}&(27), final bound\\
 \lean{SoftConflictsCheck.ring_bound}, \lean{exists_ring_of_le}, \lean{mean_ring}&1.2 C\\
 \lean{SoftConflictsCheck.log_bound}&1.4\\
-\lean{row_threshold}, \lean{row_strict}&1.5\\
-\lean{row_ring}&1.6\\
+\lean{Worst.worst_row_all}, \lean{Worst.one_jump}&1.5\\
+\lean{Worst.every_row}, \lean{Worst.every_row_iff}, \lean{Total.Row.row_ring_eq_iff}&1.6\\
 \lean{Ring.three_least}, \lean{three_eq_iff}, \lean{three_eq_iff_parts}, \lean{four}, \lean{four_eq_iff}, \lean{four_eq_iff_parts}&1.7, $k=3,4$\\
 \lean{Ring.T_eq}, \lean{Q_eq}, \lean{vacant_div}&Values of the ring\\
 \lean{second_eq}&10.1\\
@@ -1401,29 +1827,76 @@ Section 7.3&Written proof\\\bottomrule
 \end{leantable}
 \tabcap{1}{Lean names and the numbers of theorems and lemmas. Names without a namespace in the rows for Section~10 are in \lean{SoftConflicts}.}
 
-\lead{Lean.} The proofs use Lean~4.37.1 with Mathlib \cite{ML} and only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The code is in the folders \href{https://github.com/Sinity/independent-transversals/tree/master/lean-soft-conflicts}{\lean{lean-soft-conflicts}} (Theorems 1.2 A, 1.2 C, 1.4), \href{https://github.com/Sinity/independent-transversals/tree/master/lean-two-inequalities/Activity}{\lean{lean-two-inequalities/Activity}} (Theorems 1.2 B, 1.5, 1.6) and \href{https://github.com/Sinity/independent-transversals/tree/master/lean-partial-counts}{\lean{lean-partial-counts}} (equality in Theorem 1.2 B, Theorem 1.7, the ring) of the repository independent-transversals. The statements were compared with this text by AI systems only.
+\lead{Lean.} The proofs use Lean~4.37.1 with Mathlib \cite{ML} and only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The code is in the folders \href{https://github.com/Sinity/independent-transversals/tree/master/lean-soft-conflicts}{\lean{lean-soft-conflicts}} (Theorems 1.2 A, 1.2 C, 1.4), \href{https://github.com/Sinity/independent-transversals/tree/master/lean-two-inequalities/Activity}{\lean{lean-two-inequalities/Activity}} (activity and deletion estimates) and \href{https://github.com/Sinity/independent-transversals/tree/master/lean-partial-counts}{\lean{lean-partial-counts}} (Theorems 1.2 B, 1.5, 1.6, separate stability estimates, parts of 1.7 and the ring formulas) of the repository independent-transversals. AI systems alone compared the formal statements with this text. To check the hard-conflict results below, run \lean{lake env bash lean-partial-counts/check-ring-sums.sh} from the repository root with the pinned dependencies built. This builds $117$ modules and checks $232$ axiom reports in \lean{CheckRingSums.lean}.
 
-In \lean{ring_bound} for graphs the weights are summed over all choices, and a ring is given by a permutation of the rows with one cycle and a splitting of every row into two halves. \lean{log_bound} is stated as (37), with $\delta_{ij}$ and~$\mu$. In Section~10 Lean defines $L(c)$ by variances and sums over ordered pairs of rows; that this equals (38) is shown only in the text. In \lean{link_bounds} the number $T$ is only said to exist. The number $\Gamma$ is replaced by $1.53$. For Lemma~10.7 Lean uses no product over components, but the recursion for one link, from which paths and rings are split off one at a time. For Theorem~1.2 A Lean uses a bound that is weaker by a factor of two than Lemma~4.1 in the term with~$E_2$, but shorter. This is why $\Lambda$ in Section~5 contains $2\beta cd_2$.
+\lead{Hard conflicts in Lean.} The main statements use finite types in \lean{Type} for rows and labels. The graph in \lean{IsSystem} records the pairs of cost one. A choice with such a pair contributes zero in (1), so \lean{IsChoice} omits it. In each row the masses are nonnegative and sum to two. The load bound includes labels of mass zero. Removing these preserves row probabilities (\lean{Worst.positiveValues_eq}). The condition \lean{IsRing} on a bijective cyclic order tests adjacency only between positive labels in distinct rows.
 
-The Lean proof of Theorem~1.6 follows Section~5 for $r\le\frac12$ and Section~9 for $r\ge\frac12$, with some changes. It uses (14) only for $m=4$, and proves it by averaging over the orders of the rows, not at vertices. For other $m\ge3$ a simpler form with $c\,E_2$ on the right is enough. Summation by parts replaces~(29), and the bound for $E_3$ is the case $j=2$ of \lean{capped_contraction}. The numbers in (34) are slightly different.
+For $t>0$, \lean{Weight.count_scale} and \lean{Weight.ring_scale} multiply both sides at $z=1/t$ by $t^n$. For $z>0$, \lean{Weight.vacancy_root} identifies the unique $l\ge1$ with $l+1/l=z+2$. In \lean{Weight.graph_pair_le} each choice has weight $(t/d)^k$. Grouping by size with \lean{Weight.graph_series} includes the empty choice and gives $\sum_k N_k(2/d)^k\ge4^n+1$ at $t=2$. This compares sums, with no coefficientwise conclusion. In \lean{Weight.graph_vacancy_scale}, multiplying by $d^n$ leaves $dz$ per empty row. The two-row equality criterion in Section~2 is written.
 
-\lead{Computations.} The programs need Python~3 only, except for \lean{six.py}, which needs SymPy. They are in the folder \lean{computations} of the same repository and cite the sections of the four older papers.
+\lead{Stability in Lean.} Write $G$ as in (7) and take $n\ge3$. For hard conflicts with $2\le t\le9/2$, \lean{Weight.hard_stability} gives $G\ge(2D+S)/1000$. To go further, \lean{Weight.ratio_sharp_gain_strong} gives
+\[
+ G(1/2)\ge\frac{14497}{150000}D+\frac{38728591}{3225600000}S .
+\]
+Up to $r_0=0.627973$, monotonicity through $0.569$ and fifteen rational intervals give a loss of at most $0.00935844343\,T$ from $r=1/2$, where $T=2D+S$ (\lean{Weight.pre_loss}). On $[r_0,0.63]$ Lean proves and integrates the final bound $G^\prime(r)\ge-2.89T$ in (27). In place of maximizing over subproblems, \lean{Weight.final_err} constructs simultaneous upper bounds on the normalized errors with the same bound $1.814\,T$ on their weighted sum. At $b=0.628889$ subtracting the further loss $2.89(b-r_0)T$ gives, for $2\le t\le4.56632$,
+\[
+ G\ge\frac{10895294971}{150000000000}D+
+       \frac{47789503}{50400000000000}S .
+\]
+Lean proves the equivalent exponential inequality. Taking $b=0.628754$ gives larger margins through $4.562$.
+
+\lead{The endpoint in Lean.} A second estimate on $[0.569,r_0]$ bounds the quadratic term and the covariance in Section~6 together. Take $0<U\le1/(C+d_{m-1})$ and set $\widehat T_i=\max(T_{\{i\}},U)\le M$. For distinct rows put $v=\min(\widehat T_i,\widehat T_j)$. Deleting the rows in either order bounds the two-row quotient by $Mv$, while $|\widehat T_i-\widehat T_j|\le M-v$. With $K\ge0$ bounding the coefficient of $E_2/2$, $0\le\epsilon_i\le2g$ ($g=0$ for $m=2$, $g\ge a-b+d_{m-1}$ otherwise) and $\gamma_0$ rounded upwards if necessary, the two terms together cost at most
+\[
+ KMv/2+r\gamma_0 g(M-v)\ \le\ q(1+rv)
+\]
+per ordered pair of weight $u_i u_j$. Choose $q\ge0$ by checking $v=U,M$. Affinity gives the rest. The sum of the minima with these weights is at most $s_y\overline T$ in the notation of Section~6. Indeed, for fixed $i$ and $j\ne i$,
+\[
+ v\le(s-u_i)\widehat T_j+u_i\widehat T_i+(1-s)M .
+\]
+Summing first with weights $u_j$ gives at most $(s-u_i)\overline T$, also when $s=u_i$. Thus division by $1+r\overline T$ leaves at most $q s_y$ for the pair term in (24) (\lean{Weight.Pair.coeff_min}, \lean{Weight.Pair.charge}, \lean{Weight.Pair.mean_min}). The estimate for the third coefficient in \lean{Neutral.third_coeff} also reduces the tail from degree three onward. With thirty rational intervals and the same monotonicity through $0.569$, \lean{Weight.pair_loss} gives
+\[
+ G(1/2)-G(x)\le\frac{5897398153}{10^{12}}\,T\qquad(1/2\le x\le r_0).
+\]
+Rounding up to $0.00596\,T$ gives \lean{Weight.pair_input}, the hypothesis of \lean{Weight.final_46}. The stronger estimate \lean{Weight.final_63} uses the exact loss. Put $c_*=5897398153/10^{12}+2.89(0.63-r_0)$. Subtracting $c_*T$ from the gain at $1/2$ gives, for $n\ge3$ and $2\le t\le6300/1369$,
+\[
+ \sum_{k=0}^n T_k t^k\ \ge\
+ \bigl(\rho^{2n}+(\rho-1)^{2n}\bigr)
+ \exp\!\left(\frac{109703715541}{1500000000000}D+
+             \frac{63303277319}{252000000000000}S\right).
+\]
+Equality with the ring forces $D=S=0$. This alone allows several components. The loss bound then vanishes, forcing equality at activity two, hence a single ring. Theorem~1.3 uses the independent written estimates in Section~7.2, including the loss $0.005907\,T$ through $r_0$.
+
+For Theorem~1.5 Lean proves strictness for each finite system and sharpness over systems of arbitrary size. At $\tau$ the two values of $b$ agree. A gap between the smallest solution $X$ of $f(X)=1/t$ and its right limit forces a local minimum of $f$. This singles out $t_*$.
+
+\newpage
+\lead{Other proofs.} In \lean{ring_bound} for graphs the weights are summed over all choices, and a ring is given by a permutation of the rows with one cycle and a splitting of every row into two halves. \lean{log_bound} is stated as (37), with $\delta_{ij}$ and~$\mu$. In Section~10 Lean defines $L(c)$ by variances and sums over ordered pairs of rows; that this equals (38) is shown only in the text. In \lean{link_bounds} the number $T$ is only said to exist. The number $\Gamma$ is replaced by $1.53$. For Lemma~10.7 Lean uses no product over components, but the recursion for one link, from which paths and rings are split off one at a time. For Theorem~1.2 A Lean uses a bound that is weaker by a factor of two than Lemma~4.1 in the term with~$E_2$, but shorter. This is why $\Lambda$ in Section~5 contains $2\beta cd_2$.
+
+The Lean proof of Theorem~1.6 follows Section~5 for $r\le\frac12$ and Section~9 for $r\ge\frac12$, with some changes. In the upper range it treats $m=3$ separately using (34) with slightly different constants. For $m=4$ it proves (14) by averaging over row orders. For $m\ge5$ a simpler form with $c\,E_2$ on the right suffices. Summation by parts replaces~(29), and the bound for $E_3$ is the case $j=2$ of \lean{capped_contraction}. For equality the strict bound for marks in several rows is needed only when marks of mass~$1$ occur in a full system with $j\ge1$. The proof then traces successive tight sets to show that all rows are connected and every positive label has load~$1$ from a single row.
+
+\lead{Computations.} The programs need Python~3 only, except for \lean{six.py}, which needs SymPy. They are in the folder \lean{computations} of the same repository and the older programs use the numbering of their original papers.
 \begin{center}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}p{.31\linewidth}@{}}\toprule
 {\sffamily\bfseries Folder}&{\sffamily\bfseries Part of the proof}&{\sffamily\bfseries Evidence only}\\\midrule
 \href{https://github.com/Sinity/independent-transversals/tree/master/computations/soft-ring}{\lean{soft-ring}}&\lean{soft_certificate.py}, Section 7.1, with $12{,}400$ and $283{,}277$ cells. \lean{reversal.py}, Theorem~16.1&\lean{soft_stress.py}: (18) to (20), (22), (26) and Theorem~1.1 A on systems of three to five rows, in floating point\\
-\href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-transversals}{\lean{partial-transversals}}&\lean{constants.py}, Lemma~5.2, Sections 7.2 and~8. \lean{same_size.py}, Section~9&\lean{small_cases.py}: Theorems 1.1 C and~1.3 on systems with up to six rows, exactly. Rows of $255$ small systems in \lean{same_size.py}\\
+\href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-transversals}{\lean{partial-transversals}}&\lean{constants.py}, Lemma~5.2 and Section~8. \lean{same_size.py}, Section~9&\lean{small_cases.py} tests the earlier range through $4.54$ using exact counts and floating point for stability. Rows of $255$ small systems in \lean{same_size.py}\\
 \href{https://github.com/Sinity/independent-transversals/tree/master/computations/partial-counts}{\lean{partial-counts}}&\lean{certificate.py}, \lean{contour.py}, Sections 12 to~15. \lean{six.py}, \lean{six_certificate.py}, Section~15.3&\lean{stress.py}: the lemmas of Sections 11 to~14 and the theorems, with up to $48$ rows, in floating point\\\bottomrule
 \end{tabular}
 \end{center}
+For Section~7.2, \href{https://github.com/Sinity/independent-transversals/tree/master/computations/ring-sums}{\lean{ring-sums/activity.py}} checks the rational bounds for the gain, loss and endpoints. The Lean proof for hard conflicts is independent of this program. The seven stability estimates for $t\ge2$ in Theorem~1.3 and the passage to real costs in Section~7.3 remain written.
+
 An older, independent program gave the same partial sums in (58) and~(65).
 
-\lead{Where the method stops.} Let $z=0$. For $b=a-\varepsilon$ the crude bound (22) needs a solution of about $b=\exp(-u/(z+2b))$ near $a$. With $X=-\log b$ this is $z=\frac uX-2e^{-X}$. The minimum of the right side over $0<X\le2$ is the dashed line in Figure~2. It is $0$ at $u=\frac2e=0.7357\dots$ and $0.2204\dots=\frac1{t_*}$ at $u=1$. The bounds for $z$ in cases A and B of Theorem~1.1 lie above this minimum by less than $0.04$. For $u=1$ the worst value of a single row really jumps there, by Theorem~1.5. To go further one needs a bound for the loss that does not use a uniform bound for~$A$, as in Section~7.2. The estimate there contains a factor $\frac1{z^2}$, so it reaches only slightly beyond the jump, and not $z=0$. We do not know the largest $t$ for which the ring bound holds, or whether it ever fails.
+\newpage
+\lead{Where the method stops.} For $b=a-\varepsilon$ the crude bound (22) needs a solution of about $b=\exp(-u/(z+2b))$ near $a$. With $X=-\log b$ this is $z=\frac uX-2e^{-X}$. Figure~2 shows the nonnegative part of the minimum over $0<X\le2$ as a dashed curve. It runs from $z=0$ at $u=2/e$ to $z=1/t_*=0.22039\dots$ at $u=1$. On this arc the line in Theorem~1.1 B lies less than $0.04$ above the curve. Indeed, the minimizing $X$ increases from $1$ to the root in Theorem~1.5 as $u=2X^2e^{-X}$ increases. The vertical gap has derivative $0.9-1/X$ with respect to $u$. Its maximum is at an endpoint and its minimum is $2e^{-10/9}-0.648>0$. For $u=1$ the worst value of a single row really jumps there, by Theorem~1.5. Section~7.2 crosses the jump without a sharp lower bound for avoidance. Conditioning on the unmarked labels gives (27c). The scalar bounds use $z\ge0.2173$, and the vacancy term in that argument vanishes at $z=0$. We do not know the largest $t$ for which the ring bound holds, or whether it ever fails.
 
-\lead{Limits for sets of a fixed size.} The number $\frac{53}{130}$ has no meaning. For the ring itself the argument with these $a$ and $w$ would allow $k\le0.418n$, and the partial sums in (58) and (65) lose the rest: our bounds for them get worse with the degree. For $k$ near $\frac n2$ one would need $Y$ near $0.3$, where (67) fails. The ring bound at a fixed activity up to $t=4.54$ corresponds to $Y=0.45$. So the problem is in the partial sums, not in the value at~$w$.
+\lead{Limits for sets of a fixed size.} The number $\frac{53}{130}$ has no meaning. For the ring itself the argument with these $a$ and $w$ would allow $k\le0.418n$, and the partial sums in (58) and (65) lose the rest: our bounds for them get worse with the degree. For $k$ near $\frac n2$ one would need $Y$ near $0.3$, where (67) fails. At $t=4.6$ the total bound already reaches $Y=t/(1+2t)=23/51$. So the problem is in the partial sums, not in the value at~$w$.
 
-\lead{How the four older papers entered.} Theorems 1.2 C, 1.4 and Section~10 are \cite{SC}. Theorems 1.1 A, 1.1 B, 1.2 A, 16.1 and the general form of Sections 2 to~6 are \cite{SO}. Theorems 1.1 C, 1.2 B, 1.5, 1.6, Lemma~5.2, Sections 7.2, 8 and~9 are \cite{PT}, whose argument for hard conflicts was the model for Sections 3 to~6 and is a special case of them here. Theorems 1.7, 1.8 and Sections 11 to~15 are \cite{PC}. New are Theorem~1.1 A for $z>0$ and Section~7.3.
+\lead{How the four older papers entered.} Theorems 1.2 C, 1.4 and Section~10 are \cite{SC}. The case $z=0$ of Theorem~1.1 A, Theorems 1.1 B, 1.2 A and 16.1, the first three lines of Theorem~1.3 and the general form of Sections 2 to~6 are from \cite{SO}. For hard conflicts \cite{PT} gave the bound through $4.54$, earlier stability estimates through $4.25$ and $4.54$, the formula and jump in Theorem~1.5, Theorem~1.6 and Lemma~5.2. Its argument was the model for Sections 3 to~6 and its row proofs underlie Sections 8 and~9. This revision makes nonattainment in Theorem~1.5 explicit. Theorems 1.7, 1.8 and Sections 11 to~15 are \cite{PC}. Theorem~1.1 A for $z>0$ and Section~7.3 were part of the combined edition.
 
+\lead{This revision.} Section~7.2 extends the $4.54$ result in
+\href{https://github.com/Sinity/independent-transversals/blob/bee3e1abf8a9935fcf7d8898eb102bbc0bcc9b4f/paper/ring-sums.pdf}{version~2} and strengthens Theorem~1.3. For hard conflicts Theorem~1.2 B extends the Lean total bound from $\tau$ to the same endpoint $6300/1369$ as Theorem~1.1 C. This version also includes Lean proofs of Theorems 1.5 and 1.6 in full. Under Sinity's direction, AI systems from Anthropic developed the earlier argument freeing one label at a time. AI systems from OpenAI developed the two-stage estimate, the argument by conditioning for the normalized errors and the exact checks for this revision. Both contributed to the Lean proofs, exposition and review.
+
+\endgroup
+\newpage
 \parttitle{A}{What do link deletions determine?}
 
 On four rows two systems can agree on all proper subsets of rows
@@ -1754,6 +2227,8 @@ The matrix on the empty word and the two single letters has determinant
 $3456$, so three coordinates are necessary. This measures linear
 updates across lengths. Without linearity one can simply retain the
 length and the permutation.
+\begingroup
+\setlength{\parskip}{1.6pt plus .3pt}
 \references
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
 \bibentry{BC}{M.~Borb\'enyi and P.~Csikv\'ari, \emph{Matchings in regular graphs: minimizing the partition function}, \href{https://arxiv.org/abs/2006.16815}{arXiv:2006.16815}, 2020.}
@@ -1769,6 +2244,7 @@ length and the permutation.
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
 \bibentry{HB}{Sinity. \href{https://sinity.github.io/math/papers/helper-bounds.pdf}{\emph{Counting independent transversals with three helpers}}, second edition, 28~December 2026.}
 \bibentry{HMZ}{P.~Haxell, A.~Mittal and Y.~Zhao. \href{https://arxiv.org/abs/2506.09515}{\emph{Partial independent transversals in multipartite graphs}}. arXiv:2506.09515.}
+\bibentry{Hoe}{W.~Hoeffding. \href{https://doi.org/10.1080/01621459.1963.10500830}{\emph{Probability inequalities for sums of bounded random variables}}. J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30.}
 \bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
 \bibentry{KM}{H.~Kaul and J.~A.~Mudrock, \emph{On the chromatic polynomial and counting DP-colorings of graphs}, \href{https://arxiv.org/abs/1904.07697}{arXiv:1904.07697}.}
 \bibentry{L}{L.~Lov\'asz, \emph{Subgraph densities in signed graphons and the local Sidorenko conjecture}, \href{https://arxiv.org/abs/1004.3026}{arXiv:1004.3026}, 2010.}
@@ -1784,5 +2260,6 @@ length and the permutation.
 \bibentry{SR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}; \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}.}
 \bibentry{SSSZ}{A.~Sah, M.~Sawhney, D.~Stoner and Y.~Zhao, \emph{A reverse Sidorenko inequality}, \href{https://arxiv.org/abs/1809.09462}{arXiv:1809.09462}, 2020.}
 \bibentry{Z}{Y.~Zhao, \emph{Extremal regular graphs: independent sets and graph homomorphisms}, \href{https://arxiv.org/abs/1610.09210}{arXiv:1610.09210}, 2017.}
+\endgroup
 \provenance{Sinity directed the work. AI systems found the proofs, wrote the programs, the Lean code and the text, and checked the proofs a second time. No human peer review and no claim of priority. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
 \end{document}
