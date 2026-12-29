@@ -8,17 +8,17 @@ The following papers cite *Counting independent transversals at twice the maximu
 
 | Paper | Cites | Now |
 | --- | --- | --- |
-| [`union-transversals.pdf`](union-transversals.pdf) | Theorem 9.1 and Section 9; the bound (*d*/10)<sup>*n*</sup> | *Maximum degree two, or at most seven rows*, Theorem 1.2 and Sections 7 to 9; *Independent transversals with few agreements*, with (*d*/4.71)<sup>*n*</sup> |
-| [`clear-rows.pdf`](clear-rows.pdf) | six and seven rows; the general bound; Theorem 3.1; Theorem 8.5; Theorem 6.2 | *Maximum degree two, or at most seven rows*; *Independent transversals with few agreements*; the same, Corollary 2; *A weighted counting conjecture*, Theorem 6.3; Theorem 6.2 stays |
+| [`union-transversals.pdf`](union-transversals.pdf) | Theorem 9.1 and Section 9; the bound (*d*/10)<sup>*n*</sup> | *Maximum degree two, or at most eight rows*, Theorem 1.2 and Sections 7 to 9; *Independent transversals with few agreements*, with (*d*/4.71)<sup>*n*</sup> |
+| [`clear-rows.pdf`](clear-rows.pdf) | six and seven rows; the general bound; Theorem 3.1; Theorem 8.5; Theorem 6.2 | *Maximum degree two, or at most eight rows*; *Independent transversals with few agreements*; the same, Corollary 2; *A weighted counting conjecture*, Theorem 6.3; Theorem 6.2 stays |
 | [`one-law.pdf`](one-law.pdf) | Theorems 5.3 and 8.5; Section 7 | *A weighted counting conjecture*, Theorems 3.1 (with *B* = 1/2) and 6.3; Theorems 8.5 and 8.6, and Section 11 of *A weighted counting conjecture* |
 | [`pointwise.pdf`](pointwise.pdf) | Section 7 | Theorems 8.5 and 8.6, and Section 11 of *A weighted counting conjecture* |
 | [`local-lemma.pdf`](local-lemma.pdf) | Theorem 7.2 of version 12 | Theorem 8.6 |
 | [`projection-laws.pdf`](projection-laws.pdf) | Theorems 5.3 and 8.5 | *A weighted counting conjecture*, Theorems 3.1 (with *B* = 1/2) and 6.3 |
-| [`soft-conflicts.pdf`](soft-conflicts.pdf) | six and seven rows; the bound (*d*/10)<sup>*n*</sup> | *Maximum degree two, or at most seven rows*; *Independent transversals with few agreements* |
+| [`soft-conflicts.pdf`](soft-conflicts.pdf) | six and seven rows; the bound (*d*/10)<sup>*n*</sup> | *Maximum degree two, or at most eight rows*; *Independent transversals with few agreements* |
 
 ## Counting independent transversals at twice the maximum degree
 
-New: [version 14](independent-transversals.pdf). *A weighted counting conjecture* is [`weighted-counts.pdf`](weighted-counts.pdf), *Maximum degree two, or at most seven rows* is [`degree-two-or-seven-rows.pdf`](degree-two-or-seven-rows.pdf) and *Independent transversals with few agreements* is [`few-agreements.pdf`](few-agreements.pdf).
+New: [version 14](independent-transversals.pdf). *A weighted counting conjecture* is [`weighted-counts.pdf`](weighted-counts.pdf), *Maximum degree two, or at most eight rows* is [`degree-two-or-seven-rows.pdf`](degree-two-or-seven-rows.pdf) and *Independent transversals with few agreements* is [`few-agreements.pdf`](few-agreements.pdf).
 
 ### From [version 13](independent-transversals-v13.pdf)
 
@@ -44,7 +44,7 @@ New: [version 14](independent-transversals.pdf). *A weighted counting conjecture
 | Theorem 8.5, Lemma 8.6, (8.1) to (8.3) | *A weighted counting conjecture*, Theorem 6.3; the first proof stays in version 13 |
 | Theorem 8.7 | Theorem 7.6 |
 | Theorem 8.8 and the remark after it | Theorem 7.5 |
-| Theorem 9.1, (9.1), its method | *Maximum degree two, or at most seven rows*, Theorem 1.2 and Sections 7 to 9; here Lemma 2.1 |
+| Theorem 9.1, (9.1), its method | *Maximum degree two, or at most eight rows*, Theorem 1.2 and Sections 7 to 9; here Lemma 2.1 |
 | Section 9, remarks on version 3 and on the union condition | Section 13, "The conjecture" |
 | Theorem 9.2, (9.2), (9.3) | Theorem 9.4, (9.2), (9.3) |
 | Lemma 9.3, (9.4), (9.5) | Lemma 9.5, (9.4), (9.5) |
@@ -175,9 +175,19 @@ New: [`weighted-counts.pdf`](weighted-counts.pdf).
 | Lemma 10.6 | Lemma 6.2 |
 | Section 11, paragraphs on Sections 9 and 10 | Section 14 |
 
-## Counting independent transversals: maximum degree two, or at most seven rows
+<a id="counting-independent-transversals-maximum-degree-two-or-at-most-seven-rows"></a>
 
-New: [version 6](degree-two-or-seven-rows.pdf).
+## Counting independent transversals: maximum degree two, or at most eight rows
+
+[Version 7](degree-two-or-seven-rows.pdf) keeps the filenames and numbering of [version 6](degree-two-or-seven-rows-v6.pdf) ([source](degree-two-or-seven-rows-v6.tex)), *Counting independent transversals: maximum degree two, or at most seven rows*. Table 1 now distinguishes the Lean proofs through seven from the written, computer-assisted proof at eight.
+
+| Result | Location in version 7 |
+| --- | --- |
+| Four to seven rows with ring equality, in Lean | Theorem 1.2, Sections 6–9 |
+| Necessity of three marked rows and the 19-term identity on half-row matchings, in Lean | Theorems 1.5 and 11.2 |
+| Restricted 9,240-term identity and its extra gain | Theorem 1.6 and Corollary 11.3 |
+| Eight rows without branching restrictions, with ring equality | Theorem 1.7, Section 11.5, identity (11.6) and remainder (11.7) |
+| [Finite integer check](../computations/few-rows/eight/) for Theorem 1.7 | Lemma 11.5, Section 11.6 |
 
 ### From [version 5](degree-two-or-seven-rows-v5.pdf)
 
@@ -219,7 +229,7 @@ New: [version 6](degree-two-or-seven-rows.pdf).
 | Theorem 3.1, (3.1) | Theorem 11.1, (11.2) |
 | Table of marked rows | Table 6 |
 | Section 4, counterexample 341/112 | Section 11.2 |
-| Question: is there a certificate for eight rows? | end of Section 11 |
+| Question: is there a certificate for eight rows? | Yes, Theorem 1.7 and (11.6) in Section 11.5 |
 
 ## An inequality for deleting one row
 

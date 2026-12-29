@@ -1,14 +1,16 @@
 # Four to seven rows
 
-Certificates for Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../../paper/degree-two-or-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302)), called the note below: at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. [Version 13](../../paper/independent-transversals-v13.pdf) of the main paper contains the same result as Theorem 9.1.
+For **eight rows**, see the [standalone data and checker](eight/). Theorem 1.7 has a written, computer-assisted proof. The rest of this page concerns only four to seven rows.
 
-`full_4.json` to `full_7.json` contain the terms of the identity (7.1) of the note, which is (9.1) in version 13 of the main paper. `full_7.json` is compressed; unpack it first:
+Certificates for Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most eight rows* ([PDF](../../paper/degree-two-or-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302)), called the note below: at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. [Version 13](../../paper/independent-transversals-v13.pdf) of the main paper contains the same result as Theorem 9.1.
+
+For four to six rows, `full_4.json` to `full_6.json` give the terms of (7.1) in the note, numbered (9.1) in version 13 of the main paper. For seven rows, Table 4 and Section 9 use the expansion of `compact_7_equality.json`. To reproduce that expansion, follow the commands below the table of checks in a fresh copy of this folder. To check the earlier seven-row identity instead, unpack it with
 
     gunzip -k full_7.json.gz
 
 Each term is a list `[rows, adjacent pairs, slack labels, numerator]`. The coefficient is the numerator divided by `denominator`. Labels are numbered from 0 in the order of `rows`. All pairs in different rows that are not listed are not adjacent. Each entry of "slack labels" is a factor 1/2 - m(N(x)).
 
-`compact_7_equality.json` is a shorter certificate for seven rows, and the note uses it (end of Section 7). It gives the bound and the case of equality. It contains the 652 terms with slack labels and 6,978 multipliers for row equations, `[rows, adjacent pairs, row j, multiplier]`. The coefficients of the other terms are computed from these. `full_7.json` is the older, longer certificate for seven rows. It is kept because Table 4 of the note describes it.
+`compact_7_equality.json` is a shorter certificate for seven rows, and the note uses it (end of Section 7). It gives the bound and the case of equality. It contains the 652 terms with slack labels and 6,978 multipliers for row equations, `[rows, adjacent pairs, row j, multiplier]`. The coefficients of the other terms are computed from these. Table 4 counts 41,576 unmarked terms, 601 with one factor and 51 with two. The older file `full_7.json.gz` has the same number of unmarked terms but 3,880 with one factor and 374 with two. The compact expansion uses the same format as the older file.
 
 `linear_4.json` to `linear_6.json` are smaller certificates for the bound alone, with 13, 51 and 310 terms. The Lean proof in [`lean-few-rows`](../../lean-few-rows/) uses similar certificates, which are in that folder. Pairs in different rows that are listed neither under `conflict` nor under `free_of_conflict` are left open.
 
@@ -27,23 +29,23 @@ The programs `symbolic.py`, `equality.py`, `check_full.py`, `check.py` and `chec
 | `python3 second_check_direct.py full_7.json` | both sides from the definitions on random graphs and on the ring | `True` in every `direct` line | 1 minute |
 | `python3 check_compact.py compact_7_equality.json` | the shorter certificate, in integers | `zero 218 negative 0 VALID` | 5 s |
 | `python3 second_check_compact.py compact_7_equality.json` | the same, a separate program; also compares the written-out identity | `ring patterns 218 with weight 0`, `nonzero differences 0` | 30 s |
-| `python3 five_rows_graphs.py` | the inequality for graphs on five points in Section 2.2 of the note | `violations 0` | 1 s |
+| `python3 five_rows_graphs.py` | the inequality for graphs on five points in Section 6.2 of the note | `violations 0` | 1 s |
 | `python3 four_rows.py` | the 13 terms for four rows; prints the coefficients of Table 1 in version 1 of the note, before the factor 56 | no error | 1 s |
 
-The programs also work for the other numbers of rows. `symbolic.py` prints a bound for the numerators and the product of the primes, which is much larger.
+For four to six rows use the corresponding full files with `symbolic.py` and `second_check.py`. `symbolic.py` prints a bound for the numerators and the product of the primes, which is much larger.
 
-`python3 check_compact.py compact_7_equality.json OUT.json` writes the shorter certificate out in the format of `full_7.json`. The programs `symbolic.py`, `equality.py` and `second_check.py` also accept it. The proof of equality for seven rows in the note uses the output of the last two for this file. The first two read the file named `full_7.json`, so do this in a copy of the folder:
+`python3 check_compact.py compact_7_equality.json OUT.json` writes the shorter certificate out in the format of `full_7.json`. The programs `symbolic.py`, `equality.py` and `second_check.py` also accept it. The proof of equality for seven rows in the note uses the output of the last two for this file. The first two read the file named `full_7.json`. Use a fresh copy of the folder without unpacking the older file.
 
     python3 check_compact.py compact_7_equality.json full_7.json
     python3 symbolic.py 7
     python3 equality.py 7
     python3 second_check.py full_7.json
 
-`second_check.py` prints a smaller number of coordinates (21,109 for `full_7.json`, 21,108 for the shorter certificate written out). At the remaining ones neither side has a contribution.
+`second_check.py` prints a smaller number of coordinates (21,109 for the older file after decompression, 21,108 for the compact expansion). At the remaining ones neither side has a contribution.
 
 ## Who checked what
 
-All agents are AI systems. No person has checked these files. The bound and the case of equality are verified in Lean, from the certificates in `lean-few-rows`. For seven rows this is the file `compact_7_equality.json`. The other files of this folder are not used there.
+All agents are AI systems. No person has checked these files. For four to seven rows the bound and the case of equality are verified in Lean, from the certificates in `lean-few-rows`. For seven rows this is the file `compact_7_equality.json`. The other files of this folder are not used there.
 
 - The author of the certificates wrote `symbolic.py`, `check_full.py`, `check.py` and `check_compact.py`.
 - A second agent wrote the four `second_check` programs from the definitions and the file format only. They share part of their code. They confirm `compact_7_equality.json`, `full_4.json` to `full_7.json` and `linear_4.json` to `linear_6.json`.

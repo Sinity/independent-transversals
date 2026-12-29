@@ -1,4 +1,4 @@
-"""Two disjoint conflicts and two marked labels: the finite sums in the proof of Theorem 11.5.
+"""Two disjoint conflicts and two marked labels: the finite sums in the proof of Theorem 11.4.
 
 A half-row matching has eight rows with two halves of weight 1/2, and some pairs of halves are adjacent.
 T(q, e) is a term with 8 - q labels in different rows: q of them have a factor and no neighbour, and the others have

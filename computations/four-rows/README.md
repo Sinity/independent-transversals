@@ -1,6 +1,6 @@
 # Four rows: stability of the ring
 
-The paper with this title is now Section 10 of [*Counting independent transversals: maximum degree two, or at most seven rows*](../../paper/degree-two-or-seven-rows.pdf). The numbers of theorems and sections below are those of the earlier paper.
+The paper with this title is now Section 10 of [*Counting independent transversals: maximum degree two, or at most eight rows*](../../paper/degree-two-or-seven-rows.pdf). The numbers of theorems and sections below are those of the earlier paper.
 
 Exact checks for [the paper](../../paper/four-rows.pdf). They need Python 3.10 or later and no packages, and take about two seconds.
 

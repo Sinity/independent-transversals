@@ -1,25 +1,24 @@
 # Computer-assisted parts
 
-The result of `degree-two/` is also proved in Lean, without these programs, and so is
-the result of `few-rows/` (in `lean-few-rows/`), the bounds of `union/` for four
-and five rows (in `lean-union/`), Theorem 6.2, the main use of `three-rows/`, and the bound
-of `sets-of-rows/` for four clear rows (in `lean-clear-sets/`). For `weighted-switches/` there is
-a Lean proof with a larger graph in `lean-weighted-switches/`. The other
-results are not verified in Lean. The checks are exact; only the
-programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The written argument for each is in the `README.md` of its directory or, for `three-rows/`,
-`deleting-a-row/`, `exactly-one-conflict/`, `two-inequalities/`, `union/` and `sets-of-rows/`, in the papers.
+Lean verifies the degree-two result and the four-to-seven-row counts and equality cases.
+The unrestricted eight-row proof uses the separate [integer check](few-rows/eight/) and written arguments in Sections 11.5–11.6. No Lean verification of this proof is claimed.
+The [19-term identity](three-marked-rows/) on half-row matchings has a [Lean proof](../lean-three-marked-rows/).
+
+Lean also verifies the union bounds for four and five rows (in `lean-union/`), Theorem 6.2 using the three-row inequality, and the bound for four clear rows (in `lean-clear-sets/`). For `weighted-switches/` there is a Lean proof with a larger graph in `lean-weighted-switches/`.
+The table distinguishes checks used in the proofs from numerical tests. See each directory's README or the corresponding paper for the written argument.
 
 | Directory | Result | Command (from the repository root) |
 |---|---|---|
-| [`eight-rows-identity/`](eight-rows-identity/) | The identity with 9,240 terms for eight rows (Theorem 1.6 of `paper/degree-two-or-seven-rows.pdf`) and the finite sums of its Theorem 11.4, in exact arithmetic; the proofs depend on them | `python3 computations/eight-rows-identity/eight_rows.py` and `python3 computations/eight-rows-identity/marks.py` |
+| [`few-rows/eight/`](few-rows/eight/) | Arbitrary branching on eight rows, Theorem 1.7 of [the paper](../paper/degree-two-or-seven-rows.pdf). The written proof uses Lemma 11.5, checked here in integers | `python3 -IB computations/few-rows/eight/check.py` and compare [all four lines](few-rows/eight/expected.txt) |
+| [`eight-rows-identity/`](eight-rows-identity/) | The identity with 9,240 terms for eight rows under branching restrictions (Theorem 1.6 of `paper/degree-two-or-seven-rows.pdf`) and the finite sums of its Theorem 11.4, in exact arithmetic; the proofs depend on them | `python3 computations/eight-rows-identity/eight_rows.py` and `python3 computations/eight-rows-identity/marks.py` |
 | [`deleted-rows/`](deleted-rows/) | One cycle in the graph of rows: the finite steps in the proofs of Theorems 6.3 and 6.4 of `paper/deleted-rows.pdf`, in exact fractions; the proofs depend on `corners.py` and `one_cycle.py`. Also tests | `python3 computations/deleted-rows/corners.py` and `python3 computations/deleted-rows/one_cycle.py` |
 | [`boundary-queries/`](boundary-queries/) | The examples in Sections 5 and 6 of `paper/boundary-queries.pdf`, in exact fractions; no proof uses them | `python3 -IBS computations/boundary-queries/check.py` |
 | [`few-agreements/`](few-agreements/) | All numbers in the proofs of (*d*/4.71)<sup>*n*</sup> and of the larger bases for single degrees, and the finite examples in `paper/few-agreements.pdf`. The count with 4.71 is also proved in Lean, in `lean-helper-bounds/` | `python3 -I computations/few-agreements/constants.py`; for the others see `computations/few-agreements/README.md` |
 | [`half-load/`](half-load/) | Tests of Section 7 of `paper/half-load.pdf` on random systems, in floating point; no proof uses them | `python3 -I computations/half-load/cycle_check.py 1 60000` |
 | [`ring-sums/`](ring-sums/) | Tests of new statements in `paper/ring-sums.pdf` on random systems, in floating point; no proof uses them | `python3 -I computations/ring-sums/new_statements.py` |
 | [`energy-transversals/`](energy-transversals/) | (*d*/6.455)<sup>*n*</sup>, finite-degree bounds and a five-row energy minimum | `python3 -I computations/energy-transversals/constants.py` and `python3 -I computations/energy-transversals/example/crack.py` |
-| `degree-two/` | Maximum degree two, all *n*: at least 2<sup>*n*+1</sup>, equality only for rings | `python3 -I -B computations/degree-two/verify-degree-two.py` |
-| `few-rows/` | Four to seven rows, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring (Theorem 1.2 of `paper/degree-two-or-seven-rows.pdf`) | in `computations/few-rows`: `gunzip -k full_7.json.gz`, then `python3 symbolic.py 7` and `python3 equality.py 7` (NumPy); independently `python3 second_check.py full_7.json` |
+| `degree-two/` | Maximum degree two, *n* ≥ 1, at least 2<sup>*n*+1</sup>. For *n* ≥ 3 equality characterizes rings. | `python3 -I -B computations/degree-two/verify-degree-two.py` |
+| `few-rows/` | Four to seven rows, every positive integer *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring (Theorem 1.2 of `paper/degree-two-or-seven-rows.pdf`) | For seven rows, in a fresh copy of `computations/few-rows`, run `python3 check_compact.py compact_7_equality.json full_7.json`, then `python3 symbolic.py 7` and `python3 equality.py 7` (NumPy). Independently run `python3 second_check.py full_7.json` on that expansion. |
 | `eight-rows/` | Maximum degree two, *n* ≤ 8, an independent proof | `python3 computations/eight-rows/run.py` |
 | `three-rows/` | The inequality behind Lemma 6.3(a) (Appendix A.2 of `paper/independent-transversals.pdf`): one identity with 49 terms, all of whose coefficients are nonnegative, checked in exact fractions by two separate programs | `python3 computations/three-rows/check.py` and `python3 computations/three-rows/second_check.py` |
 | `deleting-a-row/` | A graph with *d* = 3, *n* = 7 whose seventh row cannot be deleted (Section 10.4 of `paper/independent-transversals.pdf`) | `python3 computations/deleting-a-row/graphb.py` |
@@ -46,7 +45,7 @@ programs for Section 12 in `sets-of-rows/notes/` use floating-point numbers. The
 Some folders are named after papers that have since been joined. `energy-transversals/`, `helper-bounds/` and `more-transversals/` belong to `paper/few-agreements.pdf`, `soft-ring/`, `partial-transversals/` and `partial-counts/` to `paper/ring-sums.pdf`, and `local-lemma/` to `paper/half-load.pdf`. `four-rows/` and `three-marked-rows/` belong to `paper/degree-two-or-seven-rows.pdf`, `special-classes/` to `paper/independent-transversals.pdf`, `star-cut/` and `forbidden-pairs/` to `paper/weighted-counts.pdf`, and `two-inequalities/`, `cacti/` and `deletions/` to `paper/deleted-rows.pdf`. The proofs in `ring-sums.pdf` still depend on the programs in its three folders.
 
 `degree-two/`, `three-rows/`, `weighted-switches/`, `exactly-one-conflict/`, `four-rows/`, `cacti/`, `deleted-rows/`, `deletions/`, `star-cut/`, `forbidden-pairs/`, `three-marked-rows/`, `two-inequalities/` (its search also a C++17 compiler), `sets-of-rows/certificates/` and the two commands for `union/` need only the Python 3.10+ standard library, `deleting-a-row/`
-and `few-rows/` also NumPy, and `eight-rows/` a C++20 compiler. The search for the certificates in
+and some four-to-seven-row programs in `few-rows/` also need NumPy. The independent degree-two proof in `eight-rows/` needs a C++20 compiler. The standalone `few-rows/eight/` check uses Python 3 (standard library) and GNU g++ with C++20 and signed `__int128`. The search for the certificates in
 `few-rows/search/` needs NumPy and SciPy. Some tests in `union/tests/` need NumPy, SciPy, a C++20
 compiler or the SAT solver CaDiCaL. The two C++ programs in `sets-of-rows/notes/` need GCC or Clang with
 libstdc++.

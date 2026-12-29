@@ -139,9 +139,9 @@ def main():
     print(len(terms), "terms by number of factors", dict(sorted(factors.items())), "| by cost", dict(sorted(cost.items())))
     print(len(out), "accounts,", bad, "not balanced; denominator with", den.bit_length(), "bits")
     wedge = terms["000 100 203"]                                     # one label adjacent to two labels in two rows
-    assert 7 * 2 * wedge > 3 * 336 * den                             # F - 2 >= (3/7) U, Corollary 11.4
+    assert 7 * 2 * wedge > 3 * 336 * den                             # F - 2 >= (3/7) U, Corollary 11.3
     beta = [b for t, b in terms.items() if profile(t) == (2, 2)]
-    assert len(beta) == 1 and 2 * beta[0] == 1836 * den              # Theorem 11.5 with alpha = gamma = 0
+    assert len(beta) == 1 and 2 * beta[0] == 1836 * den              # Theorem 11.4 with alpha = gamma = 0
     assert not [t for t in terms if profile(t) in ((1, 2), (4, 0))]
     assert bad == 0
     print("ALL OK")

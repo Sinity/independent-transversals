@@ -1,0 +1,4 @@
+SHA256 e87fd4adb4f274ccb54fd7acb8879dcd630a8b4001fbf3dcbd6d6c5b432ac98c
+marks 261025 12973 988, row identities 180746
+ring zeros 535, positive 1634909
+least positive numerator 72335514440, saturation 2973816897840, denominator 135107988821114880

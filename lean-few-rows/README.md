@@ -1,6 +1,8 @@
 # Four to seven rows, in Lean
 
-Lean 4 proof of Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)) for *n* = 4, 5, 6, 7 and every *d*: the bound, and that only the ring attains it. This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
+Lean 4 proof of Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most eight rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)) for *n* = 4, 5, 6, 7 and every positive integer *d*, including the case of equality. This is a Lake project of its own, separate from the project in the main folder. It uses Lean and Mathlib 4.37.1.
+
+Theorem 1.7 for eight rows has a separate written proof and [integer check](../computations/few-rows/eight/). This project stops at seven rows.
 
 ## Statements
 
@@ -21,7 +23,7 @@ The certificates are in the folder `certificates`. Section 8 of the paper descri
 
 **Four, five and six rows.** The certificates have 16, 56 and 306 terms. `scripts/generate.py` writes them as Lean data; its header describes the format. They are other solutions of the same problem as the smaller files `linear_4.json` to `linear_6.json` in [`computations/few-rows`](../computations/few-rows/). The kernel multiplies out all terms (176, 1,581 and 47,828 products) and compares the coefficients. In the case of equality every term of the certificate vanishes. Three terms, and a fourth for six rows, are enough to show that the graph is a ring; see `FewRows/Equality.lean` and `FewRows/Ring.lean`.
 
-**Seven rows.** The certificate `rows7.json` is the file `compact_7_equality.json` in [`computations/few-rows`](../computations/few-rows/): 652 terms, and multipliers for 6,978 equations between the probabilities of the patterns on seven labels. `scripts/generate_patterns.py` writes it as Lean data, 15 MB of text in `FewRows/Data/Rows7`. The kernel subtracts all of them from the bound, in 72 parts, and checks that no pattern has a negative coefficient at the end; these are the files `Piece*.lean` of `FewRows/Data/Rows7`. The 51 terms with two factors are handled first, in `Pairs.lean`. In all there are 316,271 additions for 41,794 patterns. `FewRows/PatternSoundness.lean` proves what the calculation means, and `FewRows/PatternBound.lean` gets the bound from it. For the case of equality `FewRows/PatternEquality.lean` uses one term and five patterns with positive coefficients.
+**Seven rows.** The certificate `rows7.json` is the file `compact_7_equality.json` in [`computations/few-rows`](../computations/few-rows/): 652 terms, and multipliers for 6,978 equations between the probabilities of the patterns on seven labels. `scripts/generate_patterns.py` writes it as Lean data, 15 MB of text in `FewRows/Data/Rows7`. The kernel subtracts all of them from the bound, in 72 parts across the 70 files `Piece*.lean` in `FewRows/Data/Rows7` and checks that no pattern has a negative coefficient at the end. The 51 terms with two factors are handled first, in `Pairs.lean`. In all there are 316,271 additions for 41,794 patterns. `FewRows/PatternSoundness.lean` proves what the calculation means, and `FewRows/PatternBound.lean` gets the bound from it. For the case of equality `FewRows/PatternEquality.lean` uses one term and five patterns with positive coefficients.
 
 ## Checking it
 
