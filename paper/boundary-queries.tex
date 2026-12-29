@@ -1,0 +1,933 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+% Adapted for standard TeX Live fonts.
+\usepackage{mathpazo}
+\renewcommand*{\sfdefault}{lmss}
+\renewcommand*{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage{xcolor,fancyhdr,needspace,booktabs,array}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\raggedright\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+\makeatother
+\hypersetup{pdftitle={Boundary queries for weighted independent transversals},
+  pdfsubject={Exact recovery, hard budgets and continuation of linear identities}}
+\shorttitle{Boundary queries for weighted independent transversals}
+\field{GRAPH THEORY}\version{Written proofs}\paperdate{29 December 2026}
+\footlinks{\hyperref[sec:1]{Rank}\slashsep\hyperref[sec:2]{Switch}\slashsep
+  \hyperref[sec:4]{Budgets}\slashsep\hyperref[sec:5]{Classes}\slashsep\hyperref[sec:6]{Leaves}}
+\setlength{\bibwidth}{3.6em}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\K}{\mathbb K}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\free}{\mathcal F}
+\newcommand{\tests}{\mathcal L}
+\newcommand{\EE}{\mathbb E}
+
+\begin{document}
+\papertitle[26]{Boundary queries for weighted\\independent transversals}
+  {Research directed by Sinity. AI systems contributed proofs, checks and text.}
+
+{\small\lead{Abstract.} Several known graphs meet the same unknown graph along a boundary.
+One call returns the total weight of independent transversals in one join.
+Exactly the rank of a visible matrix modulo its free rows is needed to recover all totals.
+The lower bound holds for adaptive randomized queries even when every label's mass,
+loads into individual rows and all boundary links are disclosed.
+For $h$ boundary rows, $h+3$ hidden rows suffice to force the bound, and this is sharp.
+We also determine the best worst-case score under a hard budget and give an algorithm
+for finding precisely the linear identities that survive every continuation by leaves.\par}
+
+\parttitle{1}{The rank theorem}
+
+A finite system has rows of \emph{labels}. Each label $x$ has mass $\mu_x>0$
+in $\K$, either $\Q$ throughout or $\R$ throughout. Each row has mass two.
+A conflict is an undirected edge between different rows. The \emph{load} of a label is the sum of its neighbours' masses and must be at most one.
+An independent transversal chooses one label in every row with no conflict.
+Its weight is the product of the chosen masses. We sum these weights, with
+the empty product equal to one.
+
+We are given a finite list $\tests$ of visible systems, called tests, with all masses and edges. They share
+$h$ named boundary rows with identical labels and masses. A completion adds
+a finite hidden system, with edges to the visible side only at the boundary.
+The hidden system and these edges are the same in \emph{every} test.
+Each join must obey the load bound. A call chooses $q\in\tests$ and returns
+the exact total $F_q$ of its join. We start with the answers on $\free\subseteq\tests$
+for free. Only calls to listed tests are allowed.
+
+Let $\ell_q(x)$ denote visible load. For a nonempty list a boundary label is \emph{eligible} if
+\[
+             \mu_x\le 1 \qquad\text{and}\qquad \max_{q\in\tests}\ell_q(x)<1.
+\]
+Only these labels can have hidden neighbours. The first condition comes from
+the neighbour's load, the second from the positive mass it would add at $x$.
+The \emph{signature} $\sigma$ of a boundary tuple records its eligible labels.
+The matrix $A$ has one row per test and one column per signature occurring in
+a visible independent transversal somewhere in the list. Put
+\[
+ A_{q\sigma}=\!\!\sum_{\substack{\text{visible transversals of }q\\
+                     \text{independent, signature }\sigma}}\!\!
+             \text{weight},\qquad
+ r=\rk A-\rk A_{\free},
+\]
+where $A_D$ restricts to rows in $D$. An empty list costs zero.
+
+\thmbox{Theorem 1 \quad Exact recovery}{
+The minimum worst-case number of additional calls for exact recovery of $F$
+is $r$. A fixed set of $r$ calls suffices. Under a hard cap $k<r$ the infimum
+over completions of the probability of getting the whole table right is zero
+for every randomized adaptive strategy. Both conclusions hold even with the
+profile below disclosed in advance and with at most $h+3$ hidden rows.}
+
+\lead{The profile.} One may give the names, row memberships and masses of
+all labels, the pairs of rows carrying edges, the load of every label into
+each row in every join, and even the full list of edges across the boundary.
+Internal hidden edges are withheld. The worst case ranges over profiles.
+A specified profile may be easy. For instance, with one hidden row the
+disclosed boundary edges tell us exactly how much of that row remains available
+at any tuple. If the entire graph is given, enumeration takes zero calls.
+
+\lead{Upper bound.} Write $Z_\sigma$ for the weight of independent choices
+on just the hidden rows compatible with a boundary tuple of signature $\sigma$.
+No boundary mass enters $Z$. Since all links have eligible endpoints on
+the visible side, this is well defined, and conditioning gives
+\begin{equation}\label{join}
+                              F=AZ .
+\end{equation}
+Extend a basis of the free rows to a row basis of $A$ and ask for the newly
+selected entries. The same row combinations recover the answers. In particular
+$r=0$ needs no calls, even with no free rows. We charge no time for forming
+$A$, choosing tests or decoding. All arithmetic and comparisons are exact.
+
+\lead{Why the converse needs work.} A family of possible answers
+$(j,j^2)$ for $j=1,2,3$ has affine dimension two, yet reading the first
+entry suffices. We will realize \emph{simultaneous} variations invisible
+to each possible choice of queries. The main obstacle is keeping the profile
+fixed. Section~2 constructs the variations, Section~3 proves the row bound
+sharp, and Section~4 finishes the proof for arbitrary decoders.
+
+\parttitle{2}{A switch on three extra rows}
+
+\stmt{Lemma 2} There is an open box about some $Z^0$ in signature space
+whose $\K$-points are attainable with $h+3$ hidden rows. For \emph{each
+finite sample} of these points there are realizations with a common profile.
+The profile may depend on the sample.
+
+\pf We first vary masses on a fixed graph. Then we split the labels in
+one row to fix the mass list on the sample. With no signatures the assertion
+is vacuous and inert rows suffice.
+
+In boundary row $i$ let $J_i$ contain all eligible labels, except that
+if two have unit mass we omit one. In that case the two exhaust the row,
+so the absence of the retained one identifies the other. Reserve a new symbol $0$. Record the choice
+as $u_i=x$ for $x\in J_i$ and $u_i=0$ otherwise. This recodes the signatures
+injectively in
+\[
+                 \Omega=\prod_{i=1}^h(\{0\}\cup J_i),\qquad m=|\Omega|.
+\]
+We work on this whole product, including states that never occur. Each $J_i$
+has at most one unit label.
+
+\subsection*{The edges}
+Choose a small positive rational $a$. All labels described below start
+with mass $a$. Fill each hidden row to two with one isolated label.
+Only the specified edges are present.
+
+\lead{Rows $P_1,\ldots,P_h$.}
+In $P_i$ put a label $A_x$ adjacent to $x$ for every $x\in J_i$, and
+a spare $B_i$. When $\mu_x=1$, the edge to $x$ exhausts the load of $A_x$.
+
+\lead{Rows $Q$ and $R$.}
+In $Q$ put a dummy $Y_*$ and one label $Y_s$ per $s\in\Omega$.
+For each nonzero $s_i=x$ join $Y_s$ to $A_x$ if $\mu_x<1$ and to
+$B_i$ if $\mu_x=1$. In $R$ put $R_0,R_1$.
+Join $R_1$ to every $Y_s$ and leave $Y_*$ out.
+
+\lead{The centre $C$.}
+For each $s$ put four labels in $C$. Each is adjacent to two labels,
+one in $Q$ and one in $R$. Give the four labels the masses
+shown on the left. The right table shows which pairs can themselves
+be chosen together.
+\[
+\begin{array}{c|cc}
+     &R_0&R_1\\ \hline
+Y_* &a+t_s&a-t_s\\
+Y_s &a-t_s&a+t_s
+\end{array}
+\qquad |t_s|<a \qquad
+\begin{array}{c|cc}
+     &R_0&R_1\\ \hline
+Y_* &\text{yes}&\text{yes}\\
+Y_s &\text{yes}&\text{no}
+\end{array}
+\]
+Every margin on the left stays fixed. Each active centre label sees
+mass $a$ in each of two rows, irrespective of its pair.
+
+Take $a<1/(5m+h+4)$ below every eligible visible slack $1-\ell_q(x)$,
+with $ma<1-\mu_x$ for every lighter $x\in J_i$.
+All fillers have positive mass since $|J_i|+1\le m$. The load at $A_x$
+is at most $\mu_x+ma$ for a lighter label and exactly one for a unit label.
+The spare sees at most $ma$. Each $Q$ label sees at most $(h+1+4m)a$,
+each $R$ label at most $5ma$, and every active centre label sees $2a$.
+The new load at the boundary is at most $a$ per eligible label. These
+checks hold for all parameters simultaneously.
+
+\subsection*{What changes in the count}
+Fix a state $u$. Let $f_{i,s_i}(u_i)$ be the mass available on $P_i$
+after the boundary choice and $Y_s$. Suppress $i$ and write
+$\xi_x=\ind_{\{u_i=x\}}$. The rule for the spare gives
+\begin{equation}\label{local}
+ f_0=2-a\sum_{x\in J_i}\xi_x,\qquad
+ f_x-f_0=
+ \begin{cases}
+ -a(1-\xi_x),&\mu_x<1,\\
+ -a,&\mu_x=1 .
+ \end{cases}
+\end{equation}
+For a lighter label, the second deletion costs nothing if the boundary
+has already removed $A_x$. The spare always costs $a$.
+
+These $1+|J_i|$ functions form a basis on $\{0\}\cup J_i$.
+If there is a unit label, its difference supplies a nonzero constant.
+Then all lighter indicators follow, and $f_0$ gives the last indicator.
+Otherwise $f_0+\sum_x(f_x-f_0)=2-a|J_i|>0$ supplies the constant,
+also when $J_i$ is empty.
+
+For a fixed centre label use inclusion--exclusion on its two forbidden
+choices. In the signed change for group $s$, the unrestricted total and
+both single deletions cancel by the margins. The intersection term
+\emph{pins} $Q,R$ to the forbidden pair. At $Y_*$ the two pinned
+weights agree and cancel. At $Y_s$ only $R_0$ is possible, with
+coefficient $-t_s$. The other rows are now independent. Summing over
+the single chosen centre label gives
+\begin{equation}\label{contrast}
+              Z_u-Z^0_u=-a^2\sum_{s\in\Omega}t_s
+                         \prod_{i=1}^h f_{i,s_i}(u_i).
+\end{equation}
+Here $Z^0$ uses $t=0$, and we only need the equation for occurring $u$.
+The product matrix on $\Omega$ is invertible as a tensor product
+of the local bases. Restrict its rows to the occurring states and
+choose a nonsingular column minor. Setting the unused parameters to
+zero gives the required open box by inversion. All entries of the
+linear part are rational, so rational changes give rational parameters.
+For $h=0$ the product matrix is $(1)$.
+
+\subsection*{Fixing every named mass}
+Take any finite sample in this box. For each group separately, lay its
+four masses end to end on $[0,4a)$ in a fixed order. Superpose all
+cut points for that group from the sample. The positive subintervals
+between consecutive cuts are now the \emph{same named labels} in every
+realization, with masses equal to their lengths. In each realization
+assign each such label the forbidden pair of its containing interval.
+Splitting into identical copies with the same total mass preserves
+every conditional count.
+
+A named active label may change neighbours, but still sees $a$ in
+each of $Q,R$. In the reverse direction the margins fix every load
+into $C$. All other edges, including the boundary attachments, stay
+fixed. This proves the profile assertion over either field. A fixed
+finite list of named masses allows only finitely many graphs, so the
+open box itself cannot be promised at one such profile.\pmark
+
+\lead{Which entries follow from others?}
+Write $\cl(D)=\{q\in\tests:A_q\in\Span\{A_j:j\in D\}\}$.
+For fixed $D\supseteq\free$, these are exactly the entries determined
+universally by the profile and $F_D$. Sufficiency follows from \eqref{join}.
+If $q\notin\cl(D)$, choose $v\in\ker A_D$ with $A_qv\ne0$.
+Lemma~2 realizes $Z^0$ and $Z^0+\epsilon v$ with the same profile
+for sufficiently small positive $\epsilon\in\K$. Thus some observation
+fails to determine $q$. Special values may force more.
+
+\parttitle{3}{Why one fewer row can fail}
+
+\stmt{Proposition 3} For every $h\ge0$ some list with $h$ boundary rows
+and no free tests has rank $2^h$, yet any $2^h-1$ answers suffice with
+the profile if there are at most $h+2$ hidden rows.
+
+\pf Give boundary row $i$ two unit labels $y_i,x_i$. Test $T\subseteq[h]$
+adds a leaf at each $i\in T$. Its two labels have unit mass and just one
+of them conflicts with $y_i$. There are no other visible edges.
+Saturation in even one test rules out every hidden neighbour of $y_i$.
+Thus a signature is the set $S$ of positions choosing $x_i$, and
+\[
+ A_{T,S}=2^{|T\cap S|},\qquad
+ A=L^{\otimes h},\qquad L=\begin{pmatrix}1&1\\1&2\end{pmatrix}.
+\]
+This is invertible. We show that the profile fixes
+$\sum_S(-1)^{|S|}Z_S$ under the smaller cap.
+
+Say that a hidden choice hits $i$ if it contains a neighbour of $x_i$.
+Then $Z_S$ counts, by weight, choices avoiding hits in $S$. A choice with hit set $J$
+contributes its weight times $\sum_{S\subseteq[h]\setminus J}(-1)^{|S|}$,
+which vanishes unless $J=[h]$ and then equals one. The profile identifies the
+hitters for $i$ by their positive load into boundary row $i$.
+Each such label has no other neighbour, since $x_i$ alone has mass one.
+
+Expand the event of at least one hit at each $i$ by inclusion--exclusion
+over nonempty subsets of its hitters. Two distinct required labels in
+one row make a term zero. Every surviving term fixes at least $h$
+different rows, since no hitter serves two positions. Multiply the
+required masses and count on the remaining rows without further
+restrictions from the hits. With zero or one row left the factor is
+$1$ or $2$. With two rows $U,V$ it is
+\[
+         4-\sum_{z\in U}\mu_z\,\ell(z,V),
+\]
+where $\ell(z,V)$ is the disclosed load into $V$. This also covers
+$h=0$ with an empty set of required labels.
+
+Since $(1,-1)L^{-1}=(3,-2)$, the known sum equals
+\[
+                 \sum_T 3^{h-|T|}(-2)^{|T|}F_T .
+\]
+Every coefficient is nonzero, so any missing entry can be filled in.\pmark
+
+This proves sharpness of the \emph{universal} row cap in Theorem~1.
+The example uses unit boundary masses and degree information. It gives
+no minimal row count for a specified list or for lighter labels alone.
+The switch controls the number of rows only. Its number of labels can
+be exponential in $h$, even before splitting.
+
+\parttitle{4}{The best use of a hard budget}
+
+A strategy may inspect the profile and free answers, ask tests adaptively
+and randomize. A hard cap $k$ applies on every input and every run.
+For each index it may report one value or abstain. Its score $X$ is
+the number of exactly correct entries, counting free and queried entries too.
+For $N=|\tests|$ define
+\[
+ B_k=\max_{\substack{T\subseteq\tests\setminus\free\\ |T|\le k}}
+                      |\cl(\free\cup T)|.
+\]
+Choosing such a $T$ might require a large search. Merely extending a
+basis need not maximize this score.
+
+\stmt{Theorem 4} With a hard cap $k$,
+\begin{equation}\label{minimax}
+       \sup_{\text{strategies}}\ \inf_{\text{completions}}\ \EE X=B_k.
+\end{equation}
+For $k<r$ and each integer $M\ge2$ there is a finite distribution
+of completions with $h+3$ hidden rows, one profile and one vector
+of free answers, under which every strategy satisfies
+\begin{equation}\label{finite}
+       \Pr(X=N)\le M^{k-r},\qquad \EE X\le B_k+(N-B_k)/M .
+\end{equation}
+These averages include the strategy's coins.
+
+\pf A maximizing $T$ asked in advance gives $B_k$ correct entries by
+\eqref{join}. If $k\ge r$ then $B_k=N$. Suppose $k<r$.
+
+\lead{One distribution for all paths.}
+For every candidate $T$ in the maximum let $D=\free\cup T$ and
+choose $v_{T,1},\ldots,v_{T,d_T}$ in $\ker A_D$ whose images under $A$
+form a basis of $A(\ker A_D)$. Rank--nullity, using
+$\ker A\subseteq\ker A_D$, gives
+\[
+                  d_T=\rk A-\rk A_D\ge r-|T|\ge r-k.
+\]
+Use an independent uniform integer $z_{T,j}\in\{1,\ldots,M\}$ for
+each direction and form
+\begin{equation}\label{blocks}
+       Z=Z^0+\frac{\epsilon}{M}\sum_T
+                      \sum_{j=1}^{d_T} z_{T,j}v_{T,j}.
+\end{equation}
+Fix $\epsilon>0$ in $\K$ independently of $M$ so that $\epsilon$
+times the sum of the sup norms of all directions is less than the
+smallest half-width of the box in Lemma~2.
+Realize the entire finite sample together by that lemma. All free
+answers agree. The distribution is uniform on coefficient arrays.
+Different arrays may represent the same completion.
+
+\lead{Condition on the unobserved variation.}
+Fix the coins. Let $E_T$ be the event that the set of distinct paid
+queries on the path is exactly $T$. Fix all coefficients outside the
+$T$ block. If one setting of this block gives $E_T$, then so do all.
+Indeed the initial information is the same. At each step the same
+earlier answers lead to the same next query, whose answer is unchanged
+because $A_Dv_{T,j}=0$ for every $j$. Induction includes
+repetitions, the stopping decision and the final predictions.
+
+In such a fibre all $M^{d_T}$ answer vectors are distinct by independence
+of the images. At most one can agree with every prediction. Hence
+\[
+             \Pr(X=N,\ E_T)\le M^{-d_T}\Pr(E_T).
+\]
+\Needspace{6\baselineskip}For an individual $q\notin\cl(D)$ some vector of $\ker A_D$ is seen
+by $A_q$. Since the chosen images span, $A_qv_{T,j}\ne0$ for some $j$.
+Even after fixing the other coefficients of this block, the true entry
+then takes $M$ distinct values while the prediction is fixed. Conditional
+on a fibre giving $E_T$, the expected score is therefore at most
+\[
+         |\cl(D)|+\frac{N-|\cl(D)|}{M}
+               \le B_k+\frac{N-B_k}{M}.
+\]
+Average on the fibres, sum over the disjoint events $E_T$, then average
+over coins. This proves \eqref{finite}. For any strategy its infimum
+on individual inputs is bounded by the corresponding average. Letting
+$M$ grow proves \eqref{minimax} and the remaining part of Theorem~1.\pmark
+
+A grid in an arbitrary basis of missing directions can have all its points
+distinguished by one irrational linear form. Here an entire block is
+invisible on each path, even for an arbitrary real decoder.
+
+\lead{With one call left.}
+Take one boundary row with three labels $x,y,z$ of mass $2/3$ each.
+Give the bare row free. In each of $p\ge2$ tests attach a single leaf
+with a distinct rational mass $a_j\in(0,1)$ hitting only $x$. In one more test
+attach a leaf with mass $1/2$ hitting only $y$. Fill the leaves with
+inert mass. All three boundary labels are eligible. Up to the factor $2/3$ the rows are
+\[
+             (1,1,1),\qquad (2-a_j,2,2),\qquad (2,3/2,2).
+\]
+Modulo the free row the middle family spans one direction and the last
+row supplies another. Thus $r=2$, but $B_1=p+1$. Buying the last row
+first guarantees only two entries by closure. Buying any middle row
+gives the best guarantee, missing just one.
+
+\lead{If only the expected number of calls is bounded.}
+For whole-table success at least $\delta\in[0,1]$ on every input,
+the minimum worst-case expected cost is $\delta r$. Ask a full basis
+extension with probability $\delta$ and stop immediately otherwise.
+Conversely for $r>0$ truncate any strategy just before its $r$th call,
+abstaining everywhere if truncated. By \eqref{finite} at $k=r-1$,
+success on shorter paths has average probability at most $1/M$.
+The probability of spending at least $r$ calls therefore averages at
+least $\delta-1/M$. The worst-case expected cost is at least
+$r(\delta-1/M)$ for every $M$. The case $r=0$ is immediate.
+
+\parttitle{5}{What is known about the labels?}
+
+\subsection*{Revealing classes of common neighbours}
+
+Suppose we are promised a partition within each boundary row. Labels
+in one class must have identical \emph{hidden} neighbours, even if the
+visible tests distinguish them. We impose no restrictions
+between different classes.
+
+\stmt{Corollary 5} Use a class $U$ as a single eligible symbol precisely if
+\[
+           \sum_{x\in U}\mu_x\le 1
+              \quad\text{and}\quad
+           \max_{q\in\tests,\ x\in U}\ell_q(x)<1.
+\]
+Compute visible weights with the original labels and then sum by these
+class signatures. Theorems~1 and~4 hold with this matrix.
+
+\pf A hidden neighbour sees the entire class mass, and each member needs
+slack. This gives \eqref{join}. In Lemma~2 join $A_U$ to every member
+of $U$. Use the class mass at $A_U$ and the least slack among members.
+Choosing any member deletes the same $A_U$, so \eqref{local} and
+\eqref{contrast} and the rest of the proof apply.\pmark
+
+\lead{The same visible tests, three ranks.}
+Use four boundary labels $a,b,c,d$ of mass $1/2$. Besides the free bare
+row, offer four tests. Test $j$ adds one leaf with a single label of
+mass $1/2$ hitting only $j$, the remainder inert. Before grouping, the bare row of $A$
+is $(1,1,1,1)/2$. Subtract twice this row from each paid row. What is
+left records just the forbidden choices, each of weight $1/4$.
+\[
+\begin{array}{@{}lccc@{}}
+\toprule
+\text{Promised classes}&\text{Paid residual rows}&\rk A&r\\
+\midrule
+ a\,|\,b\,|\,c\,|\,d & -e_a/4,\ -e_b/4,\ -e_c/4,\ -e_d/4 &4&3\\
+ ab\,|\,cd & -e_{ab}/4,\ -e_{ab}/4,\ -e_{cd}/4,\ -e_{cd}/4 &2&1\\
+ abcd & -1/4,\ -1/4,\ -1/4,\ -1/4 &1&0\\
+\bottomrule
+\end{array}
+\]
+Here $e_U$ is the coordinate row of a class. In the last line the
+sole class has mass two, so the only signature is empty. In the middle
+line both classes have mass exactly one and remain eligible.
+These are worst cases under different promises, even though
+the actual links can be disclosed on each input.
+
+\subsection*{Equal masses and ordinary counts}
+
+For rational data replace a mass $w$ by $dw$ named copies of mass $1/d$
+and every edge by all pairs between the two sets of copies. At a common
+denominator, each row has $2d$ labels and each degree is at most $d$.
+Directional degrees are $d$ times directional loads. On a join with
+$n_q$ rows the ordinary count is $d^{n_q} F_q$, a known rescaling.
+
+Fix the original visible classes and require hidden links to respect
+them. The upper bound follows from Corollary~5. For a finite sample in
+\eqref{blocks}, take a common denominator for the visible data and
+the entire sample from Lemma~2. Split the visible labels identically
+everywhere. Inside the centre the fixed named intervals can likewise
+be split identically, changing only their forbidden pairs across the
+sample. No partition of the centre by its hidden neighbours is supplied.
+Thus \eqref{finite} holds for every multiple of that denominator.
+Indeed $d$ can be any multiple of $D M$ with $D$ independent of $M$
+for fixed tests and $k$. The switch masses before cutting are affine
+in $z_{T,j}/M$ with fixed rational coefficients, so clearing those
+coefficients and all constant masses also clears the cuts at scale $DM$.
+
+In particular the deterministic exact cost is $r$ for every sufficiently
+divisible $d$ (take $M=2$ if $r>0$). Vanishing randomized success and the
+limiting score use growing refinements. At a preassigned $d$ even the
+deterministic conclusion can fail. For $d=1$ the edges form a matching
+on labels. In inclusion--exclusion a nonzero term selects edges on
+disjoint row pairs, since two incident edges in a row require distinct
+labels there. Each selected pair contributes its edge count, known from
+the profile, each unused row a factor two, with sign given by the number
+of selected edges. No call is needed.
+
+\lead{When visible twins can separate.}
+Take a bare boundary row of masses $3/2,1/2$ free and add a leaf of two
+unit labels, one hitting the lighter label. Neither boundary label is
+eligible. The visible column is $(2,7/2)^\top$ and the paid answer
+is $7/4$ times the free one in mass units. Split the heavy label into
+two of mass $3/4$ and allow separate hidden links. Both pieces are
+eligible. The matrix now has rank two,
+\[
+                     \begin{pmatrix}
+                      3/4&3/4&1/2\\
+                      3/2&3/2&1/2
+                     \end{pmatrix}.
+\]
+Refine this example to equal masses. Even the same visible blow-up
+can require a call if we drop the class promise. Lower bounds from a
+class-respecting family still apply when hidden links may be arbitrary.
+
+\subsection*{An irrational test can buy several rational rows}
+
+Suppose instead that the hidden masses must be rational but the visible
+masses are real algebraic, supplied exactly. With two unit boundary
+labels, consider the bare row and a leaf of masses $\alpha,2-\alpha$,
+where $\alpha=\sqrt{2}/2$ and only the first leaf label hits the first
+boundary label. Both boundary labels are eligible. The visible rows
+$(1,1)$ and $(2-\alpha,2)$ are independent. Yet giving the second
+answer free reveals the first, since in
+\[
+                2(Z_1+Z_2)-\alpha Z_1
+\]
+the coefficient of $1$ in the basis $1,\alpha$ is twice the first
+answer. Rational boundary masses alone do not ensure the rational model.
+
+\stmt{Proposition 6} Expand every row $A_q$ in a common $\Q$-basis of the
+number field generated by the visible masses, taking $1$ as the first basis element. One test buys its entire
+group of rational rows. The exact cost is the fewest paid groups that,
+with the free groups, span all expanded rows. Below this cost the worst-case
+success probability has infimum zero. Formula~\eqref{minimax} holds if
+closure counts a test only when \emph{all} its expanded rows are spanned.
+
+\pf The hidden vector is rational. Unique field coordinates therefore
+give all the expanded answers from one test and conversely. This proves
+sufficiency. In Lemma~2 the hidden masses can still start rational,
+since $a$ need only satisfy strict upper bounds, and the local bases
+are rational. For a budget below the stated cost, every $T$ in Theorem~4 is insufficient. For each of them
+use the stacked rational rows to choose the directions in
+\eqref{blocks}. There is at least one independent missing direction.
+With other blocks fixed, success on a path asking $T$ has conditional probability at most $1/M$. Each test outside the grouped closure has at least one
+coordinate with $M$ distinct values along one such direction. The
+same averaging proves the claims.\pmark
+
+For rational $A$ only the coefficient of $1$ is needed. With real
+masses on both sides, Theorem~1 applies directly.
+
+\parttitle{6}{Which identities survive another leaf?}
+
+Return to a single field as in Section~1. Start with a fixed visible
+system and $n$ optional leaf rows. A leaf has edges only to the boundary.
+Test $S\subseteq[n]$ keeps exactly the leaves in $S$. Assume the full
+system is legal and use it to determine eligibility once for all masks.
+
+Index the boundary tuples $c$ of positive base weight by $1,\ldots,m$,
+now using $m$ for the number of such tuples. Let $b(c)$ sum the weights
+of independent visible choices with tuple $c$ before any leaf is added.
+Let $v_i(c)$ be the mass still available on leaf $i$ and
+$D_i=\diag(v_i)$. For a single parent, $v_i$ is two minus the chosen
+label's load into that leaf. With several parents one must subtract the
+mass of the \emph{union} of their forbidden sets. Write $P_{c\sigma}=
+\ind_{\{\sigma(c)=\sigma\}}$. Write $A_S$ for the row of mask $S$.
+\begin{equation}\label{leaf}
+         D_S=\prod_{i\in S}D_i,\qquad
+         B_S=bD_S,\qquad A_S=B_SP,\qquad F_S=A_SZ.
+\end{equation}
+The leaves contribute independently given $c$. With one common
+parent of $q$ labels the products depend only on its label, so the
+rank is at most $q$. A known star with no hidden part needs no queries.
+
+\subsection*{Exact continuation rank}
+
+Split the ordered leaves after position $i$, with prefix $U=[i]$ and suffix
+$V=[n]\setminus U$. We want to replace a prefix mask by a fixed linear
+combination of others, using the same coefficients after \emph{any}
+suffix is appended. Form the matrix
+\[
+            H_i[S,(T,\sigma)]=(A_{S\cup T})_\sigma,
+            \qquad S\subseteq U,\quad T\subseteq V .
+\]
+This is an unfolding of the visible table. For unfolding ranks compare
+Oseledets~\cite{O}. In particular $H_n=A$.
+
+\stmt{Theorem 7} The minimum number of prefix masks spanning all prefixes
+by such identities for every legal completion is $\rk H_i$.
+At most $m$ actual pairs $(T,\sigma)$ suffice to test every proposed
+identity at this split. One can find these pairs and a minimum set of
+actual prefix masks at every split by two passes of linear elimination.
+
+\pf A proposed relation with coefficients $\lambda_S$ has residual
+$w=\sum_{S\subseteq U}\lambda_S B_S$. Its extension to suffix $T$ has
+value $wD_TPZ$. Thus it vanishes universally if and only if
+\begin{equation}\label{probe}
+                    wD_TP e_\sigma=0\qquad
+                    (T\subseteq V,\ \text{all }\sigma).
+\end{equation}
+For necessity, if one coordinate fails then a small change in just
+that coordinate of $Z$ changes the residual. Lemma~2 realizes both
+points legally with one profile. At least one of them violates the
+identity. A single signature need not be realizable on its own.
+The criterion is exactly the row relation in $H_i$, proving the
+minimum by the row basis theorem.
+
+\lead{Backward pass.}
+At the end start with a basis chosen from the columns $Pe_\sigma$,
+tagged by $(\varnothing,\sigma)$. From split $i$ to $i-1$, keep
+the current basis and adjoin $D_i$ times each of its members, tagging
+the new columns by adjoining $i$ to their suffix. Prune to an independent
+subset. This spans the old space plus its image under $D_i$, exactly
+the space in \eqref{probe} at the earlier split. Store these bases.
+A failed relation is witnessed by a nonzero pairing with a stored column.
+
+\lead{Forward pass.}
+Start with the candidate $b$ tagged by the empty mask. At each split
+pair every candidate with the stored columns and select candidates whose
+vectors of pairings form a basis. Keep their original $B_S$ and masks.
+To move forward, offer each retained row both unchanged and multiplied
+by $D_{i+1}$, updating its mask. Every discarded dependence holds
+for all continuations, in particular both choices at the next leaf
+followed by all remaining suffixes. Thus these candidates span all
+prefixes at the next split by induction.
+
+\lead{Queries.}
+At split $n$ we have spanning tests. Start a fresh elimination with
+\emph{all} free rows $A_S$, whether retained or discarded. Insert the
+final representatives, asking only for those increasing rank. This
+uses $r$ calls by Theorem~1. Recording the row operations gives the
+formula for any requested mask from \eqref{leaf}.\pmark
+
+\lead{Preprocessing.}
+Given the tuples, signatures and factors, each pass works in dimension
+at most $m$ with at most $2m$ candidates per split. Dense elimination
+and pairing cost $O((n+1)m^3)$ field operations for $m\ge1$ and storing
+the probe bases takes $O((n+1)m^2)$ field elements. Inserting $f$ free
+masks separately costs $O(f(nm+m^2))$ more, including their products.
+An individual decoding formula then costs $O(nm+m^2)$ operations.
+With no tuples all entries vanish.
+
+A simpler forward pass keeps an ordinary basis of $B_S$ and projects
+only at the end. It has the same final call count and avoids the backward
+pass. Continuation rank can save intermediate rows at extra arithmetic
+cost. Neither method bounds the cost of constructing $b$, bit lengths,
+the search for $B_k$, or writing out $2^n$ answers. Even $m$ can be
+exponential in the boundary size. For an arbitrary restricted list use
+its actual rows and recompute eligibility on that list.
+
+\subsection*{A split where projection loses information}
+
+Give the parent four labels $a,b,c,d$ of mass $1/2$. For each positive
+entry of the following load table put a separate label of that mass on
+the indicated leaf, adjacent only to the indicated parent label. Add
+inert mass as needed.
+\[
+\begin{array}{c|cccc@{\qquad}c|cccc}
+ &a&b&c&d&&a&b&c&d\\ \cline{1-5}\cline{6-10}
+\ell(\cdot,1)&1&0&1/2&1/2&v_1&1&2&3/2&3/2\\
+\ell(\cdot,2)&0&1&0&0&v_2&2&1&2&2\\
+\ell(\cdot,3)&0&0&1/4&0&v_3&2&2&7/4&2
+\end{array}
+\]
+The two saturated choices $a,b$ share the empty signature. The other
+two have separate signatures. Use column order $\varnothing,c,d$
+and abbreviate masks by their digits. After the first leaf,
+\[
+       A_\varnothing=(1,1/2,1/2),\qquad A_1=\tfrac32 A_\varnothing .
+\]
+But after adjoining leaf 2 the supposedly zero residual is
+\[
+ A_{12}-\tfrac32 A_2
+   =(2,3/2,3/2)-\tfrac32(3/2,1,1)=(-1/4,0,0).
+\]
+Even with no hidden rows the prediction fails. Conversely, after leaf 2
+the remaining factor $v_3$ is constant on every signature class.
+So from this split on, all projected relations persist. Here are the
+three ranks at each split, always using eligibility for the whole list.
+\[
+\begin{array}{lrrrr}
+\toprule
+\text{Prefix length }i&0&1&2&3\\
+\midrule
+\text{Project immediately }(\rk (A_S)_{S\subseteq[i]}) &1&1&2&3\\
+\text{All continuations }(\rk H_i)&1&2&2&3\\
+\text{Keep full tuples }(\rk (B_S)_{S\subseteq[i]})&1&2&3&4\\
+\bottomrule
+\end{array}
+\]
+Indeed $1,v_1,v_2$ span all functions constant on $\{c,d\}$ and
+$v_3$ separates $c,d$. The projected rows for $\varnothing,2,3$
+are independent. After the free bare row, two calls suffice. For
+example $A_{12}=2A_2-A_\varnothing$ gives $F_{123}=2F_{23}-F_3$,
+and $F_{23}=2F_2+2F_3-4F_\varnothing$ because the losses of leaves
+2 and 3 never occur together.
+
+\subsection*{What supplying the leaf links buys}
+
+Use ordinary counts with twelve labels per row and maximum degree six.
+For each of two leaves, let two of its labels conflict with all six
+members of a half of the same parent row. Take the same half twice
+or use complementary halves. The active leaf degrees are six and the parent
+degrees at most four. The raw leaf factors are $10$ and $12$.
+With no hidden rows, summing over the twelve parent choices gives
+\[
+\begin{array}{lrrrr}
+\toprule
+ &\varnothing&1&2&12\\
+\midrule
+\text{Same half}&12&132&132&1464\\
+\text{Complementary halves}&12&132&132&1440\\
+\bottomrule
+\end{array}
+\]
+The first three anonymous counts do not determine the last. With
+the visible links supplied, write $C_S$ for the count, now allowing
+any common legal hidden extension. In the first case $v^2=22v-120$
+for either raw factor, so $C_{12}=22C_1-120C_\varnothing$.
+In the second the product is constant, giving
+$C_{12}=120C_\varnothing$. Both identities hold before summing over
+the parent. In particular, treating both singleton averages of $11$
+as lower endpoints of an assumed range $[11,12]$ would incorrectly
+predict $12\cdot11^2=1452$ in both examples.
+
+\parttitle{7}{Relation to other rank arguments}
+
+\lead{Connection matrices.}
+Index rows by the listed tests and columns by all completions legal
+for the entire list. The resulting rectangular connection matrix has
+entries $A_q Z(G)$ at test $q$ and completion $G$. Its rank equals
+$\rk A$ even on a suitable finite set of columns sharing one profile.
+Indeed choose $Z^0$ and small displacements along each coordinate in
+Lemma~2. Their column differences span the image of $A$.
+The same columns work for every row sublist. Passing from this rank
+identity to a query lower bound for arbitrary decoders requires the
+additional simultaneous variations in \eqref{blocks}.
+
+In the homomorphism matrices of Freedman, Lov\'asz and Schrijver
+\cite[Theorem 2.3 and (4)]{FLS}, two labelled graphs are glued and
+maps to a fixed weighted target are counted. Fixing the images of
+the common vertices separates the two extensions, counting the common
+vertex weights once. Lov\'asz \cite[(1)--(3), Theorem 2.2]{L} computes
+the rank for a twin-free target as the number of automorphism orbits
+on ordered tuples of images. In \eqref{join} the visible side pays the
+boundary weights. The allowed contexts are an arbitrary finite list,
+and the load constraint depends on all of them. A label lost in our
+projection can have distinctive visible edges. What matters is that
+no admissible hidden edge can touch it.
+
+\lead{Interpolation.}
+Cai, Kowalczyk and Williams \cite[proof of Lemma 4.4]{CKW} replace
+$n$ occurrences of a unary function by copies of one gadget.
+For its two conditional values $(X,Y)$ the resulting sum is
+$\sum_{j=0}^n c_j X^j Y^{n-j}$. Distinct ratios $X/Y$ give a Vandermonde
+system after division by $Y^n$. For $n=1$ the linear operation is
+exactly evaluation of an unknown linear form at known vectors.
+Curticapean \cite[Lemmas 2.5, 3.5 and 3.9]{C} groups variables to bound
+individual degrees, interpolates on a grid and simulates weights by
+gadgets in counting reductions. In our problem the list fixes all
+permitted substitutions. Our grid lies on the \emph{unknown} side
+and makes recovery difficult. The number of oracle calls here carries
+no time lower bound for a graph algorithm.
+
+\lead{Continuation.}
+The forward and backward spaces in Theorem~7 have the same linear
+algebra as the reachable and observable spaces of weighted automata.
+Compare Kiefer \cite[Propositions 2.1, 3.3 and 3.5]{K} on word bases,
+Hankel factorization and minimization. Here each position has the two
+operators $I,D_i$, only a specified finite suffix remains, and there
+are several output columns $Pe_\sigma$. The switch ensures that tests
+against these columns capture precisely the universal identities of
+legal systems.
+
+\lead{Different information about the graph.}
+In \cite[Appendix A, Theorems A.1--A.2]{S}, one is given all link
+deletions on every proper row set. Connected spanning intersection
+masses are varied independently, and one counts continuous statistics
+for exact answers or comparisons at levels set by an interior example.
+The free data here consist of listed joins, and the measured quantities
+must themselves be listed answers. Neither comparison at a prescribed
+level nor sensitivity follows from our rank. For $n\ge1$ rows of size
+$2d$ and maximum degree at most $d$, the numerical target of Buys,
+Kang and Ozeki \cite[Conjecture 3.1 and the paragraph following it]{BKO}
+is at least $2d^n$ independent transversals, or $F\ge2$ in mass units.
+Cames van Batenburg, Haxell, Kang and Wdowinski state this numerical
+form in \cite[Conjecture~4]{CHKW}. Different counts can both pass
+the same bound. Our results do not settle the conjecture.
+
+\clearpage
+\parttitle{8}{Verification and sources}
+All results have written proofs. No proof depends on the numerical examples.
+
+\lead{Finite checks.}
+The accompanying \texttt{check.py} uses Python's standard library.
+It checks the three class costs in Section~5 and the leaf examples in
+Section~6. For the three-leaf example it compares the two passes with
+all prefix--suffix matrices obtained by enumerating choices, using
+minors for the reference ranks. It also checks four free lists.
+With just the bare row free, the plan asks for leaves 2 and 3 separately.
+The formulas recover all eight totals, checked on each signature column
+and against direct enumeration with one extra hidden row. On this row
+two separate labels of masses $1/4,1/2$ hit $c,d$ respectively, with
+the rest inert. These are exact checks on small examples, with no
+empirical claim about speed.
+
+\lead{Formal scope.}
+A separate Lean~4.37.1 component, \texttt{Adaptive.lean}, covers the
+finite counting argument under explicit hypotheses.
+In namespace \texttt{Adaptive}, \texttt{Plan.replay} preserves a transcript
+under agreement on the queries it uses. Given separating fibres preserving
+the queried answers, \texttt{success} and \texttt{score} give the two
+counting bounds behind \eqref{finite} for a fixed decision tree.
+\texttt{randomSuccess} and \texttt{randomScore} give the respective
+bad-input conclusions for finite uniform coin lists. The replay uses
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+or subsets. The graph realization, construction of the fibres by linear
+algebra, general probability argument, limiting claims and compiler
+remain written mathematics. No theorem here is claimed fully formalized.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki,
+\emph{Reconfiguration of independent transversals},
+\href{https://arxiv.org/abs/2407.04367v1}{arXiv:2407.04367v1}, 2024.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski,
+\emph{Supersaturation and reconfiguration diameter of independent transversals},
+\href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CKW}{J.-Y.~Cai, M.~Kowalczyk and T.~Williams,
+\emph{Gadgets and anti-gadgets leading to a complexity dichotomy},
+\href{https://arxiv.org/abs/1108.3383v2}{arXiv:1108.3383v2}, 2011.}
+\bibentry{C}{R.~Curticapean, \emph{Block interpolation: a framework for tight
+exponential-time counting complexity},
+\href{https://arxiv.org/abs/1511.02910v2}{arXiv:1511.02910v2}, 2017.}
+\bibentry{FLS}{M.~Freedman, L.~Lov\'asz and A.~Schrijver,
+\emph{Reflection positivity, rank connectivity, and homomorphism of graphs},
+\href{https://arxiv.org/abs/math/0404468v1}{arXiv:math/0404468v1}, 2004.}
+\bibentry{K}{S.~Kiefer, \emph{Notes on equivalence and minimization of weighted automata},
+\href{https://arxiv.org/abs/2009.01217v1}{arXiv:2009.01217v1}, 2020.}
+\bibentry{L}{L.~Lov\'asz, \emph{The rank of connection matrices and the dimension
+of graph algebras}, \href{https://arxiv.org/abs/math/0408232v1}{arXiv:math/0408232v1}, 2004.}
+\bibentry{O}{I.~V.~Oseledets, \emph{Tensor-train decomposition},
+SIAM J. Sci. Comput. \textbf{33} (2011), 2295--2317.}
+\bibentry{S}{Sinity, \emph{The ring minimizes weighted sums}, version 2,
+29 December 2026, \href{https://github.com/Sinity/independent-transversals/blob/bee3e1abf8a9935fcf7d8898eb102bbc0bcc9b4f/paper/ring-sums.tex}{Appendix A, What do link deletions determine?}}
+
+\provenance{Sinity directed the research. The problem and the first boundary
+construction arose in the missing-statistics experiments recorded in
+Sinity's working notes \emph{Finding a statistic by asking which experiment
+it changes} and \emph{How many boundary measurements suffice?}
+The leaf examples draw on \emph{Which equality survives the next experiment?}
+and \emph{A private bit at any one leaf query}. The continuation argument
+develops \emph{Which linear predictions survive a leaf extension?}
+AI review of the original argument supplied the shorter switch and
+the simultaneous perturbations. AI systems contributed the continuation
+algorithm, the Lean component, programs, drafting and independent
+checks. No human peer review or priority claim.}
+\end{document}

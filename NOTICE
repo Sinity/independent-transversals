@@ -1,10 +1,10 @@
 Counting independent transversals at twice the maximum degree
 Author: Sinity
 
-Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-forest-law/, lean-four-rows/, lean-free-rows/, lean-half-load/, lean-helper-bounds/, lean-layered-rows/, lean-local-lemma/, lean-one-law/, lean-parity-blocks/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-marked-rows/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
+Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-forest-law/, lean-four-rows/, lean-free-rows/, lean-half-load/, lean-helper-bounds/, lean-layered-rows/, lean-local-lemma/, lean-one-law/, lean-parity-blocks/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-marked-rows/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-boundary-queries/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
-The papers (paper/few-agreements.tex, paper/forest-laws.tex, paper/half-load.tex, paper/helper-bounds.tex, paper/one-law.tex, paper/pointwise.tex, paper/projection-laws.tex, paper/ring-sums.tex, paper/row-orders.tex,
+The papers (paper/boundary-queries.tex, paper/few-agreements.tex, paper/forest-laws.tex, paper/half-load.tex, paper/helper-bounds.tex, paper/one-law.tex, paper/pointwise.tex, paper/projection-laws.tex, paper/ring-sums.tex, paper/row-orders.tex,
 paper/energy-transversals.tex, paper/independent-transversals.tex, paper/independent-transversals-v13.tex, paper/degree-two-or-seven-rows.tex,
 paper/degree-two-or-seven-rows-v5.tex, paper/weighted-counts.tex, paper/deleted-rows.tex,
 paper/union-transversals.tex, paper/clear-rows.tex, paper/local-lemma.tex, paper/soft-conflicts.tex, paper/special-classes.tex, paper/two-inequalities.tex and their PDF files,
