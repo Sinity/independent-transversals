@@ -1,7 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 \makeatletter
-% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
 % Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
 % --- reproducible PDF
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
@@ -131,6 +132,10 @@
 \newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
   \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
   {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+% what was checked: rows  statement & where or how \\   Both columns wrap.
+\newenvironment{scopetable}[2]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.49\linewidth}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{.46\linewidth}@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries #2}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
 \newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
   \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
 \newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
@@ -162,17 +167,19 @@
   \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
 \end{tikzpicture}}
 \makeatother
-\hypersetup{pdftitle={Counting independent transversals: maximum degree two, or at most seven rows},pdfsubject={The conjecture of Buys, Kang and Ozeki for maximum degree two, and for at most seven rows},pdfkeywords={independent transversals, counting, maximum degree two, linear programming certificate, Lean, computer-assisted proof}}
-\field{GRAPH THEORY}\version{Version 5}\paperdate{24 December 2026}
+\renewcommand*{\ttdefault}{lmtt}
+\hypersetup{pdftitle={Counting independent transversals: maximum degree two, or at most seven rows},pdfsubject={The conjecture of Buys, Kang and Ozeki for maximum degree two and for at most seven rows, stability for four rows, and certificates for eight rows},pdfkeywords={independent transversals, counting, maximum degree two, linear programming certificate, stability, Lean, computer-assisted proof}}
+\field{GRAPH THEORY}\version{Version 6}\paperdate{29 December 2026}
 \shorttitle{Counting independent transversals}
-\footlinks{\hyperref[sec:2]{Maximum degree two}\slashsep\hyperref[sec:6]{At most seven rows}\slashsep\hyperref[sec:10]{What Lean checks}}
+\footlinks{\hyperref[sec:2]{Degree two}\slashsep\hyperref[sec:6]{At most seven rows}\slashsep\hyperref[sec:10]{Four}\slashsep\hyperref[sec:11]{Eight}\slashsep\hyperref[sec:12]{Lean}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\IT}{\operatorname{IT}}
 \begin{document}
 \papertitle[22.5]{Counting independent transversals:\\maximum degree two, or at most seven rows}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+
 {\small
 \lead{Abstract.}
-Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that there are at least $2d^n$ independent transversals, that is, choices of one label from every row with no two chosen labels adjacent. We prove this for $d=2$ and every $n$, and for $n=4,5,6,7$ and every $d$. In both cases with $n\ge3$ only one graph attains the bound: the ring, in which the rows form a cycle and each row faces its two neighbours with $d$ labels each. For $n\le6$ the bound was known, and for $3\le n\le6$ also that only the ring attains it; we know of no earlier proof for $n=7$, or for all $n$ at $d=2$. Both theorems are proved in Lean~4, whose kernel also carries out the large finite checks. For $d=2$ the proof reduces a smallest counterexample to graphs with sparse links and then counts, for $n\ge13$ by an entropy argument. For four to seven rows it writes the difference of the two sides as a sum of terms that are not negative. For four and five rows we print BeiningWu's proofs; the first needs no computer, the second only a check of $1{,}024$ small graphs.\par}
+Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that there are at least $2d^n$ independent transversals, that is, choices of one label from every row with no two chosen labels adjacent. We prove this for $d=2$ and every $n$, and for $n=4,5,6,7$ and every $d$. In both cases with $n\ge3$ only one graph attains the bound: the ring, in which the rows form a cycle and each row faces its two neighbours with $d$ labels each. These theorems are proved in Lean~4, whose kernel also carries out the large finite checks. For four rows we add a term to the bound that measures the distance from the ring, with a proof by hand. For four to seven rows the difference of the two sides is a sum of terms that are not negative. For eight rows the conjecture is open. We prove that a sum of the same kind needs terms with correction factors in at least three rows, where two are enough for seven, and we give such a sum with three for a class of graphs. For $n\le6$ the bound was known, and for $3\le n\le6$ also that only the ring attains it; we know of no earlier proof for $n=7$, or for all $n$ at $d=2$.\par}
 
 \stitle{1}{The results}
 
@@ -222,14 +229,14 @@ Labels of weight $0$ may be allowed: the bound stays true, and in the case of eq
 
 In Theorem~1.1, all four choices work for one row, and for two rows equality holds if and only if every label has exactly two neighbours.
 
-\lead{What was known.} BeiningWu \cite{BW}, a user of Left to Solve, proved the bound for $n=4$ and $n=5$. The user science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and settled the case of equality for both. We proved the case $n=6$, with equality, in version~3 of \cite{AD}, by a much longer computation. We know of no earlier proof for $n=7$, nor for all $n$ at $d=2$ (search of 23~December 2026). The companion paper \cite{AD} proves the conjecture for several classes of graphs with any $n$ and $d$; Section~11 has more on earlier work.
+\lead{What was known.} BeiningWu \cite{BW}, a user of Left to Solve, proved the bound for $n=4$ and $n=5$. The user science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and settled the case of equality for both. We proved the case $n=6$, with equality, in version~3 of \cite{AD}, by a much longer computation. We know of no earlier proof for $n=7$, nor for all $n$ at $d=2$ (search of 23~December 2026). The companion paper \cite{AD} proves the conjecture for several classes of graphs with any $n$ and $d$; Section~13 has more on earlier work.
 
 \begin{center}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}cll@{}}
 \toprule
 \textsf{\textbf{Rows}} & \textsf{\textbf{The bound}} & \textsf{\textbf{Only the ring attains it}}\\
 \midrule
-4 & Lean; also by hand, Section 6.1 & Lean; also by hand, Section 9\\
+4 & Lean; also by hand, Sections 6.1 and 10 & Lean; also by hand, Section 10\\
 5 & Lean; also by hand, Section 6.2 & Lean; also by hand, Section 9\\
 6 & Lean; also two exact programs & Lean; also two exact programs and Section 9\\
 7 & Lean; also two exact programs & Lean; also two exact programs and Section 9\\
@@ -238,7 +245,7 @@ In Theorem~1.1, all four choices work for one row, and for two rows equality hol
 \end{center}
 \tabcap{1}{How each part of Theorem 1.2 is proved. ``Lean'' covers both forms of the theorem, for labels that are counted and for labels with weights. The proof by hand for five rows uses a check of all graphs on five points by a program. The two programs (Section~7) were written separately by different AI agents.}
 
-\lead{Status.} Theorems 1.1 to 1.3 and Theorem~5.2, a gap above the ring for $d=2$, are proved in Lean, with only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. No person has reviewed the text or the proofs.
+\lead{Status.} Theorems 1.1 to 1.3, Theorem~1.4 in the form for weights (Theorem~10.1), Theorem~1.5, and Theorem~5.2, a gap above the ring for $d=2$, are proved in Lean, with only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Theorem~1.6 is a computation in exact integers and is not in Lean. No person has reviewed the text or the proofs.
 
 \lead{Two consequences.} The first allows larger rows, the second treats some graphs with larger $d$. Both are proved in Lean too.
 
@@ -250,6 +257,28 @@ class has edges to at most two other classes. Then $\IT(G)\ge2d^n$.\upr
 
 \pf (a) Choose four labels from each row at random. The expected number of independent transversals that survive is $\IT(G)\prod_i(4/r_i)$, and by
 Theorem~1.1 it is at least $2^{n+1}$. (b) Apply Theorem~1.1 to the graph of the classes. Every independent choice of classes contains $(d/2)^n$ choices of labels, which gives $2^{n+1}(d/2)^n=2d^n$.\pmark
+
+\lead{Beyond the bound.} For four rows more is true. Edges can be missing, and labels can have neighbours in two different rows, and both add to the count. In the ring neither happens.
+
+\thmbox{THEOREM 1.4 (FOUR ROWS)}{Let $G$ have four rows of $2d$ labels and maximum degree at most $d$. Let $E$ be the number of its edges, $W$ the number of paths $xyz$ with labels in three different rows, and $T$ the number of triangles. Then
+\[
+\IT(G)\ \ge\ 2d^4+2d^2\,(4d^2-E)+\tfrac34\,d\,(W-T),\qquad W-T\ge\tfrac23W .
+\]}
+
+Section~10 has the proof, by hand, for labels with weights. It gives the case of equality for four rows, and an example shows that $\frac34$ cannot be replaced by a number larger than~$1$.
+
+For four to seven rows our proofs are identities. They write the difference of the two sides in Theorem~1.2 as a sum of probabilities of small patterns, with positive coefficients. Some terms contain factors $s(x)=\frac12-m(x)$, where $m(x)\le\frac12$ is the weight of the neighbours of a label $x$. A term with $k$ labels and $t$ factors has \emph{cost} $k+t$. For $n\le7$ rows we use terms of cost at most $n$ with at most two factors. The same cannot work for eight rows.
+
+\thmbox{THEOREM 1.5 (EIGHT ROWS: WHAT IS NEEDED)}{Let $c>0$, and suppose that an identity of this kind with terms of cost at most $8$ proves that for eight rows no two chosen labels are adjacent with probability at least $c/2^8$. Then it has a term that asks for no adjacency and has factors for labels in at least three different rows.\leanend{Marks.three_marked, Marks.three_marked_all}}
+
+\stmt[clay]{COMPUTER-ASSISTED THEOREM 1.6} Let $n=8$, with weights as in Theorem~1.2. Say that a label \emph{branches} if it has neighbours of positive weight in at least two other rows. Suppose that
+
+\entry{(a)}{all branching labels are in one row, or}
+\entry{(b)}{there are four different rows $a,x,y,b$ such that every branching label is in $x$ and has its neighbours in $a$ and $y$, or is in $y$ and has its neighbours in $x$ and $b$.}
+
+Then with probability at least $2/2^8$ no two chosen labels are adjacent. One identity with $9{,}240$ terms proves this for all these graphs. Its terms have cost at most $8$ and at most three factors.\upr
+
+Section~11 has the proofs, a formula for any number of rows, and one more term that every such identity needs. The conjecture for eight rows remains open.
 
 \stitle{2}{Maximum degree two: outline of the proof}
 
@@ -441,10 +470,9 @@ So $G$ has no complete link. A deletion of $k=1,2,3$ rows in Section~3 adds at m
 and~4.2 apply to $G$ with $(1+2^{-13})2^{n+1}$ in place of $2^{n+1}$. But (4.1) gives $\IT(G)\ge2^n e^{0.05334n}$, which is more than $1.0002\cdot2^{n+1}$ for $n\ge13$.\pmark
 
 The Lean proof excludes complete links in another way: it strengthens Lemma~5.1, which then holds for $\IT(G)<2^{n+1}+2^{n-5}$. For the deletions of two and three rows it checks only that at most $10$ and $9$ edges are added, which is enough. The true gap is probably larger. For every $n\ge3$ there are graphs with exactly $\frac54\cdot2^{n+1}$ transversals (\lean{exists_five_quarters}); for $n\ge4$ they come from the second paragraph of the printed proof. A local search for small $n$ found no smaller value except for rings. Is $\frac54$ the right factor for all $n\ge4$?
-
 \stitle{6}{Four and five rows by hand}
 
-From here to Section~9, $d$ is arbitrary and $n$ is at most $7$. Letters and the word certificate get new meanings; only a link is still the set of edges between two rows. Let $p$ be the probability in Theorem~1.2. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part of the theorem contains the first.
+From here on $d$ is arbitrary, and up to Section~10 $n$ is at most $7$. Letters and the word certificate get new meanings; only a link is still the set of edges between two rows. Let $p$ be the probability in Theorem~1.2. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part of the theorem contains the first.
 
 \subsection*{6.1\quad Four rows}
 
@@ -482,23 +510,11 @@ p\ \ge\ 1-\tfrac98Q+\tfrac12Q^2-\tfrac12\sum_i\mu_i^2+\tfrac14\sum_i\mathbf E\,m
 \]
 Since $\mathbf E\,m_i^2\ge\mu_i^2$ and $\mu_i^2\le\frac12\mu_i$, the last two sums together are at least $-\frac14\sum_i\mu_i^2\ge-\frac14Q$. What remains is $1-\frac{11}8Q+\frac12Q^2$, the right side of~(6.1).\pmark
 
-\lead{A second bound for four rows.} We also have
+\lead{A second bound for four rows.} Theorem~1.4 for weights (Theorem~10.1) contains
 \begin{equation}\tag{6.1$'$}
 p\ \ge\ \tfrac18+\tfrac12(1-Q).
 \end{equation}
-For labels of equal weight and $E$ edges between different rows this says $d^2\,\IT(G)\ge(10d^2-2E)\,d^4$. It is better than (6.1) exactly for $\frac34<Q<1$, that is, for $3d^2<E<4d^2$. For $Q=\frac34$ and $Q=1$ the two bounds agree, and for $Q<\frac34$ (6.1) is better.
-
-\emph{Three rows.} Multiply all weights by~$2$. Then a full row has weight $2$, and the neighbours of a label have weight at most~$1$. Take three rows of weights $2-a_i$ with $a_i\ge0$ and $A=\sum a_i\le1$. Let $e$ be the total weight of the adjacent pairs, and $c_i\ge0$ the weight $2-a_i$ of row $i$ minus the weight of the adjacent pairs that meet it. The total weight $Z$ of the choices without adjacent labels is
-\[
-Z=(2-A)(4-A-e)+\sum_ia_ic_i-a_1a_2a_3+X,
-\]
-where $X\ge0$ is the sum over all choices of the weight times $\max(h-1,0)$, for a choice with $h$ adjacent pairs. To see this, use $\mathbf 1[h=0]=1-h+\max(h-1,0)$ and expand. For three full rows the identity is in the proof of \cite[Lemma~20]{CHKW}. If $e\le3-A$, then $\sum c_i=6-A-2e\ge A$. So $\sum a_ic_i\ge A\min a_i\ge a_1a_2a_3$, and $Z\ge(2-A)(4-A-e)$.
-
-\emph{Four full rows.} Now $e=4Q\le4$ and $Z=16p$. Let $s$ be the least of the four numbers $c_i$, and let it belong to row~$1$. Since $\sum c_i=8-2e$, we have $e\le4-2s$. Fix a label $x$ of row $1$ whose neighbours have weight~$t$, and remove these neighbours from the other rows. This leaves three rows with $A=t$, and their adjacent pairs have weight at most $e-(2-s)\le3-t$. So the choices with $x$ contribute at least $(2-t)(q-t)$ times the weight of $x$, where $q=6-e-s$. Add this over the labels of row~$1$. Their weights have sum $2$, the mean of $t$ is $1-\frac s2$, and the mean of $t^2$ is at least $(1-\frac s2)^2$. Hence
-\[
-Z\ \ge\ (2+s)\bigl(5-e-\tfrac s2\bigr)\ =\ 10-2e+s\bigl(4-e-\tfrac s2\bigr)\ \ge\ 10-2e,
-\]
-which is (6.1$'$).\leanend{four_row_bound, four_row_count, three_row_identity}
+For labels of equal weight and $E$ edges between different rows this says $d^2\,\IT(G)\ge(10d^2-2E)\,d^4$. It is better than (6.1) exactly for $\frac34<Q<1$, that is, for $3d^2<E<4d^2$. For $Q=\frac34$ and $Q=1$ the two bounds agree, and for $Q<\frac34$ (6.1) is better. Section~10 also has a short direct proof of~(6.1$'$).
 
 \subsection*{6.2\quad Five rows}
 
@@ -615,17 +631,278 @@ Let $p=2/2^n$, with positive weights. We need three facts.
 \entry{(b)}{\emph{No label has neighbours in two different rows.}}
 \entry{(c)}{\emph{If $x\sim y$ and $x'\sim y'$, where $x,x'$ lie in one row and $y,y'$ in another, then $x\sim y'$.}}
 
-\emph{Four rows, by hand.} This case was first proved by science-prince \cite{SPb}. By~(6.1) we have $Q=1$, so $\sum_i\mu_i=2$ and $m_i=\frac12$ for every choice of labels. This is~(a). In Step~1 equality holds for every choice of labels. If a label had neighbours in two different rows, a choice containing all three would have two edges with a common end, and the list of values in Step~1 shows that equality fails. This is~(b). In Step~2 we have $\mathbf E(1-c_{ij})r_{ij}r_{ji}=0$. So if a label of row $i$ has a neighbour in row $j$, and a label of row $j$ has a neighbour in row $i$, the two labels are adjacent. This gives~(c).
+\emph{Four rows, by hand.} This case was first proved by science-prince \cite{SPb}. It is Corollary~10.2 below.
 
-\emph{Five rows, by hand.} This case, too, was first proved by science-prince \cite{SPb}, and we follow that argument except for the last step. By~(6.2) we have $Q=\frac54$, so $m_i=\frac12$ for every choice of labels. This is~(a). All estimates in Section~6.2 are equalities. In the estimate for the paths with middle edge $x_ix_j$ we had added the terms with $k=l$, that is $\mathbf E\,c_{ij}\sum_kr_{ik}r_{jk}$. So this is $0$, and no three labels are pairwise adjacent. In Step~1 equality holds for every choice of labels. The graphs on five points that contain a wedge and give equality are, by the same program, a wedge with a separate edge, and a triangle alone, with a pendant edge or with a separate edge. Only the first has no triangle. So if a label had neighbours in two different rows, then any two labels of the two remaining rows would be adjacent, and a label there would have neighbours of weight~$1$. This is impossible and gives~(b). Now there are no wedges, so $W$, $J$ and $S$ are $0$ and $C=0$. This gives~(c), as for four rows.
+\emph{Five rows, by hand.} This case, too, was first proved by science-prince \cite{SPb}, and we follow that argument except for the last step. By~(6.2) we have $Q=\frac54$, so $m_i=\frac12$ for every choice of labels. This is~(a). All estimates in Section~6.2 are equalities. In the estimate for the paths with middle edge $x_ix_j$ we had added the terms with $k=l$, that is $\mathbf E\,c_{ij}\sum_kr_{ik}r_{jk}$. So this is $0$, and no three labels are pairwise adjacent. In Step~1 equality holds for every choice of labels. The graphs on five points that contain a wedge and give equality are, by the same program, a wedge with a separate edge, and a triangle alone, with a pendant edge or with a separate edge. Only the first has no triangle. So if a label had neighbours in two different rows, then any two labels of the two remaining rows would be adjacent, and a label there would have neighbours of weight~$1$. This is impossible and gives~(b). Now there are no wedges, so $W$, $J$ and $S$ are $0$ and $C=0$. So $\mathbf E(1-c_{ij})r_{ij}r_{ji}=0$ for any two rows. If a label of row $i$ has a neighbour in row $j$, and a label of row $j$ has a neighbour in row $i$, the two labels are adjacent. This gives~(c).
 
 \emph{Six and seven rows.} All terms of (7.1) vanish. The programs \lean{equality.py} and \lean{second_check.py} confirm two facts about the files; for seven rows we apply them to the identity written out in full by \lean{check_compact.py}. The facts are: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row and no adjacencies. The second fact gives $\mathbf E\,s(x)=0$ for a random label $x$ of any row, hence (a). By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels. The ring satisfies (b) and (c), and each of them excludes a pattern of at most four labels. So $G$ satisfies them too.
 
 \emph{The end of the proof.} By (a) and (b) every label has all its neighbours in one other row, and they have weight~$\frac12$. So every label of row $i$ belongs to exactly one of the sets ``labels of row $i$ with neighbours in row $j$''. By (c) the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$. If there are such labels, both sets have weight~$\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows no two chosen labels are adjacent only if all of them lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $t$ rings $p=2^t/2^n$. Hence $t=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
+\parttitle{10}{Four rows: stability of the ring}
 
-\stitle{10}{What Lean checks}
+In this section $n=4$. We multiply the weights of Theorem~1.2 by~$2$ and call them \emph{masses}. So every row has mass~$2$, and the neighbours of a label have mass at most~$1$. The \emph{load} of a label $x$ in another row is the mass of its neighbours there. Let $F$ be the sum of the products $\mu(x_1)\mu(x_2)\mu(x_3)\mu(x_4)$ over all choices of one label from each row without adjacent pairs, so $F=16p$.
 
-Theorems 1.1 and 1.2 are proved in Lean with the case of equality, and so is Theorem~1.3. There is no \lean{sorry}, no added axiom and no \lean{native_decide}. The \href{https://github.com/Sinity/independent-transversals}{repository} has a project for each. The proof for four to seven rows is the folder \lean{lean-few-rows}, described in Section~8; its certificates and programs are in \lean{computations/few-rows}. The bound (6.1$'$) is in the folder \lean{lean-four-rows}. Theorem~1.2 is \lean{four_rows} to \lean{seven_rows} and \lean{four_weighted_rows} to \lean{seven_weighted_rows}, and the same names with \lean{_eq_iff} for equality; \lean{FewRowsChallenge.lean} restates them. The READMEs say which outside checkers have accepted which statements. The proofs by hand in Sections 6 and~9 and the identities of Section~7 for four to six rows are not in Lean as written; Lean proves the same theorems with the certificates of Section~8.
+All masses of configurations below are sums of products of the masses of their labels, which lie in different rows. Let $E$ be the mass of the edges, $W$ the mass of \emph{wedges} (a label, the centre, and two neighbours of it), and $T$ the mass of triangles. Each row contributes at most $2$ to $2E$, so
+\[
+\Delta=4-E\ge0.
+\]
+Put $C=W-T$. A triangle has three wedges, so $3T\le W$ and $C\ge\frac23W$.
+
+\thmbox{THEOREM 10.1}{For four rows with weights as in Theorem~1.2,
+\[
+F\ \ge\ 2+2\Delta+\tfrac34\,C\ \ge\ 2+2\Delta+\tfrac12\,W .
+\]\leanend{FourStability.four_row_stability, FourStability.triangle_le}}
+
+For labels of equal mass $\frac1d$ we have $F=\IT(G)/d^4$, and the masses of edges, wedges and triangles are their numbers divided by $d^2$, $d^3$ and $d^3$. This gives Theorem~1.4. In the notation of Section~6.1 we have $E=4Q$, so $F\ge2+2\Delta$ is (6.1$'$).
+
+\stmt[clay]{COROLLARY 10.2} We have $F=2$ if and only if the system is the ring with weights: the rows can be put in a cyclic order, and each row divided into two halves of mass~$1$, such that the first half of each row is completely joined to the second half of the next row, and there are no other edges.\upr
+
+\pf Let $F=2$. Then $\Delta=0$ and $W=0$. So each label has load $1$ in one row and load $0$ in the others. For rows $i,j$ let $e_{ij}$ be the mass of the labels of row $i$ with load $1$ in row~$j$. This is the mass of the edges between the two rows, so $e_{ij}=e_{ji}$. If $e_{ij}>0$, then $e_{ij}\ge1$, as a label of row $j$ has load $1$ in this set. The sums $\sum_je_{ij}$ are $2$, which gives $e_{12}=e_{34}$, $e_{13}=e_{24}$ and $e_{14}=e_{23}$. So these three numbers are $2,0,0$ or $1,1,0$ in some order. In the first case the rows form two pairs without edges between them. Each pair has compatible mass $4-2=2$, and $F=4$. In the second case each row has two halves, with load $1$ between corresponding halves of mass~$1$. So these halves are completely joined, and the rows form a ring. Conversely, a choice without adjacent labels in the ring uses only first halves or only second halves, so $F=2$.\pmark
+
+\stmt[clay]{EXAMPLE 10.3} The coefficient of $C$ cannot be larger than $1$. Let $0<t<1$. Take eight labels in cyclic order, in the rows $1,2,1,2,3,4,3,4$, with masses $t,t,1-t,1-t,t,t,1-t,1-t$ and edges between neighbours in this order. Each row has one more label of mass $1$. The new labels of the rows $1,3$ are adjacent, and also those of the rows $2,4$. Then all loads have sum $1$, so $\Delta=0$. Direct calculation gives $T=0$ and $F-2=C=W=2t(1-t)$. (A program checks this for six values of $t$. This is enough, as both sides are polynomials in $t$ of degree at most $4$.)\upr
+
+We do not know whether the theorem holds with coefficient $1$.
+
+\subsection*{10.1\quad Expansion}
+For rows $i,j$ let $e_{ij}$ be the mass of the edges between them. Put
+\[
+M=e_{12}e_{34}+e_{13}e_{24}+e_{14}e_{23},\qquad B=6-2E+M .
+\]
+For a graph $\Gamma$ on four labels in different rows let $c(\Gamma)=\sum(-1)^{|S|}$, over the sets $S$ of edges of $\Gamma$ that connect the four labels. Let $c_4$ be the sum of $c(\Gamma)$ over all choices of four labels, weighted by mass, where $\Gamma$ is the graph of their edges. Expand $\prod(1-1_{x\sim y})$ over the six pairs and collect the sets of edges by their components. One edge gives $-4E$, two disjoint edges give $M$, and a component with three labels gives $2(W-T)$. So
+\begin{equation}\tag{10.1}
+F=16-4E+M+2C+c_4=2+2\Delta+C+P,\qquad P=B+C+c_4 .
+\end{equation}
+We have to show $P\ge-\frac14C$.
+
+Let $H$ be the mass of paths with four labels in four rows, and $A$ the mass of stars, a label with a neighbour in each of the other rows. We write $\int$ for the sum over all edges $xy$, each counted once, with weight $\mu(x)\mu(y)$. For an edge $xy$ let $k,l$ be the two other rows. Let $a,b$ be the loads of $x$ in $k,l$, and $a',b'$ the loads of $y$ in $k,l$. Let $\kappa$ and $\lambda$ be the masses of the labels in $k$ and in $l$ that are adjacent to both $x$ and $y$. So $\kappa\le\min(a,a')$ and $\lambda\le\min(b,b')$. Put
+\[
+r=a+a',\quad t=b+b',\quad z=r-t,\quad U=\kappa r+\lambda t,\quad V=\kappa t+\lambda r,\quad R=\int(a+b)(a'+b').
+\]
+Counting by edges gives
+\begin{equation}\tag{10.2}
+W=\tfrac12\int(a+b+a'+b'),\quad H=\int(ab'+ba'),\quad A=\tfrac13\int(ab+a'b'),\quad 3T=\int(\kappa+\lambda).
+\end{equation}
+
+\stmt{LEMMA 10.4} We have $-c_4\le H+A-\int\bigl(\frac12V-\frac13\kappa\lambda\bigr)$.\upr
+
+\pf All terms are sums over four labels in different rows, so it is enough to compare them for each graph $\Gamma$. Let $\tau$ be the number of spanning trees, which is the contribution to $H+A$. The integral of $V$ counts the choices of an edge, a triangle on it, and an edge from an end of the first edge to the fourth label. The integral of $\kappa\lambda$ counts the edges in two triangles. If $\Gamma$ is not connected, $c(\Gamma)=\tau=0$ and no such choice exists. The other graphs give the following table.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}\toprule
+$\Gamma$&$-c(\Gamma)$&$\tau$&$V$&$\kappa\lambda$\\\midrule
+tree&$1$&$1$&$0$&$0$\\
+cycle&$3$&$4$&$0$&$0$\\
+triangle and one edge&$2$&$3$&$2$&$0$\\
+$K_4$ without an edge&$4$&$8$&$8$&$1$\\
+$K_4$&$6$&$16$&$24$&$6$\\\bottomrule
+\end{tabular}\end{center}
+In each row $-c(\Gamma)\le\tau-\frac12V+\frac13\kappa\lambda$.\pmark
+
+\stmt{LEMMA 10.5} We have $\int(a^2+b^2+a'^2+b'^2)\le W-3A$. So $2H\le W-3A$.\upr
+
+\pf Collect the left side at the labels. A label with loads $u,v,w$ in the other rows contributes
+\[
+u(v^2+w^2)+v(u^2+w^2)+w(u^2+v^2)=(u+v+w)(uv+uw+vw)-3uvw\le uv+uw+vw-3uvw .
+\]
+The sums of $uv+uw+vw$ and $uvw$ are $W$ and $A$. The second claim follows from $2(ab'+ba')\le a^2+b^2+a'^2+b'^2$.\pmark
+
+If $\Delta\ge1$, then $B\ge6-2E\ge0$. As $V\ge2\kappa\lambda$, Lemmas 10.4 and~10.5 give $-c_4\le H+A\le\frac12W\le C$. So $P\ge0$, and the theorem holds. Now let $\Delta\le1$.
+
+\subsection*{10.2\quad Missing mass and triangles}
+The \emph{deficit} of a label is $1$ minus the sum of its loads. Let $D$ be the sum over all triangles of the mass times the sum of the three deficits.
+
+\stmt{LEMMA 10.6} If $\Delta\le1$, then $B+W-\frac12R\ge D+\frac12\Delta(1-\Delta)\ge D$.\upr
+
+\pf For an edge $xy$ let $\alpha$ be the load of $x$ in the row of $y$, and $\beta$ the load of $y$ in the row of $x$. Let $f,g$ be the deficits of $x,y$. Then $a+b=1-\alpha-f$ and $a'+b'=1-\beta-g$, so
+\[
+2W-R=\int\bigl[1-(\alpha+f)(\beta+g)\bigr].
+\]
+Moreover
+\[
+\alpha\beta+f+g-(\alpha+f)(\beta+g)=f(a'+b')+g(a+b)+fg\ \ge\ (f+g)(\kappa+\lambda),
+\]
+and $\int(f+g)(\kappa+\lambda)=2D$, since each label of a triangle is in two of its edges. Next, $\int\alpha\beta\le\sum e_{ij}^2$, because the sum of $\alpha\beta$ over all pairs of labels in the rows $i,j$ is $e_{ij}^2$. Let $\delta_i=2-\sum_je_{ij}\ge0$ be the sum of $\mu(x)f(x)$ over row~$i$. Then $\sum\delta_i=2\Delta$. A label with deficit $f$ occurs in $\int(f+g)$ with the factor $1-f$. By the Cauchy--Schwarz inequality in rows of mass~$2$,
+\[
+\int(f+g)=\sum_x\mu(x)f(x)(1-f(x))\le2\Delta-\tfrac12\sum\delta_i^2 .
+\]
+So $2W-R\ge E-\sum e_{ij}^2-2\Delta+\frac12\sum\delta_i^2+2D$. The definitions give $\sum e_{ij}^2-2M=\sum\delta_i^2-\Delta^2$. Since $2B+E=12-3E+2M=3\Delta+2M$, we obtain
+\[
+2B+2W-R\ \ge\ \Delta+\Delta^2-\tfrac12\sum\delta_i^2+2D\ \ge\ \Delta-\Delta^2+2D .
+\]
+The last step uses $\sum\delta_i^2\le(\sum\delta_i)^2=4\Delta^2$.\pmark
+
+\stmt{LEMMA 10.7} \textup{(a)} For each edge, $\frac14z^2+\frac5{12}(ab+a'b')+\frac12V-\frac13\kappa\lambda\ \ge\ \frac5{12}\bigl(U+\frac12V\bigr)$. \textup{(b)} $\int(U+\frac12V)=3T-D$.\upr
+
+\pf (a) From $(a-\kappa)(b-\lambda)+(a'-\kappa)(b'-\lambda)\ge0$ we get $ab+a'b'\ge V-2\kappa\lambda$. Also $U-V=(\kappa-\lambda)z$. After multiplication by $24$ it is enough to show
+\[
+6z^2+7(V-4\kappa\lambda)-10(\kappa-\lambda)z\ge0 .
+\]
+Here $V-4\kappa\lambda=\kappa(t-2\lambda)+\lambda(r-2\kappa)\ge0$. By symmetry between $k$ and $l$ let $h=\kappa-\lambda\ge0$. The claim is clear for $z\le0$ and for $z\ge2h$. Let $0<z<2h$. Then $t=r-z\ge2\kappa-z$. So $V-4\kappa\lambda\ge\kappa(2h-z)\ge h(2h-z)$, and the left side is at least $6z^2-17hz+14h^2$. This is not negative, since $17^2<4\cdot6\cdot14$.
+
+(b) Consider a triangle with a label $x$. The two edges at $x$ contribute through $U$ the loads of $x$ in the rows of the two other labels, once each. Through $V$ they contribute the load of $x$ in the fourth row twice. So the triangle contributes the sum of all loads of its three labels, which is $3$ minus the three deficits.\pmark
+
+\lead{Proof of Theorem 10.1 for $\Delta\le1$.} We have $R-2H=\int(a-b)(a'-b')$ and
+\[
+z^2=(a^2+b^2+a'^2+b'^2)-2(ab+a'b')+2(a-b)(a'-b').
+\]
+With (10.2) and Lemma~10.5 this gives $\frac14\int z^2\le\frac14(W-3A)-\frac32A+\frac12R-H$, and so
+\begin{equation}\tag{10.3}
+\tfrac14W+\tfrac12R-H-A\ \ge\ \int\bigl[\tfrac14z^2+\tfrac5{12}(ab+a'b')\bigr].
+\end{equation}
+By Lemma 10.4,
+\[
+P+\tfrac12C=B+\tfrac32(W-T)+c_4\ \ge\ \bigl(B+W-\tfrac12R\bigr)+\bigl(\tfrac12W+\tfrac12R-H-A\bigr)-\tfrac32T+\int\bigl(\tfrac12V-\tfrac13\kappa\lambda\bigr).
+\]
+Now use Lemma 10.6, (10.3) and both parts of Lemma 10.7:
+\[
+P+\tfrac12C\ \ge\ D+\tfrac14W-\tfrac32T+\tfrac5{12}(3T-D)=\tfrac14C+\tfrac7{12}D\ \ge\ \tfrac14C .
+\]
+So $P\ge-\frac14C$, and (10.1) proves the theorem.\pmark
+
+\subsection*{10.3\quad Three rows with missing mass, and a short proof of (6.1$'$)}
+
+\lem{10.8}{three_row_identity, surplus_condition, three_row_bound} Let three rows have masses $2-a_i$ with $a_i\ge0$ and $A=\sum a_i\le1$, and let the neighbours of every label have mass at most~$1$. Let $e$ be the mass of the edges, and $c_i\ge0$ the mass $2-a_i$ of row $i$ minus the mass of the edges that meet it. The total mass $Z$ of the choices without adjacent labels is
+\begin{equation}\tag{10.4}
+Z=(2-A)(4-A-e)+\sum_ia_ic_i-a_1a_2a_3+X,
+\end{equation}
+where $X\ge0$ is the sum over all choices of the mass times $\max(h-1,0)$, for a choice with $h$ adjacent pairs. If $e\le3-A$, then $Z\ge(2-A)(4-A-e)$.\upr
+
+\pf For (10.4) use $\mathbf 1[h=0]=1-h+\max(h-1,0)$ and expand. For three full rows the identity is in the proof of \cite[Lemma~20]{CHKW}. If $e\le3-A$, then $\sum c_i=6-A-2e\ge A$. So $\sum a_ic_i\ge A\min a_i\ge a_1a_2a_3$.\pmark
+
+\lead{Direct proof of (6.1$'$).} We show $F\ge10-2E=2+2\Delta$ for four full rows. Let $s$ be the least of the four numbers $c_i=2-\sum_je_{ij}$, and let it belong to row~$1$. Since $\sum c_i=8-2E$, we have $E\le4-2s$. Fix a label $x$ of row $1$ whose neighbours have mass~$t$, and remove these neighbours from the other rows. This leaves three rows with $A=t$, and their edges have mass at most $E-(2-s)\le3-t$. By Lemma~10.8 the choices with $x$ contribute at least $(2-t)(q-t)$ times the mass of $x$, where $q=6-E-s$. Add this over the labels of row~$1$. Their masses have sum $2$, the mean of $t$ is $1-\frac s2$, and the mean of $t^2$ is at least $(1-\frac s2)^2$. Hence
+\[
+F\ \ge\ (2+s)\bigl(5-E-\tfrac s2\bigr)\ =\ 10-2E+s\bigl(4-E-\tfrac s2\bigr)\ \ge\ 10-2E.
+\]
+\leanend{full_row_step, four_row_bound, four_row_count}
+
+\parttitle{11}{Eight rows: which terms are needed}
+
+\subsection*{11.1\quad Certificates}
+
+From here on $n$ is arbitrary. A \emph{system} has $n$ rows of labels with weights as in Theorem~1.2, so the weight $m(x)$ of the neighbours of a label $x$ is at most~$\frac12$. Let $p$ be the probability that no two chosen labels are adjacent, and put $F=2^np$ and $\sigma(x)=2s(x)=1-2m(x)\ge0$. The conjecture says $F\ge2$ for all systems.
+
+Let a pattern $H$ prescribe $k$ labels $x_1,\dots,x_k$, their rows and their adjacencies, as in Section~7, and let $1_H$ indicate that it occurs. A \emph{certificate} for $F\ge c$ is an identity
+\begin{equation}\tag{11.1}
+F-c=\sum_Ha_H\,\mathbf E\bigl[\mathbf 1_H\,\sigma(x_{i_1})\cdots\sigma(x_{i_t})\bigr],\qquad a_H\ge0,
+\end{equation}
+which holds for all systems with $n$ rows. The labels $x_{i_1},\dots,x_{i_t}$ of $H$ depend on the term and may be equal. The \emph{cost} of the term is $k+t$. Each factor can be written with one more draw, so terms of cost at most $n$ are combinations of probabilities of patterns with $n$ labels, as is $F$. We consider certificates of cost at most~$n$. For $4\le n\le7$, (7.1) multiplied by $2^n$ is such a certificate with $c=2$ and $t\le2$.
+
+A row is \emph{marked} in a term if one of the labels $x_{i_1},\dots,x_{i_t}$ is in it. For $n\ge2q$ and $2\le L\le n$ let $m=n-2q$, write $(x)_j=x(x-1)\cdots(x-j+1)$, and put
+\begin{equation}\tag{11.2}
+R_q(n,L)=\frac1{(n)_L}\sum_{j=0}^L\frac{2^jL}{L+j}\binom{L+j}{2j}(q)_j(m)_{L-j}.
+\end{equation}
+
+\thm{11.1}{Marks.marked, Marks.marked_all} Let $c>0$ and $2\le L\le n$. If $R_{q'}(n,L)\ge1$ for all $q'<q$, then every certificate \textnormal{(11.1)} of cost at most $n$ has a term without adjacencies and with at least $q$ marked rows.\upr
+
+\pf Let $S_0$ be the system of $n$ rows without edges, and let $S_1$ consist of a ring of $L$ rows and $n-L$ rows without edges. Then $F(S_0)=2^n$ and $F(S_1)=2\cdot2^{n-L}$. For an expression $Y$ in (11.1) let $\Lambda(Y)=2^{L-1}Y(S_1)-Y(S_0)$. Then
+\[
+\Lambda(F-c)=-(2^{L-1}-1)\,c<0 .
+\]
+So one term on the right side of (11.1) has $\Lambda<0$. If a term asks for an adjacency, its value on $S_0$ is $0$, and $\Lambda\ge0$.
+
+Consider a term without adjacencies and with $q'$ marked rows. On $S_0$ its value is~$1$. On $S_1$ all labels of the ring have $m=\frac12$ and $\sigma=0$, and the labels of the other rows have $\sigma=1$. So its value on $S_1$ is the probability that all marked rows are placed outside the ring and the draws in the ring have no adjacent pair. More draws or more factors in a marked row do not change it. We show that the smallest value is $2^{1-L}R_{q'}(n,L)$. Then $\Lambda\ge0$ for all $q'<q$, which proves the theorem. We write $q$ for~$q'$. The $q$ marked rows cost at least $2q$, so the other rows have at most $m=n-2q$ labels.
+
+\emph{Different rows are the worst case.} Suppose that an unmarked row has $a+b$ labels with $a,b\ge1$. There are at most $n-q$ labels in total, so at least one row is not used. Move $b$ labels to it. Fix the places of all other rows and their draws, without adjacent pairs, and the two places for the two rows, but not their order. Let $u,v$ be the probabilities that one draw at these two places is not adjacent to the other draws. The probability of no adjacency was $\frac12(u^{a+b}+v^{a+b})$. Now it is at most $\frac12(u^av^b+u^bv^a)$, since the new draws can also be adjacent to each other. The difference is at least $\frac12(u^a-v^a)(u^b-v^b)\ge0$. Finally we can add labels in new rows until the cost is~$n$.
+
+\emph{The value.} Now there are $q$ marked rows, $m$ rows with one label and $q$ rows without a label. Suppose that $j$ given rows of the ring have no label and the other $L-j$ rows of the ring have one. This has probability $(q)_j(m)_{L-j}/(n)_L$. If $j=0$, the draws have no adjacent pair with probability $2\cdot2^{-L}$. If $j\ge1$, the ring falls into $j$ intervals with $\ell_1,\dots,\ell_j\ge0$ labels, and an interval has $\ell+1$ choices of halves without adjacent pairs. So the probability is $2^{j-L}\prod(\ell_i+1)$. The sum of $\prod(\ell_i+1)$ over all sets of $j$ rows of the ring is
+\[
+\frac Lj\,[z^{L-j}]\,(1-z)^{-2j}=\frac Lj\binom{L+j-1}{2j-1}=\frac{2L}{L+j}\binom{L+j}{2j}.
+\]
+Multiplication by $2^{L-1}$ gives (11.2).\pmark
+
+\lead{Proof of Theorem 1.5.} For $n=8$ and $L=4$ the values of $R_q(8,4)$ for $q=0,1,2,3,4$ are
+\[
+1,\qquad\tfrac{19}{14},\qquad\tfrac{73}{70},\qquad\tfrac{18}{35},\qquad\tfrac4{35}.
+\]
+The first three are at least~$1$. So Theorem~11.1 applies with $q=3$ (in Lean \lean{Marks.values}).\pmark
+
+The best choices of $L$ give the numbers of marked rows in Table~6. At most $\lfloor n/2\rfloor$ marked rows are possible at cost~$n$.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+\textsf{\textbf{Rows}} $n$&$4$&$7$&$8$&$11$&$13$&$20$&$40$&$100$\\\midrule
+\textsf{\textbf{Marked rows needed}}&$1$&$2$&$3$&$4$&$5$&$8$&$16$&$44$\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{6}{The largest $q$ in Theorem 11.1, computed in exact arithmetic. Lean proves that so many marked rows are needed; that no other $L$ gives more is checked by the program \lean{profiles.py}.}
+
+\subsection*{11.2\quad Three marked rows are enough for matchings of half rows}
+
+A \emph{half-row matching} is a system in which each row has two labels of weight $\frac12$, and every label is adjacent to at most one other label. The systems $S_0$ and $S_1$ are of this kind. So in this class, too, three marked rows are needed for $n=8$. They are enough.
+
+\thm{11.2}{Marks.Identity.nineteen_terms} For $n=8$ and $c=2$ there is an identity \textnormal{(11.1)} of cost at most $8$ with $19$ terms and at most three factors in each term, which holds for all half-row matchings.\upr
+
+In a half-row matching the rows form paths and rings. For eight rows there are $75$ types, and the proof compares both sides on each of them. The terms are products of blocks in disjoint rows. A block is a ring of rows, a path of rows, a path of rows with one more draw with a factor in its first row, or a single draw. Only one term has no adjacencies. It has three marked rows and two draws in other rows, in agreement with Theorem~1.5. The list is in the file \lean{identity.txt}. We do not claim that $19$ is the least number.
+
+The identity does not extend to all systems. Take rows of four labels, a ring of two rows and a ring of six rows, and delete two edges between the first two rows as in the program \lean{identity.py}. Then $F-2=3$, and the $19$ terms have the sum $\frac{341}{112}>3$. So the identity is not even a lower bound for $F-2$.
+
+\subsection*{11.3\quad Labels with neighbours in several rows}
+
+Theorem~1.6 has another identity, for a larger class. In a half-row matching no label branches. In Theorem~1.6 one row may have any branching labels, or two rows may have branching labels with prescribed directions. There is no condition on the other labels, on their number or on the graph that joins the rows.
+
+\lead{Proof of Theorem 1.6.} The file \lean{eight_rows.json.gz} contains $9{,}240$ terms with positive integers $b_H$ and a common denominator $D$ with
+\[
+F-2\ =\ 2\sum_H\frac{b_H}D\,\mathbf E\bigl[\mathbf 1_H\,\sigma(x_{i_1})\cdots\sigma(x_{i_t})\bigr].
+\]
+Of these terms $4{,}815$ have no factor, and $3{,}465$, $884$ and $76$ have one, two and three. The factors of a term belong to labels in different rows, and a term with factors has labels in at most six rows. To check the identity, multiply out as in Section~7. Each side becomes a combination of means of products of adjacencies. Suppose that in such a product some labels of two different rows have prescribed neighbours in at least two other rows. In case~(a) the product is $0$. In case~(b) it is $0$ unless there are exactly two such rows $x$ and $y$, the prescribed neighbours of every such label of $x$ are in the same two rows $a,y$, those of every such label of $y$ are in the same two rows $x,b$, and $a\ne b$. We omit the products that are $0$ in both cases. A mean of one of the others depends only on the graph of its adjacencies and on which labels share a row. There are $9{,}270$ such graphs. The program \lean{eight_rows.py} adds up the coefficients in exact integers, and for each graph both sides agree.\pmark
+
+If no label branches, the bound $F\ge2$ was known for any number of rows \cite[Theorem~4.1]{CR}. The identity also gives an analogue of Theorem~10.1. For a label $x$ let $r_j(x)$ be the weight of its neighbours in row~$j$, and put
+\[
+U=\sum_i\mathbf E\sum_{j\ne k}r_j(x_i)\,r_k(x_i),
+\]
+where $x_i$ is a random label of row~$i$, and the inner sum counts ordered pairs. No label branches exactly if $U=0$.
+
+\stmt[clay]{COROLLARY 11.3} In both cases of Theorem~1.6 we have $F\ge2+\frac37\,U$. So $F=2$ only if no label of positive weight branches.\upr
+
+\pf One term of the identity asks for three labels in different rows, the third adjacent to the first two, and these not adjacent to each other. Three labels in different rows are never pairwise adjacent here, since all three would branch. So the mean of this term is $U/(8\cdot7\cdot6)$. Its coefficient in $F-2$ is larger than $144$, as the program confirms, and $144/336=\frac37$. The other terms are not negative.\pmark
+
+\subsection*{11.4\quad Another term that is needed}
+
+For $c=2$ one more term cannot be avoided. It uses six rows. Consider three kinds of terms. In each, all labels are in different rows, and there is one factor for each marked label.
+\entry{($\alpha$)}{Two disjoint adjacent pairs, one marked label and two more labels.}
+\entry{($\beta$)}{Two disjoint adjacent pairs and two marked labels.}
+\entry{($\gamma$)}{Four marked labels.}
+There are no other adjacencies. All three have cost $8$. Let $\alpha,\beta,\gamma$ also denote the total coefficients of these terms in (11.1).
+
+\stmt[clay]{THEOREM 11.4} Let an identity \textnormal{(11.1)} with $n=8$, $c=2$ and cost at most $8$ hold for all half-row matchings. Then
+\[
+\alpha+4\beta+168\gamma\ \ge\ 7344,\qquad \alpha\ \le\ \tfrac{15360}7 .
+\]
+So if every term has at most three marked rows, then $\beta\ge\frac{9012}7>0$.\upr
+
+The identity of Theorem~1.6 has $\alpha=\gamma=0$ and $\beta=1836$, which is equality in the first bound.
+
+\pf Divide the eight rows into four pairs. For $I\subseteq\{1,2,3,4\}$ let $S_I$ be the half-row matching with one edge between the two rows of each pair in $I$ and no other edges. Let $S_*$ be the ring of eight rows. For an expression $Y$ let
+\[
+D(Y)=\sum_I(-1)^{|I|}\,Y(S_I),\qquad \Lambda(Y)=Y(S_\varnothing)+280\,Y(S_*)-560\,D(Y).
+\]
+For two rows with one edge, three of the four choices have no adjacent pair, so $D(F-2)=(4-3)^4=1$. With $F(S_\varnothing)=256$ and $F(S_*)=2$ this gives $\Lambda(F-2)=254-560=-306$.
+
+Now consider $D$ of a term. Expand each factor $\sigma(x)$ as $1$ minus twice the sum of the probabilities that $x$ is adjacent to a new draw in one of the other rows, and each non-adjacency as $1$ minus an adjacency. In $D$ only the products remain that contain an adjacency in each of the four pairs of rows. They need a draw in each of the eight rows. As the cost is at most $8$, there are exactly eight draws, all in different rows, every factor gives a new draw, and the four adjacencies are disjoint. So the only terms with $D\ne0$ have $q$ marked labels without neighbours and with one factor each, and $8-2q$ other labels with $e$ disjoint adjacencies, all in different rows. In the remaining products the other $8-2q-2e$ labels are joined in pairs, in $(7-2q-2e)!!$ ways, where $(-1)!!=1$, and the $q$ new draws are in the $q$ free rows, in $q!$ ways. The signs are $(-1)^{4-q-e}$ and $(-2)^q$. A given set of four pairs of labels falls on the four pairs of rows with probability $\frac1{105}$, and the four adjacencies then have probability $4^{-4}$. So
+\[
+D=\frac{(-1)^e\,2^q\,q!\,(7-2q-2e)!!}{105\cdot256}.
+\]
+On $S_\varnothing$ such a term is $1$ for $e=0$ and $0$ otherwise. On $S_*$ it is $0$ for $q\ge1$. For $q=0$, a choice of halves in the ring of eight rows has $e$ adjacent pairs in $2\binom8{2e}$ cases, and they are disjoint. Divide by $256$ and by the number of ways to choose $e$ disjoint pairs from eight labels. This gives Table~7. All terms with $D=0$ have $\Lambda\ge0$, and only the kinds $\alpha$, $\beta$ and $\gamma$ have $\Lambda<0$. So
+\[
+-306=\Lambda(F-2)\ \ge\ -\tfrac1{24}\alpha-\tfrac16\beta-7\gamma .
+\]
+This is the first claim.
+
+For the second, take a ring of seven rows and one row without edges. Here $F-2=2$. The marked label of $\alpha$ must be in the free row, which has probability $\frac18$. The six other labels are then in a path of six rows, in random order. Of the $64$ choices of halves, $\binom75=21$ have exactly two adjacent pairs, and six labels have $45$ sets of two disjoint pairs. So the term is $\frac18\cdot\frac{21}{64}\cdot\frac1{45}=\frac7{7680}$, and $\frac7{7680}\alpha\le2$. The last claim follows with $\gamma=0$.\pmark
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccccc@{}}\toprule
+\textsf{\textbf{Marked labels}} $q$&$e=0$&$e=1$&$e=2$&$e=3$&$e=4$\\\midrule
+$0$&$1$&$\frac52$&$\frac23$&$\frac16$&$0$\\
+$1$&$\frac38$&$\frac18$&$-\frac1{24}$&$\frac1{24}$&\\
+$2$&$\frac12$&$\frac16$&$-\frac16$&&\\
+$3$&$0$&$1$&&&\\
+$4$&$-7$&&&&\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{7}{The value of $\Lambda$ on the terms with $q$ marked labels and $e$ disjoint adjacencies. The program \lean{marks.py} finds the same numbers from the definition of the terms.}
+
+Theorems 1.5 and 11.4 say what a certificate for eight rows must contain. We do not know whether there is one that holds for all systems.
+\stitle{12}{What Lean checks}
+
+Theorems 1.1 and 1.2 are proved in Lean with the case of equality, and so is Theorem~1.3. There is no \lean{sorry}, no added axiom and no \lean{native_decide}. The \href{https://github.com/Sinity/independent-transversals}{repository} has a project for each. The proof for four to seven rows is the folder \lean{lean-few-rows}, described in Section~8; its certificates and programs are in \lean{computations/few-rows}. The bound (6.1$'$), the identity (10.4) and Theorem~10.1 are in the folder \lean{lean-four-rows}, Theorems 1.5, 11.1 and~11.2 in \lean{lean-three-marked-rows}. Theorem~1.2 is \lean{four_rows} to \lean{seven_rows} and \lean{four_weighted_rows} to \lean{seven_weighted_rows}, and the same names with \lean{_eq_iff} for equality; \lean{FewRowsChallenge.lean} restates them. The READMEs say which outside checkers have accepted which statements. The proofs by hand in Sections 6 and~9 and the identities of Section~7 for four to six rows are not in Lean as written; Lean proves the same theorems with the certificates of Section~8. The Lean proofs of Theorems 10.1 and~11.1 follow the text.
 
 \lead{Maximum degree two.} All names are in the namespace \lean{DegreeTwo} of the main project. The complete project, including the finite checks, compiles with Lean~4.37.1 and Mathlib~4.37.1, and the build prints the axiom report. The file \lean{Challenge.lean} restates the main theorems, among them Theorem~1.1 but not Theorem~1.3.
 
@@ -654,25 +931,23 @@ Not in Lean for maximum degree two: the second proof for $n\le8$ in Section~4.1.
 \lean{listColouring_lower}, \lean{listColouring_gt} & list colouring\\
 \end{leantable}
 
-\lead{Old numbers.} Versions 1 to~3 of this paper, \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}, had the title \emph{Counting independent transversals of up to seven rows}. Since version~4 it contains the paper \emph{Independent transversals at maximum degree two}, \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326}, marked T in the table. The theorems have not changed.
+\begin{leantable}[Lean name, four and eight rows]
+\lean{FourStability.four_row_stability}, \lean{FourStability.triangle_le} & Theorem 10.1\\
+\lean{three_row_identity}, \lean{surplus_condition}, \lean{three_row_bound} & Lemma 10.8\\
+\lean{full_row_step}, \lean{four_row_bound}, \lean{four_row_count} & (6.1$'$), direct proof\\
+\lean{Marks.marked}, \lean{Marks.marked_all} & Theorem 11.1\\
+\lean{Marks.three_marked}, \lean{Marks.three_marked_all}, \lean{Marks.values} & Theorem 1.5\\
+\lean{Marks.ring_ge}, \lean{Marks.W_eq}, \lean{Marks.marked_table} & (11.2), Table 6\\
+\lean{Marks.Identity.nineteen_terms} & Theorem 11.2\\
+\end{leantable}
 
-\begin{center}\small\renewcommand{\arraystretch}{1.1}
-\begin{tabular}{@{}ll@{\qquad\quad}ll@{}}
-\toprule
-\textsf{\textbf{Here}}&\textsf{\textbf{Before}}&\textsf{\textbf{Here}}&\textsf{\textbf{Before}}\\
-\midrule
-Theorem 1.1&T, Theorem 1.1&Theorem 1.2&Theorem 1\\
-Theorem 1.3&T, Theorem 1.2&Section 6&Section 2\\
-Sections 3, 4, 5&T, Sections 4, 5, 6&Section 7&Sections 3, 4\\
-Lemmas 3.1, 3.2, 5.1&T, Lemmas 4.1, 4.2, 6.1&Sections 8, 9&Sections 5, 6\\
-Theorem 5.2&T, Theorem 6.2&Section 11&T, Section 8; Section 7\\
-Sections 2, 10&T, Sections 2 and 3, 7&(6.1), (6.2), (7.1)&(1), (1$'$), (2)\\
-(3.1), (4.1)&T, (4.1), (5.1)&Tables 1, 4, 5&Tables 1, 2, 3\\
-Tables 2, 3&T, Tables 1, 2&&\\
-\bottomrule
-\end{tabular}
-\end{center}
-\stitle{11}{Earlier work and remarks}
+\lead{Not in Lean.} The graph form of Theorem~1.4, which is Theorem~10.1 with equal weights; Corollary~10.2 as written; Example~10.3; Theorem~1.6 with Corollary~11.3; Theorem~11.4; the system for which the $19$ terms fail; that the ring lengths used for Table~6 are the best ones.
+
+\lead{Programs.} The folder \lean{computations/eight-rows-identity} has \lean{eight_rows.py}, which checks Theorem~1.6 in exact integers in about a minute, with the table \lean{eight_rows.json.gz}, and \lean{marks.py} for the finite sums of Theorem~11.4. The folder \lean{computations/three-marked-rows} has \lean{profiles.py}, which goes through all $114$ patterns without adjacencies of cost at most $8$ and evaluates (11.2), and \lean{identity.py} for the $19$ terms. The folder \lean{computations/four-rows} has \lean{check.py}, which checks Lemma~10.4 for all $64$ graphs, the steps of Section~10 on $1{,}500$ random systems, and Example~10.3. All need only Python.
+
+\lead{Earlier versions.} This paper contains the papers \emph{Four rows: stability of the ring} (now Section~10) and \emph{Eight rows need three marked rows} (now part of Section~11). Sections 1 to~9 keep the numbers of version~5, and its Sections 10 and~11 are now 12 and~13. Versions 1 to~3, \href{https://hexagonmath.org/2612.06302}{Hexagon 2612.06302}, had the title \emph{Counting independent transversals of up to seven rows}. Version~4 added the paper \emph{Independent transversals at maximum degree two}, \href{https://hexagonmath.org/2612.06326}{Hexagon 2612.06326}. No theorem has been weakened.
+
+\stitle{13}{Earlier work and remarks}
 
 Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO} conjectured that disjoint copies of $K_{d,d}$ give the least number. For general $d$, \cite{CHKW} gives a lower bound with an exponent of about $n/2$. The counting in Section~4.1 builds on an idea in
 \cite{BW}, to count subgraphs on a random choice. Tang and Zhao \cite{TZ} treat fixed $n$ and large $d$.
@@ -685,7 +960,7 @@ We also found no earlier version of the gap in Theorem~5.2. For four rows, hjame
 
 \lead{Small patterns.} Identities between densities of small patterns are the method of Razborov's flag algebras \cite{Ra}, usually with sums of squares found by semidefinite programming. Here the number of rows is fixed, the identity is exact for every graph, and linear programming is enough. The products $s(y)s(z)$ in~(7.1) are needed: without them the same linear programme for $n=4$ gives only about $\frac1{13}$ in place of $\frac18$ (in floating point).
 
-We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. For five rows there is also an exact identity that bounds $p-\frac1{16}$ from below by a sum of seven probabilities and of terms with factors $s$. It is longer than the proof in Section~6.2, and we have not published it. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Version~1 of this paper, on up to seven rows only, prints the $13$ terms for four rows, with a table that checks them by hand. Perhaps a reader sees the rule there. The user science-prince \cite{SPc} has partial results for seven rows in restricted classes of graphs.
+We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. Theorems 1.5 and~11.4 say which terms are needed there. For five rows there is also an exact identity that bounds $p-\frac1{16}$ from below by a sum of seven probabilities and of terms with factors $s$. It is longer than the proof in Section~6.2, and we have not published it. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Version~1 of this paper, on up to seven rows only, prints the $13$ terms for four rows, with a table that checks them by hand. Perhaps a reader sees the rule there. The user science-prince \cite{SPc} has partial results for seven rows in restricted classes of graphs.
 
 \parttitle{A}{Maximum degree two: certificates and reproduction}
 
@@ -717,6 +992,7 @@ For four to seven rows see the READMEs in \lean{lean-few-rows} and \lean{computa
 \bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
 \bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
 \bibentry{CL}{Cameron-Lyons, notes 2918993 and 2919008 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}
+\bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, version~5, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/clear-rows.pdf}{paper and code}.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
 \bibentry{Hj}{hjamet, note 2885512 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
 \bibentry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, 2026.}
@@ -725,8 +1001,8 @@ For four to seven rows see the READMEs in \lean{lean-few-rows} and \lean{computa
 \bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open), 2026.}
 \bibentry{SPd}{science-prince, open-math-agents, \href{https://github.com/lefttosolve2/open-math-agents/pull/330665}{pull request \#330665} (merged), 2026.}
 \bibentry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{\emph{Number of independent transversals in multipartite graphs}}, Forum Math.\ Sigma \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
-\provenance{Sinity directed the project. Apart from the arguments credited to others, the mathematics, the Lean proofs, the computations and this text were produced by AI systems working as coordinated agents. For maximum degree two, OpenAI Codex (GPT-6.3 Astra) developed the written proof and its Python checkers, Anthropic Claude Fable~5.2 designed the certificate checker, the symmetry reduction and most Lean statements of Section~3, and Claude Opus agents wrote most of the Lean proofs, including those of Sections~4 and~5. For four to seven rows, Claude Opus~5.6 agents found the certificates, wrote the programs and the Lean proofs, and checked each other's work. They also wrote this paper. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
-\vspace{6pt}
-{\small\sffamily\color{muted}\textbf{MSC 2020:} 05C69 (primary); 05C35, 05C30, 05D15, 68V15, 68V05.\quad
+\provenance{Sinity directed the project. Apart from the arguments credited to others, the mathematics, the Lean proofs, the computations and this text were produced by AI systems working as coordinated agents. For maximum degree two, OpenAI Codex developed the written proof and its Python checkers, and Anthropic Claude the certificate checker, the symmetry reduction and most of the Lean proofs. For four to seven rows, Claude agents found the certificates and wrote the programs and Lean proofs. Codex found the identity of Theorem~1.6 and Theorem~11.4. No human mathematical review has taken place. Code is released under Apache-2.0 and this paper under CC~BY~4.0.}
+\vspace{3pt}
+{\footnotesize\sffamily\color{muted}\textbf{MSC 2020:} 05C69 (primary); 05C35, 05C30, 05D15, 68V15, 68V05.\quad
 \textbf{Keywords:} independent transversal, counting, maximum degree two, linear programming certificate, Lean, computer-assisted proof.\par}
 \end{document}

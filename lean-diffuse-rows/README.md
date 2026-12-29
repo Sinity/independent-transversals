@@ -1,5 +1,7 @@
 # Rows whose conflicts are spread over other rows, in Lean
 
+The paper named below is now divided between two papers. The theorem proved here is Theorem 8.2 of [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf). The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proof of Theorem 3.1 of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This Lake project uses the library `NestedHalves` of the [main project](../), and Lean and Mathlib 4.37.1.
 
 Part of this theorem is contained in Theorem 1 of Lin and Mudrock, [arXiv:2612.22875](https://arxiv.org/abs/2612.22875): the bound with 1.47 *d* for *n* ≥ 24, if *link(i, j)* = *link(j, i)* for all pairs of rows. Section 3 of the paper compares the two.

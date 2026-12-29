@@ -1,0 +1,1449 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+% what was checked: rows  statement & where or how \\   Both columns wrap.
+\newenvironment{scopetable}[2]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.49\linewidth}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{.46\linewidth}@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries #2}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\renewcommand*{\ttdefault}{lmtt}
+\hypersetup{pdftitle={A weighted counting conjecture for independent transversals},pdfsubject={Classes of graphs that satisfy the inequality with weights, and what a smallest counterexample must look like},pdfkeywords={independent transversals, counting, entropy, couplings, perfect graphs, matchings, Lean}}
+\field{GRAPH THEORY}\version{Version 1}\paperdate{29 December 2026}
+\shorttitle{A weighted counting conjecture}
+\footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:2]{Good laws}\slashsep\hyperref[sec:8]{Small cuts}\slashsep\hyperref[sec:11]{Weak links}\slashsep\hyperref[sec:13]{Lean}}
+\setlength{\bibwidth}{3.8em}
+\newcommand{\IT}{\operatorname{IT}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\Ent}{\operatorname H}
+\begin{document}
+\papertitle[25]{A weighted counting conjecture\\for independent transversals}{Directed by Sinity. Proofs, Lean code, computations and text by AI systems. No human mathematical review.}
+
+{\small
+\lead{Abstract.}
+Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that at least $2d^n$ choices of one label from every row contain no edge. We study a stronger inequality, with a positive weight on every label. It is equivalent to the existence of a random independent choice in which all labels are equally likely and which loses at most $n-1$ bits of entropy against independent choices. In this form the inequality passes from smaller to larger graphs: two rows can be merged into one, and two graphs can be glued along a common row. We prove it for graphs whose blocks are of one of six kinds, among them blocks with dense links between their rows, blocks in which neighbours of a label in different rows are adjacent, and many blocks with a perfect conflict graph. We also study a counterexample with the fewest rows. For $d\ge44$ every cut between two groups of its rows has at least $4d-2$ edges, and equality leaves one possible form. The laws also give the bound $2d^n$ for small groups of rows with weak links between them, if inside each group the parts formed by the dense links are joined as a forest. The conjecture and its weighted form remain open.\par}
+
+\stitle{1}{Results}
+
+An \emph{independent transversal} of a graph whose vertices are divided into rows is a choice of one vertex from each row that contains no edge. We call the vertices \emph{labels} and the edges \emph{conflicts}. Conflicts inside a row play no role, so we assume that there are none. Let $\IT(G)$ be the number of independent transversals. Buys, Kang and Ozeki \cite[Conjecture~3.1]{BKO} asked for the least number if there are $n$ rows of $2d$ labels and every label has at most $d$ conflicts. In the numerical form of \cite[Conjecture~4]{CHKW} the conjecture is
+\[
+\IT(G)\ \ge\ 2d^n .
+\]
+It is known for $d\le2$ and for $n\le7$ \cite{FR}, and for many classes of graphs \cite{CL}. The \emph{ring} attains it: the rows form a cycle, and each row faces each of its two neighbours with $d$ labels.
+
+This paper is about a stronger inequality. Give every label $v$ a weight $w_v>0$, and let the weight of a transversal be the product of the weights of its labels. The question is whether always
+\begin{equation}\tag{1.1}
+\sum_T\ \prod_{v\in T}w_v\ \ \ge\ \ 2d^n\,\Bigl(\prod_vw_v\Bigr)^{1/2d},
+\end{equation}
+where $T$ runs over the independent transversals. For $w=1$ this is the conjecture. The weights make induction possible, as a part of a graph can be replaced by weights on the rest. It is convenient to have labels of unequal mass as well.
+
+\lead{Measured graphs.} In a \emph{measured graph} $G$ the rows $V_1,\dots,V_n$ are finite sets, each with a probability measure $\mu$ with positive masses. Conflicts join labels of different rows. The \emph{load} of a label is the mass of its neighbours, and every load is at most~$\frac12$. For weights $w>0$ put
+\[
+Z(w)=\sum_T\prod_{v\in T}\mu(v)w_v,\qquad g_i(w)=\prod_{v\in V_i}w_v^{\mu(v)} .
+\]
+So $g_i(w)$ is the geometric mean of the weights in row~$i$. We call $G$ \emph{good} if
+\begin{equation}\tag{1.2}
+Z(w)\ \ge\ 2^{1-n}\prod_ig_i(w)\qquad\text{for all weights }w>0 .
+\end{equation}
+If all masses are $\frac1{2d}$, then (1.2) is (1.1), since $(2d)^n2^{1-n}=2d^n$. We do not know a measured graph that is not good.
+
+\lead{Blocks.} The \emph{graph of rows} has the rows as vertices. Two of them are linked if there is a conflict between them. A \emph{block} is a link that lies in no cycle, or a maximal set of at least three rows that stays connected if any one row is removed. Every link lies in exactly one block, and the blocks are joined to each other like a tree. In the next theorem a label may have load $\frac12$ from \emph{each} block. So its total load can be larger than~$\frac12$, and (1.2) is claimed in that case too.
+
+For two rows $M$, $Q$ let $\delta_{MQ}$ be the least mass that the neighbours of a label of $M$ have in~$Q$. The link is \emph{dense} if $\delta_{MQ}+\delta_{QM}\ge\frac12$. A \emph{twin half} of a row is a set of labels of total mass $\frac12$ that all have the same neighbours.
+
+\thmbox{THEOREM 1.1 (GOOD GRAPHS)}{Let every label have load at most $\frac12$ from each single block. Suppose that every block satisfies one of the following conditions. Then the graph is good.
+
+\entry{(a)}{It has two rows.}
+\entry{(b)}{Group its rows into the components formed by the dense links, and join two components if there is a conflict between them. The result is a forest.}
+\entry{(c)}{All but at most two of its rows have a twin half, and no two of these twin halves are completely joined.}
+\entry{(d)}{Any two neighbours of a label that lie in different rows are adjacent.}
+\entry{(e)}{The graph on its labels in which two labels are adjacent if they are in conflict or lie in the same row is perfect, and $n-e+\frac16S\ge1$, where $n$ is the number of its rows and $e$ and $S$ are defined in Section~7. In particular this holds if $e\le n-1$. For $2d$ labels of equal mass in every row, $ed^2$ is the number of conflicts.}
+\entry{(f)}{All its labels have mass $\frac1{2d}$, its rows are divided into groups of one or two rows, and there is a binary tree with these groups as leaves such that each edge of the tree separates at most $4d-4$ conflicts.}
+
+So if all rows have $2d$ labels and every label has at most $d$ conflicts within each block, then $\IT(G)\ge2d^n$.}
+
+Sections 4 to~8 contain the proofs, with somewhat more general statements. If a graph is good, one can also count through single labels. Let $N_v$ be the number of independent transversals that contain~$v$. Then for every row $V$ of a good graph with $2d$ labels in each row
+\begin{equation}\tag{1.3}
+\prod_{v\in V}N_v\ \ge\ d^{\,2d(n-1)},
+\end{equation}
+although a single $N_v$ can be less than $d^{\,n-1}$ (Section~5).
+
+\lead{Smallest counterexamples.} Suppose that the inequality with weights fails. There are two natural ways to choose a smallest failure: among all measured graphs, or for a fixed~$d$ among the graphs with $2d$ labels of equal mass in each row. A \emph{cut} divides the rows into two nonempty groups, and its size is the number of conflicts between them.
+
+\thmbox{THEOREM 1.2 (SMALLEST FAILURES)}{\textbf{(i)} Let $G$ be a measured graph that is not good, with the least possible number of rows. Then $G$ has at least three rows, and its graph of rows stays connected if any one row is removed. No link is dense, no row has a twin half, and some label has two neighbours in different rows that are not adjacent.
+
+\textbf{(ii)} Fix $d\ge2$, and let $G$ have $2d$ labels of mass $\frac1{2d}$ in every row, not be good, and have the least possible number of rows among such graphs. Then every cut has size at least $4d-3$. If $d\ge44$, every cut has size at least $4d-2$.
+
+\textbf{(iii)} Let $d\ge44$ in \textup{(ii)}, and suppose that some cut has size exactly $4d-2$. Then one side of the cut is a single row. It has one label without conflicts and $2d-1$ labels with two conflicts each. The $4d-2$ neighbours are different, and neighbours of different labels are in different rows and not in conflict. Choose one neighbour of each label, which gives $2d-1$ rows. The other side has more than $2.4\,d$ further rows, with more than $0.35\,d^3$ conflicts among them.}
+
+The proofs of (ii) and (iii) are in Sections 8 to~10. The bounds in (iii) are necessary conditions only. We do not know whether such a cut can occur.
+
+\lead{Weak links.} The laws behind (1.2) can also be used in graphs with very many rows. Then the bound for the number of transversals holds if every label has only few neighbours in each row outside a small group.
+
+\thmbox{THEOREM 1.3 (SMALL GROUPS WITH WEAK LINKS)}{For every $k\ge1$ there is $\delta_k>0$ such that the following holds for all $d\ge1$ and all $n>k$. Let $G$ have $n$ rows of $2d$ labels and maximum degree at most~$d$. Call a link \emph{heavy} if some label has more than $\delta_kd$ neighbours across it. Suppose that every component of the graph of heavy links has at most $k$ rows, and that in each component the groups formed by the dense links are joined by the other heavy links as a forest. Then $\IT(G)\ge2d^n$.\leanend{WeakLinks.small_groups}}
+
+Section~11 has the proof and a more general bound for groups of any shape.
+
+\lead{What is proved in Lean.} Theorem~1.3 is proved in Lean~4. For Theorem~1.1 Lean has the parts in Table~1. The proofs of Theorem~1.2, of~(f), and of the statements for several blocks of different kinds are written proofs. No part has been reviewed by a human. Section~13 has the details.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+\textsf{\textbf{Condition}} & \textsf{\textbf{with weights, (1.2)}} & \textsf{\textbf{the count $2d^n$}}\\\midrule
+(a) & Lean, any number of blocks & Lean, any number of blocks\\
+(b), (c) & Lean, one block & Lean, one block\\
+(d) & Lean, one block & Lean, one block\\
+(e) & Lean, one block & Lean, one block\\
+(f) & written proof & written proof\\
+blocks of different kinds & written proof & written proof\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{The state of verification of Theorem~1.1. In Lean a single block has loads at most $\frac12$. For (a) the graph of rows can be any forest, with load $\frac12$ from each link.}
+
+\lead{Earlier papers.} This paper joins results that were spread over several papers of this series, and it replaces them there. Section~14 says which, and what was known before.
+
+
+\stitle{2}{Good laws}
+
+All logarithms are natural, and $\Ent$ is Shannon entropy. A row has the entropy $\Ent(V_i)=-\sum_{v\in V_i}\mu(v)\log\mu(v)$. A \emph{good law} for a measured graph is a probability law $\pi$ on its independent transversals such that every label $v$ is chosen with probability $\mu(v)$ and
+\begin{equation}\tag{2.1}
+\Ent(\pi)\ \ge\ \sum_i\Ent(V_i)-(n-1)\log2 .
+\end{equation}
+The sum is the entropy of independent choices in the rows. So a good law avoids all conflicts at a price of at most one bit for each row after the first. For $2d$ labels of equal mass in each row the right side is $n\log d+\log2$.
+
+\stmt[clay]{LEMMA 2.1} A measured graph is good if and only if it has a good law. This remains true if the loads are not bounded.\upr
+
+\pf Let $w>0$ and $z_v=\log(\mu(v)w_v)$. For a law $\pi$ on the independent transversals let $\pi(v)$ be the probability of~$v$. Jensen's inequality gives
+\begin{equation}\tag{2.2}
+\log Z(w)=\max_\pi\Bigl(\Ent(\pi)+\sum_vz_v\,\pi(v)\Bigr),
+\end{equation}
+with the maximum at the law proportional to the weights of the transversals. A good law makes the bracket at least
+\[
+\sum_i\Ent(V_i)-(n-1)\log2+\sum_v\mu(v)\log\mu(v)+\sum_v\mu(v)\log w_v=-(n-1)\log2+\sum_i\log g_i(w).
+\]
+So the graph is good. Conversely, consider the pairs $(q,h)$ such that some law $\pi$ has $\pi(v)=q_v$ for all $v$ and $\Ent(\pi)\ge h$. They form a closed convex set, as entropy is continuous and concave. Let $h_0$ be the right side of (2.1). If there is no good law, then $(\mu,h_0)$ is not in this set, and a linear functional separates it strictly from the set, with the larger value at $(\mu,h_0)$. Its coefficient at $h$ is not negative, since $h$ can be decreased. If it is $0$, we increase it slightly. The separation remains strict, since the entropies are bounded. So we can scale this coefficient to~$1$. The other coefficients $z_v$ then satisfy $\Ent(\pi)+\sum z_v\pi(v)<h_0+\sum z_v\mu(v)$ for all $\pi$, with a fixed gap. For $w_v=e^{z_v}/\mu(v)$ we get from (2.2), by the same calculation, $Z(w)<2^{1-n}\prod g_i(w)$. If there is no independent transversal at all, there is no good law and $Z=0$.\pmark
+
+\lead{Two remarks on the setting.} \emph{Equal masses suffice.} If (1.1) holds for all $d$ and all graphs, then every measured graph is good. Indeed, let the masses be rational with the common denominator~$2D$. Replace each label $v$ by $2D\mu(v)$ copies with the same weight, and join copies of adjacent labels. The rows then have $2D$ labels of degree at most~$D$, and both sides of (1.2) stay the same. Real masses are limits of rational ones, as the condition on the loads is a system of linear inequalities with integer coefficients.
+
+\emph{Conflicts with strengths.} Let every pair of labels $u$, $v$ in different rows have a strength $t_{uv}\in[0,1]$, and multiply the weight of a choice by $1-t_{uv}$ for every such pair that it contains. The load of $u$ is then $\sum_v\mu(v)t_{uv}$. Suppose that all graphs with a given graph of rows, and with given bounds for the loads of labels from single rows or blocks, are good. Then (1.2) holds with strengths too. To see this, let the strengths be rational with the common denominator~$N$, and replace each label $v$ by copies $(v,a)$, $a\in\mathbb Z/N$, of mass $\mu(v)/N$. For every pair of rows choose a random shift $\sigma\in\mathbb Z/N$, uniform and independent of the others, and join $(u,a)$ to $(v,b)$ if $b-a-\sigma$ is one of the residues $0,1,\dots,Nt_{uv}-1$. Whatever the shifts are, the loads are the same as before. The mean of $Z(w)$ over the shifts is the sum with strengths, because a given pair of copies is without conflict with probability $1-t_{uv}$, and pairs of rows are independent. So the bound for all these graphs gives the bound with strengths. Other strengths are limits of rational ones from below.
+
+
+\stitle{3}{Two rows}
+
+For two rows a good law is a joint law of two random labels that avoids a set of forbidden pairs and has mutual information at most one bit. The next theorem gives it, and also a bound when a label is in conflict with more than half of the other row. Section~8 needs that case.
+
+\stmt[clay]{THEOREM 3.1} Let $X$, $Y$ be finite sets with probability measures $\mu$, $\nu$ and positive masses, and let $F\subseteq X\times Y$ be a set of \emph{forbidden} pairs. For $x\in X$ let $r(x)$ be the mass of the $y$ with $(x,y)\in F$, and define $s(y)$ in the same way. Let $\alpha=\sum_x\mu(x)r(x)$ be the mass of~$F$. Let $\frac12\le B<1$ and $r,s\le B$, and suppose that $B=\frac12$ or $\alpha\le B(1-B)$. Then there are numbers $c\ge0$ and $a_x,b_y\ge c$ such that
+\begin{equation}\tag{3.1}
+f(x,y)=a_x+b_y-c\ \text{ for }(x,y)\notin F,\qquad f(x,y)=0\ \text{ for }(x,y)\in F
+\end{equation}
+is the density, with respect to $\mu\times\nu$, of a law with the marginals $\mu$ and~$\nu$. It satisfies $\E f^2=2-c\le2$ and $f\le\frac2{1-B}$, and its mutual information $I$ is at most $\log2$. Moreover:
+
+\entry{(a)}{If $B=\frac12$, then $I\le(2\log2-1)+4\kappa\alpha$ with $\kappa=1-\log2$.}
+\entry{(b)}{If $G=1-B-\frac\alpha B>0$, then}
+\begin{equation}\tag{3.2}
+I\ \le\ \log\Bigl(1+\frac\alpha{G+\alpha}\Bigr).
+\end{equation}\upr
+
+For $B=\frac12$ the theorem is verified in Lean (\lean{DenseLinks.two_rows}, \lean{WeakLinks.bounded_density}). For equal masses and $B=\frac12$ the bound $\E f^2\le2$ is in the proof of Theorem~3.1 of Cuckler and Kahn \cite{CK}.
+
+\pf For a function $g$ on $Y$ let $(Fg)(x)=\sum\nu(y)g(y)$, summed over the $y$ with $(x,y)\in F$, and define $F^*h$ on $Y$ for functions $h$ on $X$ in the same way. So $r=F1$ and $s=F^*1$. We first show that
+\begin{equation}\tag{3.3}
+Fs\ \le\ r(1-r),\qquad F^*r\ \le\ s(1-s).
+\end{equation}
+As $s\le B$ we have $Fs\le Br$, and also $Fs\le\sum\nu(y)s(y)=\alpha$. If $r(x)\le1-B$, the first bound gives the claim. This covers all $x$ if $B=\frac12$. Otherwise $1-B<r(x)\le B$ and $r(1-r)\ge B(1-B)\ge\alpha$. The second inequality follows in the same way.
+
+\emph{Iteration.} Let $0<t<1$, and put $Tg=tFg/(1-tr)$ and $Uh=tF^*h/(1-ts)$. By (3.3), $Ts\le tr$ and $Ur\le ts$. Start with $a=b=1$ and replace $(a,b)$ again and again by $(1+Tb,\,1+Ua)$. Both functions increase. The first increments are at most $tr/(1-tB)$ and $ts/(1-tB)$, and each further increment is at most $t$ times such a bound for the one before. So there are limits, and they satisfy $a=1+Tb$, $b=1+Ua$.
+
+From $(1-tr)(a-1)=tFb$ we get for every $x$
+\[
+\sum_y\nu(y)\bigl(1-t\mathbf 1_F(x,y)\bigr)(a_x+b_y-1)=(a_x-1)\bigl(1-tr(x)\bigr)+\E b-t(Fb)(x)=\E b .
+\]
+In the same way the sum over $x$ is $\E a$ for every~$y$. The total is the same in both cases, so $\E a=\E b=:M\ge1$. Hence $(1-t\mathbf 1_F)(a_x+b_y-1)/M$ is the density of a law with the marginals $\mu$ and~$\nu$.
+
+\emph{The limit $t\to1$.} The numbers $a_x/M$, $b_y/M$ have mean $1$ and are at least $1/M\in(0,1]$. So they are bounded, and for a sequence $t\to1$ they converge to numbers $a_x$, $b_y$ and $1/M$ to a number $c$, with $a_x,b_y\ge c\ge0$ and $\E a=\E b=1$. The densities converge to (3.1), which is therefore the density of a law with the marginals $\mu$ and~$\nu$. Since $f=0$ on $F$,
+\[
+\E f^2=\E f\cdot(a_x+b_y-c)=\E a+\E b-c=2-c .
+\]
+For given $x$ we have $f\ge a_x$ on the allowed pairs. They have mass at least $1-B$, so $a_x\le\frac1{1-B}$. The same holds for $b_y$, and $f\le\frac2{1-B}$. By Jensen's inequality under the new law, $I=\E f\log f\le\log\E f^2$.
+
+\emph{Part (a).} Here $a_x+b_y-c\le4$, so $1=\E f\ge\E(a+b-c)-4\alpha=2-c-4\alpha$, and $\E f^2\le1+4\alpha$. If $\alpha\ge\frac14$, then $I\le\log2=(2\log2-1)+\kappa$ suffices. If $\alpha<\frac14$, then $\log y\le y-1$ and $\kappa<\frac12$ give
+\[
+I\le\log2+\log\tfrac{1+4\alpha}2\le\log2-\tfrac12(1-4\alpha)\le\log2-\kappa(1-4\alpha)=(2\log2-1)+4\kappa\alpha .
+\]
+
+\emph{Part (b).} We claim $r+\min(B,\alpha/r)\le B+\alpha/B=1-G$ where $r>0$. This is clear for $r\le\alpha/B$. On $[\alpha/B,B]$ the function $r+\alpha/r$ is convex and has the value $B+\alpha/B$ at both ends. Hence $Fs\le r\min(B,\alpha/r)\le r(1-r-G)$. It follows that $T(1+\frac sG)\le\frac{r+Fs/G}{1-r}\le\frac rG$, and in the same way $U(1+\frac rG)\le\frac sG$. So in the iteration $a\le1+\frac rG$ and $b\le1+\frac sG$ at all times. Thus $M\le1+\frac\alpha G$ and $\E f^2\le2-\frac G{G+\alpha}$.\pmark
+
+The right side of (3.2) increases in $\alpha$, and for $\alpha<B^2$ also in~$B$. So upper bounds for these numbers may be inserted.
+
+\lead{The bound is sharp.} For every $B$ let $F=X_1\times Y_1$ with $\mu(X_1)=B$ and $\nu(Y_1)=1-B$. Then $\alpha=B(1-B)$. A law that avoids $F$ must join $X_1$ with the complement of $Y_1$ and the complement of $X_1$ with $Y_1$. By the inequality of Cauchy and Schwarz on these two sets, $\E f^2\ge2$. If $\nu(Y_1)$ is larger than $1-B$, no law avoids~$F$. So the condition $\alpha\le B(1-B)$ cannot be relaxed. One could hope that this is the only obstacle, and that a small excess of $\alpha$ does little harm if some law avoids~$F$. This is not the case.
+
+\stmt[clay]{THEOREM 3.2} Let $\frac12<B<1$, $\varepsilon>0$ and $K>0$. There are $\mu$, $\nu$ and $F$ with $r,s\le B$ and $\alpha<B(1-B)+\varepsilon$ such that some law with the marginals $\mu$, $\nu$ is positive on all allowed pairs and avoids~$F$, but every such law that avoids $F$ has mutual information more than~$K$.\upr
+
+\pf Let $0<\omega<\min(1-B,2B-1,\varepsilon)$ and $h=\frac\omega2$, and let $m\ge2$. The masses are
+\[
+\begin{aligned}
+\mu(x_0)&=B-\omega,&\mu(x_i)&=\tfrac\omega m\ (1\le i\le m),&\mu(x_*)&=1-B,\\
+\nu(y_0)&=B-\omega+h,&\nu(y_i)&=\tfrac\omega m\ (1\le i\le m),&\nu(y_*)&=1-B-h .
+\end{aligned}
+\]
+The allowed pairs are $(x_0,y_0)$, $(x_i,y_0)$ and $(x_i,y_i)$ for $1\le i\le m$, and all pairs with~$x_*$.
+
+We have $r(x_0)=1-B+\omega-h$, $r(x_i)=1-B+\omega-h-\frac\omega m$ and $r(x_*)=0$, all less than $B$ because $\omega<2B-1$. Moreover $s(y_0)=0$, $s(y_i)=B-\frac\omega m$ and $s(y_*)=B$. Hence $\alpha=B(1-B)+\frac{B\omega}2-\frac{\omega^2}m<B(1-B)+\varepsilon$.
+
+\emph{A law exists.} Send $x_0$ to $y_0$. Let every $x_i$ go to $y_0$ with total probability $\frac h{2m}$ and otherwise to~$y_i$. Let $x_*$ go to $y_0$ with probability $\frac h2$, to each $y_i$ with probability $\frac h{2m}$, and to $y_*$ with probability $1-B-h$.
+
+\emph{Every law is expensive.} If a law avoids $F$, all of $x_0$ goes to $y_0$, and only the probability $h$ is left at $y_0$ for all other~$x$. Let $D$ be the event that the pair is one of the $(x_i,y_i)$ with $1\le i\le m$. Its probability $q$ is at least $\omega-h=\frac\omega2$. For independent choices it is $\frac{\omega^2}m$. The mutual information is at least the relative entropy of the indicator of~$D$, and so at least $q\log\frac m{\omega^2}-\log2\ge\frac\omega2\log\frac m{\omega^2}-\log2$. For fixed $\omega$ this tends to infinity with~$m$.\pmark
+
+The sets have to grow with $K$, because the mutual information is at most the logarithm of the number of elements. Whether some law avoids $F$ at all is decided by a theorem of Strassen \cite{St}: this is so if and only if $\mu(A)\le\nu(N(A))$ for all $A\subseteq X$, where $N(A)$ is the set of the $y$ that are allowed for some $x\in A$.
+\stitle{4}{Merging rows}
+
+A row can be deleted by merging it into another one. Pair the labels $m$ of a row $M$ with nonadjacent labels $q$ of a row $Q$, and let each pair $(m,q)$ be one label of a new row that inherits the conflicts of both. If the pairs have load at most $\frac12$ and the pairing is random enough, a good law for the smaller graph gives one for the larger graph. Many conflicts between $M$ and $Q$ help, because they leave few conflicts with other rows.
+
+\thm{4.1}{GoodUpTo.of_merge, a variant}
+Let $M,Q$ be rows of a measured graph $G$, and write $N'(x)$ for the set of neighbours of $x$ outside $M\cup Q$. Suppose there is a probability law $\tau$ on $M\times Q$ with the marginals $\mu$ on both rows such that
+
+(i) if $\tau(m,q)>0$, then $m,q$ are not adjacent and $N'(m)\cup N'(q)$ has mass at most $\frac12$;
+
+(ii) the mutual information $I(\tau)$ is at most $\log2$.
+
+\noindent Then there is a measured graph $G'$ on the rows other than $M$ such that $G$ is good if $G'$ is good.\upr
+
+\pf Delete $M$ and replace $Q$ by the pairs $(m,q)$ with $\tau(m,q)>0$, of mass $\tau(m,q)$ and with neighbourhood $N'(m)\cup N'(q)$. A label $x$ outside $M\cup Q$ loses its neighbours in $M$ and gains pairs of at most the same total mass, since the pairs containing $m$ have mass $\mu(m)$. So $G'$ is a measured graph. Its new row has the entropy $\Ent(\tau)=\Ent(M)+\Ent(Q)-I(\tau)$.
+
+An independent transversal of $G'$ contains a pair $(m,q)$. If we replace the pair by its two labels, we get an independent transversal of $G$, and different ones give different ones. So a good law for $G'$ becomes a law for $G$ with the same entropy. Every label $m$ of $M$ is chosen with probability $\sum_q\tau(m,q)=\mu(m)$, and the same holds for~$Q$. By (ii) the bound (2.1) for $G'$, with $n-1$ rows, gives (2.1) for~$G$. Now use Lemma~2.1.\pmark
+
+\fig{1}{\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \cx/\cy in {0/0,34/8,68/0} {\fill[sea] (\cx,\cy) circle[radius=10.5];}
+\foreach \a/\b/\c/\d in {-5/-3/-4/5,-4/5/5/1,29/4/39/4,39/4/34/13,29/4/34/13,64/-4/72/4}
+  {\draw[jade,line width=2pt] (\a,\b)--(\c,\d);}
+\foreach \a/\b/\c/\d in {5/1/29/4,-4/5/29/4,5/1/34/13,39/4/64/-4,39/4/72/4,34/13/72/4}
+  {\draw[clay,line width=.6pt,densely dashed] (\a,\b)--(\c,\d);}
+\foreach \a/\b in {-5/-3,-4/5,5/1,29/4,39/4,34/13,64/-4,72/4} {\fill[ink] (\a,\b) circle[radius=1.5];}
+\draw[ink,line width=.8pt,-{Stealth[length=5pt]}] (84,4)--(94,4);
+\draw[clay,line width=.6pt,densely dashed] (102,0)--(114,8)--(126,0);
+\foreach \a/\b in {102/0,114/8,126/0} {\fill[ink] (\a,\b) circle[radius=1.5];}
+\end{tikzpicture}}{The idea of Theorem~4.2. Each point is a row, not a single label. Thick lines are dense links, dashed lines are
+other links. Rows joined by dense links are merged one after another, until each group is a single row. If the groups form a forest, as here, the remaining rows can be merged as well.}
+
+\thm{4.2}{DenseLinks.dense_links}
+Let $G$ be a measured graph. Group its rows into the components formed by the dense links, and join two components if $G$ has a conflict between them. If the resulting graph is a forest, then $G$ is good. So if all rows have $2d$ labels and all degrees are at most $d$, then $\IT(G)\ge2d^n$.\upr
+
+In particular, $G$ is good if the dense links form at most two components. For $2d$ labels in each row a link is dense, for example, if every label of either row has at least $d/2$ neighbours in the other. The rows themselves need not form a forest. Let $2k$ rows come in $k$ pairs, each with a dense link. Then consecutive pairs may be linked in any way the degrees allow, and the four rows of two such pairs may all be linked to each other.
+
+\pf Let the link between $M$ and $Q$ be dense. The labels of $M$ have neighbours of mass at least $x$ in $Q$, those of $Q$ have neighbours of mass at least $y$ in $M$, and $x+y\ge\frac12$. Then $N'(m)$ and $N'(q)$ have masses at most $\frac12-x$ and $\frac12-y$, together at most $\frac12$. Theorem~3.1 with $B=\frac12$, where the forbidden pairs are the conflicts, gives the law $\tau$ that Theorem~4.1 needs, and $M$ can be merged into~$Q$.
+
+Fix a spanning forest of the dense links and merge along its edges one after another. Its other links stay dense: if $M$ was linked to $R$, each pair $(m,q)$ keeps the neighbours of $m$ in $R$, and a label of $R$ keeps the mass of its neighbours, because its neighbours in $M$ return as pairs of the same total mass. The same holds for links of~$Q$. At the end one row is left for each component, with conflicts only between components that were joined.
+
+Now the rows form a forest. If a row $M$ is linked to exactly one other row $Q$, then $N'(m)$ is empty for every $m\in M$, and $N'(q)$ has mass at most~$\frac12$. So Theorem~3.1 again gives a law $\tau$ as in Theorem~4.1, and $M$ can be merged into~$Q$. The other rows linked to $Q$ stay the same, so the rows still form a forest. Repeat until no links are left. A graph without conflicts is good, since independent choices are a good law. By Theorem~4.1, applied backwards along the merges, $G$ is good.\pmark
+
+The proof works for any set of dense links in place of all of them, if the components that it forms are joined as a forest (\lean{dense_links_of_subgraph}).
+
+\lead{A row linked to two others.} Let $M$ be linked only to $P$ and~$Q$. Write $a(m)$ for the mass of the neighbours of $m$ in $P$ and $s(q)$ for the mass of the neighbours of $q$ in~$M$. Condition (i) of Theorem~4.1 holds for nonadjacent pairs with $a(m)\le s(q)$, because the neighbours of $q$ outside $M$ have mass at most $\frac12-s(q)$. If every label of $M$ and of $Q$ is in such pairs with labels of mass at least $\frac12$, then $M$ can be deleted, by Theorem~3.1. For instance, this holds if $\max a\le\min s$.
+
+\lead{Rows with a twin half.} Let $A$ be a twin half of a row, that is, a set of mass $\frac12$ whose labels all have the same neighbours. The other labels of the row are arbitrary.
+
+\lem{4.3}{GoodUpTo.of_split, a variant}
+Let a row $r$ of a measured graph $G$ with $n\ge2$ rows have a twin half $A$. Then there is a measured graph $G'$ on the other rows such that $G$ is good if $G'$ is good.\upr
+
+\pf Let $B$ be the other half of $r$, and let $T$ be the set of neighbours of $A$. It has mass at most $\frac12$. A label of $T$ is adjacent to all of $A$, which has mass $\frac12$, so it has no other neighbours.
+
+\emph{The graph $G'$.} Delete $r$. Split every $x\in T$ into labels $(x,m)$ with $m\in B$, of mass $2\mu(x)\mu(m)$, and join $(x,m)$ to the neighbours of $m$ in the rows other than $r$ and the row of $x$. These neighbours are not in $T$, so split labels are not adjacent to each other. A label $y\notin T$ loses its neighbours $m\in B$ and gains for each of them labels of total mass at most $2\mu(m)\mu(T)\le\mu(m)$. So $G'$ is a measured graph.
+
+\emph{The weights.} Fix $w>0$ on $G$ and $\varepsilon>0$. For an independent transversal $S$ of $G-r$ let $W(S)=\prod_{x\in S}\mu(x)w(x)$. For $m\in r$ let $y(m)$ be the sum of $W(S)$ over all $S$ without a neighbour of $m$, and put $l_m=-\log(y(m)+\varepsilon)$. On $A$ this has a constant value $a$. Write $\mathbb E$ for the mean over $B$, that is $\mathbb Eh=2\sum_{m\in B}\mu(m)h_m$, and for $m\in B$ put
+\begin{gather*}
+u_m=(l_m-a)^+,\qquad c_m=\mu(m)u_m,\qquad C=\sum_{m\in B}c_m,\\
+c=\tfrac12\,\mathbb E(a-l)^+,\qquad x_m=e^{\min(l_m,a)},\qquad \beta_m=x_me^{2c-a}.
+\end{gather*}
+Then $\mathbb E\log\beta=0$, and with $L=\mathbb El$ we have $2C-2c=L-a$. Give $(x,m)$ the weight $w(x)\beta_me^{-2c}$ and $y\notin T$ the weight $w(y)\exp(-2\sum c_m)$, summed over the neighbours $m\in B$ of $y$. Multiply the weights in one of the rows by $e^{c+C}$. This defines $w'$. The product of the geometric means does not decrease, since the sum of their logarithms changes by
+\[
+c\,\bigl(1-2\mu(T)\bigr)+\sum_{m\in B}c_m\bigl(1-2\mu(N(m))\bigr)\ \ge\ 0 .
+\]
+
+\emph{One transversal.} Fix $S$. Let $k$ be the number of its labels in $T$, let $F$ be the set of $m\in B$ without neighbours in $S$, and let $s_m$ be the number of neighbours of $m$ in $S$. The independent transversals of $G'$ that give $S$ when we forget the splitting have together the weight $g(S)W(S)$ in $Z(G',w')$. For each of the $k$ labels $x$ they choose some $m\in B$ without neighbours among the other labels of $S$. As $x\in T$ is not a neighbour of $m$ either, this means $m\in F$. The choices are independent, so
+\[
+g(S)=\bigl(\mathbb E[\beta\mathbf 1_F]\,e^{-2c}\bigr)^k\exp\Bigl(c+C-2\sum_{m\in B}c_ms_m\Bigr).
+\]
+We claim that, with $[k=0]$ equal to $1$ or $0$,
+\begin{equation}\tag{4.1}
+g(S)\ \le\ e^{-(a+L)/2}\bigl([k=0]\,e^a+\mathbb E[e^l\mathbf 1_F]\bigr).
+\end{equation}
+We have $(a+L)/2=a+C-c$, and $2\sum c_m(1-s_m)\le2\sum_{m\in F}c_m=\mathbb E[u\mathbf 1_F]$. So
+\[
+g(S)\,e^{(a+L)/2}\ \le\ \bigl(\mathbb E[\beta\mathbf 1_F]\,e^{-2c}\bigr)^k\,e^{a+\mathbb E[u\mathbf 1_F]} .
+\]
+Let $k=0$. By Jensen's inequality $e^{\mathbb E[u\mathbf 1_F]}\le\mathbb E\,e^{u\mathbf 1_F}\le1+\mathbb E[e^u\mathbf 1_{F,\,u>0}]$, and $e^{a+u}=e^l$ where $u>0$. This gives (4.1).
+Let $k\ge1$. We have $\mathbb E[\beta\mathbf 1_F]e^{-2c}=e^{-a}\,\mathbb E[x\mathbf 1_F]\le1$, so we may replace $k$ by $1$, and it remains to show
+$\mathbb E[x\mathbf 1_F]\,e^{\mathbb E[u\mathbf 1_F]}\le\mathbb E[e^l\mathbf 1_F]$. Here $e^l=xe^u$. If $\mathbb E[x\mathbf 1_F]=0$, both sides are $0$. Otherwise Jensen's inequality with the weights $x\mathbf 1_F$ gives
+\[
+\mathbb E[xe^u\mathbf 1_F]\ \ge\ \mathbb E[x\mathbf 1_F]\,\exp\frac{\mathbb E[xu\mathbf 1_F]}{\mathbb E[x\mathbf 1_F]} .
+\]
+As $xu=e^au$ and $\mathbb E[x\mathbf 1_F]\le e^a$, the exponent is at least $\mathbb E[u\mathbf 1_F]$.
+
+\emph{End of the proof.} Multiply (4.1) by $W(S)$ and sum over $S$. The transversals with $k=0$ are those without a neighbour of $A$, and $e^{a}$ times their total weight is at most $1$. Also $\sum_SW(S)\,\mathbb E[e^l\mathbf 1_F]=\mathbb E[e^{l_m}y(m)]\le1$. Hence $Z(G',w')\le2e^{-(a+L)/2}=2g_r(y+\varepsilon)$. If $G'$ is good, then $2^{2-n}\prod_{i\ne r}g_i(w)\le2g_r(y+\varepsilon)$. For $\varepsilon\to0$ this gives $g_r(y)\ge2^{1-n}\prod_{i\ne r}g_i(w)$. By the inequality of the means, $Z(G,w)=\sum_{m\in r}\mu(m)w(m)y(m)\ge g_r(w)\,g_r(y)\ge2^{1-n}\prod_ig_i(w)$. So $G$ is good.\pmark
+
+\thm{4.4}{TwinHalves.twin_halves}
+Let $G$ be a measured graph and $J$ a set of its rows with a twin half each. Suppose that no two of these twin halves are completely joined to each other, and that the dense links between the rows outside $J$ form at most two components. Then $G$ is good. So if all rows have $2d$ labels and all degrees are at most $d$, then $\IT(G)\ge2d^n$.\upr
+
+In particular this holds if at most two rows lie outside $J$ (\lean{twin_halves_all_but_two}).
+
+\pf Delete the rows of $J$ by Lemma~4.3, but keep one row if $J$ contains all rows. Let $A_i$ be the twin half of the row that is deleted, $T_i$ its neighbours, and $A_j$ the twin half of another row in $J$. If a label of $A_j$ were in $T_i$, its neighbours would be exactly the labels of $A_i$; the same would hold for all labels of $A_j$, and the two halves would be completely joined. So the labels of $A_j$ are not split. They keep the same old neighbours, and they get the same new ones, because they had the same neighbours in $r$. So $A_j$ stays a twin half. Labels of two remaining twin halves are adjacent after the step only if they were before, so no two halves become completely joined. The mass of the neighbours that a label has in another remaining row does not decrease. So dense links stay dense, in the sense of the proof of Theorem~4.2. At the end there are at most two components, and that proof shows that the graph is good.\pmark
+
+If two twin halves are completely joined, one can first merge the two rows, by the pairs of one twin half with the other half of the other row. This costs exactly $\log2$ and gives a row without a designated half.
+
+\lead{In Lean.} The variants of Theorem~4.1 and Lemma~4.3 in Lean serve the same induction. There labels may have mass $0$, and the row that is merged or deleted stays as a row without conflicts. The factor $2^{1-n}$ becomes $2^{-k}$, where $k$ grows by one in each step. The step from the variants to the printed statements is not in Lean. Theorems 4.2 and~4.4 are in Lean with weights too (\lean{MeasuredGraph.hasLaw_of_forest}, \lean{MeasuredGraph.goodUpTo_of_twins}).
+
+\stitle{5}{Gluing along a row}
+
+In this section the loads are bounded only through the hypothesis that some graphs are good.
+
+\stmt[clay]{PROPOSITION 5.1} Let two graphs with masses have exactly one row in common, with the same masses, and suppose that there are no conflicts between their other rows. If both satisfy \textup{(1.2)} for all weights, then so does their union.\upr
+
+\pf Let $r$ be the common row, and take a good law for each graph (Lemma~2.1). Both choose the label in $r$ by the law~$\mu$. Choose this label first, and then the labels in the other rows of the two graphs independently of each other by the two conditional laws. This gives an independent transversal of the union with the right probabilities. Its entropy is the sum of the entropies of the two laws minus $\Ent(r)$. If the graphs have $n_1$ and $n_2$ rows, the price is at most $(n_1-1)+(n_2-1)$ bits, and the union has $n_1+n_2-1$ rows.\pmark
+
+\lead{Proof of Theorem 1.1.} A row without conflicts has a good law, and if two graphs have no common row and no conflicts with each other, independent choices from two good laws have a price of $n_1+n_2-2$ bits. So we may assume that the graph of rows is connected. Then it arises from its blocks by gluing one block after another along a single row. By Proposition~5.1 it is enough that each block is good. For (a) and (b) this is Theorem~4.2, as two rows always form a forest. For (c) it is Theorem~4.4, for (d) Theorem~6.3, for (e) Theorem~7.1 and for (f) Lemma~8.1.\pmark
+
+If the graph of rows is a forest, only (a) occurs. This case is verified in Lean, also for conflicts with strengths (\lean{forest_masses}, \lean{forest}). There the count itself is elementary, also if a label has $d$ neighbours in every other row: there are $2d$ choices at a root, and then at least $d$ in every further row, since only one earlier row blocks labels. science-prince notes this in \cite[\lean{PROGRESS.md}, Section~5]{SPa}. What the theorem adds are the weights.
+
+\lead{Proof of Theorem 1.2(i).} One row is good, and so are two rows by (a). If the graph of rows is not connected or falls apart when a row is removed, then $G$ is a union of two graphs with fewer rows, as in the last proof or in Proposition~5.1. Both are measured graphs, so they are good, and so is~$G$. A dense link would let us merge two rows (Theorem~3.1 and Theorem~4.1), and a twin half would let us delete a row (Lemma~4.3). In both cases a measured graph with fewer rows would not be good. The last claim is Theorem~6.3.\pmark
+
+\subsection*{Weights on one row}
+
+Fix a row $r$. For a label $v$ of $r$ let $Z_v$ be the probability that independent random labels of the other rows are without conflict among each other and with~$v$. If $G$ is good, then
+\begin{equation}\tag{5.1}
+\prod_{v\in r}Z_v^{\,\mu(v)}\ \ge\ 2^{1-n}.
+\end{equation}
+To see this, take $w_v=1/\max(Z_v,\delta)$ on this row and $w=1$ elsewhere. Then $Z(w)\le1$, and (1.2) gives the bound for $\max(Z_v,\delta)$. Let $\delta\to0$. For $2d$ labels in each row this is (1.3), since $N_v=(2d)^{n-1}Z_v$. By an example of hjamet a single $N_v$ can be less than $d^{\,n-1}$ \cite{CL}. The mean $\sum_v\mu(v)Z_v$ is at least the left side of (5.1). So (5.1) for a single row of $G$ already gives $\IT(G)\ge2d^n$. We know it for at most four rows and for some further classes \cite{CL}. In the ring all $N_v$ are equal to~$d^{\,n-1}$.
+
+The next statement says where a factor $2$ can come from, in a proof that aims only at $\IT(G)\ge d^n$. The method is the \emph{tensor power trick}: take many copies, and a loss that grows slowly disappears in the limit. It is standard; Alon and Ruzsa used it for the number of copies of a tree in a graph, see \cite[Section~2]{CFS}. Let $G^{(k)}$ consist of $k$ copies of $G$ that have the row $r$ in common, with no conflicts between different copies. It has $N=k(n-1)+1$ rows, not~$kn$.
+
+\stmt[clay]{PROPOSITION 5.2} Suppose that there are numbers $\varepsilon_k\to0$, which do not depend on $w$, such that for all $k$ and all weights $w$ on~$r$
+\begin{equation}\tag{5.2}
+\sum_{v\in r}\mu(v)w_vZ_v^{\,k}\ \ge\ e^{-\varepsilon_kk}\,2^{-k(n-1)}\prod_{v\in r}w_v^{\,\mu(v)} .
+\end{equation}
+Then \textup{(5.1)} holds. Conversely, \textup{(5.1)} gives \textup{(5.2)} with $\varepsilon_k=0$.\upr
+
+The left side is $Z(w)$ for $G^{(k)}$, because the copies are independent once $v$ is chosen. With $\varepsilon_k=0$ the bound is the one in (1.2). So for these glued graphs a bound of the form $d^N$, up to a factor $e^{o(N)}$, for the count with weights on one row is as good as $2d^N$. But a label of $r$ can have load $\frac12$ from \emph{each} copy. A method that needs the total load to be at most~$\frac12$ cannot be used here.
+
+\pf Let $\delta>0$ and $w_v=\max(Z_v,\delta)^{-k}$. The left side of (5.2) is at most~$1$. Take the power $-1/k$ and let $k\to\infty$: the product of the numbers $\max(Z_v,\delta)^{\mu(v)}$ is at least~$2^{1-n}$. Now let $\delta\to0$. Conversely, the weighted arithmetic mean of the numbers $w_vZ_v^k$ is at least their geometric mean.\pmark
+\stitle{6}{Neighbours in different rows are adjacent}
+
+In this section any two neighbours of a label that lie in different rows are adjacent. For example, the graph may be a disjoint union of complete multipartite graphs and of arbitrary bipartite graphs between two rows. In terms of list colouring this covers lists in which the vertices with a common colour induce disjoint cliques.
+
+\stmt[clay]{LEMMA 6.1} Then every component of the graph that meets at least three rows is complete multipartite, with its sets of labels in the different rows as parts.\upr
+
+\pf The component contains a path with three labels in three rows, hence a triangle. Let $K$ be a largest complete multipartite subgraph that contains this triangle, its parts being its sets of labels in the different rows. Let $z$ be a label outside $K$ that is adjacent to some $x$ in $K$. Then $z$ is adjacent to all labels of $K$ in rows other than those of $x$ and~$z$. Using one of them in place of $x$, we see that $z$ is adjacent to all labels of $K$ outside its own row. So $K$ was not largest.\pmark
+
+The main tool is a bound for \emph{weighted matchings}. The columns stand for the components.
+
+\lem{6.2}{matchings, a form with weights}
+Let $k\ge1$ rows have probability vectors $(p_{ij})_j$ on a finite set of columns. Let every column sum $s_j=\sum_ip_{ij}$ be at most~$1$, and at most $\frac34$ if the column has more than two positive entries. Then there is a random choice of $k$ different columns, one for every row, such that row $i$ gets column $j$ with probability $p_{ij}$, and whose entropy is at least the sum of the entropies of the rows minus $(k-1)\log2$.\upr
+
+Without the condition $s_j\le\frac34$ this is false: if $k=3$ and all nine $p_{ij}$ are $\frac13$, the entropy is at most $\log6$, which is less than $3\log3-2\log2$.
+
+The proof in Lean has the same main steps, but works with weights. In place of the lemma it has the inequality that follows from it by Jensen's inequality (\lean{matchings}): for all weights $w_{ij}>0$ the sum of $\prod_iw_{i,j(i)}$ over all choices of different columns $j(i)$ is at least $2^{1-k}\prod_{i,j}(w_{ij}/p_{ij})^{p_{ij}}$. For the remaining case of the proof it has the corresponding form of Proposition~7.3 (\lean{capacity}).
+
+\pf By Birkhoff's theorem there are such random choices, if one ignores the entropy. Let $I(p)$ be the sum of the entropies of the rows minus the largest entropy of such a choice. This is the least relative entropy with respect to the product of the rows. Relative entropy is jointly convex, so $I$ is convex in each single row. We show $I(p)\le(k-1)\log2$ by induction on~$k$; for $k=1$ we have $I=0$.
+
+\emph{Full columns with two entries.} Let column $c$ have the two positive entries $u$ and $1-u$, in the rows $1$ and~$2$. Merge these rows into one with the entries $p_{1j}+p_{2j}$, $j\ne c$, and delete the column~$c$. The hypotheses remain true. If the merged row gets $j$ in a choice for the new system, give $j$ to row $1$ with probability $p_{1j}/(p_{1j}+p_{2j})$ and otherwise to row~$2$, and give $c$ to the other one. This has the right probabilities. The entropy of the choice and the entropy of the merged row both grow by the mean entropy of the split, and the entropies of the rows $1$ and $2$ contain in addition the entropy of $(u,1-u)$. So $I$ grows by at most $\log2$.
+
+\emph{Moving mass.} Otherwise call a column \emph{open} if $s_j<1$ and it has at most two positive entries, or if $s_j<\frac34$. If a row has positive entries in two open columns, move mass from one to the other, in both directions, until an entry vanishes or a column is no longer open. As $I$ is convex in the row, it is at one of the two ends at least as large as before. There the number of positive entries is smaller, or it is the same and fewer columns are open. So after finitely many steps we can merge two rows as above, or every row has at most one positive entry in an open column, and no column with two entries is full.
+
+\emph{The remaining case.} Two places $(i,j)$ are adjacent if they lie in one row or in one column. This is the line graph of a bipartite graph, so it is perfect, and Proposition~7.3 gives
+\[
+I(p)\ \le\ \sum_j\Bigl(c(s_j)-\sum_ic(p_{ij})\Bigr),\qquad c(t)=\sum_{m\ge2}\frac{t^m}{m(m-1)}=t+(1-t)\log(1-t).
+\]
+Let $g_j$ be $s_j\log2$ minus the term of column~$j$. As $\sum s_j=k$, we have to show $\sum g_j\ge\log2$. If column $j$ has one positive entry, $g_j=s_j\log2$. If it has $q$ of them, $\sum_ic(p_{ij})\ge q\,c(s_j/q)$ by convexity. For $q=2$ the bound $s\log2-c(s)+2c(\frac s2)$ is concave in $s$; it is $0$ for $s=0$ and $s=1$ and more than $\frac14$ for $s=\frac12$. So $g_j\ge0$, and $g_j\ge\frac12(1-s_j)$ if $s_j\ge\frac12$. For $q\ge3$ the quotient $(c(s)-q\,c(\frac sq))/s$ increases in $s\le\frac34$ and in~$q\le k$, so
+\[
+g_j\ \ge\ r_ks_j,\qquad r_k=\log2-\tfrac43\bigl(c(\tfrac34)-k\,c(\tfrac3{4k})\bigr).
+\]
+The numbers $r_k$ decrease, with $r_4>0.255$, $r_5>0.234$, $r_6>0.22$, $r_8>0.2$ and $r_k>0.155$ for all~$k$.
+
+If a column with one entry has sum $1$, we are done. Otherwise all columns with one or two entries are open. Let $b$ be the number of columns with two entries. No row meets two of them, so $2b\le k$. Let $M$ and $P$ be the total mass of the columns with at least three entries and with one entry. Then $M+P\ge k-b$, and $\sum g_j\ge r_kM+P\log2$. For $k=2$ we have $M=0$ and $P\ge1$. For $k\ge9$ the sum is at least $5\cdot0.155$, for $k=7,8$ at least $4\cdot0.2$, and for $k=5$ at least $3\cdot0.234$. For $k=6$, $b\le2$ it is at least $4\cdot0.22$, and for $k\in\{3,4\}$, $b\le k-3$ at least $3\cdot0.255$. All these numbers are larger than~$\log2$.
+
+There remain the pairs $(k,b)=(3,1),(4,2),(6,3)$. Here at most one row meets no column with two entries. So a column with at least three entries meets a row that already has an entry in an open column. Hence its sum is exactly $\frac34$, and $M$ is a multiple of~$\frac34$. For $k=6$ in the same way $P=0$, so $M>3$, that is, $M\ge\frac{15}4$, and $\frac{15}4\cdot0.22>\log2$. For $k=3,4$ let $\delta>0$ be $b$ minus the mass of the columns with two entries; then $M+P=2+\delta$. If $M\le\frac32$, then $0.255M+P\log2\ge0.255\cdot\frac32+\frac12\log2>\log2$. If $M\ge3$, then $0.255M>\log2$. If $M=\frac94$, then $\delta\ge\frac14$. Either all columns with two entries have sum at least $\frac12$, and they give $\sum g_j\ge\frac12\delta\ge\frac18$; or one of them has sum less than $\frac12$, so $\delta>\frac12$ and $P>\frac14$. Since $0.255\cdot\frac94+\frac18>\log2$, both are enough.\pmark
+
+\thm{6.3}{components_weights}
+Let $G$ be a measured graph in which any two neighbours of a label that lie in different rows are adjacent. Then $G$ is good. So if all rows have $2d$ labels and all degrees are at most~$d$, then $\IT(G)\ge2d^n$ \textup{(\lean{NoOverlap.no_overlap})}.\upr
+
+\pf Every row has sum $1$, and every load is at most~$\frac12$. We look for a good law.
+
+\emph{Components.} A component of $G$ that meets at least three rows is complete multipartite (Lemma~6.1). If it meets $q$ rows and has sum $s$, then for each of these rows the part outside it has sum at most $\frac12$. Adding up, $(q-1)s\le\frac q2$, so $s\le\frac34$. Call a component \emph{heavy} if it meets exactly two rows and has sum more than~$1$.
+
+\emph{No heavy component.} Take the components as columns, and let $p_{ij}$ be the sum of the masses $\mu(v)$ over the labels $v$ of row $i$ in component~$j$. Lemma~6.2 gives a choice of different components for the rows. In the chosen component each row takes a label independently, with probabilities proportional to~$\mu(v)$. There is no conflict, and the difference of the entropies does not change.
+
+\emph{A heavy component.} Let it have the labels $A$ in row $1$ and $B$ in row $2$, with sums $\alpha+\beta>1$. We claim that there is a random pair of labels $(x,y)$ of the two rows without a conflict, with the given probabilities $\mu(v)$ for the single labels, such that always $x\in A$ or $y\in B$, and whose mutual information is at most $\log2$. Then we make the two rows into one, whose labels are these pairs, as far as they have positive probability. At most one label of a pair lies outside the component, and only it can have conflicts with other rows; the pair inherits them. So the loads do not grow, and neighbours in different rows are still adjacent. From a choice for the new system we get one for the old system, and the entropies of the two rows add up to that of the new row plus at most $\log2$. By induction on $n$ the theorem follows.
+
+\emph{Proof of the claim.} Call a pair \emph{allowed} if it has no conflict and $x\in A$ or $y\in B$. Write $p$, $q$ for the probabilities in the two rows. We look for a density $h\ge0$ that is positive only for allowed pairs, with $\sum_yq_yh(x,y)=1=\sum_xp_xh(x,y)$ and $\sum p_xq_yh(x,y)^2\le2$. By Jensen's inequality the mutual information $\sum p_xq_yh\log h$ is then at most $\log2$.
+
+First let $\alpha,\beta\ge\frac12$. Then each label is allowed with labels of sum at least $\frac12$ in the other row: for $x\in A$ this is the bound for the load, and for $x\notin A$ all of $B$ is allowed. So Theorem~3.1 gives~$h$.
+
+Now let one of them, say $\alpha$, be less than $\frac12$, and put $u=1-\beta<\alpha$. For $x\in A$ let $\sigma_x$ be the sum of the labels of $B$ that are allowed with~$x$, so $\sigma_x\ge\beta-\frac12=\frac12-u>0$. Let
+\[
+h(x,y)=\begin{cases}1/\alpha&x\in A,\ y\notin B,\\ \tau_x=(1-\frac u\alpha)/\sigma_x&x\in A,\ y\in B,\text{ no conflict},\\ (1-\kappa_y)/(1-\alpha)&x\notin A,\ y\in B,\end{cases}
+\]
+and $0$ otherwise, where $\kappa_y$ is the sum of $p_x\tau_x$ over the $x\in A$ allowed with~$y$. We have $\kappa_y\le(\alpha-u)/(\frac12-u)\le1$, and $\sum_{y\in B}q_y\kappa_y=\alpha-u$. From this one reads off that all sums are~$1$. In $\sum p_xq_yh^2$ the third case contributes at most $1$, since there $h\le1/(1-\alpha)$, and the first two at most
+\[
+\frac u\alpha+\frac{(\alpha-u)^2}{\alpha(\frac12-u)}=1-\frac{(\alpha-u)(\frac12-\alpha)}{\alpha(\frac12-u)}\ \le\ 1 .
+\]\pmark
+
+\lead{The earlier proof.} For $w=1$ the theorem was first proved in a different way, by a count for a system of weights with rows that have a deficit. That proof, with its Lemma~8.6, is in version~13 of \cite{CL}. The Lean proof of \lean{no_overlap} follows it.
+
+BeiningWu \cite[note 2903175]{BW} proved the bound $2d^n$ before if every label has neighbours in at most one other row, a case in which our hypothesis holds trivially. The same note extends the bound to some graphs in which labels have neighbours in several rows, under a condition on probabilities that we have not compared with ours. science-prince \cite[\lean{saturated-rainbow-path-free}]{SPc} has Lemma~6.1 for labels with exactly $d$ neighbours. There the lemma serves to compare the numbers of independent choices from five and from six of seven rows.
+
+
+\stitle{7}{Perfect conflict graphs}
+
+Let $K$ be the graph on all labels in which two labels are adjacent if they are in conflict or lie in the same row. An independent transversal is an independent set of $n$ vertices of~$K$. A graph is \emph{perfect} if in every induced subgraph the chromatic number is the size of the largest clique. For a label $v$ and another row $j$ let $r_j(v)$ be the mass of the neighbours of $v$ in row~$j$, and put
+\[
+e=4\sum_{uv}\mu(u)\mu(v),\qquad S=4\sum_v\mu(v)\sum_jr_j(v)\,\bigl(1-2r_j(v)\bigr)\ \ge\ 0,
+\]
+where the first sum is over all conflicts, and $j$ runs over the rows other than that of~$v$. Since the loads are at most $\frac12$, we have $e\le n$. For $2d$ labels of equal mass in each row, $ed^2$ is the number of conflicts, and $Sd^3$ is the sum of $d_j(v)\,(d-d_j(v))$ over all $v$ and $j$, where $d_j(v)$ is the number of neighbours of $v$ in row~$j$.
+
+\thm{7.1}{perfect_weights, perfect_graph, perfect_masses, perfect_few_conflicts, perfect_spread}
+Let $G$ be a measured graph for which $K$ is perfect. Then for all weights $w>0$
+\begin{equation}\tag{7.1}
+Z(w)\ \ge\ 2^{-e+S/6}\prod_ig_i(w).
+\end{equation}
+So $G$ is good if $n-e+\frac16S\ge1$, for example if $e\le n-1$ or $S\ge6$. If all rows have $2d$ labels and all degrees are at most $d$, then $\IT(G)\ge(2d)^n\,2^{-e+S/6}\ge d^n$, and $\IT(G)\ge2d^n$ holds also if every label has at most $\frac d2$ neighbours in any one other row.\upr
+
+For the ring $K$ is perfect, $e=n$ and $S=0$, so there the theorem gives only half of the true number. If the graph of rows is not connected, one can treat each component by itself. For $\IT(G)\ge2d^n$ it is enough that one of them satisfies one of the conditions or has at most seven rows \cite{FR}, since every other component with $m$ rows has at least $d^m$ independent transversals.
+
+\lead{Which graphs are covered?} \emph{Gluing.} If two systems have one row in common and there are no conflicts between their other rows, then the union has a perfect $K$ if both parts do. For the row is a clique that separates $K$, and gluing perfect graphs along a clique gives a perfect graph. For two rows $K$ is the complement of a bipartite graph, so it is perfect. Hence $K$ is perfect if the graph of rows is a forest.
+
+\stmt[clay]{LEMMA 7.2} If any two neighbours of a label that lie in different rows are adjacent, then $K$ is perfect. This contains the case that every label has neighbours in at most one other row.\upr
+
+\pf By the strong perfect graph theorem \cite{CRST} we have to exclude induced odd cycles of length $k\ge5$ and their complements for $k\ge7$. Call an edge of $K$ a \emph{row edge} or a \emph{conflict}. By the hypothesis two non-adjacent neighbours of $v$ in $K$ are joined to $v$ by edges of different kinds, since a row is a clique and the neighbours of $v$ in $G$ form a clique of~$K$. In an induced cycle the kinds therefore alternate, and $k$ is even. In the complement of a cycle on $\mathbb Z/k$ the vertices $i$ and $j$ are adjacent unless $j=i$ or $j=i\pm1$. The neighbours $i+2,i+3,\dots,i+k-2$ of $i$ are joined to $i$ by edges of alternating kinds, as consecutive ones are not adjacent. Their number $k-3$ is even, so $\{i,i+2\}$ and $\{i,i-2\}$ are of different kinds. The $k$ edges $\{i,i+2\}$ form one cycle, as $k$ is odd, and their kinds alternate along it. This is impossible.\pmark
+
+\lead{Example.} Take $t\ge2$ \emph{blocks} of four rows and $t+1$ \emph{common rows}, one before, between and after the blocks, so $n=5t+1$; let $d\ge4$ be even. Divide every row of a block into four groups of $\frac d2$ labels. For any three rows of a block take one group from each and join them completely; this uses three groups of every row. The fourth groups of the first two rows are completely joined to one half each of the common row before the block, those of the other two rows to one half each of the common row after it. The two divisions of an inner common row into halves cross each other in four sets of $\frac d2$ labels. By Lemma~7.2 and gluing $K$ is perfect. Only the labels of the two outer common rows have degree $\frac d2$, all others have degree~$d$. So $E=(n-1)d^2$, the largest value for which $e\le n-1$. As $S=4t$, Theorem~7.1 gives $\IT(G)\ge2^{1+2t/3}d^n$. As conditions on the whole graph, (a) to (d) and~(f) of Theorem~1.1 are not satisfied, and neither are those of the other classes in \cite{CL}. For instance, no link is dense, two neighbours of a label of an inner common row need not be adjacent, and if one deletes the two outer common rows, every row that is left is linked to at least three others.
+
+The example shows only that, for the whole graph, condition~(e) is not contained in the others. In the graph of rows each block of four rows forms a block in the sense of Section~1 together with the two common rows next to it, and this block satisfies~(d). So Theorem~1.1 also covers the example block by block. This graph has a short direct proof with a better bound. Whatever the labels in the common rows are, a block can be completed in $38\,(\frac d2)^4$ ways, so $\IT(G)=2\,(4.75)^t\,d^n$. We do not know a graph for which the bound $2d^n$ follows from Theorem~7.1 but not from another theorem of this paper or of \cite{CL} or a direct argument.
+
+\lead{Limits.} $K$ is not perfect in general if the rows form a cycle: one label in each of five rows can give an induced $5$-cycle. It is also not perfect for all bipartite $G$: take $u,u'$ in one row, $v,w,x$ in three others and the conflicts $uv,vw,wx,xu'$.
+
+\lead{Chordal graphs.} If $K$ is chordal, the bound $2d^n$ needs no entropy: if $n\ge2$, there is a row in which at most $d$ labels have conflicts, and such rows can be removed one after another. If the rows left over have at least $2d^{n-1}$ independent transversals, each of them extends to the removed row in at least $d$ ways. To find the row, represent the labels by subtrees of a tree, such that two labels are adjacent in $K$ exactly if their subtrees meet. The subtrees of a row~$i$ have a common node~$t_i$. We have $t_i\ne t_j$ for $i\ne j$, since otherwise a label of row $j$ would have $2d$ neighbours in row~$i$. Choose the representation such that the smallest subtree $R$ containing all $t_i$ has as few nodes as possible. Let $t_i$ be a leaf of~$R$, and let $q$ be the first node after $t_i$ in $R$ that is some $t_j$ or a branching node of~$R$. If a label $v$ of row $i$ is in conflict with a label $u$, then $q$ lies in $v$ or in~$u$, because $q$ separates $t_i$ from all other~$t_j$.
+
+Suppose that some label outside row $i$ contains $q$. Among these labels let $u^*$ be one that contains the longest part of the path from $q$ to~$t_i$. Every label $v$ of row $i$ that has a conflict is in conflict with~$u^*$. This is clear if $v$ contains~$q$. Otherwise $v$ is in conflict with a label $u$ that contains~$q$. Then $u$, $v$ and the path meet pairwise, so they have a common node, and it also lies in~$u^*$. So at most $d$ labels of row $i$ have conflicts. Now suppose that no label outside row $i$ contains~$q$. Then no such label meets the path from $t_i$ to $q$. So we can add this path to all labels of row $i$ without a new conflict, and take $q$ as the new~$t_i$. If $q$ is some $t_j$, this is impossible, as shown above; if $q$ is a branching node, $R$ becomes smaller, against the choice.
+
+\lead{Entropy.} Write $x_v=\mu(v)$. Let $P$ be the convex hull of the indicator vectors of the independent transversals. For $p\in P$ let $H(p)$ be the largest entropy of a random independent transversal that contains each $v$ with probability $p_v$, let $F(p)=-\sum_vp_v\log p_v$, and
+\[
+\Lambda(p)=\sum_{m\ge2}\frac1{m(m-1)}\sum_{(v_1,\dots,v_m)}p_{v_1}\cdots p_{v_m},
+\]
+where the inner sum is over all $m$-tuples, with repetitions allowed, whose entries form a clique of $K$ that meets at least two rows.
+
+\stmt[clay]{PROPOSITION 7.3} If $K$ is perfect, then $F(p)-H(p)\le\Lambda(p)$ for all $p\in P$.\upr
+
+If $K$ is the line graph of a bipartite graph, then $F-\Lambda$ is the Bethe entropy, and the proposition is the inequality of Schrijver \cite{Sch} and Gurvits \cite{Gu} for permanents.
+
+\pf Write $h(t)=-t\log t$ and $p(A)=\sum_{v\in A}p_v$. For a clique $A$ let $\mathcal E(A)=\sum_{v\in A}h(p_v)+h(1-p(A))$, and $\mathcal E(\emptyset)=0$. Let $\Delta(A)=\sum_{B\subseteq A}(-1)^{|A\setminus B|}\mathcal E(B)$. The sum of $\Delta(A)$ over all nonempty subsets of a row is $\mathcal E$ of the row, which is the entropy of~$p$ there. For $|A|\ge2$ the terms $h(p_v)$ cancel in $\Delta(A)$, and $h(1-t)=t-\sum_{m\ge2}t^m/(m(m-1))$ leaves the tuples with the set of entries~$A$. So
+\begin{equation}\tag{7.2}
+F-\Lambda=\sum_A\Delta(A),
+\end{equation}
+summed over all nonempty cliques. All series converge uniformly, since $p(A)\le1$ on~$P$.
+
+\emph{Second derivatives.} Fix $p\in P$ that is not a vertex. Omit the labels with $p_v=0$; let $s$ be the number of the others. Let $Q$ be the smallest face of $P$ that contains $p$, $f\ge1$ its dimension, and $C$ the covariance matrix of the law with the largest entropy. This law gives positive probability to every vertex of~$Q$, so the image of $C$ is the space of directions of~$Q$. On this space the second derivative of $H$ is $-C^{-1}$, hence $\operatorname{tr}(C\,\nabla^2H)=-f$. Let $X_A\in\{0,1\}$ be the number of chosen labels in the clique~$A$. If $p(A)<1$, then
+\[
+\operatorname{tr}\bigl(C\,\nabla^2\mathcal E(A)\bigr)=-\sum_{v\in A}\frac{p_v(1-p_v)}{p_v}-\frac{\operatorname{Var}X_A}{1-p(A)}=-|A|.
+\]
+If $p(A)=1$, then $p(A)=1$ on all of~$Q$, the last term is missing, and the trace is $-|A|+1$. A clique with $p(A)=1$ is contained in no larger one, and its proper subsets have $p<1$. So in the sum (7.2) each such clique contributes $+1$ exactly once, and the terms $-|A|$ give $-s$. Let $\kappa$ be the number of cliques with $p(A)=1$ that meet at least two rows. The $n$ rows also have $p=1$. Hence $\operatorname{tr}(C\,\nabla^2(F-\Lambda))=-s+n+\kappa$.
+
+\emph{Perfectness.} The independent sets of a perfect graph have as convex hull the set of all $p\ge0$ with $p(A)\le1$ for all cliques $A$ (Chv\'atal \cite{Ch}). So $P$ is the part of this set where every row has $p=1$. Thus $Q$ is given, among the $s$ labels, by $n+\kappa$ equations, and $f\ge s-n-\kappa$. With $D=F-H$ we get
+\[
+\operatorname{tr}\bigl(C\,\nabla^2(D-\Lambda)\bigr)=-s+n+\kappa+f\ \ge\ 0 .
+\]
+\emph{Maximum.} Suppose that $D-\Lambda$ is positive somewhere. For small $\varepsilon>0$ the function $D-\Lambda+\varepsilon\sum p_v^2$, which is continuous on~$P$ (for $H$, a concave function on a polytope, this follows from compactness), has a maximum larger than $\varepsilon n$. At the vertices $D=\Lambda=0$ and its value is $\varepsilon n$. So the maximum is at some $p$ that is not a vertex, and there the second derivative along $Q$ is at most~$0$ in every direction. But its trace with $C$ is at least $2\varepsilon\operatorname{tr}C>0$, a contradiction.\pmark
+
+\lead{Proof of Theorem 7.1.} \emph{The point $x$ lies in $P$.} Let $A$ be a clique that meets the rows $i$ and $j$. The part of $A$ outside row $i$ consists of neighbours of a label in row~$i$, so it has weight at most $\frac12$. The same holds for $j$. Together these parts contain~$A$, so $x(A)\le1$.
+
+Let $\pi$ be a law on the independent transversals with the marginals $x$ and entropy $H(x)$. By (2.2), used for this law,
+\[
+\begin{aligned}
+\log Z(w)\ &\ge\ H(x)+\sum_vx_v\log x_v+\sum_vx_v\log w_v\\
+&=-D(x)+\sum_i\log g_i(w)\ \ge\ -\Lambda(x)+\sum_i\log g_i(w),
+\end{aligned}
+\]
+where $D=F-H$. It remains to show
+\begin{equation}\tag{7.3}
+\Lambda(x)\ \le\ \bigl(e-\tfrac16S\bigr)\log2 .
+\end{equation}
+For $0\le a,b\le\frac12$ let
+\[
+k(a,b)=\int_0^1\!\!\int_0^1\frac{ds\,dt}{1-sa-tb}=\sum_{m\ge2}\sum_{h=1}^{m-1}\binom mh\frac{a^{h-1}b^{m-h-1}}{m(m-1)} .
+\]
+Let $r(v)\le\frac12$ be the load of $v$. Put $B=\sum x_ux_v\,k(r(u),r(v))$, summed over all conflicts $uv$, and let $B_2$ be the same sum with $k(r_j(u),r_i(v))$ for $u$ in row $i$ and $v$ in row~$j$. Expand $B$ by the series. A term belongs to a tuple whose positions are divided into two groups: one contains $v$ in its first position and otherwise neighbours of~$u$, the other $u$ in its first position and otherwise neighbours of~$v$. Take a tuple that occurs in $\Lambda$ and meets $c$ rows. For each of the $2^{c-1}-1$ divisions of these rows into two nonempty parts it occurs in this way, with the same factor. So $B\ge\Lambda_2+3(\Lambda-\Lambda_2)$, where $\Lambda_2$ is the part of $\Lambda$ from the tuples that meet exactly two rows. In the same way $B_2\ge\Lambda_2$. Hence
+\[
+\Lambda\ \le\ \tfrac13(B+2\Lambda_2)\ \le\ \tfrac13(B+2B_2).
+\]
+The function $k$ increases in both variables, and $k(\frac12,\frac12)=4\log2$. The sum of $x_ux_v$ over all conflicts is $\frac e4$. So $B\le e\log2$. The function $k(a,\frac12)$ is convex in $a$, with $k(0,\frac12)=2\log2$. So $k(a,b)\le2(1+2a)\log2$, and the same with~$b$. The mean of the two bounds gives
+\[
+B_2\ \le\ \Bigl(e-\sum_{uv}x_ux_v\bigl[(1-2r_j(u))+(1-2r_i(v))\bigr]\Bigr)\log2=\bigl(e-\tfrac14S\bigr)\log2 .
+\]
+This proves (7.3). As $e\le n$ and $S\ge0$, each of the conditions $e\le n-1$ and $S\ge6$ is sufficient. If all $r_j(v)\le\frac14$, then $S\ge2\sum_vx_v\sum_jr_j(v)=e$, so $n-e+\frac16S\ge n-\frac56e\ge\frac n6$, which is at least $1$ for $n\ge6$. For $n\le7$ the bound $2d^n$ is known \cite{FR}.\pmark
+
+\lead{What is missing.} We do not know whether $\IT(G)\ge2d^n$ whenever $K$ is perfect. By the theorem a counterexample has $6(n-e)+S<6$, whatever $n$ is. So all but a bounded mass of its conflicts would be as in a union of rings and full pairs, where each label has all its neighbours in one row; we state this only as a guide. By \cite{FR} every component would have at least eight rows.
+\stitle{8}{Small cuts in a smallest failure}
+
+In Sections 8 to~10 we fix $d\ge2$ and put $k=2d$, $p=\frac1k$ and $m=k-1$. All graphs have rows of $k$ labels of mass~$p$ and maximum degree at most~$d$. So a good law gives every label the probability $p$, and its entropy is at least $H_n=n\log d+\log2$. A \emph{minimal failure} is a graph as in Theorem~1.2(ii): it is not good, and it has the fewest rows among such graphs for this~$d$. Hence every graph with fewer rows has a good law. Minimality for the number of transversals alone would give no laws, only counts.
+
+\lead{Patterns.} Fix a cut. Delete the $N$ conflicts that cross it, and give them the indices $1,\dots,N$. We may then add conflicts within each side, as long as all degrees stay at most~$d$. We call this a \emph{fill}. For a transversal of one side its \emph{pattern} is the set of the indices of those crossing conflicts whose end on this side it contains. Under a good law each index has probability $p$. Transversals of the two sides together form an independent transversal exactly if their patterns are disjoint.
+
+If the two patterns have a joint law, we can choose the transversals of the two sides independently, conditional on their patterns. This preserves the laws of the two sides, and the mutual information of the transversals is that of the patterns. So if two good laws for the filled sides, with $n_1$ and $n_2$ rows, have a joint law of disjoint patterns with mutual information at most $\log2$, then we get a law for the whole graph with entropy at least $H_{n_1}+H_{n_2}-\log2=H_n$, and the graph is good. We may even mix good laws of different fills of one side before we join the sides. Entropy is concave, so the mixture is good on the original side.
+
+\subsection*{Cuts with at most $4d-4$ conflicts}
+
+If every pattern of positive probability has at most $L$ indices, on both sides, then a pattern meets the other pattern with probability at most $L/k$. Under independence the patterns meet with probability at most $N/k^2$. So for $d\le L<k$ Theorem~3.1 with $B=L/k$ gives the joint law if $N\le L(k-L)$, and for $L=d$ without a condition on~$N$.
+
+\stmt[clay]{LEMMA 8.1} (a) In a minimal failure every cut has size at least $2k-3=4d-3$.
+
+(b) Let the rows of a graph be divided into groups of one or two rows, and let there be a binary tree with these groups as leaves such that each edge of the tree separates at most $2k-4=4d-4$ conflicts. Then the graph is good.\upr
+
+\pf Let $N\le2k-4$ and $L=k-2$. On each side list the ends of the crossing conflicts, grouped by label, and deal them cyclically into $L$ bins. No label occurs twice in a bin, since it has at most $d\le L$ crossing conflicts. Each bin has at most two entries. If it has two, we forbid them together, by a new conflict if necessary. Two labels of the same row already exclude each other. Every new conflict takes the place of a deleted one at both of its ends, so the degrees stay at most~$d$. A pattern now contains at most one index from each bin, and $N\le L(k-L)$. So if both filled sides are good, then so is the graph. This proves~(a).
+
+For (b) divide the graph along an edge of the tree and fill both sides as above. Consider another edge of the tree and the cut that belongs to it within its side. Look at the part of this side that is separated by this edge from the first one. Every new conflict across the cut uses at its end in this part an end of a deleted conflict, and this conflict crossed the same cut in the original graph. Different new conflicts use different ones. So the size of the cut does not grow. We continue until the groups are left. A single row is good, and so are two rows, by Theorem~3.1 with $B=\frac12$.\pmark
+
+The proof of (b) works with $2k-3$ in place of $2k-4$ if $d\ge44$, by the next part.
+
+\subsection*{When only full patterns matter}
+
+From here on $k=2d\ge88$. We consider the sizes $N=2m-1=4d-3$ and $N=2m=4d-2$. In both cases we use $m$ bins, with one singleton bin in the odd case. Let $D$ be the number of indices in a pattern. So $D\le m$. A pattern with $D=m$ is called \emph{full}. A side is \emph{deficient} if its probability of $D\le1$ is less than $2p$. Write $\Gamma(\calA)$ for the right patterns disjoint from at least one member of a left family $\calA$.
+
+\stmt[clay]{LEMMA 8.2} Suppose both pattern laws have $D\le m$ and every index has probability $p$. If neither is deficient they admit a disjoint coupling of information at most $\log 2$. If the right is deficient, it suffices to check
+\begin{equation}
+ \nu(\Gamma(\calA))\ge\mu(\calA)
+ \quad\text{for families of full left patterns with }p<\mu(\calA)\le2p.
+ \tag{8.1}
+\end{equation}
+Here $\mu,\nu$ denote the left and right laws. Either side may be designated right when both are deficient.
+
+\pf We first obtain a disjoint flow. For a deficient right law $\E D=Np\le 2-2p$, so
+\[
+ \E(D-2)_+=\E D-2+2\Prob(D=0)+\Prob(D=1)<2p .
+\]
+Every left pattern sees disjoint mass at least $p$, and a nonfull one sees at least $2p$. A family of mass greater than $2p$ sees every right pattern of size at most two, by the union bound in the reverse direction. This supplies more than $1-2p$. Above $1-2p$ only size $m$ can be missed, of mass less than $2p/(m-2)<p$. Above $1-p$ nothing is missed. These observations and (8.1) give all Hall inequalities. Indeed, in a network from the source through the left and right supports to the sink, put their probabilities on the outer arcs and unlimited capacity on disjoint pairs. The least cut keeping a left family $\calA$ on the source side costs $1-\mu(\calA)+\nu(\Gamma(\calA))$.
+
+\lead{Neither side deficient.}
+We can cap each disjoint arc at $2k$ times its product probability. A cut with left source-side set $X$ and right sink-side set $Y$ costs $2-x-y+2kA$, where $x,y$ are the set masses and $A$ is disjoint product area in $X\times Y$. By symmetry take $x\le y=1-t$ and suppose $t<x$. We need $A\ge p(x-t)/2$.
+
+Each row allows at least $p$ overall, giving $A\ge x(p-t)_+$, enough for $x\le p$. For $x>p$ the columns of size at most one give
+\[
+ A\ge(2p-t)_+(x-p).
+\]
+For $t\le p$ the larger bound is at least half the sum of $p(p-t)$ and $p(x-p)$. For $p\le t<x\le2p$ the column bound exceeds or equals $p(x-t)$ since the difference is $(2p-x)(t-p)$.
+
+If $x>2p$ and $y\ge3/4$, Markov's inequality gives mass at least $3/4-2/3=1/12$ in $Y$ of size at most two. This yields $A\ge p(x-2p)$. Combine by maximum with $p(2p-t)_+$ from the small columns. Finally $y<3/4$ gives $x>1/4$, $y>1/2$, and $A\ge xy-Np^2>1/8-2p>p$. Max-flow/min-cut proves the cap.
+
+\lead{Paying for information.}
+Keep the flow on pairs with either size greater than $\alpha k$, where $\alpha=0.72$. Write $w$ for this mass and $q=1-w$. Then $w\le h/k$, with
+\[
+\begin{array}{lll}
+ \text{right deficient} & h=2.82 & 2/\alpha+2/(\alpha k-2)<h,\\
+ \text{neither deficient} & h=5.56 & 4/\alpha<h.
+\end{array}
+\]
+Use the mean bound on each side, replacing it on a deficient right side by the excess estimate above. Normalize the two remaining submarginals by $q$. They are supported on light patterns and dominated by the originals divided by $q$. Thus their forbidden degrees and area are bounded by
+\[
+ B=\alpha/q,\qquad E=2p/q^2.
+\]
+Join them anew by Theorem~3.1(b). For numbers $B$, $E$ put
+\[
+G_0=1-B-\frac EB,\qquad R(B,E)=\log\Bigl(1+\frac E{G_0+E}\Bigr),
+\]
+and write $R=R(B,E)$ for the values above. The bounds below verify $G_0>0$.
+
+With a deficient right side, revealing the retained flag costs at most its binary entropy, at most $w\log(\mathrm e/w)$. Indeed $I(X;Y)\le H(F)+I(X;Y\mid F)$ for the flag $F$. The retained conditional information times $w$ is bounded by the corresponding right entropy times $w$. If $u$ is the integral of right size on the retained part, this is at most
+\[
+ u\log(\mathrm e\,2kw/u),\qquad u\le2w+2p.
+\]
+Use subadditivity over the $N$ membership indicators, concavity of binary entropy and $N\le2k$. Enlarge $w$ to $hp$, then $u$ to $(2h+2)p$ within the increasing range. Zero masses follow by continuity.
+
+In the other case the retained density is at most $2k$. On the disjoint residual region the density relative to the original product is at most the normalized new density divided by $q$, by submarginal domination. The extra charge $-q\log q$ is at most $w$. The two bounds on total information, in the same order as above, are therefore
+\begin{align}
+ &R+p\left[h(1+\log(k/h))+v(1+\log(2kh/v))\right],\quad v=2h+2,\tag{8.2}\\
+ &R+ph(1+\log(2k)).\tag{8.3}
+\end{align}
+With $q$ replaced by $1-h/k$ both decrease for $k\ge88$. Indeed $B,E,E/B$ decrease and so does each tail term. At $88$ these are less than $0.687$ and $0.502$ respectively, below $\log 2$ (Table~2).\pmark
+
+\lead{The odd cut.}
+A full selection must use the singleton bin, an event of probability at most $p$. Thus (8.1) is vacuous in either orientation. Joining the good filled laws excludes $2m-1=4d-3$ edges. This proves Theorem~1.2(ii).
+
+\lead{Why the even cut is different.}
+Take $2m$ disjoint crossing edges indexed $A_i,B_i$ modulo $m$, each endpoint in a private row with $k-1$ unmarked alternatives. There are no other original conflicts. Pair $A_i$ with $B_i$ on the left and with $B_{i+1}$ on the right. On the left take all $A$ marks with probability $p$, all $B$ marks with probability $p$, otherwise none. On the right take $\{A_i,B_i\}$ with probability $p$ for each $i$, otherwise none. Complete independently and uniformly on unmarked alternatives in the remaining rows.
+
+Both laws respect their fills and are uniform in each row. Even ignoring the pattern entropy, their entropy exceeds $H_{2m}$, since
+$2m[(1-p)\log(k-1)-\log d]=2m[\log2-\Ent_2(p)]>\log2$
+with the binary entropy $\Ent_2(p)\le p(1+\log k)$. Yet both nonempty left patterns require the empty right pattern, of probability only $p$. So these two laws have no disjoint joint law. The next step is to choose the laws together.
+
+\begin{center}\begin{minipage}{\textwidth}\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$h$ & $G_0$ exceeds & $R$ below & logarithms below & total below\\
+\midrule
+$2.82$ & $0.22$ & $0.094$ & $\log(88/h)<3.45,\quad\log(176h/v)<4.18$ & $0.687$\\
+$5.56$ & $0.19$ & $0.111$ & $\log(176)<5.18$ & $0.502$\\
+\bottomrule
+\end{tabular}
+
+\raggedright\tabcap{2}{The values of (8.2) and (8.3) at $k=88$, with $q=1-h/88$, $B=0.72/q$, $E=2/(88q^2)$ and $v=2h+2$. All decimals are exact rational bounds, and $\log2>0.693$. The program \lean{endpoints.py} checks them in rational arithmetic.}
+\end{minipage}\end{center}
+
+\subsection*{Choosing the fills at $4d-2$}
+
+Fix a cut with $N=2m=4d-2$ conflicts in a minimal failure. A \emph{response} on a side consists of a pairing of its indices with different labels in each pair and a good law for the resulting fill. Up to three prescribed disjoint pairs of this kind can always be completed. With $j\le3$ pairs fixed, sort the remaining occurrences by label and pair opposite positions. The maximum multiplicity is at most $d\le m-j$. Full patterns take exactly one index from each pair of their own fill.
+
+By Lemma~8.2 one side, called right, is deficient for \emph{every} response, since otherwise we could choose a nondeficient law on each side. This persists under mixtures. For the rest of this section we measure mass in units of $p$, so the total is $k$ and each index has mass one. Write $c,b$ for right masses at sizes zero and one and $e$ for the integral of $(D-2)_+$ in these units. Then
+\begin{equation}
+ 2c+b=2+e,\qquad Z=2-c-b=1-(b+e)/2\in(0,1].
+ \tag{8.4}
+\end{equation}
+Sum $2-D$ for the first identity. After counting all empty and size-one patterns, a family of mass two still needs $Z$ units.
+
+\lead{Repeated labels.}
+A full left pattern containing two indices of one right label already sees at least two units of disjoint mass, since it forbids at most $m-1$ distinct labels. If a right label has at least three indices, pair two of them on the left. Their left labels are distinct by simplicity. A full pattern takes one, so to avoid duplication it must omit the third and take its mate. Such patterns together have mass at most one. Every family tested in (8.1) therefore passes, a contradiction.
+
+Thus right labels on the cut occur once or twice. Call the corresponding groups singletons and doubletons, with counts $U$ and $M=m-U/2$. In particular $U$ is even. Three distinct repeated left labels would let us prescribe three pairs forming a triangle on those labels, using two occurrences of each. Fullness would require exactly one chosen end of each triangle edge, which is impossible.
+
+Every repeated left label must meet every doubleton. Otherwise pair two of its occurrences with the two indices of a missed doubleton, respectively. A family of full patterns of mass greater than one contains a pattern omitting the repeated label, hence taking both indices of that doubleton. Again all tests pass. By simplicity each repeat thus uses exactly $M$ incidences on doubletons and at most $d-M$ on singletons.
+
+If $U=2$, pair the two singletons on the right. They cannot co-occur, and any pattern containing one has odd size. Each such pattern contributes at least its mass to $b+e$, giving $b+e\ge2$ against (8.4).
+
+\lead{A packing lemma for the remaining singletons.}
+Suppose $U\ge4$. Group the singleton indices by their left labels into \emph{classes}. There are at least three classes. Indeed, if any left label repeats, at least $U-2(d-M)=2d-2$ singleton indices lie outside the repeats. For a right response let $w$ record the masses of patterns consisting of exactly two singleton indices, aggregated by unordered class pair. A pair within one class is a loop. A \emph{wedge} consists of two distinct nonloop pairs $uv,uw$ with common class $u$.
+
+\stmt[clay]{LEMMA 8.3} Fix $L>0$. Suppose for each matching $F$ of nonloop class pairs some right response puts at least $LZ$ mass outside $F$ in $w$. Then some mixture satisfies $w\ge LZ\sum_i\theta_i h_i$ coordinatewise, with its own deficit $Z$. Here $\theta_i$ form a probability vector and each $h_i$ puts unit mass on a loop or half a unit on each edge of a wedge.\upr
+
+\pf Choose one response for each matching. If the convex hull of their vectors $w/Z$ misses $L\operatorname{conv}\{h_i\}$ plus the nonnegative orthant, strictly separate the compact hull below the latter closed convex set. The separating prices must be nonnegative because of the orthant. Let $t$ be the minimum price of an $h_i$. Every loop costs at least $t$. Edges cheaper than $t$ form a matching, since two adjacent ones would give a cheaper wedge. The chosen response to that matching scores at least $Lt$ after normalization, contradicting strict separation. Finally, for convex weights $\lambda_j$ on normalized responses, mix the actual laws with weights proportional to $\lambda_j/Z_j$. The resulting $w/Z$ is exactly the required combination, by affinity of $Z$.\pmark
+
+\fig{2}{
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \x/\name in {0/{right wedge},4.6/{left fill},9.2/{one exposed pair}}{
+ \node[font=\sffamily\small\bfseries,text=ink] at (\x,-.55) {\name};
+}
+\foreach \x in {0,4.6,9.2}{
+ \draw[jade,thick] (\x-1,0)--(\x,1.15)--(\x+1,0);
+ \foreach \dx/\dy/\letter in {-1/0/v,0/1.15/u,1/0/w}{
+ \draw[fill=white,draw=ink] (\x+\dx,\dy) circle (3.8pt);
+ \node[above=3pt] at (\x+\dx,\dy) {$\letter$};}}
+\foreach \x in {4.6,9.2}{\draw[clay,thick,dashed] (\x-.85,0)--(\x+.85,0);}
+\fill[ink] (8.2,0) circle (3.8pt);
+\draw[jade,line width=2pt] (9.30,1.035)--(10.10,.115);
+\end{tikzpicture}
+}{Pair representatives of $v,w$ on the left (dashed). A full selection takes exactly one, here $v$ (solid dot). If it omits $u$, it also omits both ends of the highlighted right pair $uw$.}
+
+\lead{Turning the packing into Hall inequalities.}
+For a wedge, pair representatives of $v,w$ on the left and complete the fill. For a loop use any left fill. Mix these left responses with weights $\theta_i$. Fix a family $\calA$ of supported full patterns of mixed mass $x>1$. It has no common index, so it sees all empty and size-one patterns. Say a pair is exposed when some member omits both classes. All loops are exposed, as indices in a class are selected together.
+
+Let $H$ be the sum of $\theta_i$ for terms having at least one exposed pair. Each left response gives $\calA$ mass at most two, by the two index marginals of any fill pair. In a wedge term with neither edge exposed, every supported member of $\calA$ in that response must select $u$ by Figure~2, so its mass is at most one. Consequently
+\[
+ x\le1+H,\qquad \operatorname{mass}\Gamma(\calA)\ge2-Z+(L/2)ZH.
+\]
+The surplus is at least $(1-Z)(1-H)+(L/2-1)ZH$, nonnegative for $L\ge2$. Only the two mixtures enter Lemma~8.2. No common choice of wedge is imposed on the coupling.
+
+\lead{The hypothesis on matchings.}
+Fix $F$. Prescribe on the right all its edges between classes of size one. This forbids the corresponding exact pairs. Let $W$ be the sum of the entries of $w$.
+
+\emph{Four singletons.}
+Here $M=m-2>d$, so all left labels are distinct. Complete the matching on the four singletons and pair the doubleton occurrences separately by opposite positions. At most two singletons can occur together. Above size two their number is at most $D-2$, since at size three parity permits just one. Counting singleton incidences gives
+\[
+ 4\le b+2W+e,\qquad W\ge1+Z\ge2Z.
+\]
+No mass lies on $F$. This case needs the non-strict Hall inequality, including $Z=1$.
+
+\emph{Six or more singletons.}
+Remaining right multiplicities are at most two. Opposite pairing works unless exactly two occurrences of the same doubleton remain. In that case drop one prescribed pair and pair its ends separately with these occurrences. We claim the mass on $F$ is at most $U/2-3$.
+
+If no label repeats on the left, the only possible loss is the dropped pair, of mass at most one. A drop requires $M=1$, hence $U=2m-2$. If a label repeats, put $r=d-M\ge0$. At most two classes have size greater than one, each of size at most $r$. Matching edges touching them contribute at most $\max(2,r)$ by incidence marginals. They either use at most two size-one partners or join the two large classes to each other. Even with one drop, $\max(2,r)+1\le d-4+r=U/2-3$.
+
+Since $D\le3(D-2)$ above size two, we have $U\le b+2W+3e$. The mass outside $F$ is at least
+\[
+ W-(U/2-3)\ge3-(b+3e)/2=3Z+b.
+\]
+Lemma~8.3 applies with $L=3$ here and $L=2$ at four. Both cases give a disjoint coupling and a good law, a contradiction. This leaves $U=0$.
+
+\subsection*{Replacing the centres by one row}
+
+With $M=m>d$ all left endpoints are distinct. On the right each selected centre contributes two indices, so $D$ is even and at most $m-1$. In a right response the number $J=D/2$ of selected centres satisfies
+\[
+ \int (J-1)_+=m-(k-c)=c-1.
+\]
+In particular $c\ge1$. Each individual centre occurs alone with mass at least $1-(c-1)=2-c>0$, since the integral bounds its mass in multiple selections.
+
+Let $\rho$ put one unit on each single centre and one on the empty pattern. Subtract the largest fraction of $\rho$ possible. Any nonzero remainder, normalized to total mass $k$, has the same index marginals. Its empty mass is at least two. Indeed some atom of $\rho$ was exhausted, and the preceding estimates would force every such atom positive if the new empty mass were less than two.
+
+\lead{Suppose the right has at least two rows.}
+For the $\rho$ component replace the right by a single proxy row whose $k$ labels represent its patterns. Keep all original crossing incidences at their left ends and join them to their respective proxy centres. The new degrees are legal and the number of rows falls. Minimality gives a good law on this graph. Returning to probabilities, let $X$ denote the left transversal and $P$ the right pattern. The proxy is uniform, so
+\[
+ H(X\mid P)\ge H_{n_1+1}-\log k=n_1\log d.
+\]
+For a nonzero remainder use any good left fill. The remainder is nondeficient and has no full patterns. If the left is deficient, reverse the orientation in Lemma~8.2, which makes the test for families vacuous. Otherwise use its nondeficient case. The information cost at most $\log 2$ gives the same conditional bound.
+
+Mix with the subtraction proportions, retaining a component flag $F$. In each component $X$ has uniform marginals. Sample the original right transversal $Y$ from its good law conditional on $P$, independently of $(X,F)$ given $P$. The right law is restored exactly, and
+\[
+ H(X,Y)=H(Y)+H(X\mid P)\ge H_{n_2}+H(X\mid P,F)\ge H_n.
+\]
+Thus the right is one row with $m$ centres, their $2m$ distinct neighbours (the leaves) on the left, and one blank. A proxy would now leave the row count unchanged.
+
+\fig{3}{
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\draw[rounded corners=5pt,fill=paper,draw=thinrule] (-1,-.46) rectangle (9,.46);
+\node[left,text=ink,font=\small\sffamily] at (-1.1,0) {one row};
+\draw[ink,fill=white] (0,0) circle (4pt);
+\node[below,font=\small\sffamily] at (0,-.55) {blank};
+\foreach \x/\i in {2/1,4/2,8/m}{
+ \foreach \s in {-1,1}{
+ \draw[ink] (\x,0)--(\x+.55*\s,-1.6);
+ \draw[ink,fill=white] (\x+.55*\s,-1.6) circle (3.3pt);}
+ \fill[jade] (\x,0) circle (4pt);
+ \node[above,font=\small] at (\x,.42) {$c_{\i}$};
+}
+\node at (6,0) {$\cdots$};
+\node at (6,-1.6) {$\cdots$};
+\node[left,font=\small\sffamily,text=ink] at (-1.1,-1.6) {leaves};
+\end{tikzpicture}
+}{The remaining cut, with $m=2d-1$. Only crossing conflicts are drawn. Two leaves of the same centre may be in one row or in different rows.}
+
+This proves the first two statements of Theorem~1.2(iii). In the induction the inequality with weights is used for smaller graphs only: for the two filled sides and for the graph with the proxy row. The law on a remainder after subtraction need not itself have large entropy. It is the restored law of the right side that contributes its full entropy. After mixing fills there need not be a single pairing that every pattern respects. In each step the rule of one index per pair is used within the response that supplies this pairing.
+\stitle{9}{Exchanges at the star}
+
+We study a minimal failure with a cut as in Figure~3, for $d\ge44$. Masses are probabilities again. Delete the row of the centres, which leaves $l$ rows. For each star $i$ name either leaf $a_i$ and the other $b_i$. Choose any cyclic order, indexed modulo $m$, and forbid $a_i$ together with $b_{i+1}$. These are legal fills since each leaf occurs once. A transversal hitting every star must take exactly one leaf per star and per fill pair. Choosing $a_i$ forces $a_{i+1}$, so full hits are precisely two events: $A$, that all $a_i$ are taken, and $A'$, that all $b_i$ are taken.
+
+\stmt[clay]{PROPOSITION 9.1} For every such choice and order, both $A$ and $A'$ occur in the filled graph. The rows of the $a_i$, called terminals, are distinct. Some transversal $X$ in $A$ simultaneously blocks at least $k-1$ distinct labels across every partition of the $l$ rows separating terminals. A label is blocked across a partition if it conflicts in the filled graph with an $X$ choice on the other side.\upr
+
+\pf First suppose a uniform-marginal filled law of entropy at least $H_l-0.23$ has full-hit probability $f\le p$. We can match it to a uniform centre row. Full hits see the blank, a nonfull outcome sees at least two choices, and any family of mass greater than $2p$ sees all choices, since each centre is blocked with probability at most $2p$. This verifies Hall.
+
+Keep this coupling on outcomes hitting more than $k/2$ centres. Their mass $w$ is at most $4p$ by the mean hit count at most $2mp$. The density is at most $k$ since the centre row is uniform. With $q=1-w$ the normalized remaining marginals have forbidden probabilities at most $1/(2q)$ and $2p/q$, and forbidden area at most $2p/q^2$. Apply Theorem~3.1(b) and the same disjoint-region estimate as in (8.3). This costs at most
+\begin{equation}
+ 4p(1+\log k)+R(1/(2q),2p/q^2)<0.31.
+ \tag{9.1}
+\end{equation}
+Indeed at $k=88$ and $q=1-4p$ we have $G_0>0.42$, $E<0.025$, and $\log 88<4.48$. These bounds on $G_0,E$ only improve at larger $k$ and $p(1+\log k)$ decreases. Since $0.23+0.31<\log 2$, this would give a good joint law.
+
+\lead{A penalty for excess full hits.}
+Maximize over all uniform-marginal filled laws the continuous objective
+\[
+ \Ent(\mu)-\Phi((f-p)_+),\qquad
+ \Phi(u)=2u(1+\log(k/u))\ (u>0),\qquad \Phi(0)=0.
+\]
+The feasible set is compact and contains a good law by minimality. By considering one star, $f\le2p$. The penalty is increasing up to $p$, with $\Phi(p)=(2+4\log k)/k<0.23$. Hence a maximizer $\mu$ has entropy at least $H_l-0.23$. The preceding argument forces $\eta=f-p>0$. Each of $A$, $A'$ has probability at most $p$, so both have probability at least~$\eta$.
+
+This works for every orientation. Any two leaves from different stars can be designated together, so they cannot share a row or conflict in the original graph. The $a_i$ therefore give $m$ distinct terminal rows. All other rows of the filled side are called helpers.
+
+\lead{An exchange inequality.}
+Let $X,Y$ be independent draws from $\mu$. If interchanging choices on some rows gives legal $X',Y'$ and decreases the number of full outcomes among the pair by $r\ge0$, then
+\begin{equation}
+ \mu(X)\mu(Y)\le \exp(-r\Phi'(\eta))\,\mu(X')\mu(Y'),
+ \qquad \exp(-\Phi'(\eta))=\eta^2/k^2.
+ \tag{9.2}
+\end{equation}
+For positive inputs move equal infinitesimal masses from the inputs to the outputs. All marginals are preserved. A new zero-probability atom would give infinite positive entropy derivative against a finite slope. Otherwise the derivative of the objective is the logarithm of the input product divided by the output product, plus $r\Phi'(\eta)$. It is nonpositive at the maximum. This also covers coincident terms by cancellation.
+
+\lead{The exchange graph.}
+Draw an arc from row $i$ to row $j$ when $X_i$ conflicts with $Y_j$. Work with connected components ignoring direction. Swapping the two choices on a whole component is legal, because no arc leaves or enters it. The undirected graph persists, with the internal arcs reversed.
+
+Suppose $X\in A$ and the terminals on which $X,Y$ differ meet at least two components. Swap the component of the first differing terminal in a fixed order. The differing terminals and components are unchanged, so the rule is injective on ordered pairs. Both outputs lose $A$, since each misses at least one designated leaf. As $X$ has no $b_i$, an output in $A'$ requires $Y\in A'$, and at most one output can be in $A'$. Thus the number of full outcomes drops by at least one.
+
+Sum (9.2) over these pairs and put $a=\mu(A)$. For $X$ now drawn conditional on $A$ and independent $Y$ from $\mu$,
+\begin{equation}
+ \Prob(\text{differing terminals disconnected})\le
+ \varepsilon=\frac{\eta^2}{k^2a}\le\frac{a}{k^2}.
+ \tag{9.3}
+\end{equation}
+Zero or one differing terminal counts as connected. The varying slope in (9.2) keeps this bound useful even for small $a$.
+
+\lead{One witness for all partitions.}
+Choose an $X$ in $A$ with conditional failure probability at most $\varepsilon$ against $Y$. Fix any partition separating two specified terminals. With probability at least $1-2p+a$, $Y$ differs from $X$ at both, since $Y\in A$ agrees at both. Except on probability $\varepsilon$, a path between them forces $Y$ to choose a label blocked across the partition. The probability of a blocked choice exceeds $1-2p$. Each label has probability $p$, so at least $k-1$ distinct targets are needed. The choice of $X$ preceded the choice of partition.\pmark
+
+\fig{4}{
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\top/\bot in {0/X/Y,6/{X'}/{Y'}}{
+ \node[left] at (\x-.2,1.35) {$\top$};
+ \node[left] at (\x-.2,0) {$\bot$};
+ \draw[rounded corners=5pt,draw=thinrule,fill=paper] (\x-.3,-.33) rectangle (\x+1.5,1.68);
+ \foreach \i in {0,1.2,2.7,3.9}{
+ \draw[thinrule,densely dashed] (\x+\i,0)--(\x+\i,1.35);
+ \foreach \y in {0,1.35}{\draw[ink,fill=white] (\x+\i,\y) circle (3.5pt);}}
+ \draw[clay,thick,-{Stealth},shorten >=5pt,shorten <=5pt] (\x+2.7,1.35)--(\x+3.9,0);
+ \fill[jade] (\x+2.7,1.35) circle (3.5pt);
+}
+\fill[jade] (0,1.35) circle (3.5pt);
+\fill[jade] (6,0) circle (3.5pt);
+\draw[clay,thick,-{Stealth},shorten >=5pt,shorten <=5pt] (0,1.35)--(1.2,0);
+\draw[clay,thick,-{Stealth},shorten >=5pt,shorten <=5pt] (7.2,1.35)--(6,0);
+\draw[ink,-{Stealth},thick] (4.38,.67)--(5.1,.67);
+\end{tikzpicture}
+}{Each dotted column is one row. The solid dots are designated leaves in two different components. Swapping the shaded component reverses its arc and splits the two leaves between the outputs. Neither output can contain all designated leaves.}
+
+\lead{A local consequence.}
+Separate a terminal from all other rows. Its chosen leaf $a_i$ blocks $g(a_i)$ targets outside, so at least $k-1-g(a_i)\ge d-1$ labels inside the row are blocked from outside. At most one of these targets can depend on a newly added edge. Indeed the only other leaf possible there is $b_i$, reached by the fill from the preceding designated leaf. Thus the original graph gives at least $d-2$ such incoming targets, and at least $d-1$ if $b_i$ is elsewhere.
+
+\subsection*{Two bounds from the degrees}
+
+We quantify how many conflicts the helpers must supply. Fix the choice of the $a_i$ and the cyclic order. All degrees in this section are in the filled graph. For a label $c$ let $g(c)$ be its degree and $L(c)$ its largest number of neighbours in any one row, zero for an isolated label. For helper row $j$ put
+\[
+ B_j=\sum_{\substack{h\ne j\\h\ \mathrm{helper}}}\max_{z\in h}|N(z)\cap j|.
+\]
+For $c\in j$ define
+\[
+ \begin{aligned}
+ R_c&=g(c)-L(c), & q_c&=(k-g(c)-B_j-L(c))_+,\\
+ e_c&=(R_c-q_c)_+, & w_c&=
+ \begin{cases}\min(1,R_c/q_c)&q_c>0,\\0&q_c=0.\end{cases}
+ \end{aligned}
+\]
+For each helper define two bounds by
+\[
+ C_j=\min\left\{\max_{c\in j}R_c,\ \max_{c\in j} e_c+\sum_{c\in j}w_c\right\},
+ \qquad
+ D_j=\frac12\left(\max_{c\in j}g(c)+\sum_{c\in j}\frac{g(c)}{k-g(c)}\right).
+\]
+
+\wthm{9.2} For every orientation and cyclic order in a minimal failure with the star cut,
+\begin{equation}
+ \min\left\{\sum_j C_j,\sum_j D_j\right\}>
+ m(k-1)-k-\sum_{i=1}^m g(a_i)\ \ge\ m(d-2)-1,
+ \tag{9.4}
+\end{equation}
+where both sums run over helpers. In particular there are at least $m-2$ helpers.\upr
+
+\pf Return to the conditional \emph{mean} in (9.3), with $X$ drawn given $A$ and $Y$ independent from $\mu$. The fixed witness of Proposition~9.1 alone would not justify the next exchanges.
+
+\lead{Two ways to count arcs.}
+First discard components with no terminal and subtract one per incident helper in the remaining components from the number of retained arcs. Second, keep every arc and subtract half per incident helper. Both scores are nonnegative. A component with $t\ge1$ terminals and $h$ helpers has at least $t+h-1$ arcs. A helper-only component of size $v\ge2$ has at least $v-1\ge v/2$ arcs. Hence on connectivity each score is at least the number of differing terminals minus one if any differ. As $Y\in A$ implies agreement at all terminals, each expected score multiplied by $k$ is at least
+\begin{equation}
+ k\{m(1-p)-(1-a)-m\varepsilon\}>m(k-1)-k,
+ \tag{9.5}
+\end{equation}
+using $m\varepsilon<a$. Each terminal contributes at most $g(a_i)$ in these units by uniformity of $Y$.
+
+\lead{Swapping one helper.}
+Fix $X$, put $x=X_j$, and let $b$ count labels in $j$ blocked by choices of $X$ elsewhere. Let $t$ count those blocked by terminal choices alone, so $b\le t+B_j$. Swap row $j$ with a fresh independent draw $Z$ from $\mu$. The swap is legal with probability at least $(k-g(x)-b)_+/k$, by bounding the two ways it can fail. The new $X$ still belongs to $A$. The label $x$ is no leaf, since $X$ contains all $a_i$ and the fill excludes every $b_i$. Thus giving $x$ to $Z$ cannot create a full hit.
+
+Apply (9.2) with $r\ge0$. For fixed $x=c$ the swap is injective and its image lies in $A$ times the event of choosing $c$ in row $j$. Under the unconditioned comparison product this has mass $a/k$. Divide by $a$ and use the lower bound on legality to obtain
+\begin{equation}
+ \E_{X\mid A}\big[\mathbf1_{\{X_j=c\}}(k-g(c)-b)_+\big]\le1.
+ \tag{9.6}
+\end{equation}
+
+\lead{First score.}
+Charge each arc to its source and each subtraction to the helper concerned. The contribution at $j$ is at most its original outgoing count minus the indicator of outgoing or terminal-incoming incidence. Indeed a discarded helper with outgoing arcs loses at least one, and terminal-incoming arcs are retained. The two incidence probabilities are at least $L(x)/k$ and $t/k$, respectively, by disjointness of alternatives within a row. Its conditional mean times $k$ is therefore at most
+\[
+ g(x)-\max(t,L(x))\le e_x+w_x(k-g(x)-b)_+.
+\]
+To see this, replace $b$ on the right by $t+B_j$. At $t=L(x)$ the result is $e_x+w_xq_x=R_x$. It increases weakly as $t$ decreases, and falls at rate at most one as $t$ increases. The left side is also at most $R_x$. Average over $X$ using (9.6) to obtain $C_j$.
+
+\lead{Second score.}
+The probability of incoming incidence is $b/k$. The scaled conditional mean is bounded by
+\[
+ g(x)-b/2\le\frac12\left(g(x)+(k-g(x)-b)_+\frac{g(x)}{k-g(x)}\right),
+\]
+since $g(x)\le k-g(x)$. Averaging with (9.6) gives $D_j$. Combining each score separately with (9.5) proves (9.4). We cannot take the minimum separately at each helper by this argument.
+
+Finally $C_j\le d-1$ since $L(c)\ge1$ for positive degree. The number of helpers exceeds $m-k/(d-1)$, hence is at least $m-2$. Together with the $m$ terminals this shows that the other side of the cut has at least $2m-2=4d-4$ rows. Section~10 improves this.\pmark
+\stitle{10}{The other rows of the star}
+
+We continue with a minimal failure that has a cut as in Figure~3, for $d\ge44$, and with the notation of Section~9: the leaves $a_i$ and $b_i$, their $m=2d-1$ \emph{terminals}, and the remaining rows, the \emph{helpers}. Let $N$ be the number of helpers. By Theorem~9.2, $N\ge m-2$. Put
+\[
+s=\tfrac12-p,\qquad\gamma=2-p,\qquad\beta=s\bigl(1-e^{-1/(2s)}\bigr),\qquad L=\frac\beta{1-\beta},\qquad B(c)=\frac c2-\frac{mp^2}s .
+\]
+\stmt[clay]{THEOREM 10.1} For every choice of the leaves $a_i$ in a minimal failure with a cut of $4d-2$ conflicts, $d\ge44$:
+
+(a) $N>m-2\gamma+2\beta\,(B(m)-2\gamma)$.
+
+(b) If $t$ helpers are marked and $h$ is the number of conflicts between unmarked helpers, then
+\[
+t+2hp^2+\gamma\ >\ \tfrac12L\,B(m+t)+\tfrac12(1-L)\,mp .
+\]\upr
+
+\stmt[clay]{COROLLARY 10.2} In particular $N>2.4\,d$, there are more than $0.35\,d^3$ conflicts between helpers, and every set of helpers that meets all these conflicts has more than $0.2\,d$ members.\upr
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\bd{Least number of}&$d=44$&$d=48$&$d=100$&$d\to\infty$\\\midrule
+helpers&108&119&256&$2.63\,d$\\
+conflicts between helpers&31\,693&41\,974&422\,417&$0.462\,d^3$\\
+helpers that meet all these conflicts&10&11&24&$0.261\,d$\\\bottomrule
+\end{tabular}\end{center}
+\tabcap{3}{The bounds of Theorem~10.1: (a), (b) with $t=0$, and (b) with $h=0$.}
+
+With the terminals and the row of the centres, the graph has more than $4.4\,d$ rows. This proves Theorem~1.2(iii). There are at most $Nd^2$ conflicts between $N$ helpers, so by (b) a positive fraction of them must be present if $N$ is of order~$d$. The theorem does not exclude the star.
+
+\lead{Proof of Corollary 10.2.} The numbers $s$, $\beta$, $L$ increase with~$d$, and $\beta>0.313$, $L>0.4556$ at $d=44$. Also $mp^2/s<0.024$ and $\gamma<2$. So (a) gives $N>2d-5+0.626\,(d-4.53)>2.4\,d$. With $B(m)>d-0.53$, (b) gives for $t=0$
+\[
+h>2d^2\bigl[0.2278\,(d-0.53)-2\bigr]>0.35\,d^3,
+\]
+and for $h=0$, with $B(m+t)=B(m)+\frac t2$, it gives $t>0.2278\,(d-0.53)-2+0.1139\,t$ and so $t>0.2\,d$.\pmark
+
+\lead{The law.} We use the filled graph without the row of the centres, and the law $\mu$ of Section~9. Let $F=1_A+1_{A'}$, so that $\eta=\E F-p$, with $0<\eta\le p$. The law $\mu$ maximizes, among the laws with uniform marginals, the entropy minus a differentiable function of~$\eta$, whose derivative at $\mu$ is $\lambda=\Phi'(\eta)=2\log(k/\eta)$. Each of $\mu(A)$, $\mu(A')$ is at most $p$, so each is at least~$\eta$.
+
+\emph{Exchange.} Let $T_1,T_2$ be transversals of positive probability. Suppose that we get transversals $T'_1,T'_2$ if we exchange their labels in some of the rows. Then these have positive probability, and
+\begin{equation}\tag{10.1}
+\mu(T_1)\mu(T_2)=e^{\lambda\Delta}\mu(T'_1)\mu(T'_2),\qquad\Delta=F(T'_1)+F(T'_2)-F(T_1)-F(T_2).
+\end{equation}
+This is (9.2) with equality. Indeed, we can move the same small mass from $T_1,T_2$ to $T'_1,T'_2$. If $\mu(T'_1)$ or $\mu(T'_2)$ were $0$, the entropy would have an infinite derivative. So the move is possible in both directions, and the derivative is~$0$.
+
+\emph{Connection.} Let $X$ have the law $\mu$ conditioned on $A$, and let $Y$ have the law $\mu$, independent of~$X$. Draw an arc from row $i$ to row $j$ if the label $X_i$ is in conflict with $Y_j$. By (9.3) the terminals $i$ with $X_i\ne Y_i$ are all in one component, except with probability at most $\mu(A)/k^2$.
+
+\subsection*{Weights on the labels of one row}
+
+\stmt[clay]{LEMMA 10.3} In every row there are numbers $\omega_v\ge0$ with sum $1$ such that for each function $g$ of the other rows of a transversal, $0\le g\le1$,
+\begin{equation}\tag{10.2}
+\E\bigl[1_{\{v\in Y\}}\,g(Y)\bigr]\ \ge\ \omega_v\bigl(s_v-\E[1-g(Y)]\bigr),
+\end{equation}
+where $s_{a_i}=s+\mu(A)$, $s_{b_i}=s+\mu(A')$ and $s_v=\frac12$ for all other labels.\upr
+
+\pf Fix the row. We say that a label $v$ of the row \emph{fits} a transversal $T$ if it has no conflict with the labels of $T$ in the other rows, and then $T^v$ is $T$ with the label of our row replaced by~$v$. For labels $v,u$ let
+\[
+M_g(v,u)=\E\bigl[\,1\{u\in Y,\ v\text{ fits }Y\}\;g(Y)\;e^{-\lambda(F(Y^v)-F(Y))_+}\bigr].
+\]
+We show that there are $\omega_v\ge0$ with sum $1$ such that
+\begin{equation}\tag{10.3}
+\omega_vM_g(v,u)=\omega_uM_g(u,v)\qquad\text{for all }v,u\text{ and all }g .
+\end{equation}
+
+\emph{Laws near $\mu$.} In every direction that keeps the marginals, the derivative at $\mu$ of the entropy minus $\lambda\,\E F$ is the derivative of the function that $\mu$ maximizes, so it is not positive. The entropy is strictly concave. So $\mu$ is the only maximum of the entropy minus $\lambda\,\E F$ among the laws with its marginals. Let $\mu_j$ be the maximum of the same function for the marginals of $(1-\frac1j)\mu+\frac1j\nu$, where $\nu$ is the uniform law on all transversals. Some law with these marginals is positive on all transversals, and at $0$ the entropy has an infinite derivative. So $\mu_j$ is positive on all transversals, and by Lagrange multipliers there are numbers $w_v>0$ and $c$, which depend on~$j$, with
+\[
+\mu_j(T)=c\,e^{-\lambda F(T)}\prod_{v\in T}w_v .
+\]
+We can scale the weights in our row to have the sum~$1$. The maximum for $\mu_j$ is at least the value at $(1-\frac1j)\mu+\frac1j\nu$, which tends to the value at~$\mu$. So every limit point of the $\mu_j$ has the marginals of $\mu$ and at least its value. Hence $\mu_j\to\mu$. For a subsequence the weights in our row converge to numbers~$\omega_v$ with sum~$1$.
+
+\emph{Balance.} Let $u\in T$ and let $v$ fit~$T$. Then
+\[
+w_v\,\mu_j(T)\,e^{-\lambda(F(T^v)-F(T))_+}=w_u\,\mu_j(T^v)\,e^{-\lambda(F(T)-F(T^v))_+},
+\]
+since both sides are $c\,w_uw_v\,e^{-\lambda\max(F(T),F(T^v))}$ times the weights of the labels of $T$ in the other rows. Multiply by $g(T)=g(T^v)$ and sum over~$T$. This gives (10.3) for $\mu_j$ in place of $\mu$, and in the limit for~$\mu$.
+
+\emph{Conclusion.} Sum (10.3) over $u$. On the right, $M_g(u,v)$ is at most the left side of (10.2), and the weights have sum~$1$. On the left, the sum of $M_g(v,u)$ over $u$ is at least the same sum with $g=1$, minus $\E[1-g]$. The label $v$ fits $Y$ with probability at least $1-dp=\frac12$. So for $g=1$ the sum is at least $\frac12$ minus the probability that putting in $v$ increases~$F$. This is possible only for a leaf. For $v=a_i$ all other $a_j$ must be in $Y$, but not $a_i$. The probability of this is at most $p-\mu(A)$. The same holds for $b_i$ with $A'$.\pmark
+
+Let $c_v=\omega_vs_v$. With $g=1$ in (10.2), $c_v\le p$.
+
+\stmt[clay]{LEMMA 10.4} Let $C$ consist of the terminals and $t$ helpers, and $c=m+t$. Then $\sum_{v\in C}c_v\ge B(c)$.\upr
+
+\pf The sum of $\frac12\omega_v$ is $\frac c2$. For a leaf we lose $\omega_v(\frac12-s_v)$, and $\omega_v\le p/s$. For the two leaves with index $i$, the sum of $\frac12-s_v$ is $2p-\mu(A)-\mu(A')<p$.\pmark
+
+\stmt[clay]{LEMMA 10.5} Let $x$ be a label of a row outside $C$, let $W$ be the sum of $c_v$ over the labels $v$ in $C$ in conflict with~$x$, and let $q$ be the probability that $Y$ contains such a label. Then $\frac q{1-q}\ge2LW$.\upr
+
+\pf Let $\nu$ be the number of labels of $Y$ in $C$ in conflict with $x$, and $G(u)=1-\E(1-u)^\nu$ for $0<u<1$. For each $v$ counted in $W$ let $\nu_v$ be the same number without the row of~$v$. If $v\in Y$, then $\nu=\nu_v+1$. By (10.2) with $g=(1-u)^{\nu_v}$, where $\E[1-g]\le G(u)$,
+\[
+G'(u)=\sum_v\E\bigl[1_{\{v\in Y\}}(1-u)^{\nu_v}\bigr]\ge\sum_v\omega_v(s_v-G(u))\ge W\Bigl(1-\frac{G(u)}s\Bigr),
+\]
+since $\omega_v\le c_v/s$. As $G(0)=0$, we get $q=G(1)\ge s(1-e^{-W/s})=:\hat q(W)$. The function $\hat q/(1-\hat q)$ is concave in $W$, since its second derivative has the sign of $s\,e^{-W/s}-(1-s)<0$. It is $0$ at $W=0$ and $L$ at $W=\frac12$. Finally $W\le dp=\frac12$.\pmark
+
+\subsection*{Helpers that are attached}
+
+Take $X$, $Y$ and the arcs from above. Let $C$ consist of the terminals and $t$ marked helpers, $c=m+t$. Let $O$ be the set of the other helpers and $h$ the number of conflicts between them. Conflicts of the fill contain some $a_i$, so they are not counted in~$h$. We call a row of $O$ \emph{attached} if its component contains a row of~$C$. Let $J$ be the mean number of attached rows.
+
+For a label $x$ of a row in $O$ let $p_x$ be the probability of $x\in X$, and $\varrho_x$ the probability that $x\in X$ and its row is not attached. For $v$ in $C$ let $g_v$ be the sum of $\varrho_x$ over the labels $x$ in $O$ in conflict with~$v$.
+
+\stmt[clay]{LEMMA 10.6} $\varrho_x\le p$.\upr
+
+\pf Exchange $X$ and $Y$ on all components without a row of~$C$. We get $X',Y'$, and $Y'$ contains $x$ if $x\in X$ and its row is not attached. The map is injective. $X'$ still satisfies $A$. We claim that $F(Y')=F(Y)$. The event $A$ depends on the terminals only. $X$ contains no $b_i$, so $Y'$ satisfies $A'$ only if $Y$ does. If $Y$ satisfies $A'$, then $b_{i+1}\in Y$ is in conflict with $a_i\in X$. So the rows of all $b_i$ are attached or in $C$, and $Y'$ satisfies~$A'$. By (10.1) the probabilities do not change, and $\varrho_x$ is at most the probability of $x\in Y'$, which is at most~$p$.\pmark
+
+By the lemma, $g_v\le dp=\frac12$. Put $b=\sum_{v\in C}p\,(\frac12-g_v)$. Then $b\ge\frac12mp$, since $g_{a_i}=0$: $X$ contains $a_i$ and so no label in conflict with it.
+
+\stmt[clay]{LEMMA 10.7} $J\ge L\,(B(c)-2b)$.\upr
+
+\pf Let $x$ be a label in $O$ with $W$ and $q$ as in Lemma~10.5. If $x\in X$ and $Y$ contains a label of $C$ in conflict with $x$, then the row of $x$ is attached. So $\varrho_x\le p_x(1-q)$, and
+\[
+J=\sum_x(p_x-\varrho_x)\ge\sum_x\varrho_x\frac q{1-q}\ge2L\sum_x\varrho_xW_x=2L\sum_{v\in C}c_vg_v .
+\]
+Now use $g_v=\frac12-(\frac12-g_v)$, Lemma~10.4 and $c_v\le p$.\pmark
+
+\subsection*{Counting arcs}
+
+Let $D$ be the number of terminals with $X_i\ne Y_i$. Then $\E D=m(1-p)$, and $D=0$ means that $Y$ satisfies~$A$. So $D-1_{\{D>0\}}$ has the mean $m(1-p)-1+\mu(A)$. The event that these terminals are not connected has probability at most $\mu(A)/k^2$, so on it this variable contributes less than~$\mu(A)$. As $mp=1-p$, on the event that they are connected it contributes more than
+\begin{equation}\tag{10.4}
+m-(1-p)-1=m-\gamma .
+\end{equation}
+
+A label $x$ gives an arc to $Y$ with mean number $p\deg(x)\le\frac12$. For $x$ in $O$ we split $p_x=\varrho_x+(p_x-\varrho_x)$. The first part gives arcs into $C$ of mean number $\sum_x\varrho_x\,p\deg_C(x)=p\sum_{v\in C}g_v=\frac c2-b$, and into $O$ of at most $2hp^2$. The second part gives at most $\frac J2$ in total.
+
+\lead{Proof of (b).} The number of arcs minus the number of attached rows is nonnegative in every component. In a component with $c'\ge1$ rows of $C$ it is at least $c'-1$. So if the $D$ terminals are connected, the difference is at least $D-1_{\{D>0\}}$. By (10.4) the mean number of arcs is more than $m-\gamma+J$. The rows of $C$ give at most $\frac c2$ arcs. So
+\[
+m-\gamma+J<\frac c2+\frac c2-b+2hp^2+\frac J2,\qquad\text{that is}\qquad b+\frac J2<t+\gamma+2hp^2 .
+\]
+Insert Lemma~10.7, and then $b\ge\frac12mp$ with the factor $1-L>0$.\pmark
+
+\lead{Proof of (a).} Let $t=0$. Let $V$ be the number of arcs that start in terminals. Look at the graph with only these arcs. Each arc reduces the number of components that consist entirely of terminals with $X_i\ne Y_i$ by at most one. So there are at least $D-V$ of them. If the $D$ terminals are connected in the whole graph, all but at most one of these components have an arc from a helper. So at least $D-V-1_{\{D>0\}}$ arcs go from helpers to terminals. As $\E V\le\frac m2$, their mean number is more than $\frac m2-\gamma$ by the proof of (10.4). By the estimates above it is at most $\frac m2-b+\frac J2$. So $b<\frac J2+\gamma$, and with Lemma~10.7, $J>L(B(m)-J-2\gamma)$. As $\frac L{1+L}=\beta$, this is $J>\beta\,(B(m)-2\gamma)$. The mean number of all arcs is at most $\frac{m+N}2$ and more than $m-\gamma+J$. This is (a).\pmark
+
+
+\lead{Scope.} Theorems 9.2 and~10.1 are necessary conditions. They do not exclude the star. The law $\mu$ comes from a minimal failure of the inequality with weights. A smallest counterexample for the numbers of transversals alone would not give it.
+
+If helpers have no conflicts with each other, then in Theorem~9.2 $B_j=0$ and $q_c\ge R_c$. So $e_c=0$, and a helper with just one label having $R_c>0$ contributes at most one to the first sum, even if that label has degree~$d$. For dense helpers the bounds of Theorem~9.2 can be much larger.
+\stitle{11}{Small groups of rows with weak links between them}
+
+Suppose that the rows fall into small groups. Inside a group the links may be as strong as the degree bound allows, provided they have the forest structure of Theorem~4.2. Between groups all links are weak: a label has only a small fraction of $d$ neighbours in any one row of another group, but it can have such neighbours in any number of rows. Then Theorem~1.3 gives the bound $2d^n$.
+
+How weak the links must be depends on the group size $k$ through the constant $\delta_k$, which comes from a limit argument and has no explicit value. If $d<1/\delta_k$, then ``at most $\delta_kd$ neighbours'' means none, the groups do not interact, and Theorem~4.2 already gives the bound. So the theorem is new only for large~$d$. The heavy links may form, for example, any forest of rows whose components have at most $k$ rows. For $k=1$ there are no heavy links, and the theorem says that $\IT(G)\ge2d^n$ if every label has at most $\delta d$ neighbours in each other row. This case has a separate proof with an explicit constant \cite{CL}.
+
+\lead{The idea.}
+Choose the transversal in many small batches of groups. In each group we do not choose the rows independently, but by a
+law that avoids all conflicts inside the group and still gives every label the same probability. Weak
+links make the losses in the other groups predictable, by the law of large numbers. If a label has $\theta d$ neighbours outside its
+group, it survives until a uniformly random time $u\in[0,1]$ with probability about $(1-\frac u2)^\theta$. On average this costs
+\[
+-\theta\int_0^1\log\bigl(1-\tfrac u2\bigr)\,du=\kappa\theta,\qquad \kappa=1-\log2=0.3068\ldots
+\]
+So a conflict inside a group makes the law of the group less random, but it also saves outside conflicts. In the
+forest structure of Theorem~4.2 the saving wins: the count gains a factor $4/e$ for each
+group, on top of one factor $d$ for each row. Two groups gain $16/e^2>2$.
+
+In this section a \emph{block} is any set of rows, not a block of the graph of rows. For a law $\nu$ on the
+choices of one label from each row of a block $B$, its density $f$ is taken with respect to the uniform law on these choices.
+
+\thm{11.1}{WeakLinks.blocks_with_weak_links}
+For all $k$, $F$ and $\varepsilon>0$ there is $\delta>0$ such that the following holds for all $d,n\ge1$. Let $G$ have maximum degree at most $d$
+and $n$ rows of $2d$ labels, divided into blocks of at most $k$ rows. Call a link \emph{light} if every label of either row has at most
+$\delta d$ neighbours in the other. Let all links between different blocks be light. For each block $B$ let $\nu_B$ be a law on the
+choices of one label from each row of $B$, with density at most $F$, under which every label has probability exactly $1/(2d)$. Suppose that a
+choice of positive probability contains conflicts only on light links. Let $\theta(v)d$ be the number of neighbours of $v$ outside its block. Then
+\[
+\log\IT(G)\ \ge\ \sum_B\Ent(\nu_B)-\kappa\sum_i\frac1{2d}\sum_{v\in V_i}\theta(v)-\varepsilon n .
+\]
+\upr
+
+The constant $\kappa$ is best possible already for $k=1$: if the rows are joined in disjoint copies of $K_{d+1}$, the count has base
+$4d/e+o(d)$ \cite{CL}.
+\lead{Theorem 11.1 implies Theorem 1.3.}
+Take $\delta_k<\frac12$, so that dense links are heavy, and let the blocks be the components of the heavy links. Consider a component with $k'$ rows.
+Delete its light links and merge its rows as in the proof of Theorem~4.2, first along dense links and then along the forest. Each merge uses a law from
+Theorem~3.1. Rows without a link between them are chosen independently. Together this gives a law $\nu$ on the choices of one label from each row.
+It has uniform marginals and avoids all conflicts on heavy links. Its density is the product of the densities of the merges, so it is at most
+$4^{k-1}$, and $\Ent(\nu)=k'\log(2d)-\sum I$, summed over the merges.
+
+There are at most $k'-1$ merges, and for each of them we use Theorem~3.1(a). Let $\alpha$ be the mass of the forbidden pairs in this merge. Let $E$ be the number of edges inside the component divided by $4d^2$.
+\emph{The masses $\alpha$ of the merges add up to at most $E$.} To see this, consider the total mass of conflicting pairs of labels, summed over all pairs of
+rows. At the start it is at most $E$. Merging $M$ into $Q$ removes the pairs between $M$ and $Q$, of mass $\alpha$ for this merge. The rest does not grow: if
+$(m,q)$ is in conflict with $x$, then $m$ or $q$ is, and the pairs containing $m$ have together the mass of $m$, and the same holds for $q$.
+
+An edge inside the component is not available outside: the averages of $\theta$ over the $k'$ rows add up to at most $k'-4E$. So the edges inside cancel,
+and as $\log2-\kappa=2\log2-1$,
+\[
+\begin{aligned}
+\Ent(\nu)-\kappa(k'-4E)&\ge k'\log(2d)-(k'-1)(2\log2-1)-4\kappa E-\kappa(k'-4E)\\
+&=k'\log d+(2\log2-1).
+\end{aligned}
+\]
+
+Let $m$ be the number of components. As $n>k$, we have $m\ge2$ and $m\ge n/k$. Theorem~11.1 with $F=4^{k-1}$ and $\varepsilon=1/(100k)$ gives
+$\delta_k$ with
+\[
+\log\IT(G)-n\log d\ \ge\ m(2\log2-1)-\varepsilon n\ \ge\ m\bigl(2\log2-1-\tfrac1{100}\bigr)\ >\ 2\cdot0.37\ >\ \log2.
+\]\pmark
+
+With a single component the gain $2\log2-1$ is less than $\log2$. This is why we assume $n>k$; without weak links Theorem~4.2 covers that case.
+
+\lead{Why the forest condition.}
+Theorem~11.1 holds for blocks of any shape, but it needs a law $\nu_B$ with large entropy. We know such laws only for the shapes in Theorem~1.3. For arbitrary
+blocks this is as hard as a weak form of the conjecture itself. Suppose that $\IT(G)\ge((1-o(1))d)^n$ as $d\to\infty$, uniformly in $n$, whenever $G$ is a disjoint union of blocks of $k$ rows. Take any graph $H$ of maximum degree at most $d_0$ with $k$ rows of $2d_0$ labels. Replace its labels
+by $b$ twins and take $m$ disjoint copies. This gives $(b^k\IT(H))^m\ge((1-o(1))bd_0)^{km}$, and $b\to\infty$ gives $\IT(H)\ge d_0^k$.
+
+\subsection*{Proof of Theorem 11.1: avoiding bad events}
+
+We take a sample of constant size from the law of every block, and choose the transversal inside the sample in small batches. The first part is a lemma on avoiding bad events. The method is that of the bound for weak links between single rows in \cite{CL}. The second treats samples without short cycles, and the third shows that such a sample exists. Here $C$ and $c>0$ denote constants that may change from line to line. In the part on clean instances they depend only on $k$ and $U$, in the last part also on $F$ and $\varepsilon$; other dependences are stated.
+
+\stmt[clay]{LEMMA 11.2}
+Let $(x_c)_{c\in I}$ be independent, $I$ finite. For $S\subseteq I$ let $\mathcal G(S)$ be an event that depends only on the $x_c$ with $c\in S$, such that $\mathcal G(\emptyset)$ is certain and $\mathcal G(S)\subseteq\mathcal G(S')$ for $S'\subseteq S$. Let $\tau\ge0$. Suppose that for all $S$ and
+$i\in S$ there are sets $J$ with $i\in J\subseteq S$ and functions $g_J\ge0$ of the $x_c$ with $c\in J$ (several may have the same $J$), such that $\sum_Jg_J\ge1$ whenever $\mathcal G(S\setminus i)$ holds and $\mathcal G(S)$ fails, and
+\begin{equation}
+\sum_Je^{\tau|J|}\,\E\,g_J\ \le\ 1-e^{-\tau}.\tag{11.1}
+\end{equation}
+Then $\Pr(\mathcal G(S))\ge e^{-\tau}\Pr(\mathcal G(S\setminus i))$ for all $i\in S$. Hence $\Pr(\mathcal G(I))\ge e^{-\tau|I|}$, and $\E[g\mid\mathcal G(I)]\le e^{\tau|J|}\,\E\,g$ for every $g\ge0$ that depends only on the $x_c$ with $c\in J$.\upr
+
+\pf Induction on $|S|$. As $\mathcal G(S\setminus i)\subseteq\mathcal G(S\setminus J)$, and $\mathcal G(S\setminus J)$ is independent of $g_J$,
+\[
+\begin{aligned}
+\Pr(\mathcal G(S\setminus i))-\Pr(\mathcal G(S))&\le\sum_J\E\bigl[g_J\mathbf 1_{\mathcal G(S\setminus J)}\bigr]=\sum_J\E\,g_J\,\Pr(\mathcal G(S\setminus J))\\
+&\le\sum_J\E\,g_J\,e^{\tau(|J|-1)}\,\Pr(\mathcal G(S\setminus i))\le(1-e^{-\tau})\Pr(\mathcal G(S\setminus i)).
+\end{aligned}
+\]
+The third step removes the other $|J|-1$ elements of $J$ from $S\setminus i$ one after another. The last claims follow in the same way.\pmark
+
+\emph{Simple case.} There are bad events $A$, each depending on the $x_c$ with $c$ in a set $U_A\ne\emptyset$, and $\mathcal G(S)$ says that no event with $U_A\subseteq S$ occurs. Then (11.1) reads $\sum_{A:\,i\in U_A}e^{\tau|U_A|}\Pr(A)\le1-e^{-\tau}$ for every $i$. For clean instances we need only this case.
+
+\subsection*{Clean instances}
+
+\lead{Setting.} There are $W$ blocks. A block $B$ is a list of $m$ \emph{choices}, and a choice $\sigma$ is a set of at most $k$ \emph{points}. All points are
+different objects; the choices of a block are disjoint. A graph joins points of different blocks. Write $N(p)$ for the neighbours of $p$, $B(p)$ for
+its block and $\sigma(p)$ for its choice. Every choice has a weight $e^{u(\sigma)}$ with $|u|\le U$, every point a number $\vartheta(p)\in[0,1]$, and
+$\vartheta(\sigma)=\sum_{p\in\sigma}\vartheta(p)$. A bar denotes the average over the $m$ choices of a block. Two blocks are \emph{joined at} $p\in B$ if $p$ has a neighbour
+in the other block. Let $Z$ be the sum of $\prod_Be^{u(\sigma_B)}$ over all selections of one choice from each block without adjacent points.
+
+The instance is \emph{clean} for $\eta$ if
+
+(D) $|N(p)|\le(\vartheta(p)+\eta)\,m/2$ for every point $p$;
+
+(T1) between two blocks there is at most one edge;
+
+(T2) if $z\ne z'$ are neighbours of a point $v$ (by (T1) in different blocks $B_1,B_2$), then no block is joined both to $B_1$ at a point other than $z$ and
+to $B_2$ at a point other than $z'$; and $B_1,B_2$ are not joined to each other at a point of $B_1$ other than $z$ or at a point of $B_2$ other than $z'$.
+
+\stmt[clay]{THEOREM 11.3}
+For all $k$, $U$ and $\varepsilon>0$ there are $\eta>0$ and $m_0$ such that every clean instance with $m\ge m_0$ satisfies
+$\ \log Z\ge\sum_B\bigl(\log m+\bar u_B-\kappa\,\bar\vartheta_B-\varepsilon\bigr)$.\upr
+
+\lead{Constants and colours.} Choose $\eta\le\frac1{18}$, then the number $K$ of batches, then $m_0$. Colour the blocks with $0,\dots,K-1$ such that
+every point $p$ has at most $(\vartheta(p)+2\eta)\,m/(2K)$ neighbours in blocks of colour $l$, for every $l$; call their set $N_l(p)$. For random colours these numbers are sums of
+independent indicators, as the neighbours lie in different blocks. One requirement fails with probability $e^{-c(\eta,K)m}$ and shares colours with at most a power of $m$ others, so Lemma~11.2
+applies. The $K$ cyclic shifts of the colouring are as good. Put
+\[
+S_j=1-(1+6\eta)\frac j{2K},\qquad\text{so } \tfrac13\le S_j\le1 .
+\]
+
+\lead{The state.} Before batch $j$ some blocks are \emph{kept}, with their final choice; the others are \emph{open}. Every point $p$ of an open block is alive or dead, and has a number $s_j(p)\in[S_j,1]$, with
+$s_0=1$. Put $M_j(p)=\mathbf 1[p\text{ alive}]/s_j(p)$, and $M_j(\tau)=\prod_{p\in\tau}M_j(p)$ for a set $\tau$; for subsets of choices it is at most $3^k$. We maintain:
+
+(a) for every open block and $\varphi\in\{1,u,\vartheta\}$, the average of $M_j\varphi$ over its choices differs from $\bar\varphi$ by at most $\eta j/K$;
+
+(b) for every point $v$ of an open block and every colour $l\ge j$,\quad $\sum_{z\in N_l(v)}M_j(\sigma(z)\setminus z)\le|N_l(v)|+\frac jK\cdot\frac{\eta m}K$;
+
+(c) for every point $v$ of an open block and every colour $l<j$, at most $(2k+2)m/K^2$ points of $N_l(v)$ lie in open blocks.
+
+\noindent At $j=0$ all this is trivial. The open blocks of a colour $l<j$ are those that were dropped in batch $l$.
+
+\lead{Batch $j$.} Every block $B$ of colour $j$ independently picks a choice with probability $p(\sigma)=M_j(\sigma)/(mY_B)$, where $Y_B\in[1-\eta,1+\eta]$ is the average of $M_j$. A point $v$ of an open
+block is \emph{hit} if a neighbour of $v$ is in the pick of another block; hit points die. A block of colour $j$ is \emph{dropped} if its pick is adjacent to the pick of another block. The other
+blocks of colour $j$ are kept. Dropped blocks stay open, and their picks also count as hits.
+
+\emph{Probability of a hit.} For $z\in N_j(v)$ we have $p(\sigma(z))\le M_j(\sigma(z)\setminus z)/(S_jm(1-\eta))$. By (b) and the colouring
+\begin{equation}
+\sum_{z\in N_j(v)}p(\sigma(z))\ \le\ \frac{(\vartheta(v)+2\eta)/2+\eta}{KS_j(1-\eta)}\ \le\ H_j(v):=\frac{\vartheta(v)+6\eta}{2KS_j}\ \le\ \frac2K .\tag{11.2}
+\end{equation}
+Let $h_j(v)\le H_j(v)$ be the exact probability that $v$ is hit, and put $s_{j+1}(v)=s_j(v)(1-h_j(v))$. Then $s_{j+1}(v)\ge S_j(1-\frac{1+6\eta}{2KS_j})=S_{j+1}$.
+
+\emph{Averages.} The expectation of $M_{j+1}(p)$ is exactly $M_j(p)$. Whether $p$ is hit depends only on the picks of the blocks joined to $B(p)$ at $p$. By (T1) these are
+different blocks for different points of the same block, so these hits are independent, and $\E M_{j+1}(\tau)=M_j(\tau)$ for every $\tau\subseteq\sigma$.
+In (a) the terms for different $\sigma$ are independent. In (b) the terms for different $z$ are independent by (T2). By Hoeffding's inequality (a) and (b) fail for $j+1$ with probability at most $e^{-c'm}$ for each requirement,
+where $c'>0$ depends on $k,U,\eta,K$.
+
+\emph{Dropped blocks.} Let $z\in N_j(v)$ and suppose that $B(z)$ is dropped. Either $B(z)$ picked $\sigma(z)$. These events are independent for different $z$, and by (11.2) their expected number is at most $2/K$. Or $B(z)$ picked another choice, and this has a point $y$ adjacent to another pick. This
+event depends on the pick of $B(z)$ and on the picks of the blocks joined to $B(z)$ at points other than $z$. So by (T2) these events are independent for different $z$, and by (11.2) each has probability at most $2k/K$. As $|N_j(v)|\le m/K$, Hoeffding's inequality gives (c) for the colour $j$, except with probability $e^{-c'm}$.
+
+\emph{All together.} Each requirement depends on at most a power of $m$ picks, and each pick influences at most a power of $m$ requirements. Let $\mathcal E$ be the event that all hold. By Lemma~11.2 with $\tau$ a small negative power of $m$, for large $m$,
+\begin{equation}
+\Pr(\mathcal E)\ge e^{-\eta W/K},\qquad \E[g\mid\mathcal E]\le(1+\eta)\,\E\,g\ \text{ for } g\ge0 \text{ depending on at most } k^2m^2+1\text{ picks}.\tag{11.3}
+\end{equation}
+
+\lead{The count.} Let $Z_j$ be the sum of $\prod e^{u(\sigma_B)}$ over all selections of choices of alive points from all open blocks, without adjacent points. So $Z_0=Z$. With $q=1/K$,
+\begin{equation}
+Z_j\ \ge\ \E\Bigl[\mathbf 1_{\mathcal E}\prod_{B\text{ kept in batch }j}(1-q)\frac{e^{u(\sigma_B)}}{p(\sigma_B)}\ \prod_{B\text{ dropped}}q\ \cdot Z_{j+1}\Bigr].\tag{11.4}
+\end{equation}
+Indeed, fix the set $L$ of dropped blocks and their picks. The picks of the kept blocks and a selection counted by $Z_{j+1}$ together form a selection counted by $Z_j$, and different ones give different selections. In the expectation the factors $p(\sigma_B)$
+of the kept blocks cancel, and those of the dropped blocks add up to at most $1$. So $L$ contributes at most $q^{|L|}(1-q)^{W_j-|L|}Z_j$, where $W_j$ is the number of blocks of colour $j$. These numbers add up to $Z_j$.
+
+\emph{Claim.} If the state before batch $j$ satisfies (a)--(c), then
+\[
+\log Z_j\ \ge\sum_{B\text{ of colour }l\ge j}\bigl(\log m+\bar u_B+\bar\vartheta_B\log S_l-\varepsilon_1\bigr)+\sum_{B\text{ dropped before}}(\log m-C)-\sum_{i\ge j}\frac{\eta W}K,
+\]
+where $\varepsilon_1=C\bigl(\eta+\frac{\log K}K\bigr)$.
+
+\emph{Step from $j+1$ to $j$.} Apply Jensen's inequality to (11.4), conditioned on $\mathcal E$, and use the claim for $Z_{j+1}$. We need the contribution of one block $B$ of colour $j$. For its pick $\sigma$ put
+\[
+G=u(\sigma)-\log p(\sigma)=\log m+\log Y_B+u(\sigma)+\sum_{p\in\sigma}\log s_j(p),\qquad\text{so } |G-\log m|\le C .
+\]
+If $B$ is kept, it contributes $G+\log(1-q)$; if it is dropped, $\log q+\log m-C\ge G-C-\log K$. We use (11.3) twice: for $g=C-(G-\log m)$, which costs $C\eta$, and for
+$g=(C+\log K)\mathbf 1[B\text{ dropped}]$, whose expectation is at most $\frac{2k}K(C+\log K)$ by (11.2). So $B$ contributes at least $\E G-C\eta-C\frac{\log K}K$. It remains to bound $\E G$. As $\log(1-\lambda x)\ge\lambda\log(1-x)$ for $0\le\lambda\le1$, we get from $1-h_i\ge1-H_i$, with $\lambda=\frac{\vartheta(p)+6\eta}{1+6\eta}$,
+\[
+\log s_j(p)\ \ge\ \lambda\sum_{i<j}\log\Bigl(1-\frac{1+6\eta}{2KS_i}\Bigr)=\lambda\sum_{i<j}\log\frac{S_{i+1}}{S_i}=\lambda\log S_j\ \ge\ \vartheta(p)\log S_j-C\eta .
+\]
+Hence $\E G\ge\log m+\log Y_B+\frac1{Y_B}\overline{M_j\,(u+\vartheta\log S_j)}-C\eta\ge\log m+\bar u_B+\bar\vartheta_B\log S_j-C\eta$ by (a).
+
+\emph{After the last batch} only the dropped blocks are open. Let each of them pick from the law $p$ above, with $j=K$. A choice has probability at most $C/m$. By (c) a point has at most $(2k+2)m/K$ neighbours in open blocks, so the probabilities of all possible
+conflicts that involve a given block add up to at most $C/K$. By Lemma~11.2 with $\tau=C_1/K$ and a larger constant $C_1$ there is no conflict with probability at least $e^{-|L|}$, where $|L|$ is the number of open blocks. Each selection has weight at least $\prod_Bp(\sigma_B)\,me^{-C}$. So $\log Z_K\ge|L|(\log m-C)$.
+
+\emph{Conclusion.} The claim for $j=0$ gives $\log Z\ge\sum_B(\log m+\bar u_B+\bar\vartheta_B\log S_{l(B)}-\varepsilon_1)-\eta W$, where $l(B)$ is the colour of $B$. Average over the $K$ shifts of the colouring. As $S_j$ decreases, $\frac1K\sum_{j<K}\log S_j\ge\int_0^1\log(1-(1+6\eta)\frac t2)\,dt\ge-\kappa-C\eta$. Choose $\eta$ small and $K$ large.\pmark
+
+
+\subsection*{The sample}
+
+Let $f_B\le F$ be the density of $\nu_B$. We may assume $F\ge1$. In this part neighbours are always neighbours in other blocks. Call a choice of a block \emph{proper} if it has no conflict inside.
+
+\lead{Drawing.} Put $\varepsilon_0=\varepsilon/10$ and $u(\sigma)=-\log\max(f_B(\sigma),\varepsilon_0)$, so $|u|\le U=\log(F/\varepsilon_0)$. As $x\log\max(x,\varepsilon_0)\le x\log x+\varepsilon_0$, the mean of $u$ under $\nu_B$ is at least $\Ent(\nu_B)-|B|\log(2d)-\varepsilon_0$.
+For every block take $m$ \emph{draws}, independent with law $\nu_B$. Every draw is a new object with new points, and a point $p$ that is a copy of the label $v$ has $\vartheta(p)=\theta(v)$. Let $Z$ be the weighted count of the part on clean instances for this instance if all draws are proper, and $Z=0$ otherwise. As $f_Be^u\le1$,
+\begin{equation}
+\IT(G)\ \ge\ (2d)^n\,\E\bigl[Z/m^W\bigr].\tag{11.5}
+\end{equation}
+So it is enough that with probability at least $e^{-\varepsilon_0W}$ the instance is clean for $2\eta$, has only proper draws, and the averages of $u$ and $\vartheta$ over the draws of each block are within $\eta$ of their means under $\nu_B$. Theorem~11.3 and (11.5) then give Theorem~11.1.
+The constants are chosen in the order $k,F,\varepsilon\to U\to\eta\to m\to\delta$.
+
+\lead{Good samples.} Consider closed walks through $l\in\{2,3,4\}$ different blocks that enter the $j$-th block at a point $a_j$ and leave it at a point $b_j$ adjacent to $a_{j+1}$. If $a_j\ne b_j$, we call this a \emph{change} in the $j$-th block. We call the walk \emph{bad} if it has at least one change.
+\emph{If there is no bad walk, then (T1) and (T2) hold.} Two edges between two blocks give a bad walk with $l=2$. In (T2), let a block be joined to $B_1$ at a point other than $z$ and to $B_2$ at a point other than $z'$. It is not the block of $v$, by (T1); so there is a bad walk with $l=4$. If $B_1$ and $B_2$ are joined in one of the ways excluded in (T2), there is a bad walk with $l=3$.
+
+We use Lemma~11.2, where $I$ is the set of all $mW$ draws. For $S\subseteq I$ let $\mathcal G(S)$ be the event that all draws in $S$ are proper; that no bad walk consists of points of draws in $S$; that every point $p$ of a draw in $S$ has at most $T_p=(\vartheta(p)+2\eta)m/2$ neighbours in the draws in $S$; and that the averages of $u$ and $\vartheta$ are right for
+every block whose $m$ draws are all in $S$. These events decrease as $S$ grows. Let $\tau=\varepsilon_0/m$. We add a draw $i$ of a block $X$ to $S\setminus i$ and bound the left side of (11.1).
+
+1. \emph{The draw $i$ is not proper.} Conflicts inside a choice of positive probability are on light links. For two rows of $X$ there are at most $2d\cdot\delta d$ such conflicts, and each pair of labels has probability at most $F/(2d)^2$. So this has probability at most $C\delta$.
+
+2. \emph{The averages of $X$ are wrong.} This concerns the $m$ draws of $X$. By Hoeffding's inequality it adds at most $e^{\varepsilon_0}\cdot4e^{-c\eta^2m}$.
+
+3. \emph{A point has too many neighbours.} For a label $v$, the number of its neighbours in a draw is at most $k$, and the sum of its expectations over all draws is $\theta(v)m/2$. Let $E_v=\prod_De^{\lambda n_D(v)}$, where $D$ runs over draws in $S$ and $n_D(v)$ is the number of neighbours of $v$ in $D$. Write $E_v=\prod_D(1+g_D)$ with $g_D\ge0$ and expand. The products over sets of draws are
+functions as in Lemma~11.2, and the weights $e^{\tau|J|}$ change the sum of their expectations to
+\[
+\prod_D(1+e^\tau\,\E\,g_D)\ \le\ \exp\Bigl(e^\tau\sum_D\E\bigl[e^{\lambda n_D(v)}-1\bigr]\Bigr)\ \le\ \exp\Bigl(e^{\tau+\lambda k}\,\lambda\,\theta(v)\frac m2\Bigr).
+\]
+With $\lambda$ a small multiple of $\eta$ this is at most $e^{\lambda T_v-c\eta^2m}$. If a point $p$ of the draw $i$ itself has too many neighbours, then $\sum_{p\in i}e^{-\lambda T_p}E_p\ge1$, and this adds at most $Ce^{-c\eta^2m}$. Otherwise some point $p$ of another draw $b$ has too many neighbours, and the
+draw $i$ contains a neighbour of $p$. We use the functions $\mathbf 1[p\in b]\,\mathbf 1[i\text{ contains a neighbour of }p]\,e^{\lambda(k-T_p)}E_p$, where $E_p$ is taken over the draws other than $i$ and $b$. Their expectations add up to at most $Ce^{-c\eta^2m}$ times the sum over all $b$ and $p\in b$ of the probability that $i$ contains a neighbour of $p$. This sum is at most $m$ times the number of edges between
+$X$ and other blocks, divided by $4d^2$, so at most $m\cdot2dk\cdot d/(4d^2)=km/2$.
+
+4. \emph{There is a bad walk through a point of $i$.} We use the probabilities that the at most eight draws with the points $a_j$, $b_j$ contain a bad walk; $J$ is the set of these draws, one of which is $i$, so the weight $e^{\tau|J|}$ is at most $e^{8\tau}$.
+
+Fix $l$ and the set of the $c\ge1$ blocks with a change. The walk has $l+c$ points. As all densities are at most $F$, given different points have given labels with probability at most $F^8(2d)^{-(l+c)}$. There are at most $m^8$ ways to number the draws. It remains to count the closed walks of labels. Let $E$ and $D$ be the matrices, indexed by all labels, with
+\[
+\begin{aligned}
+E_{vw}&=\tfrac1{2d}\quad\text{if $v,w$ are adjacent and in different blocks,}\\
+D_{vw}&=\tfrac1{2d}\quad\text{if $v,w$ are in the same block,}
+\end{aligned}
+\]
+and $0$ otherwise. The sum of the probabilities is at most $F^8m^8\sum_xM_{xx}$, where $x$ runs over the at most $2dk$ labels of $X$ and $M$ is the product of $l$ factors $E$ and $c$ factors $D$ in the order of the walk, which we begin where it enters $X$. So every $D$ in it is followed by an $E$. The rows and columns of $E$ have sums at most $\frac12$, and those of $D$ at most $k$.
+All links between different blocks are light, so
+\[
+(DE)_{vw}\le\frac{k\delta d}{(2d)^2}=\frac{k\delta}{4d}\qquad\text{for all }v,w .
+\]
+Write $M=M'(DE)M''$. Then $M_{xx}\le\frac{k\delta}{4d}\sum_vM'_{xv}\sum_wM''_{wx}\le\frac{k^4\delta}{4d}$, and the sum over $x$ is at most $k^5\delta$. So this item adds at most $Cm^8\delta$.
+
+Altogether the left side of (11.1) is at most $C\bigl(m\,e^{-c\eta^2m}+m^8\delta\bigr)$, where $\lambda$ and $c$ depend only on $k,U,\varepsilon$. This is less than $1-e^{-\tau}$, which is at least $\varepsilon_0/(2m)$, if first $m$ is large and then $\delta$ is small. So $\Pr(\mathcal G(I))\ge e^{-\tau mW}=e^{-\varepsilon_0W}$.\pmark
+
+\stitle{12}{Open questions}
+
+\entry{1}{Is every measured graph good? For $w=1$ and $2d$ labels in each row this is the conjecture of Buys, Kang and Ozeki. We do not know whether that conjecture implies the inequality with weights.}
+\entry{2}{Is (1.2) true for three rows that are all linked to each other? This is the smallest open case. The bound with $w=1$ is known for up to seven rows \cite{FR}.}
+\entry{3}{Does (5.1) hold for every row of every measured graph? This is (1.2) with weights on one row. The first open case has five rows.}
+\entry{4}{Can a minimal failure have a cut with $4d-2$ conflicts, that is, a single row as in Figure~3? In particular, can exchanges on several helpers rule it out if every helper label has degree $d$ and the sums in (9.4) are large enough? Even excluding this cut would leave larger cuts to treat.}
+\entry{5}{Is $\IT(G)\ge2d^n$ whenever the graph $K$ of Section~7 is perfect? The end of that section says what a counterexample would look like.}
+
+
+\stitle{13}{Lean and programs}
+
+The Lean proofs are in the public repository \href{https://github.com/Sinity/independent-transversals}{Sinity/independent-transversals}, for Lean~4.37.1 and Mathlib~4.37.1 \cite{ML}. There is no \lean{sorry} and no added axiom. All theorems in the table depend only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The text below the table says how the Lean statements differ from the printed ones.
+
+\begin{leantable}
+\lean{DenseLinks.two_rows}, \lean{WeakLinks.bounded_density} & Theorem 3.1(a)\\
+\lean{MeasuredGraph.HasLaw.goodUpTo} & Lemma 2.1, half\\
+\lean{MeasuredGraph.GoodUpTo.of_merge} & Thm 4.1, variant\\
+\lean{MeasuredGraph.hasLaw_of_forest} & Thm 4.2, good law\\
+\lean{dense_links}, \lean{dense_links_two_components}, \lean{dense_links_of_subgraph} & Theorem 4.2, count\\
+\lean{MeasuredGraph.GoodUpTo.of_split} & Lemma 4.3, variant\\
+\lean{MeasuredGraph.goodUpTo_of_twins} & Thm 4.4, weights\\
+\lean{TwinHalves.twin_halves}, \lean{twin_halves_all_but_two} & Theorem 4.4, count\\
+\lean{forest_masses}, \lean{forest} & Theorem 1.1(a)\\
+\lean{matchings}, \lean{capacity} & for Lemma 6.2\\
+\lean{components_weights}, \lean{components}, \lean{NoOverlap.no_overlap} & Theorem 6.3\\
+\lean{perfect_weights} & (7.1)\\
+\lean{perfect_graph}, \lean{perfect_masses}, \lean{perfect}, \lean{perfect_few_conflicts}, \lean{perfect_spread} & Theorem 7.1, counts\\
+\lean{WeakLinks.blocks_with_weak_links} & Theorem 11.1\\
+\lean{WeakLinks.small_groups} & Theorem 1.3\\
+\end{leantable}
+
+The names with \lean{MeasuredGraph} are in the namespace \lean{DenseLinks}. In them all rows have the same finite set of labels, and labels may have mass~$0$. A measured graph as in Section~1 is a special case, with the disjoint union of the rows as this set. \lean{hasLaw_of_forest} gives a good law with density at most $4^{\,n-1}$. In \lean{goodUpTo_of_twins} the rows outside $J$ are divided into two classes, each joined by chains of dense links. \lean{forest_masses}, \lean{matchings}, \lean{capacity}, \lean{components_weights} and \lean{perfect_weights} are in the folders \lean{lean-factor-two} and \lean{lean-weighted-classes}, the counts for perfect graphs in \lean{lean-perfect-rows}. In these folders a row has mass $2$ and loads are at most~$1$. The Lean proof for perfect graphs includes Proposition~7.3 and Chv\'atal's theorem on the polytope of a perfect graph. The condition $S\ge6$ is not stated there, but follows at once from \lean{perfect_graph}. The Lean proof of Theorem~11.1 follows Section~11. It carries the bound $M_j(p)\le S_j^{-\lambda(p)}$ with $\lambda(p)=(\vartheta(p)+6\eta)/(1+6\eta)$ through the batches, where the text derives it at the end. For the sample it controls only the average of $u-\kappa\vartheta$, from below, and some constants differ.
+
+\lead{Not in Lean.} Lemma~2.1 in full; Theorem~3.1 for $B>\frac12$ and Theorem~3.2; Theorem~4.1 and Lemma~4.3 as printed; Proposition~5.1, and so Theorem~1.1 for several blocks except in case~(a); Proposition~5.2; Lemma~6.2 in the form with entropies; Lemma~7.2, the gluing of perfect graphs and the example of Section~7; Theorem~1.2 with all of Sections 8 to~10. These have written proofs.
+
+\lead{Programs.} They are in the folder \lean{computations/weighted} of the same repository. \lean{endpoints.py} checks the numbers of Table~2 and those used for (9.1), and \lean{star_cut.py} those of Table~3 and Corollary~10.2, both in rational arithmetic. \lean{forbidden_pairs.py} tests the construction of Theorem~3.1 on random relations and computes the least information in examples for Theorem~3.2, in floating point. For $B=0.75$, $\omega=0.2$ and $m=48$ the least information is about $1.39$ bits, much more than the lower bound in the proof. \lean{check_weights.py} computes the best laws for small random graphs, in floating point, and compares them with (2.1), Proposition~5.1 and Lemma~6.2. The proofs use only \lean{endpoints.py} and \lean{star_cut.py}, for arithmetic. In earlier tests Theorem~7.1 with gluing was compared with exact counts for $12{,}766$ graphs with $d=2$, Proposition~5.1 on $7{,}677$ glued pairs of them, and Proposition~7.3 at $691$ points of $250$ random perfect systems, all in floating point and without a violation. Such tests support the statements but prove nothing.
+
+
+\stitle{14}{Earlier work}
+
+\lead{Papers of this series.} This paper joins three manuscripts on small cuts, \emph{Small cuts in the weighted independent transversal problem}, \emph{Necessary conditions for the one-row star} and \emph{Avoiding forbidden pairs at the price of one bit}, with Sections 5, 7.3, 7.4, 8.3 and Appendix~B of \emph{Counting independent transversals at twice the maximum degree} (version~13) and Sections 9 and~10 of \emph{When are there at least $2d^n$ independent transversals?}. New here are the common form for measured graphs, the proofs by laws in Sections 4 and~5, Theorem~1.1 for blocks of different kinds, and Theorem~1.2(i). The other parts of the last two papers are in~\cite{CL}.
+
+\lead{Few rows.} For at most seven rows Theorems 4.2 and~4.4 give no new bound for the count: see \cite{CHKW} for $n\le3$, BeiningWu \cite{BW} for $n=4$ and $n=5$, and \cite{FR} for $n=6$ and $n=7$.
+
+\lead{Forests of rows.} When no link is dense, Theorem~4.2 is the case of a forest of rows. Its count is contained in science-prince's theorem on cactus graphs (\cite{SPa}, written proof). When no link is dense and the rows do not form a forest, Theorem~4.2 says nothing.
+
+\lead{Groups of rows.} science-prince also grouped rows along dense links before us (\cite{SPa}, written proof). Suppose that the rows are divided into $k$ groups, that each group $I$ alone has at least $2d^{|I|}$ independent choices, and that for each group the probabilities of a conflict with the other groups, for random independent choices, add up to at most $\frac14$. Then $\IT(G)\ge(k+1)d^n$. In particular, this holds if the rows are covered by $k$ pairs with at least $\frac{28}{15}d^2$ edges in each pair, whatever the links between the pairs. Theorem~4.2 needs far fewer edges inside the groups but a forest between them, so neither result contains the other.
+
+\lead{Labels with the same neighbours.} science-prince used such labels for this conjecture before us (\cite[\lean{twin-blowdown}]{SPe}, written proof with a computer enumeration). There six rows are divided into two groups of three with conflicts only between the groups, $d$ is even, and each class of labels of one group with the same neighbours has a size divisible by $d/2$. The count is then at least $2d^6$, and at least $3d^6$ unless the graph consists of six disjoint copies of $K_{d,d}$. Neither this result nor Theorem~4.4 contains the other. Deleting rows and moving their conflicts to the remaining rows, as in Lemma~4.3, also occurs there, for one row or two adjacent rows whose other conflicts are with only two rows, and without such classes (\cite[\lean{single-ear-masked}, \lean{two-part-separator}]{SPe}).
+
+We found no earlier version of Theorems 4.1, 4.2 and~4.4 in limited searches (the last on 23~December 2026).
+
+\lead{Gluing and weights.} The degrees of a label into single blocks replace its total degree here. For the existence of independent transversals the local degrees of \cite{LS,GS,KK} play this role; we found no count of this kind, and no earlier version of~(5.1). For cycles of rows through one common row, science-prince proves $\IT(G)\ge3\cdot2^{k-2}d^n$ for $k\ge2$ cycles, if a label has at most $d$ neighbours in all \cite[\lean{PROGRESS.md}, Section~6]{SPa}. In Lemma~6.2 the last step is the inequality of Schrijver and Gurvits \cite{Sch,Gu}, in the form of Proposition~7.3. We made no search for earlier versions of the lemma.
+
+\lead{Perfect graphs.} The polytope of a perfect graph is due to Chv\'atal \cite{Ch}. For line graphs of bipartite graphs, which are perfect, Proposition~7.3 is the inequality of Schrijver and Gurvits \cite{Sch,Gu}. Dyer, Jerrum, M\"uller and Vu\v skovi\'c \cite{DJMV} go from these graphs to larger classes of graphs without odd holes in another question, the approximate counting of independent sets by algorithms. We found no earlier version of Proposition~7.3 or Theorem~7.1.
+
+\lead{Two rows and small cuts.} The law with the least information in Theorem~3.1 is the solution of a Schr\"odinger problem and can be computed by alternating scaling, going back to Sinkhorn \cite{Si}. Apart from the case in \cite{CK} we did not find Theorems 3.1 and~3.2 in the literature, but the search was limited. For Sections 8 to~10 we make no claim of priority.
+
+\lead{Weak links.} Glock and Sudakov \cite{GS} and Kang and Kelly \cite{KK} proved that independent transversals exist under average degree conditions when all local degrees are small. Section~11 treats blocks of rows in batches, as \cite{CL} treats single rows. The laws inside the blocks come from the theorem of Cuckler and Kahn \cite{CK} and from Theorem~4.2. science-prince has three earlier counts that allow both strong and weak links, all with written proofs: the criterion for groups of rows described above \cite{SPa}, a similar one with bounds on the probabilities of single labels \cite[\lean{cluster-conditioning}]{SPb}, and one in which the heavy links form a matching \cite[\lean{typed-cavity-bounds}]{SPb}. They need small total conflict between the groups, or numerical conditions on the links. Theorem~1.3 asks instead for small local degrees and a forest. We see no containment in either direction.
+
+\references
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, notes 2903030, 2903033 and 2903175 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CFS}{D.~Conlon, J.~Fox and B.~Sudakov, \emph{An approximate version of Sidorenko's conjecture}, \href{https://arxiv.org/abs/1004.4236}{arXiv:1004.4236}.}
+\bibentry{Ch}{V.~Chv\'atal, \emph{On certain polytopes associated with graphs}, J. Combin. Theory Ser.~B \textbf{18} (1975), 138--154, \href{https://doi.org/10.1016/0095-8956(75)90041-6}{doi:10.1016/0095-8956(75)90041-6}.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{CK}{B.~Cuckler and J.~Kahn, \href{https://doi.org/10.1007/s00493-009-2360-2}{\emph{Hamiltonian cycles in Dirac graphs}}, Combinatorica \textbf{29} (2009), 299--326.}
+\bibentry{CL}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, version~14, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}.}
+\bibentry{CRST}{M.~Chudnovsky, N.~Robertson, P.~Seymour and R.~Thomas, \emph{The strong perfect graph theorem}, Ann. of Math. \textbf{164} (2006), 51--229; \href{https://arxiv.org/abs/math/0212070}{arXiv:math/0212070}.}
+\bibentry{DJMV}{M.~Dyer, M.~Jerrum, H.~M\"uller and K.~Vu\v skovi\'c, \emph{Counting weighted independent sets beyond the permanent}, \href{https://arxiv.org/abs/1909.03414}{arXiv:1909.03414}.}
+\bibentry{FR}{Sinity, \emph{Counting independent transversals: maximum degree two, or at most seven rows}, version~6, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/degree-two-or-seven-rows.pdf}{paper and code}.}
+\bibentry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{\emph{An average degree condition for independent transversals}}, J.\ Combin.\ Theory Ser.~B \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
+\bibentry{Gu}{L.~Gurvits, \emph{Unleashing the power of Schrijver's permanental inequality with the help of the Bethe approximation}, \href{https://arxiv.org/abs/1106.2844}{arXiv:1106.2844}, 2011.}
+\bibentry{KK}{R.~J.~Kang and T.~Kelly, \href{https://doi.org/10.1002/rsa.21051}{\emph{Colorings, transversals, and local sparsity}}, Random Structures Algorithms \textbf{61} (2022), 173--192; \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
+\bibentry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{\emph{Independent transversals in locally sparse graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
+\bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, LNCS, Springer, 2021, 625--635.}
+\bibentry{Sch}{A.~Schrijver, \href{https://doi.org/10.1006/jctb.1997.1798}{\emph{Counting 1-factors in regular bipartite graphs}}, J.\ Combin.\ Theory Ser.~B \textbf{72} (1998), 122--135. Cited after \cite{Gu}.}
+\bibentry{Si}{R.~Sinkhorn, \emph{A relationship between arbitrary positive matrices and doubly stochastic matrices}, Ann.\ Math.\ Statist.\ \textbf{35} (1964), 876--879.}
+\bibentry{SPa}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/275}{pull request \#275} (merged; \lean{PROGRESS.md}, \lean{DENSE_CLUSTER.md} and \lean{all-cactus}), 2026.}
+\bibentry{SPb}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{pull request \#288} (merged; folders named in the text), 2026.}
+\bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open; \lean{apex-forest-bound} and \lean{seven-rank-cycle-disconnected}), 2026.}
+\bibentry{SPe}{science-prince, ai-math-research-2026, folder \href{https://github.com/science-prince/ai-math-research-2026/tree/main/research/independent-transversals}{\lean{research/independent-transversals}} (notes of 21~December, named in the text without the date), 2026.}
+\bibentry{St}{V.~Strassen, \emph{The existence of probability measures with given marginals}, Ann.\ Math.\ Statist.\ \textbf{36} (1965), 423--439.}
+\provenance{Sinity directed the research. AI systems (Anthropic Claude and OpenAI GPT models) found the proofs, wrote the Lean code, the programs and the text, and reviewed the arguments. There has been no independent human review. Text licensed under CC BY 4.0, code under Apache 2.0.}
+\end{document}

@@ -1,5 +1,7 @@
 # A core of arbitrary rows, weights and conflict components, in Lean
 
+The paper named below is now divided between two papers. Theorem 3.2 is Theorem 8.3 of [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf). The others are in [*A weighted counting conjecture for independent transversals*](../paper/weighted-counts.pdf): Theorem 10.5 is Theorem 6.3, Lemma 10.6 belongs to Lemma 6.2, and Theorem 10.4 to Theorem 1.1. The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proofs of Theorems 3.2 and 10.5, Lemma 10.6 and part of Theorem 10.4 of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This Lake project uses [`lean-perfect-rows`](../lean-perfect-rows/) and [`lean-simple-rows`](../lean-simple-rows/), and Lean and Mathlib 4.37.1.
 
 A graph has *n* rows of 2*d* labels. *N* is the number of independent transversals. For two rows *j* and *i*, every label of row *j* has at most *D<sub>ji</sub> d* neighbours in row *i*.
@@ -11,7 +13,7 @@ A graph has *n* rows of 2*d* labels. *N* is the number of independent transversa
 | Theorem 10.4(b), one block | `perfect_weights` | The bound of Theorem 9.1 for perfect conflict graphs, with positive weights on the labels. |
 | Lemma 10.6 | `capacity`, `matchings` | Lower bounds for the weight of all choices of different columns, one for each row of a matrix. `capacity` is the form with weights of Proposition 9.3 for matchings. The paper states the lemma with entropies; `matchings` is the same bound as an inequality for all weights. |
 | Theorem 10.5 | `components_weights` | Any two neighbours of a label in different rows are adjacent, and the neighbours of every label have mass at most 1. Then the weight of all independent transversals is at least twice the product of the geometric means of the weights in the rows. |
-| Theorem 10.5 | `components` | The count: *N* ≥ 2*d*<sup>*n*</sup> if every label has at most *d* neighbours in other rows. This is Theorem 8.5 of the [counting paper](../paper/independent-transversals.pdf). |
+| Theorem 10.5 | `components` | The count: *N* ≥ 2*d*<sup>*n*</sup> if every label has at most *d* neighbours in other rows. This is Theorem 8.5 in [version 13 of the counting paper](../paper/independent-transversals-v13.pdf). |
 
 All names are in the namespace `CheckWeightedClasses`. [`CheckWeightedClasses.lean`](CheckWeightedClasses.lean) has the statements with Mathlib definitions only. In `WeightedClasses`:
 

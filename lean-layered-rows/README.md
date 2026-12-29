@@ -1,5 +1,7 @@
 # Rows filled in layers, in Lean
 
+The paper named below is now divided between two papers. The theorem proved here is Theorem 8.1 of [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf). The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proof of Theorem A of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This Lake project uses [`lean-weighted-classes`](../lean-weighted-classes/), and Lean and Mathlib 4.37.1.
 
 A graph has *n* rows of 2*d* labels; edges inside a row play no role. *N* is the number of independent transversals. For two rows *j* and *i*, every label of row *j* has at most *D<sub>ji</sub> d* neighbours in row *i*. The rows are divided into layers. For a row *i* let *e<sub>i</sub>* be the sum of *D<sub>ji</sub>* over the rows *j* in earlier layers, and *f<sub>i</sub>* the sum over the other rows of its own layer. *D<sub>ji</sub>* ≤ 1 is assumed only for two rows of the same layer.

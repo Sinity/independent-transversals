@@ -1,5 +1,7 @@
 # Perfect conflict graphs, in Lean
 
+The paper named below is now divided between two papers. The theorem proved here is Theorem 7.1 of [*A weighted counting conjecture for independent transversals*](../paper/weighted-counts.pdf). The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proof of Theorem 9.1 of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This Lake project uses [`lean-simple-rows`](../lean-simple-rows/), only for the case of at most seven rows in `perfect_spread`, and Lean and Mathlib 4.37.1.
 
 A graph has *n* rows of 2*d* labels, and every label has at most *d* neighbours in other rows, its conflicts. *K* is the graph with every row made a clique. The theorems assume that *K* is perfect: in every induced subgraph the chromatic number is the size of the largest clique. *N* is the number of independent transversals, *E* the number of conflicts, and *S* the sum of *k*(*d* − *k*)/*d*³ over all labels and all other rows, where *k* is the number of neighbours of the label in that row.

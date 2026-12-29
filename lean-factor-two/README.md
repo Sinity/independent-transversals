@@ -1,5 +1,7 @@
 # Where the factor 2 comes from, in Lean
 
+The paper named below is now divided between two papers. The question (10.1) and Theorem 10.1 are (9.1) and Theorem 9.3 of [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf). Theorem 10.4 belongs to Theorem 1.1 of [*A weighted counting conjecture for independent transversals*](../paper/weighted-counts.pdf). The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proofs for Section 10 of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1.
 
 A graph has *n* rows of 2*d* labels. For a label *a* of a row let *N*(*a*) be the number of independent transversals that contain *a*.

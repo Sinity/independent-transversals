@@ -1,5 +1,7 @@
 # Simple rows, nested rows and rows with free labels, in Lean
 
+The paper named below is now divided between two papers. The theorems proved here are Theorems 8.4, 7.1, 7.3 and 9.2 of [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf). The numbers below are those of the [earlier paper](../paper/special-classes.pdf), and [this table](../paper/NUMBERS.md) has the new ones.
+
 Lean 4 proofs of Theorems 3.3, 4.1, 4.3 and 4.4 of *When are there at least 2d^n independent transversals?* ([PDF](../paper/special-classes.pdf)). This Lake project uses the library `NestedHalves` of the [main project](../), and Lean and Mathlib 4.37.1.
 
 A graph has *n* rows of 2*d* labels, and every label has at most *d* neighbours in other rows, its conflicts. *N* is the number of independent transversals.

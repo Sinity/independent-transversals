@@ -1,8 +1,8 @@
 # Four to seven rows
 
-Certificates for Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../../paper/degree-two-or-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302)), called the note below: at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. The main paper contains the same result as Theorem 9.1.
+Certificates for Theorem 1.2 of the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../../paper/degree-two-or-seven-rows.pdf), [Hexagon 2612.06302](https://hexagonmath.org/2612.06302)), called the note below: at least 2*d*<sup>*n*</sup> independent transversals for *n* = 4, 5, 6, 7 rows of 2*d* labels and maximum degree at most *d*, with equality only for the ring. The written proof is in the note. [Version 13](../../paper/independent-transversals-v13.pdf) of the main paper contains the same result as Theorem 9.1.
 
-`full_4.json` to `full_7.json` contain the terms of the identity (7.1) of the note, which is (9.1) in the main paper. `full_7.json` is compressed; unpack it first:
+`full_4.json` to `full_7.json` contain the terms of the identity (7.1) of the note, which is (9.1) in version 13 of the main paper. `full_7.json` is compressed; unpack it first:
 
     gunzip -k full_7.json.gz
 

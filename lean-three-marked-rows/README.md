@@ -1,5 +1,7 @@
 # Marked rows in certificates
 
+The paper named below is now part of [*Counting independent transversals: maximum degree two, or at most seven rows*](../paper/degree-two-or-seven-rows.pdf). There its Theorem 1.1 is Theorem 1.5, Theorem 1.2 is Theorem 11.2 and Theorem 3.1 is Theorem 11.1.
+
 Lean proof of Theorems 1.1, 1.2 and 3.1 and Lemma 2.1 of "Eight rows need three marked rows" ([paper](../paper/three-marked-rows.tex)).
 
 The PDF describes the verification available at publication. This supplement extends it.

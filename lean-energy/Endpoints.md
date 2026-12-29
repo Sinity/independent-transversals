@@ -4,7 +4,7 @@ Sinity · 27 December 2026 · Written proof
 
 Can the same distribution on independent transversals control agreements when some rows receive much more weight than others? For systems obtained by the two-row construction below, including every forest of rows, we prove the comparison with the ring at both ends of the parameter range. The distributions for the two ends can differ. The comparison at intermediate parameters remains open in general. For [forests at maximum degree two and some other forests](Forests.md), it holds throughout.
 
-This is a supplement to [*Minimizing agreements between independent transversals*](../paper/energy-transversals.pdf), Sections 6 and 7. We use the coupling theorem from [*Counting independent transversals at twice the maximum degree*](../paper/independent-transversals.pdf), Theorem 5.3, proved in Lean as `DenseLinks.two_rows`. Our extra step is to choose a coupling of least squared density at each merge and examine which projected pairs can attain equality together.
+This is a supplement to [*Minimizing agreements between independent transversals*](../paper/energy-transversals.pdf), Sections 6 and 7. We use the coupling theorem from [*A weighted counting conjecture for independent transversals*](../paper/weighted-counts.pdf), Theorem 3.1 (Theorem 5.3 in [version 13 of the counting paper](../paper/independent-transversals-v13.pdf)), proved in Lean as `DenseLinks.two_rows`. Our extra step is to choose a coupling of least squared density at each merge and examine which projected pairs can attain equality together.
 
 ## Construction and result
 

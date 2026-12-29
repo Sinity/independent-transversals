@@ -1,6 +1,6 @@
 # Four rows: a bound that grows with the number of missing edges
 
-Lean 4 proof of the bound (6.1′) in the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)), and of the identity (9.4) and the case *χ* ≥ 0 of Lemma 9.3 in *Counting independent transversals at twice the maximum degree* ([PDF](../paper/independent-transversals.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1.
+Lean 4 proof of the bound (6.1′) in the paper *Counting independent transversals: maximum degree two, or at most seven rows* ([PDF](../paper/degree-two-or-seven-rows.pdf)), and of the identity (9.4) and the case *χ* ≥ 0 of Lemma 9.5 (Lemma 9.3 in version 13) in *Counting independent transversals at twice the maximum degree* ([PDF](../paper/independent-transversals.pdf)). This is a Lake project of its own. It uses Lean and Mathlib 4.37.1.
 
 There are rows of labels with weights. A full row has weight 2, and the labels in conflict with any one label have total weight at most 1. *Z* is the total weight of the choices of one label from every row without a conflict, and *e* the total weight of the conflicts.
 
@@ -20,7 +20,7 @@ There are rows of labels with weights. A full row has weight 2, and the labels i
 
 ## A second term
 
-[`Stability.lean`](Stability.lean) proves Theorem 1.1 of the paper *Four rows: stability of the ring* ([PDF](../paper/four-rows.pdf)). Every label has conflicts of total weight at most 1, *W* is the total weight of the wedges (a label and two labels in two other rows in conflict with it), and *T* that of the triangles.
+[`Stability.lean`](Stability.lean) proves Theorem 10.1 of the first paper above. It was Theorem 1.1 of *Four rows: stability of the ring* ([PDF](../paper/four-rows.pdf)). Every label has conflicts of total weight at most 1, *W* is the total weight of the wedges (a label and two labels in two other rows in conflict with it), and *T* that of the triangles.
 
 | Lean name | Statement |
 |---|---|
