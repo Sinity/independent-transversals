@@ -166,7 +166,7 @@
 \makeatother
 \hypersetup{pdftitle={The ring minimizes weighted sums},pdfsubject={Sharp lower bounds for weighted sums over partial independent transversals},pdfkeywords={independent transversals, partial transversals, partition function, hard-core model, extremal graphs, soft conflicts, stability, Lean}}
 \shorttitle{The ring minimizes weighted sums}
-\field{GRAPH THEORY}\version{Research preprint}\paperdate{29 December 2026}
+\field{GRAPH THEORY}\version{Version 2}\paperdate{29 December 2026}
 \footlinks{\hyperref[sec:1]{Results}\slashsep\hyperref[sec:5]{Gain}\slashsep\hyperref[sec:8]{Rows}\slashsep\hyperref[sec:10]{Weak}\slashsep\hyperref[sec:11]{Fixed size}}
 \setlength{\bibwidth}{3.6em}
 \newcommand{\EE}{\mathbf E}
@@ -350,6 +350,7 @@ If $k$ is a fixed part of $n$ and $D$ or $S$ is at least a fixed part of~$n$, th
 
 \lead{A simple bound for comparison.} By Jensen's inequality $d^nF(u)\ge(2d)^n(1-u)^{n/4}$ for $0\le u<1$, since a random choice has on average at most $\frac n4$ conflicts (\lean{CheckRemarks.jensen}, \lean{CheckRemarks.simple_bound}). Per row the logarithm of this bound is $\log(2d)-\frac u4-\frac{u^2}8-\dots$, and that of the ring is $\log(2d)-\frac u4-\frac{3u^2}{32}-\dots$. So the first order is easy, and the work begins with the second. Unions of several long rings agree with one ring to a high order in $u$, and no expansion to a fixed order can tell them apart.
 
+\lead{Reconstructing the sum.} For costs zero or one, which values of (1) can we recover from smaller sets of rows? \hyperref[sec:A]{Appendix~A} gives the exact number of additional continuous statistics for specified strengths on the links. Suppose two systems on a cycle agree whenever we delete at least one link. How far apart can their full masses be? Theorem~A.3 gives the sharp bound.
 \lead{The three proofs.} \emph{Sections 2 to 9.} We keep $u$ fixed and lower the empty weight from infinity. For $z\to\infty$ all systems are alike. The derivative in $z$ deletes one row at a time, and the deletion of a row can be controlled by induction. At first the ring gains on every other system, and later it can lose. We bound the gain and the loss by the same two defects $D$ and~$S$. The same expansion gives the worst row. Theorem~1.2 A needs only the first half.
 
 \emph{Section 10.} For Theorems~1.2 C and~1.4 we expand the logarithm to second order in $u$, show that systems whose second-order term is almost least are close to unions of rings and paths, and compute these exactly.
@@ -1374,6 +1375,7 @@ Theorem 1.6, Lemma 9.1&Written proofs. Lean has the inequality of the theorem\\
 Theorem 1.7&Written proof with exact programs. Lean for $k=3$, $n\ge3$ and $k=4$, $n\ge5$, with the cases of equality\\
 Theorem 1.8, Lemmas 11.1 to 14.1&Written proofs with exact programs, not formalized\\
 Theorem 16.1&Written proof with an exact program\\
+Appendix A&Written proofs\\
 Section 7.3&Written proof\\\bottomrule
 \end{tabular}
 \end{center}
@@ -1422,6 +1424,336 @@ An older, independent program gave the same partial sums in (58) and~(65).
 
 \lead{How the four older papers entered.} Theorems 1.2 C, 1.4 and Section~10 are \cite{SC}. Theorems 1.1 A, 1.1 B, 1.2 A, 16.1 and the general form of Sections 2 to~6 are \cite{SO}. Theorems 1.1 C, 1.2 B, 1.5, 1.6, Lemma~5.2, Sections 7.2, 8 and~9 are \cite{PT}, whose argument for hard conflicts was the model for Sections 3 to~6 and is a special case of them here. Theorems 1.7, 1.8 and Sections 11 to~15 are \cite{PC}. New are Theorem~1.1 A for $z>0$ and Section~7.3.
 
+\parttitle{A}{What do link deletions determine?}
+
+On four rows two systems can agree on all proper subsets of rows
+yet have counts $72$ and $80$. One experiment on all four rows tells
+them apart. Keep only the links of a certain path. Now the counts are
+$144$ and $145$. We shall also see a pair for which \emph{every} deletion
+of links misses the difference, provided at least one link is deleted.
+
+Take $n\ge2$ and costs zero or one in (1). Give each pair $e$ of rows its
+own strength $x_e\in[0,1]$. Write $F_S(x)$ for the sum on the rows in $S$
+with no empty rows, and $F(x)$ for the sum on all rows. At common strength
+$u$ this last sum is $F(u)$ of Section~1. A \emph{mask} $D$ means $x=1_D$,
+so only conflicts on links in $D$ remain. We distinguish two experiments.
+\entry{(i)}{Use any proper subset of the rows and any mask on those rows.}
+\entry{(ii)}{Keep all rows and use any proper subset of a specified set
+of possible links, outside which there are no conflicts.}
+
+In (ii), rows incident with no retained link each give a factor $2$. If the possible links form
+a connected graph, (ii) therefore includes the information in (i).
+On a cycle it also tests each spanning path. The set of possible links
+matters. Deleting an absent chord from a larger list could leave the
+whole cycle intact.
+
+\subsection*{A.1. Independent variation at fixed smaller counts}
+
+Assume we are given (i). For a nonempty set $H$ of links let $M_H$ be
+the mass of choices on its incident rows $V(H)$ with a conflict on
+every link in $H$. Other conflicts are allowed. For $V(H)\subseteq S$
+the coefficient of $\prod_{e\in H}x_e$ in $F_S$ is
+\[
+ (-1)^{|H|}2^{|S|-|V(H)|}M_H
+ =\sum_{D\subseteq H}(-1)^{|H|-|D|} F_S(1_D).
+\]
+Indeed expansion gives the left side, and the difference on the right
+cancels every other monomial. The mass factors over connected components
+as in Section~11.1. Thus
+\[
+ F(x)=K(x)+\sum_{H} A(x,H)M_H,\qquad
+ A(x,H)=\prod_{e\in H}(-x_e),                                      \tag{A.1}
+\]
+where $K$ is known and $H$ now ranges over the connected spanning graphs
+on the labelled rows. In particular a disconnected spanning set
+contributes a product of masses already recovered on smaller sets.
+When all $x_e=1$ the sum after $K$ is precisely
+$(-1)^{n-1}b([n])$ of Section~11.1, with $[n]$ the set of all rows.
+Allowing empty rows in (1) adds only known terms
+$z^{n-|S|}F_S(x)$ for $S\subsetneq[n]$, since the masks determine
+each of these polynomials.
+
+Compare the strong independence of graph copy counts studied by
+Erd\H os, Lov\'asz and Spencer \cite{ELS}. Here we prescribe the row
+of each vertex, bound the load at every label and keep an entire
+family of smaller counts fixed.
+
+\wthm{A.1} For some fixed data (i), the vector $(M_H)_H$ in (A.1)
+ranges over a set containing a product of open intervals of positive
+length. This holds with fixed finite label sets and fixed conflicts,
+varying only positive masses.\upr
+
+\pf For each of the $h$ connected spanning graphs put a separate block
+of mass $a$ in every row, with $0<a<\min(2/h,1/(n-1))$. Fill the rest
+with one isolated label per row. Only corresponding blocks interact,
+so every load is at most $(n-1)a$.
+
+In the block for $H$ put one bit at each end of each of its $m$ edges.
+A label at a row specifies all bits there. Use the uniform distribution
+on even parity labels in each row except the first. There mix the uniform
+even and odd distributions in proportions $t_H$ and $1-t_H$, with
+$0<t_H<1$. Multiply the probabilities by $a$. On each edge of $H$ two labels
+conflict exactly when their bits there agree. There are no other conflicts in the block.
+
+The resulting equations are of Tseitin type.
+Condition on all rows choosing this block and on parity $c$ at the first
+row. The word of edge disagreements is uniform on the words of parity
+$c$. To see this, prescribe the word and root a spanning tree at the
+first row. Off the tree choose one bit per edge freely and set its
+partner by the word. Remove leaves successively, setting the remaining
+bit at a leaf by its parity and its partner by the word. The root
+equation holds exactly when the word has parity $c$, by adding all
+equations modulo two. Thus each admissible word has $2^{m-n+1}$
+equally likely preimages, also when $n=2$. On any proper set of edges the word is
+uniform regardless of $c$, since one omitted bit can enforce parity.
+
+A connected intersection forces all its incident rows into one block.
+There it vanishes if a required edge is absent. If the required edges
+are a proper subset, its conditional probability is constant by the
+preceding calculation, sampling any unused rows in that block and then
+forgetting them. This fixes (i), by factorization. For a spanning $H$
+only its own block varies the answer, giving
+\[
+ M_H=C_H+a^n2^{1-m}t_H.
+\]
+Indeed all conflicts require the all-zero word, possible only at
+even parity. Each $C_H$ is constant, and the slopes are positive.\pmark
+
+\lead{Uniform rows.} Take rational $a$ and any finite list of rational
+parameter vectors. Clear all denominators with the same $d$. Replace
+a label of mass $w$ by $dw$ twins of mass $1/d$, replacing each conflict
+by all pairs of twins. This preserves every response, gives $2d$ labels
+per row and bounds degrees by $d$. It realizes arbitrarily fine finite
+grids as $d$ grows. The open intervals require real masses.
+
+\subsection*{A.2. How many numbers suffice?}
+
+Fix finitely many requested values of $F$, or fixed linear combinations
+of them. Use the corresponding rows or combinations of rows of $A$ in
+(A.1) to form a matrix of rank $r$. An additional statistic is a real
+number continuous in the masses for each fixed choice of labels and
+conflicts. The rule recovering answers from (i) and the extra numbers
+may be arbitrary.
+
+\wthm{A.2} The least number of additional statistics sufficient for all
+systems is $r$. The same minimum holds for reporting just the simultaneous
+comparisons of the answers with their respective values at any one fixed
+interior parameter vector of Theorem~A.1, using $\ge$ throughout.\upr
+
+\pf Take a basis of the rows applied to $(M_H)_H$. This suffices even
+for exact answers. If $r>0$, vary the parameters of $r$ independent
+columns about the chosen centre, keeping the others fixed. On a small
+sphere in these coordinates, antipodal points give opposite deviations
+in every answer and a nonzero deviation in at least one, by the positive
+slopes in Theorem~A.1. Their comparison vectors therefore differ.
+By the Borsuk--Ulam theorem \cite{Ma}, every continuous map from
+$S^{r-1}$ to $\mathbb R^{r-1}$ agrees at some antipodal pair. Padding
+fewer than $r$ statistics with zeros gives such a map, a contradiction.
+For $r=1$ just take the two endpoints.\pmark
+
+The result also covers an infinite list of exact responses.
+A finite basis of its rows suffices, and recovering the list recovers
+the answers for that basis.
+
+The comparisons here use the chosen centre. For instance on two rows
+the full count in mass units has rank one, yet it is always at least
+$4-2=2$ by the load bound. Deciding that inequality needs no extra
+number. Also, on rational masses alone one linear combination with
+coefficients linearly independent over the rationals distinguishes
+all rational vectors $(M_H)_H$.
+
+\lead{Examples of the rank.} The single value at all strengths one
+requires one additional number. For all
+common strengths in an interval of positive length the rank is
+$\binom n2-n+2$. Every edge count from $n-1$ to $\binom n2$ occurs,
+and the corresponding powers are independent. For all labelled masks
+the rank is the number of connected spanning graphs. On the connected
+masks ordered by size, containment gives a triangular matrix with
+diagonal entries $\pm1$. Averaging each mask over all permutations
+of the rows gives one dimension per isomorphism type. Columns within
+a type agree, and on representatives the same triangular argument
+gives diagonal entries $\pm|\operatorname{Aut}(H)|/n!$.
+In each case a finite row basis suffices. For four rows the three
+ranks are $4,38,6$, respectively. The six types are paths, stars,
+cycles, triangles with a pendant edge, diamonds and cliques, with
+$12,4,3,12,6,1$ labellings.
+
+\subsection*{A.3. Two experiments on four rows}
+
+\lead{Deleting rows.} Each digit below is a fresh label in the row it
+names. Each parenthesis joins consecutive labels in a cycle, including
+last to first. Both graphs have $d=2$. We give raw counts.
+\[
+ (01302132)(01230123)\qquad\qquad (012013)(0123123023).
+\]
+In each graph the edge counts in order $01,02,03,12,13,23$ are
+$3,2,3,3,2,3$. Among three consecutive digits in distinct rows, read
+up to reversal, $012,123,032,103$ occur twice each and each other
+type once. There are no triangles. This proves agreement in (i)
+by expansion. On all rows the opposite pairs of edges contribute
+$3^2+2^2+3^2=22$. The only connected spanning terms are paths,
+counted by windows of four distinct digits, $14$ and $6$ respectively.
+The two counts are therefore $4^4-16\cdot16+22+4\cdot16$ less $14$
+or $6$. Keeping just $02,03,12$ gives $4^4-16\cdot8+9+4\cdot2$
+less the number of windows $1203$ up to reversal, one or zero.
+
+\lead{Deleting links.} Use the parity block for $K_4$ alone, with
+three colours. In each row take the four bit strings of the prescribed
+parity in each colour. Require equal colours as well as equal bits
+for a conflict. Each label has two neighbours in each other row,
+so $d=6$. Compare even parity everywhere with odd parity at just
+the first row. Conditional on the colours, every strict mask tests
+only a proper subset of the six bits of disagreement, so (ii) agrees.
+
+For a fixed group of $1,2,3$ rows using one colour the numbers avoiding
+internal conflicts are $4,8,8$, by uniformity on the tested bits.
+For four such rows the all-disagreement word has even parity, giving
+$4^4/2^5=8$ choices or none. Splitting the rows by colour with sizes
+$3+1$, $2+2$ or $2+1+1$ gives in both systems
+\[
+ 4\cdot6\cdot8\cdot4 + 3\cdot6\cdot8^2
+       +6\cdot6\cdot8\cdot4^2=6528.
+\]
+The three monochromatic assignments add $24$ or zero. Thus even all
+$63$ strict masks leave two answers, $6552$ and $6528$.
+
+\subsection*{A.4. The last link of a cycle}
+
+Let the possible links form a simple cycle $C$ on $n\ge3$ rows.
+Write $Z_C=M_C$ for the mass in conflict on every link and $F_C$
+for the mass avoiding every conflict.
+
+\wthm{A.3} If two systems agree in (ii), then
+\[
+ |F_C-F'_C|=|Z_C-Z'_C|\le 2^{2-n}.
+\]
+This bound is attained with $d=2$ for every $n$. An individual system
+has $Z_C=2^{2-n}$ precisely when each row splits into four classes of
+mass $1/2$ that can be numbered so that on every link two labels
+conflict exactly when their class numbers agree.\upr
+
+\pf Take the difference over subsets of $C$ as in Section~A.1. Only
+the full mask remains, so $F_C-F'_C=(-1)^n(Z_C-Z'_C)$. We bound
+$Z_C$ itself.
+
+For each start and direction around the cycle, draw a label with
+probability its mass divided by two. Take $n-1$ steps, each time
+choosing a conflicting neighbour in the next row in proportion to
+its mass. Stop if none exists. Call a tuple closed if it conflicts on
+all links, including the last link back to the start.
+
+Fix a closed tuple of product mass $W$ and let $L_i,R_i$ be the
+conflicting masses to the left and right of its label in row $i$.
+The probability of that tuple under a given walk is $W/2$ divided by
+the product of the $n-1$ outgoing loads used. Among the $2n$ walks
+each directional load occurs $n-1$ times. Thus the mean probability
+is at least the geometric mean
+\[
+ \frac W2\left(\prod_i L_i R_i\right)^{-(n-1)/(2n)}
+ \ \ge\ 2^{n-2}W,
+\]
+since $L_i+R_i\le1$. All denominators here are positive. Summing over
+closed tuples gives $2^{n-2}Z_C\le1$, including for an empty sum.
+
+\lead{Equality.} Every walk must finish and close with probability one.
+Every label can start a walk, so each occurs in a closed tuple and
+has $L_i=R_i=1/2$ by equality in the product bound. Every conflicting
+path of $n-1$ steps in one direction must close, since it has positive
+probability.
+
+From a set of mass $s$ the forward neighbours have mass at least $s$.
+Indeed the incident pairs have product mass $s/2$ and the receiving
+load is $1/2$. Starting at one label, the first forward image has
+mass $1/2$, and the $(n-1)$st is inside its backward neighbourhood,
+also of mass $1/2$. Hence the second image has mass $1/2$ even for
+$n=3$. Two labels sharing a predecessor must therefore have identical
+successor sets, since each set already has this mass. Reversing the
+direction gives the dual assertion. Sharing a predecessor thus implies
+sharing a successor and having identical predecessor sets as well.
+
+Group labels with identical neighbours on both sides. By the preceding
+argument each forward neighbourhood lies in one class, and it contains
+that whole class because the predecessors agree. The same holds
+backwards. Thus there are four classes per row and consecutive classes
+are matched bijectively. Closure returns each class to itself, so one
+numbering works all the way around. Conversely these classes give
+$Z_C=4(1/2)^n$.
+
+\lead{Attainment.} Use four labels of mass $1/2$ and identity matchings
+as conflicts. In the other system change one matching to a double
+transposition. Both have load one. Every proper mask is a forest,
+so relabelling outwards from a root in each component removes the
+twist. The identity gives the upper endpoint and the twist has no
+closed tuple. The raw counts differ by four.\pmark
+
+\lead{Which endpoint is rigid?} On a triangle take labels modulo eight
+of mass $1/4$. Join $i$ forward to $i,i+1$ on each of the first two
+links and to $i+3,i+4$ on the last. The displacement is between $3$
+and $6$, so $Z_C=0$. Neighbourhoods overlap without coinciding.
+Yet the proper masks agree with the upper endpoint, using two twins
+per class there. On a forest, summing out each leaf gives the same
+allowed mass $2-1/2$ in either system, with mass two left at each root.
+
+\lead{Why the paths matter.} On three rows with $d=2$, match two
+active labels per row around a triangle with a swap on the last link.
+Alternatively split each row into two pairs, one for each neighbour,
+and match the designated pairs across each link. Each link has two
+edges, so (i) agrees. In the first graph each two-link intersection
+has two choices and no choice meets all three links. In the second
+all intersections of two or more links are empty. The counts
+$64-24+6=46$ and $64-24=40$ give a gap of $6/8$ in mass, above $1/2$.
+
+\subsection*{A.5. Reading matching links in order}
+
+For the sharp examples one can also ask how much of a path to remember
+before closing it. Here the number of rows varies. Give every row $q=2d$
+labels of mass $1/d$, $d\ge2$, and use permutation matchings as
+conflicts. This is the setting of correspondence colouring
+\cite{KM}, with the matchings specified. Put $P_a(i,j)=1$ if $a(i)=j$
+and zero otherwise. For a word of $n$ links the raw count for $n\ge3$ is
+\[
+ \operatorname{tr}\prod_{i=1}^n(J-P_{a_i})
+   =(q-1)^n+(-1)^n(\operatorname{fix}(\sigma)-1),                   \tag{A.2}
+\]
+where $a_1,\ldots,a_n$ are the successive letters, $J$ is all ones and $\sigma$ applies the letters in reading
+order, including repetitions. Indeed the trace sums closed choices.
+On constants each factor acts by $q-1$, and on the zero-sum subspace
+$V$ by $-P_a$. For $q=4$ the two counts in Theorem~A.3 are therefore
+$3^n+3(-1)^n$ and $3^n-(-1)^n$.
+
+\lead{Linear memory.} Prepend three identity links to every input
+word $w$, even the empty word, and call the answer $f(w)$. Suppose
+a real row vector starts at a fixed value, is multiplied by a fixed
+matrix for each letter and gives the answer by a linear functional.
+If the letters generate all permutations, the least dimension is
+$1+(q-1)^2$, even without an identity letter in the input alphabet.
+
+Indeed use the word product in $\mathbb R\oplus\operatorname{End}(V)$
+with letters $(q-1,-P_a|_V)$. This gives the upper bound by (A.2).
+The span of word products is an algebra. Repeating one letter twice
+its order and subtracting the empty product isolates a nonzero pure
+scalar. Removing scalar parts and signs now gives all permutation
+matrices on $V$, since positive powers give inverses. Subtracting
+the transposition $(i,q)$ from the identity gives $v_i v_i^{\mathsf T}$
+for $v_i=e_i-e_q$, $i<q$. Pairwise products give nonzero multiples
+of all $v_i v_j^{\mathsf T}$, which span $\operatorname{End}(V)$.
+
+Choose words whose products form a basis. The matrix of $f(ps)$ on
+these prefixes and suffixes represents the pairing
+\[
+ ((s_1,B_1),(s_2,B_2))\longmapsto
+ (q-1)^3s_1s_2-\operatorname{tr}(B_1B_2).
+\]
+It is nonsingular by testing the scalar and matrix units. Any linear
+state factors this matrix through the states after the prefixes,
+proving the lower bound. For just the identity and a double
+transposition at $q=4$, write $k$ for the number of twists and $n=3+|w|$.
+Then (A.2) gives $3^n+(-1)^n+2(-1)^{n+k}$. Each summand needs one
+coordinate, multiplied by a scalar at each step.
+The matrix on the empty word and the two single letters has determinant
+$3456$, so three coordinates are necessary. This measures linear
+updates across lengths. Without linearity one can simply retain the
+length and the permutation.
 \references
 \bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals/blob/master/paper/independent-transversals.pdf}{paper and code}; \href{https://hexagonmath.org/2612.05701}{Hexagon 2612.05701}.}
 \bibentry{BC}{M.~Borb\'enyi and P.~Csikv\'ari, \emph{Matchings in regular graphs: minimizing the partition function}, \href{https://arxiv.org/abs/2006.16815}{arXiv:2006.16815}, 2020.}
@@ -1433,11 +1765,14 @@ An older, independent program gave the same partial sums in (58) and~(65).
 \bibentry{CR}{Sinity, \emph{Clear rows: a counting conjecture for independent transversals}, 2026, \href{https://sinity.github.io/math/papers/clear-rows.pdf}{paper}; \href{https://hexagonmath.org/2612.06839}{Hexagon 2612.06839}.}
 \bibentry{DJP}{E.~Davies, M.~Jenssen and W.~Perkins, \emph{A proof of the upper matching conjecture for large graphs}, \href{https://arxiv.org/abs/2004.06695}{arXiv:2004.06695}, 2021.}
 \bibentry{DJPR}{E.~Davies, M.~Jenssen, W.~Perkins and B.~Roberts, \emph{Extremes of the internal energy of the Potts model on cubic graphs}, \href{https://arxiv.org/abs/1610.08496}{arXiv:1610.08496}, 2017.}
+\bibentry{ELS}{P.~Erd\H os, L.~Lov\'asz and J.~Spencer, \href{https://www.renyi.hu/\string~p_erdos/1979-24.pdf}{\emph{Strong independence of graphcopy functions}}, 1979.}
 \bibentry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{\emph{A note on vertex list colouring}}, Combin.\ Probab.\ Comput. \textbf{10} (2001), 345--347.}
 \bibentry{HB}{Sinity. \href{https://sinity.github.io/math/papers/helper-bounds.pdf}{\emph{Counting independent transversals with three helpers}}, second edition, 28~December 2026.}
 \bibentry{HMZ}{P.~Haxell, A.~Mittal and Y.~Zhao. \href{https://arxiv.org/abs/2506.09515}{\emph{Partial independent transversals in multipartite graphs}}. arXiv:2506.09515.}
 \bibentry{HW}{P.~Haxell and R.~Wdowinski, \emph{Degree criteria and stability for independent transversals}, \href{https://arxiv.org/abs/2305.10595}{arXiv:2305.10595}, 2023.}
+\bibentry{KM}{H.~Kaul and J.~A.~Mudrock, \emph{On the chromatic polynomial and counting DP-colorings of graphs}, \href{https://arxiv.org/abs/1904.07697}{arXiv:1904.07697}.}
 \bibentry{L}{L.~Lov\'asz, \emph{Subgraph densities in signed graphons and the local Sidorenko conjecture}, \href{https://arxiv.org/abs/1004.3026}{arXiv:1004.3026}, 2010.}
+\bibentry{Ma}{J.~Matou\v sek, \emph{Using the Borsuk--Ulam Theorem}, Universitext, Springer, 2003.}
 \bibentry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{\emph{Mathlib}}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{The Lean~4 theorem prover and programming language}}, CADE~28, 2021.}
 \bibentry{PC}{Sinity, \emph{Partial independent transversals of a fixed size}, 2026, \href{https://sinity.github.io/math/papers/partial-counts.pdf}{paper}. Replaced by this text.}
 \bibentry{PN}{Sinity, \href{https://github.com/Sinity/independent-transversals/blob/master/lean-two-inequalities/Activity/Activity.md}{\emph{Partial choices at positive activity: an exact threshold for one row}}, note with Lean proofs, 27~December 2026.}

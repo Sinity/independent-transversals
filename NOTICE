@@ -1,7 +1,7 @@
 Counting independent transversals at twice the maximum degree
 Author: Sinity
 
-Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-forest-law/, lean-four-rows/, lean-free-rows/, lean-half-load/, lean-helper-bounds/, lean-layered-rows/, lean-local-lemma/, lean-one-law/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-marked-rows/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
+Code (Lean sources, lean-clear-sets/, lean-diffuse-rows/, lean-energy/, lean-factor-two/, lean-few-rows/, lean-forest-law/, lean-four-rows/, lean-free-rows/, lean-half-load/, lean-helper-bounds/, lean-layered-rows/, lean-local-lemma/, lean-one-law/, lean-parity-blocks/, lean-perfect-rows/, lean-simple-rows/, lean-soft-conflicts/, lean-three-marked-rows/, lean-three-rows/, lean-two-inequalities/, lean-union/, lean-weighted-classes/, lean-weighted-switches/, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
 The papers (paper/few-agreements.tex, paper/forest-laws.tex, paper/half-load.tex, paper/helper-bounds.tex, paper/one-law.tex, paper/pointwise.tex, paper/projection-laws.tex, paper/ring-sums.tex, paper/row-orders.tex,
